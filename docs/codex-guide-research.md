@@ -1,6 +1,6 @@
 # Codex guide: research and maintenance
 
-Latest review: [18 November 2026](resources-november-2026-research.md#codex).
+Latest review: [27 November 2026](resources-2026-11-27-research.md#codex).
 The original review below is retained as historical evidence.
 
 Reviewed 19 October 2026. Route: `/resources/codex`. Editable facts and rates:

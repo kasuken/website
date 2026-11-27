@@ -1,6 +1,6 @@
 // Official OpenAI documentation reviewed manually; do not advance on build.
-export const codexReviewDate = '2026-11-18';
-export const codexReviewLabel = '18 November 2026';
+export const codexReviewDate = '2026-11-27';
+export const codexReviewLabel = '27 November 2026';
 export const codexDescription = 'A practical Codex reference: current models, reasoning and speed, ChatGPT plans, credit rates, separate API pricing, and local or cloud workflows.';
 export const codexSources = {
   models: { title: 'Codex models, rollout, and GPT-5.5 retirement', url: 'https://learn.chatgpt.com/docs/models' },
@@ -10,6 +10,8 @@ export const codexSources = {
   workspace: { title: 'Workspace and client model access boundaries', url: 'https://learn.chatgpt.com/docs/enterprise/workspace-model-availability' },
   auth: { title: 'ChatGPT sign-in versus API-key authentication', url: 'https://learn.chatgpt.com/docs/auth' },
   api: { title: 'Direct OpenAI API pricing', url: 'https://developers.openai.com/api/docs/pricing' },
+  flex: { title: 'Flex beta wind-down and background-completion alternatives', url: 'https://developers.openai.com/api/docs/guides/flex-processing' },
+  changelog: { title: 'Versioned Codex app and CLI release notes', url: 'https://learn.chatgpt.com/docs/changelog' },
   sol: { title: 'GPT-6.1 Sol API specifications and pricing rules', url: 'https://developers.openai.com/api/docs/models/gpt-6.1-sol' },
   astra: { title: 'GPT-6 Astra API specifications', url: 'https://developers.openai.com/api/docs/models/gpt-6-astra' },
   sol62: { title: 'GPT-6.2 Sol API specifications and pricing', url: 'https://developers.openai.com/api/docs/models/gpt-6.2-sol' },
@@ -135,4 +137,5 @@ export const codexCommands = [
   { command: '/fast', purpose: 'Toggle Fast mode where supported.' },
   { command: '/ultrafast', purpose: 'Choose Ultrafast where your model, plan, and permissions allow it; repeat to return to Standard.' },
   { command: 'codex exec', purpose: 'Run a non-interactive task from a script or CI workflow.' },
+  { command: 'codex exec resume', purpose: 'Continue a saved non-interactive session. CLI 0.172.0 restores its working directory, workspace roots, and sandbox permissions unless explicitly overridden.' },
 ];

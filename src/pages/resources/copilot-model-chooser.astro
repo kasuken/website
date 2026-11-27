@@ -1,0 +1,357 @@
+---
+import Icon from '../../components/Icon.astro';
+import ResourceLayout from '../../layouts/ResourceLayout.astro';
+import {
+  chooserQuestions, chooserReviewDate, chooserReviewLabel, chooserRoutes, chooserSources,
+} from '../../data/copilot-model-chooser';
+
+const title = 'GitHub Copilot model chooser';
+const description = 'Answer five questions to choose between a fixed model, Copilot Fusion, or a custom model router for GitHub Copilot.';
+---
+
+<ResourceLayout title={title} description={description} guide guideLabel="Copilot model chooser">
+  <header class="resource-intro chooser-intro">
+    <h1>GitHub Copilot <span>model chooser</span></h1>
+    <p class="resource-lead">Choose the answers that fit your work. Your recommendation updates as you go.</p>
+  </header>
+
+  <form class="chooser" data-chooser hidden autocomplete="off" aria-label="Copilot model chooser">
+    <div class="chooser-compact">
+      <div>
+        <span data-compact-label>Pick an answer to start</span>
+        <span class="chooser-compact-count" data-compact-count>0 of {chooserQuestions.length} answered</span>
+      </div>
+      <a href="#chooser-recommendation" data-compact-link hidden>Details</a>
+    </div>
+
+    <div class="chooser-questions">
+      {chooserQuestions.map(({ id, title, options }, index) => (
+        <fieldset data-question={id}>
+          <legend><span class="chooser-number">{index + 1}.</span> {title}</legend>
+          <div class:list={['chooser-options', { 'chooser-options-wide': options.length === 4 }]}>
+            {options.map(({ value, label }) => (
+              <label class="chooser-option">
+                <input type="radio" name={id} value={value} />
+                <span>{label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ))}
+    </div>
+
+    <section class="chooser-panel" id="chooser-recommendation" data-panel aria-labelledby="chooser-panel-title" tabindex="-1">
+      <div class="chooser-panel-heading">
+        <h2 id="chooser-panel-title">Your recommendation</h2>
+        <ol class="chooser-progress" aria-hidden="true">
+          {chooserQuestions.map(({ id }) => <li data-segment={id}></li>)}
+        </ol>
+      </div>
+      <p class="chooser-progress-note" data-progress-note>0 of {chooserQuestions.length} answered</p>
+      <div class="chooser-result">
+        <h3 data-result-title>Pick an answer to start</h3>
+        <p data-result-reason>Answer in any order. Change any choice to see how it affects the result.</p>
+        <div data-next-step hidden>
+          <p><strong>Try this next.</strong> <span data-result-next></span></p>
+          <a class="chooser-source-link" data-result-link><span></span><Icon name="arrow-up-right" /></a>
+        </div>
+      </div>
+      <ul class="chooser-routes" aria-label="Model approaches">
+        {chooserRoutes.map(({ id, title, short, icon }) => (
+          <li data-route={id}>
+            <Icon name={icon} />
+            <div><strong>{title}</strong><span>{short}</span></div>
+            <Icon name="check" class="chooser-route-check" />
+          </li>
+        ))}
+      </ul>
+      <div class="chooser-panel-footer">
+        <button type="button" data-reset disabled>Reset answers</button>
+      </div>
+      <span class="sr-only" role="status" data-status></span>
+    </section>
+  </form>
+
+  <noscript><p class="resource-note">Enable JavaScript for the interactive chooser, or compare the three options below.</p></noscript>
+
+  <section class="resource-section chooser-reference" aria-labelledby="chooser-reference-title">
+    <div class="resource-section-heading">
+      <h2 id="chooser-reference-title">Compare the three approaches</h2>
+      <p class="resource-reviewed">Docs reviewed <time datetime={chooserReviewDate}>{chooserReviewLabel}</time></p>
+    </div>
+    <dl>
+      {chooserRoutes.map(({ title, icon, detail, source }) => (
+        <div>
+          <dt><Icon name={icon} />{title}</dt>
+          <dd>
+            <p>{detail}</p>
+            <div class="chooser-references">
+              <a href={chooserSources[source].url}>{chooserSources[source].label}</a>
+              {source === 'insiders' && <a href={chooserSources.endpoint.url}>{chooserSources.endpoint.label}</a>}
+            </div>
+          </dd>
+        </div>
+      ))}
+    </dl>
+    <p class="resource-note">The choices here are starting points. Your Copilot plan, client, and organization policies determine what you can use.</p>
+    <a class="resource-back" href="/resources/github-copilot">Explore the GitHub Copilot guide</a>
+  </section>
+</ResourceLayout>
+
+<script>
+  import { chooserQuestions, chooserSources, evaluateChooser } from '../../data/copilot-model-chooser';
+
+  const form = document.querySelector<HTMLFormElement>('[data-chooser]');
+  if (form) {
+    const segments = form.querySelectorAll('[data-segment]');
+    const routes = form.querySelectorAll('[data-route]');
+    const progress = form.querySelector<HTMLElement>('[data-progress-note]')!;
+    const resultTitle = form.querySelector<HTMLElement>('[data-result-title]')!;
+    const resultReason = form.querySelector<HTMLElement>('[data-result-reason]')!;
+    const nextStep = form.querySelector<HTMLElement>('[data-next-step]')!;
+    const resultNext = form.querySelector<HTMLElement>('[data-result-next]')!;
+    const resultLink = form.querySelector<HTMLAnchorElement>('[data-result-link]')!;
+    const compactLabel = form.querySelector<HTMLElement>('[data-compact-label]')!;
+    const compactCount = form.querySelector<HTMLElement>('[data-compact-count]')!;
+    const compactLink = form.querySelector<HTMLAnchorElement>('[data-compact-link]')!;
+    const status = form.querySelector<HTMLElement>('[data-status]')!;
+    const reset = form.querySelector<HTMLButtonElement>('[data-reset]')!;
+    const firstOption = form.querySelector<HTMLInputElement>('input[type="radio"]')!;
+    const initialTitle = resultTitle.textContent;
+    const initialReason = resultReason.textContent;
+
+    function render(announce = false) {
+      const { answered, recommendation } = evaluateChooser(new FormData(form!));
+      const complete = answered.length === chooserQuestions.length;
+      const count = `${answered.length} of ${chooserQuestions.length} answered`;
+      const progressLabel = recommendation && !complete ? `${count} · provisional` : count;
+
+      segments.forEach((segment) => {
+        segment.classList.toggle('is-answered', answered.some((id) => id === segment.getAttribute('data-segment')));
+      });
+      routes.forEach((route) => {
+        if (recommendation?.route === route.getAttribute('data-route')) {
+          route.setAttribute('aria-current', 'true');
+        } else {
+          route.removeAttribute('aria-current');
+        }
+      });
+      progress.textContent = progressLabel;
+      compactCount.textContent = progressLabel;
+      resultTitle.textContent = recommendation?.title ?? initialTitle;
+      compactLabel.textContent = resultTitle.textContent;
+      resultReason.textContent = recommendation?.reason ?? initialReason;
+      nextStep.hidden = !recommendation;
+      compactLink.hidden = !recommendation;
+      reset.disabled = !recommendation;
+
+      if (recommendation) {
+        const source = chooserSources[recommendation.source];
+        resultNext.textContent = recommendation.next;
+        resultLink.href = source.url;
+        resultLink.querySelector('span')!.textContent = source.label;
+      }
+      if (announce) {
+        status.textContent = recommendation
+          ? `${complete ? 'Recommendation' : 'Provisional recommendation'} is ${recommendation.title}. ${count}.`
+          : 'Answers cleared.';
+      }
+    }
+
+    form.addEventListener('change', () => render(true));
+    form.addEventListener('submit', (event) => event.preventDefault());
+    reset.addEventListener('click', () => {
+      form.reset();
+      render(true);
+      firstOption.focus({ preventScroll: true });
+      firstOption.closest('fieldset')?.scrollIntoView({ block: 'nearest' });
+    });
+    render();
+    form.hidden = false;
+  }
+</script>
+
+<style>
+  .chooser-intro { margin-bottom: clamp(1.5rem, 3vw, 2rem); }
+  .chooser-intro h1 { max-width: 26ch; font-size: clamp(2.65rem, 5.2vw, 4rem); margin-bottom: .75rem; }
+  .chooser-intro .resource-lead { max-width: 65ch; margin-bottom: 0; }
+
+  .chooser {
+    --chooser-top: 5rem;
+    --panel-bg: color-mix(in srgb, var(--color-gray-950) 93%, var(--accent));
+    --panel-text: var(--color-gray-50);
+    --panel-muted: var(--color-gray-300);
+    --panel-rule: var(--color-gray-700);
+    --panel-accent: var(--accent-light);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(19rem, 31%);
+    align-items: start;
+    gap: clamp(1.25rem, 3.25vw, 2.375rem);
+  }
+  .chooser[hidden], .chooser-compact { display: none; }
+  .chooser-questions { min-width: 0; border-top: 1px solid var(--border); }
+  .chooser-questions fieldset {
+    display: flow-root;
+    min-width: 0;
+    padding-bottom: .875rem;
+    border-bottom: 1px solid var(--border);
+    margin-top: .875rem;
+    scroll-margin-top: var(--chooser-top);
+  }
+  .chooser-questions legend {
+    max-width: 100%;
+    margin-bottom: .625rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.125rem, 1.8vw, 1.375rem);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .chooser-number { margin-right: .375rem; color: var(--accent-text); font-variant-numeric: tabular-nums; }
+  .chooser-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+  .chooser-options-wide { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .chooser-option {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .625rem .75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--background-secondary);
+    cursor: pointer;
+    min-height: 3.125rem;
+  }
+  .chooser-option:hover { border-color: var(--text-light); }
+  .chooser-option:has(input:checked) {
+    border-color: var(--accent-text);
+    background: color-mix(in srgb, var(--accent) 15%, var(--background));
+  }
+  .chooser-option:has(input:focus-visible) { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+  .chooser-option input { width: 1rem; height: 1rem; flex: none; accent-color: var(--accent-text); }
+  .chooser-option input:focus-visible { outline: none; }
+  .chooser-option span { font-size: .9375rem; font-weight: 600; line-height: 1.3; }
+
+  .chooser-panel {
+    padding: clamp(1rem, 2vw, 1.5rem);
+    border: 1px solid var(--panel-rule);
+    border-radius: var(--radius-card);
+    background: var(--panel-bg);
+    color: var(--panel-text);
+    scroll-margin-top: var(--chooser-top);
+  }
+  .chooser-panel-heading { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: .5rem; }
+  .chooser-panel h2 { margin: 0; font-size: 1.2rem; line-height: 1.2; color: var(--panel-text); }
+  .chooser-progress { display: flex; gap: .25rem; width: 5rem; }
+  .chooser-progress li { flex: 1; height: .25rem; border-radius: 1rem; background: var(--panel-rule); }
+  .chooser-progress li.is-answered { background: var(--panel-accent); }
+  .chooser-panel p { color: var(--panel-muted); }
+  .chooser-panel .chooser-progress-note { margin: .5rem 0 0; font-size: .8125rem; font-variant-numeric: tabular-nums; }
+  .chooser-result { padding-top: 1rem; }
+  .chooser-result h3 {
+    margin: 0;
+    color: var(--panel-accent);
+    font-size: clamp(1.5rem, 2.2vw, 1.875rem);
+    letter-spacing: -.025em;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+  .chooser-result p { margin: .625rem 0 0; font-size: .9375rem; line-height: 1.45; }
+  .chooser-result strong { color: var(--panel-text); }
+  .chooser-panel .chooser-source-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    margin-top: .625rem;
+    color: var(--panel-accent);
+    font-size: .875rem;
+  }
+  .chooser-panel :is(a, button):focus-visible, .chooser-panel:focus-visible { outline: 2px solid var(--panel-accent); outline-offset: 3px; }
+  .chooser-source-link :global(svg), .chooser-reference :global(svg) { width: 1rem; height: 1rem; }
+  .chooser-routes { margin: 1rem 0 0; border-top: 1px solid var(--panel-rule); }
+  .chooser-routes li {
+    display: grid;
+    grid-template-columns: 1rem minmax(0, 1fr) 1rem;
+    align-items: center;
+    gap: .625rem;
+    padding: .4375rem .5rem;
+    border-bottom: 1px solid var(--panel-rule);
+  }
+  .chooser-routes strong, .chooser-routes li span { display: block; line-height: 1.35; }
+  .chooser-routes strong { font-size: .9375rem; font-weight: 600; }
+  .chooser-routes li span { font-size: .8125rem; color: var(--panel-muted); }
+  .chooser-routes :global(svg) { width: 1rem; height: 1rem; color: var(--panel-accent); }
+  .chooser-routes li[aria-current] { background: color-mix(in srgb, var(--panel-accent) 13%, var(--panel-bg)); }
+  .chooser-routes li[aria-current] strong { color: var(--panel-accent); }
+  .chooser-routes :global(.chooser-route-check) { visibility: hidden; }
+  .chooser-routes li[aria-current] :global(.chooser-route-check) { visibility: visible; }
+  .chooser-panel-footer { display: flex; justify-content: end; margin-top: .875rem; }
+  .chooser-panel-footer button {
+    min-height: 44px;
+    padding: .375rem .75rem;
+    border: 1px solid var(--panel-rule);
+    border-radius: var(--radius-sm);
+    color: var(--panel-text);
+    font-size: .875rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .chooser-panel-footer button:enabled:hover { border-color: var(--panel-accent); color: var(--panel-accent); }
+  .chooser-panel-footer button:disabled { color: var(--panel-muted); cursor: default; }
+
+  .chooser-reference dl { margin: 1.25rem 0; border-top: 1px solid var(--border); }
+  .chooser-reference dl > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: .5rem 1rem;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .chooser-reference dt { display: flex; gap: .625rem; align-items: center; align-self: start; font-weight: 600; }
+  .chooser-reference :global(svg) { color: var(--accent-text); }
+  .chooser-reference dd p { color: var(--text-secondary); }
+  .chooser-references { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin-top: .5rem; font-size: .875rem; }
+
+  @media (min-width: 850px) and (min-height: 750px) {
+    .chooser-panel { position: sticky; top: var(--chooser-top); }
+  }
+  @media (max-width: 1060px) {
+    .chooser-options-wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 849px) {
+    .chooser { grid-template-columns: minmax(0, 1fr); --chooser-top: 9rem; gap: 1rem; }
+    .chooser-compact {
+      display: flex;
+      position: sticky;
+      z-index: 10;
+      top: 4rem;
+      align-items: center;
+      justify-content: space-between;
+      gap: .5rem;
+      min-height: 4rem;
+      padding: .5rem .875rem;
+      border: 1px solid var(--panel-rule);
+      border-radius: var(--radius-sm);
+      background: var(--panel-bg);
+      color: var(--panel-text);
+      font-weight: 600;
+      line-height: 1.25;
+    }
+    .chooser-compact-count {
+      display: block;
+      margin-top: .25rem;
+      color: var(--panel-muted);
+      font-size: .8125rem;
+      font-weight: 400;
+      font-variant-numeric: tabular-nums;
+    }
+    .chooser-compact a { padding: .75rem .25rem; color: var(--panel-accent); font-size: .875rem; }
+    .chooser-compact a:focus-visible { outline: 2px solid var(--panel-accent); }
+    .chooser-option input { scroll-margin-top: var(--chooser-top); }
+  }
+  @media (max-width: 560px) {
+    .chooser-options { grid-template-columns: minmax(0, 1fr); }
+    .chooser-reference dl > div { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media print {
+    .chooser { display: none; }
+  }
+</style>

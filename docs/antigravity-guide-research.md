@@ -1,6 +1,6 @@
 # Antigravity and Gemini 4 Argon: research and maintenance
 
-Latest review: [18 November 2026](resources-november-2026-research.md#antigravity).
+Latest review: [27 November 2026](resources-2026-11-27-research.md#antigravity-and-gemini-api).
 The original review below is retained as historical evidence.
 
 Reviewed 18 October 2026. Route: `/resources/antigravity`. Editable facts:

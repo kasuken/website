@@ -1,13 +1,13 @@
 // Reviewed against the linked GitHub sources. Change this date only after a
 // content review, never from the build clock. All model rates are USD / 1M tokens.
-export const copilotReviewDate = '2026-11-18';
-export const copilotReviewLabel = '18 November 2026';
+export const copilotReviewDate = '2026-11-27';
+export const copilotReviewLabel = '27 November 2026';
 export const copilotBillingRules = {
   autoDiscount: 0.1,
   autoDiscountSurfaces: ['Copilot Chat', 'Copilot cloud agent'],
   fusionDiscount: 0.3,
-  fusionDiscountUntil: '2026-11-30',
-  reviewedAt: '2026-11-18',
+  fusionDiscountUntil: '2026-12-31',
+  reviewedAt: '2026-11-27',
   fusion: 'Participating cloud models billed at standard rates before the temporary paid-plan discount; no separate Fusion fee.',
 };
 export const copilotDescription =
@@ -29,6 +29,8 @@ export const copilotSources = {
   fable52: { title: 'Fable 5.2 access and data retention', url: 'https://github.blog/changelog/2026-11-09-claude-fable-5-2-in-github-copilot/' },
   carbon: { title: 'Gemini 4 Carbon rollout', url: 'https://github.blog/changelog/2026-11-10-gemini-4-carbon-in-github-copilot/' },
   hydrogen: { title: 'Gemini 4 Hydrogen rollout', url: 'https://github.blog/changelog/2026-11-13-gemini-4-hydrogen-in-github-copilot/' },
+  neon: { title: 'Gemini 4 Neon rollout and eligibility', url: 'https://github.blog/changelog/2026-11-18-gemini-4-neon-in-github-copilot/' },
+  reviewBilling: { title: 'Code review billing default changes on 30 December', url: 'https://github.blog/changelog/2026-11-25-copilot-code-review-billing-will-default-to-the-organization/' },
   mai2: { title: 'MAI Code 2 and Flash rollout', url: 'https://github.blog/changelog/2026-11-17-mai-code-2-and-mai-code-2-flash-in-github-copilot/' },
   enterpriseAccess: { title: 'Enterprise Copilot access and Standalone', url: 'https://github.blog/changelog/2026-10-28-github-enterprise-now-includes-access-to-github-copilot/' },
   terra: { title: 'GPT-6.1 Terra rollout', url: 'https://github.blog/changelog/2026-10-26-gpt-6-1-terra-in-github-copilot/' },
@@ -103,6 +105,7 @@ export const copilotModels: CopilotModel[] = [
   { name: 'Gemini 4 Argon', provider: 'Google', access: 'premium', note: 'argon-promo', rates: { input: 2, cached: 0.1, write: null, output: 10 } },
   { name: 'Gemini 4 Carbon', provider: 'Google', access: 'premium', note: 'carbon-promo', rates: { input: 2, cached: 0.1, write: null, output: 10 } },
   { name: 'Gemini 4 Hydrogen', provider: 'Google', access: 'all', rates: { input: 1.5, cached: 0.075, write: null, output: 7.5 } },
+  { name: 'Gemini 4 Neon', provider: 'Google', access: 'premium', rates: { input: 3, cached: 0.15, write: null, output: 15 } },
   { name: 'MAI-Code-1.1-Flash', provider: 'Microsoft', access: 'all', rates: { input: 0.2, cached: 0.02, write: null, output: 1.2 } },
   { name: 'MAI Code 2', provider: 'Microsoft', access: 'all', note: 'mai-promo', rates: { input: 0.5, cached: 0.025, write: null, output: 2.5 } },
   { name: 'MAI Code 2 Flash', provider: 'Microsoft', access: 'all', note: 'mai-promo', rates: { input: 0.05, cached: 0.005, write: null, output: 0.25 } },
@@ -113,7 +116,7 @@ export const copilotModels: CopilotModel[] = [
 
 export const modelGroups = [
   { name: 'Fast', examples: 'MAI Code 2 Flash, GPT-6 Luna, Claude Haiku 5.5' },
-  { name: 'Everyday', examples: 'GPT-6.1 Terra, Claude Sonnet 5.5' },
+  { name: 'Everyday', examples: 'GPT-6.1 Terra, Claude Sonnet 5.5, Gemini 4 Neon' },
   { name: 'Deep reasoning', examples: 'GPT-6.2 Sol, Claude Opus 5.5, Gemini 4 Carbon' },
   { name: 'Long-running agent', examples: 'GPT-6.2 Astra, Claude Fable 5.2, Claude Opus 5.5' },
 ] as const;
@@ -167,6 +170,9 @@ export const copilotAccessPlans = [
 const release = 'https://github.blog/changelog/2026-10-28-';
 const ignite = 'https://github.blog/changelog/2026-11-17-';
 export const copilotUniverseUpdates = [
+  { name: 'Code review billing default (25 November)', detail: 'From 30 December, unset billing for licensed members defaults to the repository organization. Explicit Member or Organization choices stay in effect.', status: 'Business / Enterprise. Requires paid AI-credit usage; billing-locked or unbillable accounts stay on Member. The setting for unlicensed members is unchanged.', url: copilotSources.reviewBilling.url },
+  { name: 'Team plugin defaults (18 November)', detail: 'Team maintainers and organization owners can select approved Agent Plugins as defaults for direct team members.', status: 'GA for Business / Enterprise in VS Code, app, and CLI. Child teams do not inherit defaults; organization policies still take precedence, and members can opt out where permitted.', url: 'https://github.blog/changelog/2026-11-18-customize-github-copilot-for-your-team/' },
+  { name: 'Eight new connectors (18 November)', detail: 'Connect Box, Buildkite, Calendly, ClickUp, Mixpanel, Supabase, Webflow, and Wix through GitHub-verified MCP servers.', status: 'Public preview on all plans. Business / Enterprise need Editor preview features enabled and any required MCP allowlist or service-side approval.', url: 'https://github.blog/changelog/2026-11-18-connect-supabase-box-calendly-and-more-to-copilot/' },
   { name: 'Browser use (17 November)', detail: 'Use a signed-in Chromium browser for web tasks, testing, and debugging.', status: 'Public preview in app, CLI, VS Code, and JetBrains. Requires the Copilot browser extension and client opt-in; permission controls apply.', url: ignite + 'let-github-copilot-interact-with-your-browser/' },
   { name: 'Azure DevOps and GHES in the app (17 November)', detail: 'Work with repositories, issues, and pull requests hosted outside GitHub.com.', status: 'Azure DevOps integration: public preview. GHES: GA in app 1.2.0+. Both require account setup and have no cloud sessions.', url: ignite + 'github-copilot-app-microsoft-ignite-releases/' },
   { name: 'Copilot Evals (17 November)', detail: 'Create and rerun checks for skills, custom agents, and MCP tools; compare behavior after changes.', status: 'Public preview in VS Code, CLI, and app via extension/plugin. Each run requires approval.', url: ignite + 'github-copilot-evals-is-now-in-public-preview/' },

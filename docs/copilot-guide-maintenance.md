@@ -49,7 +49,8 @@ The 20 October 2026 source review and retirement decisions are recorded in
 `docs/copilot-auto-hydrafusion-research.md`.
 
 The Universe review is `docs/copilot-universe-2026-research.md`; the current
-18 November review is `docs/copilot-november-2026-research.md`.
+27 November review is `docs/resources-2026-11-27-research.md`.
+The earlier November review is retained in `docs/copilot-november-2026-research.md`.
 Keep the unsure-reader note and all comparison concepts when refreshing product
 names. Fusion's dated promotion is separate from Auto discounts; remove expired
 promotions rather than infer renewal. Preserve old anchor aliases. The JSON
@@ -78,12 +79,12 @@ are derived from names; add explicit overrides before renaming existing models.
 
 Promotion `validUntil` dates are inclusive UTC days. Gemini Argon and Carbon
 promotions end before December 1. MAI Code 2 and Flash promotions end before
-May 17, 2027, so their catalog expiry is May 16. The paid Fusion discount ends after November 30;
+May 17, 2027, so their catalog expiry is May 16. The paid Fusion discount ends after December 31;
 `billingRules.fusionDiscountUntil` must be checked before applying it. No later
 Fusion discount is assumed. Remaining Auto surfaces have separate rules. Check
 these dates against the official sources.
 
-After building, confirm the JSON response has 32 models (or the intentionally
+After building, confirm the JSON response has 33 models (or the intentionally
 updated count) and that each ID is unique. From the extension repository run
 `npm run sync-model-catalog -- --website ../website`, then its compile and catalog
 tests. Update consumers for schema 2 before syncing: renamed Fusion fields and
@@ -98,6 +99,11 @@ field name is retained for consumers. Opus 5 and GPT-5.6 Terra are no longer
 picker choices. Keep base Opus 4.8's annual exception separate from the fast-mode
 entry. Announced December retirements remain listed until their effective dates;
 recheck the Haiku annual exception and Opus runtime refusal fallback separately.
+
+The 27 November review adds Gemini 4 Neon and keeps 45 default/long-context
+rate rows, with all prior IDs retained. GitHub confirmed the Fusion discount
+extension through 31 December in both live docs and the source reusable. Keep
+the 30 December code-review billing default as a future, conditional change.
 
 `src/components/CopilotPricingTable.astro` renders the rates as semantic HTML
 before adding client-side filters. Without JavaScript, every rate remains

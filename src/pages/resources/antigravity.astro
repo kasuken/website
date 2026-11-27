@@ -4,22 +4,22 @@ import AntigravityModelTable from '../../components/AntigravityModelTable.astro'
 import {
   antigravityDescription, antigravityReviewDate, antigravityReviewLabel,
   antigravitySources as sources, argonFacts, argonPriceRows,
-  antigravityTasks, antigravityPlans, hydrogenApiStandard,
+  antigravityTasks, antigravityPlans, hydrogenApiStandard, neonApiStandard,
 } from '../../data/antigravity';
 const money = (value: number) => `$${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`;
 const planRows = [
   { label: 'Subscription price', values: antigravityPlans.map(plan => plan.price) },
   { label: 'Baseline refresh', values: antigravityPlans.map(plan => plan.quota) },
   { label: 'Weekly allowance', values: antigravityPlans.map(plan => plan.allowance) },
-  { label: 'Gemini 4 Argon', values: antigravityPlans.map(plan => plan.argon) },
+  { label: 'Frontier model access', values: antigravityPlans.map(plan => plan.frontier) },
   { label: 'Beyond baseline quota', values: antigravityPlans.map(plan => plan.overage) },
 ];
 ---
 
-<ResourceLayout title="Antigravity & Gemini 4 Argon guide" description={antigravityDescription} guide guideLabel="Antigravity">
+<ResourceLayout title="Antigravity models & Gemini API guide" description={antigravityDescription} guide guideLabel="Antigravity">
   <header class="resource-intro guide-intro">
     <h1>Antigravity <span>guide</span></h1>
-    <p class="resource-lead">Model access, Orchestrator, task choices, and plans, with a dedicated Gemini 4 Argon reference for API prices and limits.</p>
+    <p class="resource-lead">Model access, Neon, Orchestrator, task choices, and plans, with a dedicated Gemini 4 Argon reference for API prices and limits.</p>
     <p class="resource-reviewed">Reviewed against Google's documentation on <time datetime={antigravityReviewDate}>{antigravityReviewLabel}</time>. API prices are in USD.</p>
     <nav class="resource-contents" aria-label="On this page">
       <a href="#models">Model access</a>
@@ -35,17 +35,18 @@ const planRows = [
       <h2 id="antigravity-model-heading">Which models can I use?</h2>
       <a href={sources.models.url}>Google's model access table</a>
     </div>
-    <p class="resource-summary">Access depends on your plan and client. Carbon requires Ultra or Enterprise. Paid Pro also includes Argon, Hydrogen, and Claude 5.5. Argon and Orchestrator (Argon) additionally support trials tied to eligible premium devices; ordinary Pro trials do not unlock them.</p>
+    <p class="resource-summary">Hydrogen is now available on every plan. Neon, Carbon, Argon, and Orchestrator support paid Pro, eligible premium-device Pro trials, Ultra, and Enterprise. Standard Pro trials have a smaller model set; Claude 5.5 still requires paid Pro, Ultra, or an enabled Enterprise project.</p>
     <AntigravityModelTable />
     <div class="pricing-notes">
       <ul class="resource-notes-list">
-        <li><strong>Argon client support:</strong> App, CLI, and IDE extensions. It is unavailable in the standalone Antigravity IDE.</li>
-        <li id="antigravity-removals"><strong>18 November removal:</strong> Google's current schedule removes Claude Sonnet 4.6, Claude Opus 4.6, and GPT-OSS-120B on <time datetime="2026-11-18">18 November 2026</time>. They are excluded from this current-model table; this does not describe their availability through other providers.</li>
-        <li><strong>Orchestrator:</strong> Carbon or Argon plans and reviews while Hydrogen implements and verifies. It hands control between models in one conversation, with fixed effort; it is separate from parallel subagents. Orchestrator (Carbon) needs Ultra; the Argon variant also supports eligible Pro access. Neither is listed for Enterprise. Use the App or CLI.</li>
+        <li><strong>Neon and client limits:</strong> Neon is the default for new conversations on eligible plans if you have not already chosen a model; Hydrogen is the default on Free, Plus, and standard Pro trials. Antigravity lists up to 512K context for Neon, separately from its 1M-token API window. The Neon launch lists App, CLI, and IDE extensions; check your client's picker for availability.</li>
+        <li id="antigravity-removals"><strong>Leaving 30 November:</strong> Google's current schedule removes Gemini 4 Argon, Gemini 3.8 Flash, Claude Sonnet 4.6, Claude Opus 4.6, and GPT-OSS-120b on <time datetime="2026-11-30">30 November 2026</time>. They remain listed until then. This is an Antigravity schedule, not a retirement of the providers' direct APIs.</li>
+        <li><strong>Orchestrator in App and CLI:</strong> a planner and executor hand control back and forth within one conversation. On Pro / Ultra, the App supports Neon, Carbon, Argon, or Opus 5.5 as planner and Hydrogen or Sonnet 5.5 as executor, subject to model access. CLI offers Neon / Carbon / Argon planners with Hydrogen. App role customization applies to local conversations; it is separate from parallel subagents.</li>
+        <li><strong>Enterprise Orchestrator:</strong> only Carbon High + Hydrogen High, when both are available. Custom role models and thinking controls are unavailable there; Pro / Ultra have their own role settings.</li>
         <li><strong>Enterprise partner models:</strong> Claude requires administrator opt-in and is billed by token consumption.</li>
       </ul>
     </div>
-    <p class="resource-source">Sources: <a href={sources.models.url}>model availability</a>, <a href={sources.faq.url}>paid-plan eligibility</a>, <a href={sources.enterprise.url}>Enterprise model billing</a>.</p>
+    <p class="resource-source">Sources: <a href={sources.models.url}>model availability and Orchestrator settings</a>, <a href={sources.neonLaunch.url}>Neon launch</a>, <a href={sources.faq.url}>paid-plan eligibility</a>, <a href={sources.enterprise.url}>Enterprise model billing</a>.</p>
   </section>
 
   <section class="resource-section" id="gemini-4-argon" aria-labelledby="argon-heading">
@@ -53,7 +54,7 @@ const planRows = [
       <h2 id="argon-heading">Gemini 4 Argon, at a glance</h2>
       <a href={sources.argon.url}>Google's model specifications</a>
     </div>
-    <p class="resource-summary">Gemini 4 Argon is available in Antigravity for paid Pro, eligible premium-device Pro trials, Ultra, and eligible Enterprise setups. It is the efficient frontier option alongside Carbon and the faster Hydrogen. Direct Gemini API usage has separate billing.</p>
+    <p class="resource-summary">Gemini 4 Argon remains available in Antigravity for paid Pro, eligible premium-device Pro trials, Ultra, and eligible Enterprise setups until its <a href="#antigravity-removals">30 November removal</a>. Direct Gemini API usage has separate billing; the Antigravity removal does not retire that API.</p>
     <div class="resource-table-scroll" role="region" aria-labelledby="argon-facts-caption" tabindex="0">
       <table class="resource-table antigravity-facts-table">
         <caption id="argon-facts-caption">Direct Gemini API specifications; these do not define an Antigravity subscription's allowance</caption>
@@ -78,7 +79,7 @@ const planRows = [
       </table>
     </div>
     <p class="resource-note antigravity-after-table">Argon has no free API tier. Cache-hit tokens use the cached-input rate instead of the regular input rate. Tool charges can apply separately; check Search and Maps grounding prices before estimating a complete workflow.</p>
-    <p class="resource-note"><a href={sources.carbon.url}>Carbon</a> uses the same dated paid API rates shown above. <a href={sources.hydrogen.url}>Hydrogen</a> paid Standard rates are {money(hydrogenApiStandard.input)} input, {money(hydrogenApiStandard.cached)} cached input, and {money(hydrogenApiStandard.output)} output per million tokens. Its API free tier does not grant Hydrogen access on Antigravity Free / Plus. See <a href={sources.pricing.url}>Google's prices</a> for other processing modes.</p>
+    <p class="resource-note"><a href={sources.carbon.url}>Carbon</a> uses the same dated paid API rates shown above. <a href={sources.neon.url}>Neon</a> paid Standard rates are {money(neonApiStandard.input)} input, {money(neonApiStandard.cached)} cached input, and {money(neonApiStandard.output)} output per million tokens. <a href={sources.hydrogen.url}>Hydrogen</a> costs {money(hydrogenApiStandard.input)}, {money(hydrogenApiStandard.cached)}, and {money(hydrogenApiStandard.output)} respectively. Neon has no free API tier; Hydrogen does. API access and Antigravity plan entitlements are separate. See <a href={sources.pricing.url}>Google's prices</a> for other processing modes.</p>
     <p class="resource-note">For existing API integrations, remove explicit cache creation and review output limits. Argon ignores temperature, top-p, and top-k settings. The <a href={sources.migration.url}>migration guide</a> covers the request changes.</p>
   </section>
 
@@ -95,7 +96,8 @@ const planRows = [
         <tbody>{antigravityTasks.map(row => <tr><th scope="row">{row.task}</th><td class="recommended-fit">{row.start}</td><td>{row.reason}</td></tr>)}</tbody>
       </table>
     </div>
-    <p class="resource-note antigravity-after-table">Argon's API offers low, medium, and high thinking, with medium as the default. Antigravity's picker can use different defaults. Hydrogen defaults to High and adds Extra, called <code>xhigh</code> in the CLI. Orchestrator has no adjustable thinking level. API defaults do not imply identical client settings.</p>
+    <p class="resource-note antigravity-after-table">The current Antigravity picker defaults most adjustable Gemini models to Medium. Neon and Hydrogen add Extra, called <code>xhigh</code> in the CLI. Pro / Ultra can choose Orchestrator planner settings; Enterprise keeps its fixed High pairing. Argon's API defaults to medium, while Hydrogen's API defaults to high. API defaults and maximum context do not define client settings.</p>
+    <p class="resource-note"><strong>Changing models mid-turn:</strong> App 2.35.2 keeps the picker available while work runs, but the current turn finishes on its previous model unless cancelled. The new selection applies to subsequent work. See <a href={sources.changelog.url}>client release notes</a>.</p>
     <p class="resource-source">Sources: <a href={sources.models.url}>Antigravity model picker</a>, <a href={sources.migration.url}>Argon thinking guidance</a>. For Anthropic's direct API, see the <a href="/resources/claude">Claude guide</a>.</p>
   </section>
 
