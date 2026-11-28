@@ -1,6 +1,8 @@
 
 # 🚀 Emanuele Bartolesi's Website
 
+![Emanuele Bartolesi — build useful things, share what you learn](docs/readme-banner.svg)
+
 [![Built with Astro](https://img.shields.io/badge/Built%20with-Astro-FF5D01?style=flat-square&logo=astro&logoColor=white)](https://astro.build/)
 [![Lighthouse Performance](https://img.shields.io/badge/Lighthouse-100%2F100-success?style=flat-square&logo=lighthouse)](https://web.dev/measure/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Ready-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
