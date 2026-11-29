@@ -11,6 +11,12 @@ export interface Project {
   imageAlt?: string;
   imageWidth?: number;
   imageHeight?: number;
+  /** CSS background for the letterbox around the image, so wide art bleeds to the frame edges. */
+  imageBackground?: string;
+  /** Square Marketplace icon, shown where a project has no screenshot card. */
+  iconUrl?: string;
+  /** 'status-bar' groups small status bar extensions into one shared card. */
+  presentation?: 'card' | 'status-bar';
   featured: boolean;
   category: 'web' | 'api' | 'extension' | 'vscode' | 'mobile' | 'desktop' | 'library' | 'tool' | 'other';
   status: 'completed' | 'in-progress' | 'archived';
@@ -35,6 +41,25 @@ export const projects: Project[] = [
     imageAlt: 'Copilot Insights sidebar showing AI credit quotas, remaining allowance, and pacing guidance.',
     imageWidth: 652,
     imageHeight: 817
+  },
+  {
+    id: 'vscode-skywindow',
+    title: 'Sky Window',
+    description: 'The sky outside, live in VS Code: the sun, moon, clouds, rain and snow where you are, with a 12-hour forecast in the side bar and the weather in the status bar.',
+    technologies: ['VS Code Extension', 'Canvas', 'Open-Meteo'],
+    githubUrl: 'https://github.com/kasuken/vscode-skywindow',
+    marketplaceUrl: 'https://marketplace.visualstudio.com/items?itemName=emanuelebartolesi.vscode-skywindow',
+    featured: false,
+    category: 'vscode',
+    status: 'completed',
+    startDate: '2026-11',
+    // Source: https://github.com/kasuken/vscode-skywindow/blob/main/docs/banner.png
+    imageUrl: '/portfolio/skywindow.webp',
+    imageAlt: 'Sky Window banner: the Explorer section showing a partly cloudy sunset over hills with a 12-hour forecast, using demo weather for Amsterdam.',
+    imageWidth: 1280,
+    imageHeight: 640,
+    // Matches the banner's top and bottom rows.
+    imageBackground: 'linear-gradient(180deg, #080b22 0%, #11142c 100%)'
   },
   {
     id: 'taskdeck',
@@ -111,6 +136,59 @@ export const projects: Project[] = [
     imageAlt: 'Repo Board in VS Code showing repositories with uncommitted changes, branch names, and ahead or behind counts.',
     imageWidth: 2160,
     imageHeight: 1350
+  },
+  // Status bar extensions: one readout each, shown together in a single card.
+  // Screenshots: https://github.com/kasuken/vscodeextensions/tree/master/<id>/images
+  {
+    id: 'current-weather',
+    title: 'Current Weather',
+    description: 'Current weather near your IP-based location in the status bar. Refreshes every 30 minutes, no API key needed.',
+    technologies: ['VS Code Extension', 'Open-Meteo'],
+    githubUrl: 'https://github.com/kasuken/vscodeextensions/tree/master/current-weather',
+    marketplaceUrl: 'https://marketplace.visualstudio.com/items?itemName=emanuelebartolesi.current-weather',
+    featured: false,
+    category: 'vscode',
+    status: 'completed',
+    presentation: 'status-bar',
+    iconUrl: '/portfolio/current-weather-icon.webp',
+    imageUrl: '/portfolio/current-weather-statusbar.webp',
+    imageAlt: 'Current Weather: status bar item showing overcast weather and 12°C in Seattle.',
+    imageWidth: 149,
+    imageHeight: 39
+  },
+  {
+    id: 'weatherbar',
+    title: 'WeatherBar',
+    description: 'Current weather for a city in your status bar, with feels-like temperature, Celsius or Fahrenheit, and a refresh interval you choose.',
+    technologies: ['VS Code Extension', 'Open-Meteo'],
+    githubUrl: 'https://github.com/kasuken/vscodeextensions/tree/master/weatherbar',
+    marketplaceUrl: 'https://marketplace.visualstudio.com/items?itemName=emanuelebartolesi.weatherbar',
+    featured: false,
+    category: 'vscode',
+    status: 'completed',
+    presentation: 'status-bar',
+    iconUrl: '/portfolio/weatherbar-icon.webp',
+    imageUrl: '/portfolio/weatherbar-statusbar.webp',
+    imageAlt: 'WeatherBar: status bar item showing partly cloudy weather and 18°C in London.',
+    imageWidth: 156,
+    imageHeight: 39
+  },
+  {
+    id: 'bitcoin-bar',
+    title: 'Bitcoin Bar',
+    description: 'Daily Bitcoin rates in your status bar, in USD, EUR, GBP, JPY, CAD or AUD. No account or API key needed.',
+    technologies: ['VS Code Extension'],
+    githubUrl: 'https://github.com/kasuken/vscodeextensions/tree/master/bitcoin-bar',
+    marketplaceUrl: 'https://marketplace.visualstudio.com/items?itemName=emanuelebartolesi.bitcoin-bar',
+    featured: false,
+    category: 'vscode',
+    status: 'completed',
+    presentation: 'status-bar',
+    iconUrl: '/portfolio/bitcoin-bar-icon.webp',
+    imageUrl: '/portfolio/bitcoin-bar-statusbar.webp',
+    imageAlt: 'Bitcoin Bar: status bar item showing a sample Bitcoin price of $90,542.37.',
+    imageWidth: 166,
+    imageHeight: 39
   }
 ];
 
