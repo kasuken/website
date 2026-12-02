@@ -1,27 +1,25 @@
 ---
-export const prerender = true;
-import ConferenceLayout from '../../layouts/ConferenceLayout.astro';
-import Icon from '../../components/Icon.astro';
-import { sessions, topics, renderSession, type ConferenceSession } from '../../data/dotnetconf';
+export const prerender = false;
+import ConferenceLayout from '../../../layouts/ConferenceLayout.astro';
+import Icon from '../../../components/Icon.astro';
+import { conferencePath, sessions, topics, renderSession } from '../../../data/dotnetconf';
 
-export function getStaticPaths() {
-  return sessions.map((session, index) => ({ params: { slug: session.slug }, props: { session, index } }));
-}
-interface Props { session: ConferenceSession; index: number; }
-const { session, index } = Astro.props;
+const index = sessions.findIndex((session) => session.slug === Astro.params.slug);
+if (index < 0) return new Response(null, { status: 404 });
+const session = sessions[index];
 const { html, contents } = renderSession(session.slug);
 const previous = sessions[index - 1];
 const next = sessions[index + 1];
 ---
 
 <ConferenceLayout title={`${session.title} · .NET Conf 2026`} description={session.excerpt} image={session.thumbnail?.src}>
-  <nav class="conference-breadcrumb" aria-label="Breadcrumb"><a href="/dotnetconf2026">.NET Conf 2026</a><span aria-hidden="true">/</span><span aria-current="page">Session notes</span></nav>
+  <nav class="conference-breadcrumb" aria-label="Breadcrumb"><a href={conferencePath}>.NET Conf 2026</a><span aria-hidden="true">/</span><span aria-current="page">Session notes</span></nav>
   <header class="session-heading">
     <h1>{session.title}</h1>
     <p class="session-presenters">{session.speakers}</p>
     <p class="session-facts">{session.kind} · {session.durationLabel} recording · {session.readingMinutes} min read</p>
     <nav class="session-tags" aria-label="Explore related topics">
-      {session.topics.map((id) => <a href={`/dotnetconf2026?topic=${id}`}>{topics.find((topic) => topic.id === id)?.label}</a>)}
+      {session.topics.map((id) => <a href={`${conferencePath}?topic=${id}`}>{topics.find((topic) => topic.id === id)?.label}</a>)}
     </nav>
     <div class="session-actions">
       <a class="conference-primary-link" href={session.videoUrl}><Icon name="video" /> Watch on YouTube <Icon name="arrow-up-right" /></a>
@@ -58,10 +56,10 @@ const next = sessions[index + 1];
     </div>
   </div>
   <nav class="session-pagination" aria-label="More sessions">
-    <div>{previous && <a href={`/dotnetconf2026/${previous.slug}`}><span>Previous session</span><strong>{previous.title}</strong></a>}</div>
-    <div>{next && <a href={`/dotnetconf2026/${next.slug}`}><span>Next session</span><strong>{next.title}</strong></a>}</div>
+    <div>{previous && <a href={`${conferencePath}/${previous.slug}`}><span>Previous session</span><strong>{previous.title}</strong></a>}</div>
+    <div>{next && <a href={`${conferencePath}/${next.slug}`}><span>Next session</span><strong>{next.title}</strong></a>}</div>
   </nav>
-  <footer class="conference-footnote"><p>AI-generated notes, not official documentation. Verify code, performance figures, and release claims against <a href={session.videoUrl}>the original recording</a> before relying on them.</p><a href="/dotnetconf2026">Back to all 43 sessions</a></footer>
+  <footer class="conference-footnote"><p>AI-generated notes, not official documentation. Verify code, performance figures, and release claims against <a href={session.videoUrl}>the original recording</a> before relying on them.</p><a href={conferencePath}>Back to all {sessions.length} sessions</a></footer>
 </ConferenceLayout>
 
 <script>

@@ -1,13 +1,14 @@
 ---
-export const prerender = true;
-import ConferenceLayout from '../../layouts/ConferenceLayout.astro';
-import Icon from '../../components/Icon.astro';
-import { conference, sessions, topics } from '../../data/dotnetconf';
+export const prerender = false;
+import ConferenceLayout from '../../../layouts/ConferenceLayout.astro';
+import Icon from '../../../components/Icon.astro';
+import { conference, conferencePath, sessions, topics } from '../../../data/dotnetconf';
 
 const totalMinutes = Math.floor(sessions.reduce((total, session) => total + session.duration, 0) / 60);
 ---
 
 <ConferenceLayout title=".NET Conf 2026 session notes" description="Explore 43 .NET Conf 2026 sessions with searchable AI-generated notes, transcripts, screenshots, and original recordings. Filter C#, Blazor, Aspire, AI, MAUI, and more.">
+  <nav class="conference-breadcrumb" aria-label="Breadcrumb"><a href="/events">Events</a><span aria-hidden="true">/</span><span aria-current="page">.NET Conf 2026</span></nav>
   <header class="conference-hero">
     <h1>.NET Conf <span>2026</span></h1>
     <div class="conference-lede">
@@ -61,17 +62,17 @@ const totalMinutes = Math.floor(sessions.reduce((total, session) => total + sess
     <div class="session-grid" data-session-grid>
       {sessions.map((session) => (
         <article class="session-tile" data-session data-number={session.number} data-title={session.title} data-duration={session.duration} data-kind={session.kind} data-topics={session.topics.join(' ')} data-search={`${session.title} ${session.speakers} ${session.searchText}`.toLowerCase()}>
-          <a href={`/dotnetconf2026/${session.slug}`} class="session-thumbnail" tabindex="-1" aria-hidden="true">
+          <a href={`${conferencePath}/${session.slug}`} class="session-thumbnail" tabindex="-1" aria-hidden="true">
             {session.thumbnail ? <img src={session.thumbnail.src} alt="" width={session.thumbnail.width} height={session.thumbnail.height} loading="lazy" decoding="async" /> : <div class="session-thumbnail-missing"><span>{session.title}</span><small>Screenshot not supplied · Recording available</small></div>}
             <span class="session-duration">{session.durationLabel}</span>
           </a>
           <div class="session-topic-stripe" aria-hidden="true">{session.topics.map((id) => <i style={`background: ${topics.find((topic) => topic.id === id)?.color}`} />)}</div>
           <p class="session-facts">{session.kind} · {session.readingMinutes} min read</p>
-          <h3><a href={`/dotnetconf2026/${session.slug}`}>{session.title}</a></h3>
+          <h3><a href={`${conferencePath}/${session.slug}`}>{session.title}</a></h3>
           <p class="session-speakers">{session.speakers}</p>
           <p class="session-excerpt">{session.excerpt}</p>
           <div class="session-tile-links">
-            <a href={`/dotnetconf2026/${session.slug}`}>Read notes <Icon name="arrow-right" /><span class="visually-hidden"> for {session.title}</span></a>
+            <a href={`${conferencePath}/${session.slug}`}>Read notes <Icon name="arrow-right" /><span class="visually-hidden"> for {session.title}</span></a>
             <a href={session.videoUrl}>Watch <Icon name="arrow-up-right" /><span class="visually-hidden"> {session.title} on YouTube</span></a>
           </div>
         </article>
@@ -91,5 +92,5 @@ const totalMinutes = Math.floor(sessions.reduce((total, session) => total + sess
 </ConferenceLayout>
 
 <script>
-  import '../../scripts/conference-library';
+  import '../../../scripts/conference-library';
 </script>

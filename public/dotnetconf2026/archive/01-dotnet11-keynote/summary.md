@@ -228,4 +228,4 @@ Kathy and Maddie closed the keynote celebrating the global community:
 | Complete Raw Transcript | [keynote_transcript.txt](/dotnetconf2026/archive/01-dotnet11-keynote/transcript.txt) |
 | YouTube Video Stream | [youtube.com/watch?v=PWAVvWTzzHo](https://www.youtube.com/watch?v=PWAVvWTzzHo) |
 | Screenshot Gallery | [screenshots/](#screenshots) |
-| Main Tracker Index | [README.md](/dotnetconf2026) |
+| Main Tracker Index | [README.md](/events/dotnetconf2026) |

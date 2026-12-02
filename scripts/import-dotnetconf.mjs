@@ -72,7 +72,7 @@ for (const folder of folders) {
   });
   if (missingScreenshots.length) console.warn(`${folder}: ${new Set(missingScreenshots).size} referenced screenshots were not supplied; marked unavailable in the notes.`);
   markdown = markdown.replace(/file:\/\/\/[^\s)]+/g, (url) => {
-    if (url.endsWith('/dotnetconf2026/README.md')) return '/dotnetconf2026';
+    if (url.endsWith('/dotnetconf2026/README.md')) return '/events/dotnetconf2026';
     const relative = decodeURIComponent(url).split(`/sessions/${folder}/`)[1];
     if (!relative) throw new Error(`Unexpected local link in ${folder}: ${url}`);
     if (relative.startsWith('screenshots/')) {

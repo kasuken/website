@@ -195,4 +195,4 @@ Beyond AI, Visual Studio 18.12 delivers significant core IDE performance and dev
 | Complete Raw Transcript | [vs_transcript.txt](/dotnetconf2026/archive/02-visual-studio-keynote/transcript.txt) |
 | YouTube Video Stream | [youtube.com/watch?v=Ehbngy2gk5I](https://www.youtube.com/watch?v=Ehbngy2gk5I) |
 | Visual Studio Screenshots Gallery | [screenshots/visual_studio/](#screenshots) |
-| Main Tracker Index | [README.md](/dotnetconf2026) |
+| Main Tracker Index | [README.md](/events/dotnetconf2026) |

@@ -2,9 +2,9 @@ import archive from './dotnetconf2026/index.json';
 import { marked, Renderer } from 'marked';
 
 export const conference = archive;
+export const conferencePath = '/events/dotnetconf2026';
 export const sessions = archive.sessions;
 export const topics = archive.topics;
-export type ConferenceSession = (typeof sessions)[number];
 const summaries = import.meta.glob<string>('./dotnetconf2026/*.md', { query: '?raw', import: 'default', eager: true });
 
 export function escapeHtml(value: string) {
