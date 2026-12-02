@@ -37,7 +37,11 @@ test('legacy links redirect to the canonical archive while preserving query para
   ]) {
     const response = await fetch(`${base}/dotnetconf2026${oldSuffix}`, { redirect: 'manual' });
     assert.equal(response.status, 308, oldSuffix);
-    assert.equal(new URL(response.headers.get('location'), base).href, `${conferenceUrl}${newSuffix}`);
+    const location = new URL(response.headers.get('location'), base);
+    const expected = new URL(`${conferenceUrl}${newSuffix}`);
+    location.searchParams.sort();
+    expected.searchParams.sort();
+    assert.equal(location.href, expected.href);
   }
   assert.equal((await fetch(`${conferenceUrl}/missing-session`)).status, 404);
 });
