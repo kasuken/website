@@ -33,7 +33,7 @@ type Bot = {
 type Beam = { el: HTMLDivElement; origin: Point; direction: Point; start: number; distance: number };
 
 if (elements.length === 2 && laserLayer && control) {
-	const storedParked = (key: string) => {
+	const storedEnabled = (key: string) => {
 		try { return sessionStorage.getItem(key) === '1'; }
 		catch { return false; } // Storage can be disabled; in-memory parking still works.
 	};
@@ -42,13 +42,13 @@ if (elements.length === 2 && laserLayer && control) {
 		sprite: el.querySelector<SVGElement>('.jetbot__sprite')!,
 		bubble: el.querySelector<HTMLDivElement>('.jetbot__bubble')!,
 		flyer: el.dataset.kind === 'flyer',
-		key: index === 0 ? 'jetbot-parked' : 'jetbot-flyer-parked',
+		key: index === 0 ? 'jetbot-enabled' : 'jetbot-flyer-enabled',
 		pos: { x: index === 0 ? innerWidth - BOT_W - 24 : 24, y: innerHeight + 40 },
 		previous: { x: 0, y: innerHeight + 40 },
 		perch: null, flight: null, face: index === 0 ? -1 : 1,
 		nextHop: performance.now() + 900 + index * 700,
 		bubbleTimer: 0, parkTimer: 0,
-		parked: storedParked(index === 0 ? 'jetbot-parked' : 'jetbot-flyer-parked'),
+		parked: !storedEnabled(index === 0 ? 'jetbot-enabled' : 'jetbot-flyer-enabled'),
 	}));
 	const beams: Beam[] = [];
 	let frame = 0;
@@ -222,8 +222,8 @@ if (elements.length === 2 && laserLayer && control) {
 	};
 	const syncControl = () => {
 		const allParked = bots.every(bot => bot.parked);
-		control.textContent = allParked ? 'Resume robots' : 'Park robots';
-		control.setAttribute('aria-pressed', String(allParked));
+		control.textContent = allParked ? 'Enable robots' : 'Disable robots';
+		control.setAttribute('aria-pressed', String(!allParked));
 		control.hidden = reducedMotion.matches;
 	};
 	const syncPlayback = () => {
@@ -251,8 +251,8 @@ if (elements.length === 2 && laserLayer && control) {
 		bot.parked = parked;
 		bot.el.toggleAttribute('data-parked', parked);
 		try {
-			if (parked) sessionStorage.setItem(bot.key, '1');
-			else sessionStorage.removeItem(bot.key);
+			if (parked) sessionStorage.removeItem(bot.key);
+			else sessionStorage.setItem(bot.key, '1');
 		} catch { /* Parking remains available when session storage is blocked. */ }
 		if (!parked) {
 			bot.flight = null;
