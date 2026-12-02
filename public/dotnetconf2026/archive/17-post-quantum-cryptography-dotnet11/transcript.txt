@@ -1,0 +1,602 @@
+﻿[00:00:01] [music]
+[00:00:05] My name is uh Jeremy Barton. Uh you may
+[00:00:09] have seen me I'm Troy Mccclure. You may
+[00:00:12] have seen me on the .NET Foundation
+[00:00:13] channel where I host the .NET API review
+[00:00:16] process. Uh but in my main job I own
+[00:00:18] probably half of the unsafe code innet
+[00:00:21] because I own the cryptography layer in
+[00:00:23] the .NET platform. And so today I'm
+[00:00:26] going to talk about what we've done for
+[00:00:27] postquantum cryptography in 11.
+[00:00:32] In order to maybe get you to care, uh,
+[00:00:34] I'm going to start off with a little bit
+[00:00:35] of why postquantum cryptography is
+[00:00:38] relevant. And this means that I need to
+[00:00:39] talk a little bit about math, but I'll
+[00:00:41] keep it um, user friendly.
+[00:00:46] >> So, uh, yeah, a lot of people think
+[00:00:48] cryptography is magic if they don't work
+[00:00:49] in the space, but really cryptography is
+[00:00:52] just math. Uh when we're talking about
+[00:00:56] quantum computers, generally the thing
+[00:00:57] that we're worried about are is hm the
+[00:01:00] category called asymmetric cryptography
+[00:01:02] where uh you have a private key and from
+[00:01:05] the private key you can compute a public
+[00:01:07] key and it is important that the private
+[00:01:10] key stays private and well the public
+[00:01:12] key can be public. You don't want anyone
+[00:01:15] with the public key to be able to
+[00:01:16] compute the private key because that
+[00:01:17] completely defeats the purpose.
+[00:01:19] Unfortunately, uh, quantum computers
+[00:01:22] change what problems we consider to be
+[00:01:24] hard in mathematics. And there's a
+[00:01:27] certain level of hard we call
+[00:01:28] cryptographic hard. And it moves the
+[00:01:29] needle to where some of these things are
+[00:01:31] no longer hard.
+[00:01:34] So for elliptic curve cryptography, uh,
+[00:01:36] some algorithms you may be familiar
+[00:01:38] with, elliptic curve digital signature
+[00:01:40] algorithm and elliptic curve diffy
+[00:01:41] helman,
+[00:01:43] you have a private key. It's just a
+[00:01:45] simple integer um, numbers. to
+[00:01:47] understand uh every curve that you do
+[00:01:50] with elliptic curve cryptography has a
+[00:01:52] size. The field is almost always as big
+[00:01:55] as it can get within that uh bit space.
+[00:01:57] So for p 256 your private key will be
+[00:02:00] anywhere between two and 2 the 256.
+[00:02:04] I think that's about 10 the 44 if I
+[00:02:06] remember my math correctly but I do base
+[00:02:08] two so I don't care. Um and you can pick
+[00:02:11] any number in that space. Though two is
+[00:02:13] a bad idea and um four it turns out is
+[00:02:16] also a bad idea.
+[00:02:19] The [clears throat] private key times a
+[00:02:20] generator point gives you a your public
+[00:02:22] key which is called Q. And since D * G
+[00:02:26] is Q, it's really important that you
+[00:02:28] can't take Q divided by G to get D. Uh
+[00:02:31] elliptic curve math is based entirely on
+[00:02:33] the assumption that division is not
+[00:02:34] possible.
+[00:02:37] Unfortunately,
+[00:02:38] uh it turns out that an algorithm called
+[00:02:41] Shor's algorithm when run on a quantum
+[00:02:43] computer can solve a thing called the
+[00:02:45] discrete log problem. And because this
+[00:02:48] is not just simple math, it turns out
+[00:02:50] this is the discrete log problem. And
+[00:02:52] Shor's algorithm on a quantum computer
+[00:02:55] given Q and G will yield D. Um that
+[00:02:58] defeats elliptic curve cryptography.
+[00:03:03] An older and more common algorithm is
+[00:03:06] RSA. Its private key is two integers P
+[00:03:09] and Q. They're both prime numbers. Uh N
+[00:03:12] uses just simple uh integer arithmetic.
+[00:03:15] It's P * Q. That's your public key. And
+[00:03:18] if you remember back in grade school,
+[00:03:20] you probably at some point had to do
+[00:03:21] prime factorization of a number. Uh it
+[00:03:23] was a real pain in the butt. It turns
+[00:03:25] out it's still a pain in the butt.
+[00:03:26] Computers can't do it any easier than
+[00:03:29] humans can other than they don't get
+[00:03:30] tired.
+[00:03:32] except someone has proven that every
+[00:03:34] integer factorization problem is a
+[00:03:37] discrete log problem. So given that
+[00:03:39] there's now a solution to the discrete
+[00:03:40] log problem, there's now a solution to
+[00:03:42] integer factorization if we can build a
+[00:03:44] quantum computer that's big enough. And
+[00:03:46] that will defeat RSA
+[00:03:52] uh classification. In asymmetric
+[00:03:55] cryptography, we have two uh big buckets
+[00:03:58] of things. There's signing where you
+[00:04:00] take a message, a private key, combine
+[00:04:02] them in an algorithm specific way and
+[00:04:04] you get a thing called a signature. Then
+[00:04:06] you can take the message, the signature
+[00:04:08] and the public key and together that
+[00:04:10] will tell you uh true these things are
+[00:04:13] copathetic or false something one of the
+[00:04:16] three here doesn't fit. Uh usually that
+[00:04:18] false means the message was tampered
+[00:04:20] with but could also just mean you picked
+[00:04:21] the wrong public key.
+[00:04:24] The other bucket often gets called
+[00:04:25] encryption. Um, but encryption with
+[00:04:27] asymmetric cryptography turns out to
+[00:04:29] just generally be a bad idea. Uh, it's
+[00:04:31] it's slow, it's bulky. What you want to
+[00:04:34] do is use asymmetric cryptography to uh
+[00:04:37] do a thing called key establishment. So
+[00:04:39] now both sides can agree on a symmetric
+[00:04:41] key and then they move on to AES, which
+[00:04:43] is much faster.
+[00:04:45] In key establishment, you have [snorts]
+[00:04:47] some secret one. You combine that with
+[00:04:50] someone's public key that'll yield
+[00:04:51] gibberish, also known as a cipher text.
+[00:04:53] And then the person who has the private
+[00:04:55] key can take that gibberish plus their
+[00:04:57] private key and get some secret too. If
+[00:05:00] secret one is secret two, that's called
+[00:05:01] encryption. Um otherwise, you don't
+[00:05:04] really care as long as both people can
+[00:05:05] agree on what secret two looks like.
+[00:05:07] [snorts]
+[00:05:10] For quantum threat, signing is not
+[00:05:14] really a problem. Uh at least it's not a
+[00:05:17] retroactive problem. So, uh, in
+[00:05:20] cryptoland, we talk about Qday, which is
+[00:05:22] the day that there's a quantum a
+[00:05:24] cryptographically relevant quantum
+[00:05:26] computer. Uh, on Q day, nothing really
+[00:05:29] changes. So, anything that was already
+[00:05:32] signed, especially if you have it on a
+[00:05:33] readonly file system, uh, you're going
+[00:05:36] to trust it. It was still signed. You
+[00:05:37] know, it hasn't been tampered with.
+[00:05:38] Also, because it's on a readonly file
+[00:05:39] system. The other problem key
+[00:05:42] establishment uh is so big of a problem
+[00:05:45] it has a pathy name now which is harvest
+[00:05:47] now decrypt later. Any information that
+[00:05:50] was transmitted where you have a key
+[00:05:52] establishment message and then basically
+[00:05:54] next to it you'll usually have the
+[00:05:55] public key that was associated with it.
+[00:05:57] If now you can take the public key
+[00:05:59] compute the private key combine it with
+[00:06:01] the gibberish you get the message out of
+[00:06:03] the key establishment. Now you can move
+[00:06:04] on and you can read all of the stuff
+[00:06:06] that was encrypted with AES.
+[00:06:08] It is. I feel it's important to point
+[00:06:11] out this is not a problem with AES. It's
+[00:06:14] a problem with how you got the key
+[00:06:15] there. Uh so it quantum computers aren't
+[00:06:17] actually really good at breaking AES,
+[00:06:19] but they're good at breaking the things
+[00:06:20] we get there. But if you sent a secret
+[00:06:22] key on a thumb drive with a courier,
+[00:06:24] like that's still secure.
+[00:06:29] I need to spend a much quicker moment uh
+[00:06:31] talking about what we already added in
+[00:06:33] net 10 mainly to stop questions of why
+[00:06:36] am I not talking about a super obvious
+[00:06:38] thing and it's because we already did it
+[00:06:39] in the past
+[00:06:42] for signing just so we could go ahead
+[00:06:44] and get signatures uh now that are going
+[00:06:46] to still be safe past Qday and into the
+[00:06:48] future in 10 we added three signature
+[00:06:51] algorithms MLDDSA which hold on alphabet
+[00:06:55] soup modular lattice digital signature
+[00:06:57] algorith algorithm, SLHDSA which stands
+[00:07:01] for something and composite MLDDSA which
+[00:07:04] uses MLDDSA with something else and in
+[00:07:07] key establishment the only thing we
+[00:07:09] added was an algorithm called MLKM which
+[00:07:12] is modular lattice key encapsulation
+[00:07:15] mechanism and then uh inn net we don't
+[00:07:20] actually implement the TLS protocol we
+[00:07:22] depend on Windows or openSL or Mac OS to
+[00:07:25] give it to us and our underlying
+[00:07:27] providers that have TLS 1.3 added the
+[00:07:30] TLS 1.3 hybrid Kim so that's uh
+[00:07:33] available on the platform but it's it's
+[00:07:35] not a thing that we have in uh that you
+[00:07:38] can directly call
+[00:07:40] all right
+[00:07:42] net 11
+[00:07:47] in 10 we added the composite MLDDSA
+[00:07:50] algorithm and in 11 we're now adding
+[00:07:52] composite MLM
+[00:07:54] and what this means is it's a it's a
+[00:07:57] specific algorithm
+[00:08:00] sweet family thing that will take uh an
+[00:08:03] MLKM key and it will take a thing that
+[00:08:04] we call a traditional key uh which will
+[00:08:06] be RSA or ECF helman and
+[00:08:10] maybe the Edwards curves and uh it will
+[00:08:15] basically do a key establishment with
+[00:08:16] one of them and then throw that at a key
+[00:08:18] establishment with the second one and
+[00:08:20] then now that both pieces have done a
+[00:08:21] thing you now have the the net key
+[00:08:23] establishment uh there it's set up in a
+[00:08:26] way such that both pieces need to be
+[00:08:27] broken in order to reveal the final
+[00:08:29] secret too. Uh this is good because MLKM
+[00:08:34] is new and we don't necessarily know
+[00:08:36] that we trust it yet. Um but also at the
+[00:08:38] same time we know that at some point
+[00:08:39] we're going to completely stop trusting
+[00:08:41] RSA. Uh the composits are a bit of a
+[00:08:45] stop gap measure. uh most protocols were
+[00:08:48] designed with only one key in mind and
+[00:08:50] so this is a way that we've I mean I
+[00:08:53] wasn't involved but it's a way that
+[00:08:54] we've come up with to take two
+[00:08:56] algorithms glue them together call it
+[00:08:58] one algorithm and then now we have a a
+[00:09:01] stepping stone I'll talk a little bit
+[00:09:03] later about what we hope to do instead
+[00:09:06] of this in the future
+[00:09:08] and composite MLKM it's like the TLS 1.3
+[00:09:11] hybrid Kim except for like a few
+[00:09:13] technical details but they are
+[00:09:15] conceptually the same thing It's take an
+[00:09:17] old algorithm and a new algorithm, glue
+[00:09:19] them together, take both pieces and then
+[00:09:21] and then move on.
+[00:09:25] Uh so when you want to use composite
+[00:09:27] MLKM,
+[00:09:29] uh if you used MLKM from .NET 10, this
+[00:09:32] code should look fairly familiar. You'll
+[00:09:35] need to take the public key material and
+[00:09:38] load it into a key object. the since
+[00:09:42] it's called the key encapsulation
+[00:09:44] mechanism we call or the public key is
+[00:09:46] called the encapsulation key uh the
+[00:09:48] sample that I have here takes the
+[00:09:51] encapsulation key just the raw key
+[00:09:53] material bytes you have to then tell it
+[00:09:56] what specific algorithm so MLKIM 1024
+[00:09:59] with RSA 4096 I think that's a legal
+[00:10:03] option and that will give you a key
+[00:10:06] there are other container formats like
+[00:10:08] an X509 digital signature X5 509 digital
+[00:10:12] certificate uh which uh can put together
+[00:10:15] the encapsulation bytes and the marker
+[00:10:17] saying which variety you wanted and then
+[00:10:19] you get a simpler import but it's the
+[00:10:21] one I picked. Once you have the
+[00:10:24] recipient key object, there's one and
+[00:10:26] only one verb that you actually care
+[00:10:27] about and that is the verb encapsulate.
+[00:10:30] Encapsulate will give you two pieces of
+[00:10:32] data. Uh cipher text which is gibberish
+[00:10:35] uh and then a shared secret. Hopefully,
+[00:10:38] as the name implies, the shared secret
+[00:10:40] will be something that you and the other
+[00:10:41] party will share. So, you hold on to the
+[00:10:44] shared secret and you send them the
+[00:10:46] cipher text. Um, I wrote send here. Send
+[00:10:49] means whatever you want it to mean. It
+[00:10:50] could mean a network protocol. It could
+[00:10:52] mean the first bytes in a file. You just
+[00:10:54] need to get it to the person or object
+[00:10:57] that has the private key.
+[00:11:00] Then, I went ahead and included in the
+[00:11:01] slide. You shouldn't take the shared
+[00:11:04] secret and directly use that as a crypto
+[00:11:06] key. You'll want to take that and run it
+[00:11:07] through a thing called a key derivation
+[00:11:09] function which has turned one bit of
+[00:11:10] randomness into another bit of
+[00:11:11] randomness. Um
+[00:11:14] it doesn't matter which one you pick.
+[00:11:15] Just both sides need to agree on what it
+[00:11:17] is. Now you've run it through a KDF, you
+[00:11:20] throw it into AES or Chaa poly or
+[00:11:23] whatever you want and and you move on.
+[00:11:28] The other party will receive the cipher
+[00:11:32] text gibberish and assuming they already
+[00:11:34] know how to get their private key
+[00:11:35] because it's theirs, they only need to
+[00:11:37] call decapsulate. So encapsulate
+[00:11:39] produced two things. Decapsulate takes
+[00:11:43] the cipher text of those two things and
+[00:11:45] yields the same shared secret. So then
+[00:11:48] since you have the same shared secret,
+[00:11:50] you then run it through the same KDF and
+[00:11:53] then you'll have the same AES key or
+[00:11:55] chaa poly key and then you move on to
+[00:11:57] symmetric encryption.
+[00:12:03] The other [sighs]
+[00:12:06] big significant thing that we added is
+[00:12:09] uh called HPKE. Technically that stands
+[00:12:11] for hybrid public key encryption. Um,
+[00:12:14] but this is cryptoland, so it mostly
+[00:12:16] stands for HPKE.
+[00:12:18] It is a combination of uh all the kind
+[00:12:23] of little double in the detail steps
+[00:12:25] that people tend to get wrong. So it
+[00:12:28] will do the key establishment step. It
+[00:12:31] will do nons management, which is really
+[00:12:34] important for something like GCM. It
+[00:12:36] will make sure that you're always doing
+[00:12:39] uh integrity verification, so your
+[00:12:40] cipher text can't be tampered with. And
+[00:12:43] a thing that a lot of people get wrong
+[00:12:44] when they try and do a custom
+[00:12:46] application is it will do uh message
+[00:12:49] ordering enforcement. So the first
+[00:12:51] message must be first, the second
+[00:12:52] message must be second. Uh if you get
+[00:12:54] them out of order, the whole system it
+[00:12:56] it says it's been tampered with and then
+[00:12:57] it fails.
+[00:12:59] Uh because a lot of people only want to
+[00:13:02] send just one message. Uh the the
+[00:13:04] current revisions to the specification
+[00:13:06] are calling a oneshot operation a high
+[00:13:09] level thing. We have API for it. Um, I'm
+[00:13:12] not going to show it here, but there is
+[00:13:14] a simpler version than what I'll have on
+[00:13:16] screen.
+[00:13:18] In HPKE, [sighs] the keys come together
+[00:13:22] or the the key has to be involved in a
+[00:13:24] thing called a suite. Um, it's not a
+[00:13:27] giant hotel room. It's just a choice of
+[00:13:29] three algorithms. So you need to write
+[00:13:32] down what the uh Chem you're going to
+[00:13:33] use is, how you take the Chem shared
+[00:13:36] secret and then produce a secret for
+[00:13:39] your symmetric key algorithm and if it's
+[00:13:43] has a sidecar tag instead of a built-in
+[00:13:45] tag, it'll do that too. And then what
+[00:13:47] your symmetric algorithm is.
+[00:13:50] So uh yes, if you you know recognize me
+[00:13:52] from API review, you may notice that the
+[00:13:55] content on the screen doesn't look like
+[00:13:56] it went through API review, but uh it
+[00:13:58] did. Uh it just turns out that there are
+[00:14:01] a lot of places that we needed numbers
+[00:14:04] next to other numbers and so we needed
+[00:14:06] underscores and once we needed
+[00:14:07] underscores we just went the full C API
+[00:14:10] route. Um but once you wrap it into the
+[00:14:14] HPK suite object um then it goes back to
+[00:14:16] Pascal case and everything's happy.
+[00:14:21] So, HPKE is uh actually it's going to
+[00:14:25] kind of look a lot like a Chem um
+[00:14:27] because it's based on one. You'll start
+[00:14:30] off by importing the HPKE encapsulation
+[00:14:33] key. Uh as of right now, there are no
+[00:14:36] container formats defined for HPKE keys.
+[00:14:39] So, you'll need to maintain the suite
+[00:14:40] and the key bytes independently. As soon
+[00:14:43] as somebody decides that it's going to
+[00:14:46] be standard to put them in an X509
+[00:14:47] certificate, we will happily put an
+[00:14:49] import method there for it.
+[00:14:52] So, you've loaded an HPKE recipient key.
+[00:14:55] Uh the thing that you'll do uh assuming
+[00:14:58] we're going into streaming mode is
+[00:15:00] you'll call create sender.
+[00:15:02] Similar to what the chem by itself does,
+[00:15:05] this will yield a piece of gibberish,
+[00:15:07] which in this case the algorithm family
+[00:15:10] calls encapsulated secret.
+[00:15:12] and you will send that on to the
+[00:15:14] recipient. Again, doesn't need to be
+[00:15:16] live. Uh this stuff can be written to a
+[00:15:18] file and and played back later.
+[00:15:21] So from the uh once you've done that,
+[00:15:23] you probably don't care about their key
+[00:15:25] anymore. So let's go ahead and dispose
+[00:15:26] it. And then now using the sender, we
+[00:15:29] can take a message that we want to send
+[00:15:31] the other party. And uh the verb that
+[00:15:34] was chosen for HPKE is seal. So, you
+[00:15:37] think of as you take it, you put it in a
+[00:15:38] box, you close the box up, you you tape
+[00:15:40] it, you put it in the post, you mostly
+[00:15:44] assume no one's going to tamper with it,
+[00:15:45] and then it's going to get to the other
+[00:15:46] side. And we'll see the other verb in a
+[00:15:48] minute. Uh, and then you have another
+[00:15:50] message. So, you send it uh in, you
+[00:15:52] know, you send the other message, you
+[00:15:54] call seal, and you put that in the box,
+[00:15:55] and you send it down the line as well.
+[00:15:58] HPKE doesn't have any I'm done byes. You
+[00:16:02] just put it together, uh, ship it out.
+[00:16:05] uh it's up to you to notify somebody
+[00:16:07] that you're done or not or whatever.
+[00:16:10] Uh the receiver again, we assume they
+[00:16:14] know how to get their private key. They
+[00:16:16] will just call create recipient using
+[00:16:18] that shared secret blob and then now
+[00:16:21] they'll receive the cipher text one and
+[00:16:23] then the opposite of seal is not unseal,
+[00:16:27] it's open. Um
+[00:16:29] I didn't write this back. Uh, I would
+[00:16:32] have gone with unsealed, but uh, a thing
+[00:16:34] that you do with a box is you open a
+[00:16:35] box. So, we open it and that gives back
+[00:16:37] the message that was inside. If any part
+[00:16:40] of it was tampered with, this will fail.
+[00:16:42] If you send it back in the wrong order,
+[00:16:43] this will fail. Um, so by the time that
+[00:16:45] you get it now, it, you know, it's
+[00:16:47] trustworthy. It's a real message. It's
+[00:16:49] in the order you're supposed to get it,
+[00:16:50] and you party on.
+[00:16:56] Um,
+[00:16:58] another thing that we did involved a
+[00:17:00] class uh, envelope CMS. If you've been
+[00:17:04] aroundnet for a while, you know that
+[00:17:06] we've had that for now I want to say 21
+[00:17:08] years. Um, it it's it can drink. The uh
+[00:17:13] thing that we did with envelope CMS is
+[00:17:15] we gave it support for MLKM.
+[00:17:18] um our entire envelope CMS class and
+[00:17:21] really the whole construct is based on
+[00:17:23] X509 public key certificates. So in
+[00:17:26] order to use it, you have to have an
+[00:17:28] MLKM key as the subject key of a
+[00:17:30] certificate. Uh it certainly can't be
+[00:17:32] used for the CA, but you know, if you're
+[00:17:34] doing it like an email search, um that
+[00:17:36] it it's totally possible. Just trust me.
+[00:17:39] And uh so now you can have a
+[00:17:43] enveloped CMS chem recipient. So you
+[00:17:46] address it to their uh we'll do all the
+[00:17:48] plumbing inside for you like we would
+[00:17:50] with HPKE. You get a message, they get
+[00:17:53] the message, they call uh uh decrypt
+[00:17:56] with their recipient key and and
+[00:17:58] everything just works. The same
+[00:18:00] specifications added support for
+[00:18:02] composite MLKM and we added the API and
+[00:18:07] uh we haven't merged yet and the release
+[00:18:09] just came out. So, uh, if you call the
+[00:18:12] method, it'll throw a not supported
+[00:18:13] exception, but we'll plan on lighting
+[00:18:15] that up pretty soon.
+[00:18:19] Which brings us to the future.
+[00:18:25] So, [clears throat] uh, right,
+[00:18:30] this is a talk on postquantum
+[00:18:31] cryptography in .NET 11 and we added
+[00:18:34] support for HPKE.
+[00:18:37] It's in the talk because HPKE with the
+[00:18:41] IE or draft IETF HPKPQ
+[00:18:46] saying letters is hard specification
+[00:18:48] enhancement. Uh supports postquantum
+[00:18:51] cryptography.
+[00:18:53] Uh the PR's up for Maine. Uh I didn't
+[00:18:57] finish reviewing it before we went into
+[00:18:59] schedule lockdown. Um we'll get it in
+[00:19:02] servicing. Uh thank you for doing it,
+[00:19:05] Kevin. Um, I'll get to it soon, I
+[00:19:07] promise. And similarly, the same
+[00:19:10] specification added support for uh, this
+[00:19:14] isn't composite MLKM.
+[00:19:17] It's uh, hybrid MLKM like with TLS 1.3.
+[00:19:21] And again, it's the same idea as the
+[00:19:23] composite algorithm. It's just not using
+[00:19:25] the specific IETF lamps composite MLKM
+[00:19:29] algorithm. So, uh, listed here as
+[00:19:31] hybrid. We have the API for it. um once
+[00:19:35] we get it uh tidied up and out the door
+[00:19:40] uh then it'll it'll just work. Um but
+[00:19:43] you know temporal physics or temporal
+[00:19:45] physics we had to choose make a lot of
+[00:19:47] things work okay or a few things work
+[00:19:49] really well. Um and we opted to make the
+[00:19:52] few things work really well because we
+[00:19:53] can fix it later. Uh and then as I
+[00:19:57] already mentioned that gives us uh
+[00:20:00] composite MLKM in envelope CMS as an
+[00:20:03] area that we also need to add just one
+[00:20:06] more thing the APIs there um and and
+[00:20:10] we'll get that lit up in servicing
+[00:20:15] for uh the farther future. And so this
+[00:20:20] is one of those uh
+[00:20:22] I I'm not going to make any promises. Uh
+[00:20:25] there are no dates attached to any of
+[00:20:26] these things, but these are uh the big
+[00:20:28] things we're working on.
+[00:20:31] Uh number one, a lot of the postquantum
+[00:20:34] stuff that we've added innet has the
+[00:20:37] good old experimental tag on it.
+[00:20:41] 99% of those are simply representing the
+[00:20:44] notion that we've added an algorithm
+[00:20:46] that is still in a draft specification
+[00:20:48] and it's a little bit the RB dragons. Uh
+[00:20:52] there's always a chance that before the
+[00:20:54] specification finalizes that there will
+[00:20:57] be something in it that will change a
+[00:20:58] technical detail that makes data that we
+[00:21:00] would produce now be incompatible with
+[00:21:03] the API in the future. Um,
+[00:21:06] as you know, Barry mentioned earlier,
+[00:21:09] adding a bunch of guessing and back
+[00:21:11] compat just leads to other kinds of
+[00:21:13] security bugs. So, if such a change
+[00:21:15] happens, it will be a breaking change.
+[00:21:17] We're not going to support the backward
+[00:21:18] thing. So, it's just letting you know.
+[00:21:21] Uh, it's the way that we let you know
+[00:21:23] that we know that the spec might change.
+[00:21:26] Uh that said, uh I think last Friday the
+[00:21:31] composite MLKM spec I think finally uh
+[00:21:34] went full RFC. I don't remember the
+[00:21:36] number. And so for .NET 12, we should be
+[00:21:40] able to remove a lot of the
+[00:21:41] experimentals. Um there may be other
+[00:21:44] things that drag on a little later than
+[00:21:46] that. Certainly things we added in 10, I
+[00:21:49] would have thought we would have gotten
+[00:21:50] the experimentals off by 11, but they
+[00:21:52] didn't necessarily finish.
+[00:21:54] And then the [sighs] uh the the big
+[00:21:57] thing that we really need to do a lot of
+[00:22:00] thinking about and you can say I'm
+[00:22:02] stealing networking's thunder here but
+[00:22:03] this is in the fun networking meets
+[00:22:05] cryptography space.
+[00:22:07] The the world is changing and we've
+[00:22:10] largely been able to get by with saying
+[00:22:12] this is my server certificate uh it's an
+[00:22:15] RSA certificate or it's an ECDSA
+[00:22:17] certificate but but it is what it is.
+[00:22:19] But uh the TLS protocol does allow a
+[00:22:22] client to say what kind of algorithms it
+[00:22:25] supports. And so what a thing that we'll
+[00:22:28] be trying to figure out how we're going
+[00:22:29] to model for SSL stream and for Kestrel
+[00:22:32] is how do you say here's assert if a if
+[00:22:36] a client only supports RSA give them
+[00:22:38] this one. And if they only support ECDSA
+[00:22:39] give them this one. MLDDSA give them
+[00:22:42] this one. There's the Google and
+[00:22:44] Cloudflare Merkel tree certificate um
+[00:22:47] thing that's being worked on that has
+[00:22:49] two formats. And so we need to figure
+[00:22:52] out a way that you can say all of these
+[00:22:55] are me and now pick the one that matches
+[00:22:57] what the client wants. If you're at all
+[00:23:01] familiar with uh TLS and the server name
+[00:23:05] inclusion, I think that's what SNI
+[00:23:06] stands for. Again, it's cryptoland. We
+[00:23:09] only talk about letters. uh SNI lets you
+[00:23:12] walk up to a connection and say I'm I'm
+[00:23:14] looking for Microsoft.com and then it
+[00:23:16] goes like oh I have a search for that.
+[00:23:17] Um so this will basically need to be
+[00:23:20] after SNI u how do we then come up with
+[00:23:24] a bag of certificates and then and then
+[00:23:26] pick one.
+[00:23:28] And then uh lastly, the the really big
+[00:23:31] space of where I expect things to be
+[00:23:34] evolving is uh when you look at things
+[00:23:37] like uh Cozy and and Josie and uh and
+[00:23:41] the Pussycats and uh that's a joke. You
+[00:23:45] may not be old enough to understand it.
+[00:23:48] The uh all of these things are always
+[00:23:50] built with the notion that there's one
+[00:23:52] key that you're sending to on the other
+[00:23:53] side. uh building composits for
+[00:23:56] everything and composits for the the the
+[00:23:58] algorithm that comes after MLDDSA. Uh
+[00:24:01] this is going to give us a power set
+[00:24:02] problem. It's going to be way too many
+[00:24:04] combinations. We it it's not going to be
+[00:24:06] good. So the thing that really needs to
+[00:24:09] happen is uh all of these protocols need
+[00:24:12] to start accepting multiple keys and
+[00:24:15] ideally they'll come up with a way that
+[00:24:16] you don't need to support all of them
+[00:24:18] but you need to support more than one of
+[00:24:20] them. Um there's a lot of devil in these
+[00:24:22] details to be worked out. Um but I'm
+[00:24:24] really hoping we start seeing space or
+[00:24:26] the space move and uh if we do that that
+[00:24:30] is a thing that we are going to jump on
+[00:24:32] the moment we can. Uh again it'll come
+[00:24:35] out as a bunch of experimental stuff. Uh
+[00:24:37] but once the specs get uh fully ratified
+[00:24:39] then then welcome to the future.
+[00:24:45] And that is postquantum cryptography for
+[00:24:49] net 11 and beyond.

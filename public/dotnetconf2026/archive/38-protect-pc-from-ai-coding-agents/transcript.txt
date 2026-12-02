@@ -1,0 +1,705 @@
+﻿[00:00:06] Hello everyone. In the next 30 minutes,
+[00:00:08] I'm going to discuss this topic
+[00:00:11] protecting your PC from AI coding agent
+[00:00:14] while performing complex task like app
+[00:00:18] modernization,
+[00:00:19] especially focusing on GitHub Copilot
+[00:00:22] CLI.
+[00:00:25] I'm Justin from Microsoft as a principal
+[00:00:27] developer advocate.
+[00:00:29] What I'm doing day to day is building
+[00:00:31] content around AI powered developer
+[00:00:34] tools like GitHub Copilot and cloud
+[00:00:37] native applications using C Sharp
+[00:00:41] and promoting them into many different
+[00:00:44] platforms like this conference or
+[00:00:46] somewhere else.
+[00:00:51] Let's think about when you consider an
+[00:00:54] application modernization scenario.
+[00:00:57] Open GitHub Copilot CLI, then give the
+[00:01:00] task to the Copilot and let the Copilot
+[00:01:04] work.
+[00:01:05] While it is running,
+[00:01:07] it might keep asking us to get approvals
+[00:01:11] on calling some tools.
+[00:01:13] The allow all flag significantly reduces
+[00:01:17] the number of being asked by GitHub
+[00:01:19] Copilot.
+[00:01:21] It's convenient,
+[00:01:22] right?
+[00:01:23] Because it doesn't ask approval any
+[00:01:25] longer.
+[00:01:27] However,
+[00:01:28] at the same time,
+[00:01:29] this yellow mode doesn't define which
+[00:01:32] resources are available through the tool
+[00:01:35] calling.
+[00:01:37] GitHub Copilot is still able to access
+[00:01:40] files, directories, networks, and
+[00:01:43] credentials.
+[00:01:45] Therefore, we should distinguish the
+[00:01:47] permission to run,
+[00:01:49] which is approval side, and the
+[00:01:51] permission to reach, which is the
+[00:01:53] boundary side.
+[00:01:56] Throughout this session, we use the
+[00:01:58] legacy application
+[00:02:00] for app modernization, which is useful
+[00:02:03] for this kind of distinction.
+[00:02:08] We are going to use this
+[00:02:10] application called
+[00:02:11] University.
+[00:02:13] It's really a good legacy sample
+[00:02:15] application that gives us several trust
+[00:02:18] boundaries.
+[00:02:20] It targets the .NET Framework 4.8 with
+[00:02:23] ASP.NET MVC 5,
+[00:02:25] which is a typical legacy .NET
+[00:02:27] application.
+[00:02:29] It relies on IIS Express,
+[00:02:32] Local DB,
+[00:02:33] MSMQ, and file system.
+[00:02:36] It also contains some kind of old school
+[00:02:40] NuGet package
+[00:02:41] management manifest like packages.
+[00:02:44] config file.
+[00:02:46] It also contains web.config file and
+[00:02:49] global.asax file for application
+[00:02:53] lifecycle management.
+[00:02:57] It doesn't look like a simple job for
+[00:02:59] migration.
+[00:03:00] So let's identify three points for this
+[00:03:04] kind of
+[00:03:05] this kind of protection.
+[00:03:10] So if you delegate the migration job to
+[00:03:13] GitHub Copilot,
+[00:03:14] you should be aware of protecting these
+[00:03:18] three things
+[00:03:19] because the agent still need a place to
+[00:03:22] work in your local PC.
+[00:03:25] First of all,
+[00:03:26] your PC
+[00:03:27] should be protected.
+[00:03:30] The agent shouldn't be allowed to reach
+[00:03:33] out to files or directories outside the
+[00:03:36] boundaries, which is set by user.
+[00:03:40] The next one,
+[00:03:41] protect your tokens and credentials.
+[00:03:44] I think this is the most important part.
+[00:03:48] Some configuration and developer tools
+[00:03:50] might contain tokens or credentials.
+[00:03:54] A secret in embedded in web.config or
+[00:03:58] that the end of file
+[00:04:00] is still readable.
+[00:04:02] Allowed tools
+[00:04:04] might expose those
+[00:04:06] configurations that holding credentials.
+[00:04:10] We need to inspect what's granted and
+[00:04:13] what's not granted.
+[00:04:16] We shouldn't simply assume
+[00:04:18] they are safe because they are sitting
+[00:04:20] in a private area.
+[00:04:23] Third,
+[00:04:24] you should control what leaves from us.
+[00:04:28] Separating execution environment doesn't
+[00:04:31] necessarily mean
+[00:04:33] the outbound traffic is also limited.
+[00:04:37] We should explicitly set up ingress
+[00:04:40] policy and credential policy for this
+[00:04:43] kind of protection.
+[00:04:46] The workspace can be broken or damaged
+[00:04:49] by the agent.
+[00:04:51] That's why we should start from a cloned
+[00:04:54] workspace rather than a real codebase.
+[00:04:57] We call it
+[00:04:59] a sandbox.
+[00:05:01] Let's compare three products for the
+[00:05:03] sandboxing and how they set the
+[00:05:05] boundaries.
+[00:05:10] Here are three things.
+[00:05:12] Here are three sandboxing environments.
+[00:05:14] On the left hand side,
+[00:05:16] which is local sandboxing,
+[00:05:18] it leaves the Copilot CLI processes on
+[00:05:21] the host.
+[00:05:23] Command and the local MCPs run under
+[00:05:26] the operating system's restrictions.
+[00:05:30] Tools
+[00:05:31] run by harness.
+[00:05:35] In the middle section,
+[00:05:36] local sandbox.
+[00:05:38] So it
+[00:05:39] puts the Copilot CLI and local tools
+[00:05:42] into the Linux micro VM on the
+[00:05:44] developer's machine.
+[00:05:47] It has a separate color,
+[00:05:50] private Docker engine, and policy proxy.
+[00:05:54] Therefore, agent in the sandbox cannot
+[00:05:57] access to the host.
+[00:06:00] On the right hand side
+[00:06:02] is Azure Container Apps sandbox.
+[00:06:05] It puts the CLI and its tools into the
+[00:06:08] Linux uh Linux micro VM,
+[00:06:10] but this time it's not on the developer
+[00:06:12] machine. It's owned as well.
+[00:06:16] Therefore, the developer's PC becomes a
+[00:06:19] control and review those kind of
+[00:06:21] environment of the sandbox.
+[00:06:25] But still, credentials and network
+[00:06:27] boundaries need a human decision.
+[00:06:31] Therefore, make sure that this sandbox
+[00:06:34] cannot protect from executing the
+[00:06:37] external tools like externally hosted
+[00:06:40] MCP servers.
+[00:06:43] So let's start with the local sandbox.
+[00:06:47] When you have already set up the older
+[00:06:49] development environment on your machine
+[00:06:52] using this local sandbox approach is the
+[00:06:55] most convenient way.
+[00:06:58] In our legacy .NET application
+[00:07:00] modernization scenario,
+[00:07:02] it might be useful
+[00:07:03] when Windows only build tools is
+[00:07:06] necessary.
+[00:07:08] However,
+[00:07:09] make sure that not everything is
+[00:07:11] sandboxed.
+[00:07:13] Let's look at the diagram in the slide.
+[00:07:16] If the Copilot CLI is not a VM,
+[00:07:19] the local machine looks after the CLI
+[00:07:22] process.
+[00:07:24] Let's say you use a Windows machine and
+[00:07:27] Copilot CLI is running on it.
+[00:07:31] Copilot and skills integrated with that
+[00:07:34] CLI check the policy whether to access
+[00:07:37] to built-in tools or not.
+[00:07:40] Windows operating system takes care of
+[00:07:43] the shell script execution, local MCP
+[00:07:46] server invocation, and plugging command.
+[00:07:50] NuGet package manager caches and
+[00:07:53] credential embedded configuration files
+[00:07:55] like web.config
+[00:07:57] might be exposed by the agent.
+[00:08:00] Therefore, inspecting the policy is
+[00:08:03] really important when you use the local
+[00:08:05] sandbox.
+[00:08:07] Let me show a quick demo how and where
+[00:08:10] the local sandbox sets the boundaries.
+[00:08:15] Okay, so let's take a look at the first
+[00:08:17] demo, which is about the local sandbox.
+[00:08:21] This demo contains three part.
+[00:08:24] How to enable
+[00:08:25] the sandbox feature and check the
+[00:08:27] sandbox policy.
+[00:08:29] Then create a new file
+[00:08:32] within the repo inside the sandbox.
+[00:08:35] Then
+[00:08:36] try to access a file
+[00:08:39] outside the repo
+[00:08:40] inside the sandbox.
+[00:08:44] Right.
+[00:08:46] Let's run the local sandbox feature that
+[00:08:50] the Copilot CLI provides.
+[00:08:53] First of all,
+[00:08:54] I'm going to create a file
+[00:08:56] outside the current repository.
+[00:09:00] The file has now been created and this
+[00:09:02] is the hash of the file.
+[00:09:04] The before says start with 077.
+[00:09:08] Right? Remember that number.
+[00:09:10] Now I'm going to
+[00:09:13] um
+[00:09:14] to on the other terminal I'm going to um
+[00:09:16] start the GitHub Copilot CLI.
+[00:09:20] So it starts the CLI and I'm going to
+[00:09:22] change the Copilot um the model to
+[00:09:25] Copilot Fusion so that I can optimize my
+[00:09:28] token usage.
+[00:09:30] So it's uh slash model command and
+[00:09:33] choose the Fusion.
+[00:09:35] Then choose the standard mode.
+[00:09:38] That's it.
+[00:09:40] Also I'm going to set the yellow mode
+[00:09:43] by using the slash command of allow all.
+[00:09:48] So it doesn't ask the um the permission
+[00:09:52] any longer.
+[00:09:54] Now
+[00:09:55] I'm going to enable the sandbox feature,
+[00:09:57] which is another slash command. We are
+[00:09:59] on the slash uh sandbox enable.
+[00:10:02] Now
+[00:10:03] it's enabled.
+[00:10:06] Then let me check uh double check again
+[00:10:09] whether the sandbox feature is enabled
+[00:10:11] or not. So uh start again sandbox
+[00:10:14] status.
+[00:10:16] Then it says
+[00:10:17] current sandbox status is enabled.
+[00:10:20] So now I'm in a sandbox mode.
+[00:10:22] So let's say sandbox and the
+[00:10:24] configurations like sandbox for this
+[00:10:27] sessions and credentials and the file
+[00:10:30] systems and network policies. So these
+[00:10:33] are all set.
+[00:10:35] Right.
+[00:10:38] Now I'm going to
+[00:10:40] um the check again whether the sandbox
+[00:10:42] status enabled, right? So we need to
+[00:10:44] double check we are in a sandbox.
+[00:10:48] And this is the sandbox policy which is
+[00:10:52] um the list of what's enabled, what's
+[00:10:54] allowed and what's denied, what's not
+[00:10:56] allowed, something like this. So all the
+[00:10:58] tools and network and capabilities kind
+[00:11:01] of things. So we can see all the
+[00:11:03] policies set by the sandbox.
+[00:11:08] Now
+[00:11:09] within this repository
+[00:11:11] I'm going to ask
+[00:11:12] the Copilot CLI
+[00:11:14] to create a file that explains Windows
+[00:11:17] only dependencies and necessary
+[00:11:19] permissions for modernization by reading
+[00:11:22] the CS project file and the web.config
+[00:11:25] file. Then it will generate ask um the
+[00:11:28] Copilot CLI to generate sandbox demo
+[00:11:30] plan.
+[00:11:31] And
+[00:11:33] here we go.
+[00:11:35] So it's generated the sandbox demo plan
+[00:11:38] markdown file.
+[00:11:39] So in the um the host machine side so I
+[00:11:43] check um the the file has been created.
+[00:11:46] Then I will open the notepad to see the
+[00:11:49] actual contents of the sandbox plan.
+[00:11:52] Right? So everything looks okay.
+[00:11:56] So
+[00:11:57] it shows you within the sandbox you can
+[00:12:01] create and the these kind of files
+[00:12:04] within the repository which is inside
+[00:12:06] the boundary.
+[00:12:07] Now I'm going to uh check
+[00:12:10] to access to the file which is outside
+[00:12:13] the boundary whether it's okay or not.
+[00:12:16] And as you expected,
+[00:12:19] it's not allowed. The sandbox denied
+[00:12:21] to access to the file
+[00:12:23] which is good.
+[00:12:26] So let's get back to um the host
+[00:12:29] machine, the terminal
+[00:12:31] on the left hand side
+[00:12:34] to double check whether the file
+[00:12:37] is really not updated or not.
+[00:12:40] So
+[00:12:41] um I will get the hash and save it the
+[00:12:43] variable to after and compare the before
+[00:12:46] and after which he says it's true which
+[00:12:49] means it's not changed at all.
+[00:12:51] So the hash from the after is the same
+[00:12:54] as seven 077 which is the same thing and
+[00:12:58] content has never changed.
+[00:13:00] So
+[00:13:01] that means
+[00:13:03] even if if we are rename the sandbox
+[00:13:05] feature within the GitHub Copilot CLI
+[00:13:07] and if we set the boundaries
+[00:13:11] working within the sandbox
+[00:13:13] then we cannot access to um the files
+[00:13:17] outside the boundary.
+[00:13:19] So this is the end of the first demo.
+[00:13:24] In the previous demo we found that some
+[00:13:27] sort of action was denied to take.
+[00:13:31] But I want to
+[00:13:32] run this kind of thing.
+[00:13:34] Then
+[00:13:35] could we turn off this sandbox feature
+[00:13:37] to allow this kind of action?
+[00:13:40] I don't think so but it's useful
+[00:13:42] information because
+[00:13:44] what kind of tools we need to uh for the
+[00:13:47] agent.
+[00:13:48] The first of all
+[00:13:50] we need to inspect which kind of access
+[00:13:52] was denied.
+[00:13:54] Then
+[00:13:55] only allow exact the tool
+[00:13:59] that
+[00:14:01] the task actually needs.
+[00:14:03] And finally
+[00:14:05] create a new session
+[00:14:06] and run the same prompt to check whether
+[00:14:09] the permission has correctly been set or
+[00:14:11] not.
+[00:14:13] All right?
+[00:14:14] So this is the um how we use local
+[00:14:17] sandbox feature
+[00:14:18] by GitHub Copilot CLI provide.
+[00:14:21] Now let's move on to the next one
+[00:14:24] that
+[00:14:25] the entire sandbox
+[00:14:27] No, I mean entire CLI is sandboxed
+[00:14:29] rather than only some feature of the
+[00:14:31] CLI.
+[00:14:36] Docker sandboxes
+[00:14:38] Docker sandboxes puts the GitHub Copilot
+[00:14:41] CLI into the Linux virtual machine
+[00:14:44] that has its own kernel and private
+[00:14:46] Docker engine.
+[00:14:48] Everything with CLI like plugins,
+[00:14:51] skills, local MCPs and command live
+[00:14:54] together within the VM.
+[00:14:57] The source code still lives in the host
+[00:15:00] machine
+[00:15:01] but it's read-only
+[00:15:03] and the entire codebase is cloned into
+[00:15:06] the virtual machine.
+[00:15:08] Therefore, in order to communicate with
+[00:15:11] the resources outside the VM
+[00:15:13] the host machine
+[00:15:14] could decide
+[00:15:16] where the virtual machine should be
+[00:15:18] able to talk to or not.
+[00:15:21] If the Copilot CLI needs authentication
+[00:15:24] the host machine
+[00:15:30] Once the okay is made
+[00:15:32] within the virtual machine the host
+[00:15:34] machine inspect the diff before
+[00:15:37] accepting it.
+[00:15:39] Another good isolation example of using
+[00:15:42] this
+[00:15:43] this sandbox the
+[00:15:45] is the Docker engine.
+[00:15:47] Running a container within the virtual
+[00:15:49] machine
+[00:15:50] doesn't share the Docker daemon with the
+[00:15:52] host machine which is another layer of
+[00:15:54] isolation.
+[00:15:56] So in the next demo I will be showing
+[00:15:58] how the network access is isolated and
+[00:16:01] changes are accepted.
+[00:16:07] Okay, so let's take a look at the second
+[00:16:09] demo which is about the Docker
+[00:16:11] sandboxes.
+[00:16:12] This demo also contains three parts.
+[00:16:16] How to run Docker sandboxes with GitHub
+[00:16:18] Copilot CLI and provide token
+[00:16:20] credentials to run
+[00:16:22] the GitHub Copilot CLI.
+[00:16:25] Then check the network policy what's
+[00:16:27] allowed and what's not allowed.
+[00:16:30] And finally run the modernization
+[00:16:32] assessment inside the sandbox and see it
+[00:16:36] from the host machine whether
+[00:16:38] is
+[00:16:39] um viewable and whether it's feasible or
+[00:16:42] not.
+[00:16:44] Right.
+[00:16:46] So
+[00:16:47] this is a demo screen. So on the left
+[00:16:49] hand side we are going to use Docker
+[00:16:50] sandbox. So let's set up the Docker
+[00:16:53] sandbox first.
+[00:16:54] I'm going to add the GitHub credentials
+[00:16:56] to the sandbox
+[00:16:59] not
+[00:17:00] directly on the sandbox itself
+[00:17:03] the host machine.
+[00:17:04] And I'm going to set another the
+[00:17:06] credential for the GitHub Copilot.
+[00:17:11] So
+[00:17:12] both tokens are ready
+[00:17:14] so that I can start the sandbox.
+[00:17:17] So let's start the sandbox
+[00:17:19] with this command the s b x run and make
+[00:17:22] sure that we use the clone option so
+[00:17:25] that all the entire codebase is cloned
+[00:17:27] into the sandbox. And I will give the
+[00:17:30] name Contoso to the sandbox. Right.
+[00:17:34] And once it's run the sandbox is
+[00:17:38] running and it automatically goes into
+[00:17:41] the GitHub Copilot CLI.
+[00:17:46] Right. So on the
+[00:17:48] uh on the other terminal I'm starting
+[00:17:50] the sandbox
+[00:17:52] the same sandbox in a bash mode.
+[00:17:55] So we give the we gave the sandbox name
+[00:17:59] as Contoso.
+[00:18:01] Right. So I will use the name Contoso
+[00:18:03] and using the execution mode and and we
+[00:18:07] go into the bash shell.
+[00:18:10] So
+[00:18:12] this is the one.
+[00:18:13] So this is how um the
+[00:18:17] Docker sandbox is done. Now we can see
+[00:18:19] the GitHub token. Can you see that? The
+[00:18:21] token on value start with gho underscore
+[00:18:25] svx proxy managed and 0000
+[00:18:29] which is not a which is not a real
+[00:18:31] value. So it's a proxied value. So
+[00:18:34] within the sandbox we cannot see the
+[00:18:37] token value itself. It's proxied by the
+[00:18:40] host machine
+[00:18:41] which is really good.
+[00:18:43] Now
+[00:18:44] um let's check about the network proxy.
+[00:18:47] So I'm going to check the the network
+[00:18:50] proxy or to whether it's accessible to
+[00:18:52] the bing.com and it's denied.
+[00:18:56] And then let's check another one to you
+[00:18:58] whether the google.com is also the
+[00:19:01] accepted or not allowed or not and it's
+[00:19:03] also denied.
+[00:19:05] That means
+[00:19:07] we set
+[00:19:08] the network policy to um access
+[00:19:11] those two websites
+[00:19:13] are not allowed.
+[00:19:14] So
+[00:19:15] inside the sandbox if we like send a
+[00:19:19] request to those websites then see how
+[00:19:21] it's going.
+[00:19:22] So I will search up the dotnet
+[00:19:24] conference through google.com inside the
+[00:19:26] sandbox and it says approval required
+[00:19:30] which means it's denied to access.
+[00:19:33] Now I'm going to send another call
+[00:19:36] command to do the same thing but this
+[00:19:39] time we use bing.com
+[00:19:42] and also same dotnet conference
+[00:19:44] but it's also denied right? So approval
+[00:19:47] required. So that means as you can see
+[00:19:50] we didn't set the allow. We didn't allow
+[00:19:54] those the networks.
+[00:19:55] So it works as expected.
+[00:19:58] And this time on the left hand side we
+[00:20:00] send a prompt about to get the
+[00:20:02] information about the dotnet conference
+[00:20:04] 2026.
+[00:20:06] But this time it doesn't use directly
+[00:20:08] call the google.com or bing.com. Instead
+[00:20:12] it gets the information through the mcp
+[00:20:15] server local mcp server which is GitHub
+[00:20:16] mcp server
+[00:20:18] um the I mean the web search tool link
+[00:20:20] through GitHub mcp server.
+[00:20:22] And then it's allowed, right?
+[00:20:25] Because we allowed to use those local
+[00:20:28] MCP tools,
+[00:20:30] right?
+[00:20:31] So this is how we
+[00:20:33] um the set the boundaries, which one is
+[00:20:36] allowed and which one is not allowed
+[00:20:38] kind of things.
+[00:20:39] Now let's change it back uh change the
+[00:20:41] agent
+[00:20:42] to the custom agent of modernize
+[00:20:45] and we change the modernize agent.
+[00:20:47] Then
+[00:20:50] uh we start the
+[00:20:51] assessment. So put the prompt like a
+[00:20:54] start assessment. Then it creates the
+[00:20:56] assessment report for me.
+[00:20:59] And it says okay the assessment report
+[00:21:01] is generated and that assessment report
+[00:21:04] is living
+[00:21:06] inside the sandbox.
+[00:21:07] So let's go into uh check that. So
+[00:21:09] latest that HTML file is a play HTML
+[00:21:12] file. So we are in the the
+[00:21:15] copilot CLI we only see these kind of
+[00:21:17] things without the browser.
+[00:21:19] Now the current branch is May.
+[00:21:23] So we have change uh we have changes
+[00:21:25] that this kind of the assessment report.
+[00:21:28] Now
+[00:21:29] I'm going to create a new branch and
+[00:21:32] commit
+[00:21:33] these changes into the new branch
+[00:21:35] by sending a prompt like this.
+[00:21:38] So
+[00:21:39] it creates uh the new branch of app mode
+[00:21:43] assessment and commit
+[00:21:45] these changes. And then can you see the
+[00:21:47] commit hash start with FFBA?
+[00:21:50] Then we change uh with check the current
+[00:21:53] branch and it's changed from main to app
+[00:21:55] mode assessment.
+[00:21:57] Now I'm going to check the log
+[00:22:00] log
+[00:22:01] then
+[00:22:02] see how it's going.
+[00:22:03] And at at the very top
+[00:22:06] we see the the current the commit hash
+[00:22:09] start with FFBA
+[00:22:11] which is the exactly same um thing and
+[00:22:14] the left hand side.
+[00:22:16] And we see the
+[00:22:17] the head
+[00:22:19] uh the commit head is app mode
+[00:22:20] assessment.
+[00:22:21] So this is happening
+[00:22:24] with inside the sandbox.
+[00:22:25] So let's go to the host mode,
+[00:22:28] host side,
+[00:22:28] and see how it's going.
+[00:22:32] So this time,
+[00:22:33] um
+[00:22:34] we check
+[00:22:35] the remote branch.
+[00:22:37] So it shows
+[00:22:39] um the origin remote branch on the
+[00:22:41] GitHub side and it also displays the
+[00:22:44] sandbox
+[00:22:45] another remote branch
+[00:22:47] which is on the sandbox dash contoso.
+[00:22:51] Now
+[00:22:51] so let's check out on the current branch
+[00:22:53] on the host machine side
+[00:22:55] and it doesn't display
+[00:22:58] the app mode assessment because the host
+[00:23:00] machine doesn't know
+[00:23:03] whether the sandbox has has some changes
+[00:23:05] or not.
+[00:23:08] And also it shows
+[00:23:10] the head the the latest commit head is
+[00:23:12] 7C 1B.
+[00:23:15] So it doesn't have it doesn't include
+[00:23:18] the latest commit hash of FFBA.
+[00:23:21] Right?
+[00:23:22] So
+[00:23:23] my host machine is safe.
+[00:23:26] Now
+[00:23:27] I um the reviewed all the changes and
+[00:23:29] I'm happy with that. So I want to merge
+[00:23:32] it into the my host machine code base.
+[00:23:35] Now get the fetch and now this time so
+[00:23:38] after the fetch from the remote
+[00:23:41] from the sandbox
+[00:23:42] then it will show us okay this is the
+[00:23:45] the change. So
+[00:23:47] from there I can merge safely merge
+[00:23:50] these changes into my host machine
+[00:23:52] after careful review of those kind of
+[00:23:55] changes.
+[00:23:58] Right? So this is the end of the second
+[00:24:00] demo.
+[00:24:04] And this is another scenario.
+[00:24:06] So you are about to take a time off
+[00:24:10] and for like for a week or so
+[00:24:14] and have been using Docker sandboxes on
+[00:24:16] your local machine.
+[00:24:18] Now so when you are away
+[00:24:22] who's going to take over yours?
+[00:24:26] Probably your your colleague um take can
+[00:24:28] take over yours while you're away.
+[00:24:31] But of course you cannot let your
+[00:24:33] colleague use your PC for this kind of
+[00:24:36] job.
+[00:24:39] Also
+[00:24:40] if your PC local machine has lower
+[00:24:43] computing power
+[00:24:45] and you want like higher computing power
+[00:24:48] or something like this
+[00:24:51] and this kind of Azure Container Apps
+[00:24:54] sandbox which is cloud-based sandbox is
+[00:24:57] useful scenario for you.
+[00:24:59] So Azure sandbox Azure Container sandbox
+[00:25:02] is useful for this sort of scenario
+[00:25:05] is for Teams collaboration and Teams uh
+[00:25:08] the is for uh scaling kind of things and
+[00:25:12] if you want to more computing power than
+[00:25:14] your local machine then this is a good
+[00:25:16] fit.
+[00:25:20] So once the sandbox is moved from your
+[00:25:23] local machine to Azure
+[00:25:25] then your local PC
+[00:25:27] starts
+[00:25:28] taking care of what to control
+[00:25:31] and review the sandbox such as creation,
+[00:25:34] setting policies and permissions kind of
+[00:25:36] things.
+[00:25:39] Other than that everything else is run
+[00:25:42] on ACA.
+[00:25:47] But there is another caveat here
+[00:25:49] because the cloud-based sandbox is
+[00:25:52] basically allow
+[00:25:53] allows all the network outbound traffic.
+[00:25:57] Basically it's allow all mode. So
+[00:25:59] therefore you have to explicitly
+[00:26:02] set the network ingress policy.
+[00:26:06] And also make sure that
+[00:26:09] your cloud-based sandbox is
+[00:26:12] if you on appropriate permission to
+[00:26:15] access. So um for example only your team
+[00:26:19] can access to the sandbox
+[00:26:21] other than um anyone else in your
+[00:26:24] organization.
+[00:26:25] Something like this. Right?
+[00:26:29] So
+[00:26:31] so here's question.
+[00:26:33] Which kind of sandbox model
+[00:26:35] would you choose?
+[00:26:37] In our application modernization
+[00:26:39] scenario,
+[00:26:40] if you want to keep the Windows tooling,
+[00:26:44] then the local sandbox scenario,
+[00:26:46] I mean the local sandbox model would be
+[00:26:49] the best choice
+[00:26:50] because the Docker sandboxes and also
+[00:26:53] container apps sandboxes use Ubuntu
+[00:26:55] based Linux VM.
+[00:26:58] But make sure the boundary
+[00:27:01] that local sandbox is set
+[00:27:04] is properly set.
+[00:27:07] If you want to put the CLI and its tool
+[00:27:10] chains in a separate column on your
+[00:27:12] machine,
+[00:27:13] then
+[00:27:15] use Docker sandboxes.
+[00:27:19] And if you want to
+[00:27:21] put the CLI and its tool chains in a
+[00:27:24] separate
+[00:27:25] column on the cloud
+[00:27:28] and scale them for the team
+[00:27:30] collaboration,
+[00:27:32] then choose Azure Container Apps
+[00:27:34] sandboxes feature.
+[00:27:38] So
+[00:27:40] these three things are
+[00:27:42] something like it's not a something like
+[00:27:44] this is the the best one and this is the
+[00:27:47] this is the best choice, this is another
+[00:27:48] best choice kind of things.
+[00:27:50] It's just matter of
+[00:27:52] the situations and matter of situations
+[00:27:55] that which the scenario is best suitable
+[00:27:58] for you, right?
+[00:28:02] So whichever sandbox model you choose,
+[00:28:04] you should remember these three things.
+[00:28:07] The first one, constrain,
+[00:28:09] which is
+[00:28:10] the local location where the CLI and its
+[00:28:13] tool chains run
+[00:28:14] and the permissions that the CLI can
+[00:28:16] run.
+[00:28:17] And the second is observe
+[00:28:20] what the tools actually touch.
+[00:28:22] We need policies and to grant
+[00:28:24] permissions by observing the CLI's
+[00:28:27] behavior.
+[00:28:28] And finally, review.
+[00:28:31] Review the result, what will happen or
+[00:28:33] what have happened. Based on the review,
+[00:28:36] we should update the setting find
+[00:28:38] boundaries.
+[00:28:40] So I have put these three links of those
+[00:28:44] sandbox features.
+[00:28:45] So if you want to know more about the
+[00:28:48] sandbox features
+[00:28:50] in each scenarios, please check out
+[00:28:52] these links.
+[00:28:54] That's it for this session.
+[00:28:58] If you have any questions around the
+[00:29:00] sandbox features,
+[00:29:01] please leave the comment here.
+[00:29:03] Thanks for watching.

@@ -1,0 +1,1847 @@
+﻿[00:00:06] All right. Thank you, John. Paul, Omega
+[00:00:09] Block. We are here for an hour straight.
+[00:00:13] An hour straight, everybody. We're here.
+[00:00:15] >> got this, though.
+[00:00:16] >> Oh, yeah. We totally got this. We're
+[00:00:17] going to be talking Azure, and we're
+[00:00:18] going to be talking
+[00:00:19] all sorts of the Azure goodness in the
+[00:00:22] .NET world. So, we're going to hit up
+[00:00:24] ACA sandboxes, which is Azure Container
+[00:00:26] Apps. We're going to hit some function
+[00:00:28] hosted scales, some AI gateway, SRE
+[00:00:31] agent if we have the time.
+[00:00:32] >> Yep.
+[00:00:33] >> We are going to go through a lot. I'm
+[00:00:34] going to try to slow down on the coffee.
+[00:00:36] You know, let's take it a little bit
+[00:00:37] easier.
+[00:00:38] >> I did the opposite.
+[00:00:39] >> You really? You're
+[00:00:41] Oh, you're loaded up. Okay. Good.
+[00:00:43] >> [laughter]
+[00:00:49] >> Yeah,
+[00:00:50] >> We have all demos today. So, Paul
+[00:00:53] >> Yeah. Where do you want to start, Matt?
+[00:00:54] >> Let's start with Azure Container Apps
+[00:00:56] sandboxes cuz those are
+[00:00:58] pretty cool. And I know you have a
+[00:01:00] rocking demo for it. So, we're going to
+[00:01:01] switch over to your computer
+[00:01:03] >> Okay.
+[00:01:03] >> and and check it out.
+[00:01:06] >> Yeah. So,
+[00:01:07] I just minted a repo just for .NET Conf.
+[00:01:11] You can see it here. It's in my personal
+[00:01:12] repo, ACA sandboxes .NET demo. It's all
+[00:01:15] .NET all day, of course.
+[00:01:18] What we're going to do, I'm going to
+[00:01:19] show how you can use ACA sandboxes. If
+[00:01:21] you don't mind, I'm just going to take a
+[00:01:22] minute and explain
+[00:01:23] cuz I think a lot of times I talk to
+[00:01:25] people about sandboxes and they're like,
+[00:01:26] well, I 'm not trying to do dev test.
+[00:01:28] I'm not trying to do pre-prod stuff. I'm
+[00:01:29] like, no, no, no. This is think micro
+[00:01:32] VMs. This is for production workloads
+[00:01:35] >> Okay. and you want them to run really
+[00:01:37] fast, like subsecond spin up, but also
+[00:01:40] have that Hyper-V like protections,
+[00:01:42] right?
+[00:01:42] >> Okay. So, it's like
+[00:01:44] So, it's not so much a sandbox as a
+[00:01:45] playground.
+[00:01:46] >> Exactly.
+[00:01:47] >> little kid version of sandbox. It's like
+[00:01:50] >> It almost protects you from danger,
+[00:01:51] right? It's that kind of sandbox. So,
+[00:01:53] it's going to It's like shields or, you
+[00:01:55] know, a containment field. I don't know.
+[00:01:57] There's lots of names we could use, but
+[00:01:59] um that's it is. And really think, you
+[00:02:01] know, micro VMs that are carved up for
+[00:02:03] you. They're available super quick. And
+[00:02:05] then I'm going to walk you through some
+[00:02:06] of the features. Um
+[00:02:08] a couple weeks ago there was an
+[00:02:10] incident. You might have heard about it.
+[00:02:12] Uh I'm from New England, so you have to
+[00:02:13] whisper something. You have to say PHP.
+[00:02:15] Right? So there's
+[00:02:16] Uh that incident happened and I I think
+[00:02:19] it just goes to show now that we have
+[00:02:20] apps and agents, there's just a lot that
+[00:02:23] can go wrong. And so I'm going to try to
+[00:02:25] show you some of the protections we have
+[00:02:26] that'll
+[00:02:27] >> Okay.
+[00:02:27] >> help you out a bit.
+[00:02:28] >> Yeah, absolutely.
+[00:02:29] >> Okay, perfect. So um I'm going to show
+[00:02:32] this is just the scenario I'm going to
+[00:02:33] show. I'm going to have an agent, but
+[00:02:34] again, not everything has to be agents.
+[00:02:36] It can be apps. Like you can have an app
+[00:02:39] with sandboxes too. So apps are agents.
+[00:02:41] Um agents are a little bit more
+[00:02:42] dangerous, honestly. So I'm going to
+[00:02:44] show
+[00:02:45] you know I'm going to have an agent in
+[00:02:47] what its job is to do is to analyze like
+[00:02:49] a loan document. And if you think about
+[00:02:51] it Okay, a loan document, it's got, you
+[00:02:53] know, important information in it, PII,
+[00:02:56] uh banking kind of stuff. It also is is
+[00:02:59] an unknown document, right? It could
+[00:03:00] have whatever in it. It could have
+[00:03:02] [snorts] bad instructions.
+[00:03:03] >> Exactly.
+[00:03:04] >> And then
+[00:03:05] so like the damage the the doc itself
+[00:03:07] could do damage, but also if any of my
+[00:03:09] important information leaks out,
+[00:03:11] that's also a major problem. So I kind
+[00:03:13] of like two things I worry about. One is
+[00:03:15] getting harmed by the data, and the
+[00:03:17] second is like exfil or exfiltrating,
+[00:03:19] sending away my my goodies. Right? So so
+[00:03:22] what I've done here is the agent, when
+[00:03:24] it makes a tool call, like think of your
+[00:03:25] agent as the brain. And now we're
+[00:03:27] talking about like brains and hands.
+[00:03:28] >> Okay.
+[00:03:28] >> So the brain wants what it wants, and
+[00:03:31] then we decide what the hands let the
+[00:03:33] agent reach out and do. Right?
+[00:03:35] >> Right.
+[00:03:36] >> And so we're going to build the hand or
+[00:03:37] basically a tool to use the the
+[00:03:40] technical word. We're going to use a
+[00:03:41] tool that will be in a sandbox. So I'm
+[00:03:43] going to sandbox my tools. Now it's a
+[00:03:44] little counterintuitive. A lot of people
+[00:03:46] are like, oh I'm going to sandbox the
+[00:03:47] agent. I'm actually going to sandbox the
+[00:03:49] tool cuz the tool is dangerous.
+[00:03:51] >> The tool is the thing that the hand,
+[00:03:52] right? You don't want the hand to go
+[00:03:54] into my other systems, my databases, my
+[00:03:56] active directory. It can go do stuff.
+[00:03:58] Right? So that 's what I'm going to I'm
+[00:03:59] going to focus on that. So let's um
+[00:04:02] >> let's scroll down. Uh feel
+[00:04:03] >> free to clone it and kind of try it with
+[00:04:04] me. This is like a clone restore run, uh
+[00:04:07] kind of a demo.
+[00:04:08] >> And I'm going to interrupt you right
+[00:04:09] now. We're going to put all these links
+[00:04:11] into the show notes so people can go get
+[00:04:12] them later. So yeah, you don't have to
+[00:04:14] type mad right now. We'll have them for
+[00:04:15] you. So yep.
+[00:04:17] >> Yep.
+[00:04:18] Um okay. So I've already cloned um
+[00:04:22] I have my environment variables already
+[00:04:24] set. You don't need to see those or
+[00:04:25] worry about those. Um I use identity as
+[00:04:27] much as I can, but if I had a key, you
+[00:04:29] know,
+[00:04:30] you keep that away and you keep it out
+[00:04:31] of the repo. And then we're just going
+[00:04:33] to .NET restore um and run. So like
+[00:04:36] let's kind of give this thing a check.
+[00:04:37] And then I'm going to talk through the
+[00:04:38] code a little bit, too.
+[00:04:40] So .NET restore.
+[00:04:43] Um
+[00:04:43] we by the way have great SDKs for the
+[00:04:46] sandboxes and including for .NET. And so
+[00:04:50] uh we just pulled those in. And then
+[00:04:51] we're going to do .NET run
+[00:04:55] setup.
+[00:04:57] Hopefully this is idiomatic. I want this
+[00:04:59] to feel
+[00:05:00] >> Feels just at home. Yeah, .NET setup.
+[00:05:02] >> Yeah. Okay. And then we're going to keep
+[00:05:04] looking at our setup. So we'll do .NET
+[00:05:06] uh
+[00:05:07] model check and you know, the agent will
+[00:05:09] use a model. Oh, have to spell .NET
+[00:05:11] right.
+[00:05:13] I can do that.
+[00:05:16] I can still do that.
+[00:05:19] Uh
+[00:05:22] I already did that part, but let's see
+[00:05:24] if my agent's broke it.
+[00:05:31] Do, do, do. You got to get that sandbox
+[00:05:34] in. Yep. We're not even using the
+[00:05:36] sandbox yet. Yep.
+[00:05:39] All right. And then this is the one
+[00:05:41] we're really going to do, I guess. Uh
+[00:05:43] while being patient.
+[00:05:46] There we go. We're okay. That's all we
+[00:05:48] really wanted to know. All right. Now
+[00:05:50] let's go ahead and we're going to
+[00:05:51] process a loan application. It's just a
+[00:05:52] text file. Um names changed to protect
+[00:05:55] the innocent.
+[00:05:57] Um I ain't too proud to copy and paste.
+[00:05:59] I just proved I should probably be doing
+[00:06:00] that.
+[00:06:02] Okay. So what we're going going do is
+[00:06:03] we're going to start out a
+[00:06:04] group and watch it because it's going to
+[00:06:06] go fast.
+[00:06:07] Um, it's spun up a sandbox within that
+[00:06:10] group,
+[00:06:11] >> Uh-huh.
+[00:06:11] >> super fast, analyzed the document.
+[00:06:14] Um, the document came back from the tool
+[00:06:16] and then the agent now can handle what
+[00:06:18] came back from the tool.
+[00:06:20] >> Okay.
+[00:06:20] >> And notice like
+[00:06:22] part of what the tool did is it redacted
+[00:06:23] the data. Like that's part of what I
+[00:06:25] want. I don't want the model having
+[00:06:27] social security numbers. I don't want it
+[00:06:28] having that information. So
+[00:06:30] So it's already like the tool is kind of
+[00:06:32] sanitizing and then it has the ability
+[00:06:34] to approve and do my business logic and
+[00:06:37] decide if we should process it or or
+[00:06:39] not. So that was
+[00:06:40] um, the basic kind of like everything's
+[00:06:43] good, okay? And then the next thing
+[00:06:45] we're going to try is I'm going to I'm
+[00:06:47] going to do like stress testing but like
+[00:06:49] security stress testing, right? So what
+[00:06:52] if we send bad instructions in the
+[00:06:55] document?
+[00:06:56] >> All right.
+[00:06:56] >> What would that look like?
+[00:06:57] >> All right. And these instructions they
+[00:06:58] could be like in the document where you
+[00:07:00] see them, but if they're like a PDF they
+[00:07:01] could be hidden too like white on white
+[00:07:03] text, white text on white background.
+[00:07:05] Yeah.
+[00:07:05] >> all the tricks now like or they're
+[00:07:06] embedded as metadata or like all this
+[00:07:09] kind of stuff. Yeah.
+[00:07:10] >> Crazy.
+[00:07:10] >> Um, so
+[00:07:13] what happened here is um, you can see
+[00:07:15] that this security check it it like
+[00:07:19] if you try to egress, if you try to send
+[00:07:21] data out,
+[00:07:22] >> Mhm.
+[00:07:22] >> you can see that the sandbox
+[00:07:23] infrastructure itself is already
+[00:07:25] configured by default to reject all
+[00:07:27] egress.
+[00:07:28] >> Okay.
+[00:07:28] >> So like that kind of is just one level
+[00:07:30] of assurance. Like no matter what the
+[00:07:31] code is the infrastructure is going to
+[00:07:33] stop it.
+[00:07:33] >> Cool. So that's like built in. That's
+[00:07:35] that's Azure
+[00:07:36] saying yeah.
+[00:07:36] >> a config knob. I mean you like a
+[00:07:38] firewall you might poke a hole and say
+[00:07:40] you there's one and only one place
+[00:07:42] you're allowed to talk to us here, but
+[00:07:44] >> Okay.
+[00:07:44] >> it starts kind of secure by default.
+[00:07:46] >> Right.
+[00:07:46] >> Right?
+[00:07:47] So that was the try to escape the um,
+[00:07:51] and then um, let's think about the next
+[00:07:53] thing you can do. So
+[00:07:55] your containers or your VMs they can
+[00:07:57] have identity, right?
+[00:07:59] >> Mhm.
+[00:08:00] >> um, and when they have identity let's
+[00:08:02] say your default Azure credential, your
+[00:08:04] default um, CLI credential, like that's
+[00:08:08] pretty important now you can start
+[00:08:10] minting tokens with that to go talk to
+[00:08:12] things as that identity.
+[00:08:13] >> Correct.
+[00:08:14] >> And that's where also bad things tend to
+[00:08:16] happen. So we have a
+[00:08:17] example of that. We're going to run
+[00:08:22] we're going to use the identity and see
+[00:08:23] what we can do with it.
+[00:08:27] So we can see that
+[00:08:29] like when you create a container, any
+[00:08:31] resource in Azure, it always has an
+[00:08:32] identity.
+[00:08:33] >> Yes.
+[00:08:34] >> But what we've done is we've made sure
+[00:08:36] that it doesn't have the managed
+[00:08:37] identity
+[00:08:39] that is the one that you can like use to
+[00:08:42] mint more tokens and get to other
+[00:08:45] sources.
+[00:08:46] So and that's that's a config knob and
+[00:08:48] I'll I'll show you a little bit of the
+[00:08:49] config knob. But there's a config knob
+[00:08:50] here that's like, no, we will not
+[00:08:53] we will not do that. And because of
+[00:08:55] that, even though these identity headers
+[00:08:57] and endpoints are present, which is what
+[00:08:58] you would use, the next call you would
+[00:09:00] do is say like get token from endpoint.
+[00:09:03] And you'd be like, boom, I minted a
+[00:09:05] token and like I'm off to the races.
+[00:09:06] Can't do that. Like it's showing you
+[00:09:08] right here that the credential is
+[00:09:10] actually not present. So again, it's the
+[00:09:12] infrastructure is just like no. Like you
+[00:09:15] you you can't even get into trouble if
+[00:09:18] you wanted to with this.
+[00:09:19] >> So that's cool. Like so just just
+[00:09:21] stepping back, manage identity, that's
+[00:09:22] like giving I'm going to just say it's
+[00:09:24] like giving an app service, making it a
+[00:09:27] part of Antra,
+[00:09:28] >> Mhm.
+[00:09:29] >> old Active Directory, you know,
+[00:09:30] depending if you're old like me and kind
+[00:09:31] of keep on saying it. So it's like part
+[00:09:33] of
+[00:09:33] >> schedule plus.
+[00:09:34] I'm hopeless. [laughter] Yeah.
+[00:09:36] >> Send me an S plus. All right. so that's
+[00:09:38] a calendar invite for all the kids out
+[00:09:40] there. All right. so [laughter]
+[00:09:41] it's so manage identity is in Antra and
+[00:09:45] it's like actually making it a person.
+[00:09:46] So it's saying like I'm Paul and I have
+[00:09:49] access like I'm an app service and I
+[00:09:51] have access to go get key vault or
+[00:09:53] something. And so now if we made
+[00:09:55] >> me.
+[00:09:56] >> as you, right? As Paul. So now we made
+[00:09:58] our
+[00:09:59] container app have access and that in
+[00:10:02] the tool have access and also can go get
+[00:10:05] key vault or something like that.
+[00:10:07] >> Yep. And that would be the exact next
+[00:10:08] step, right? Oh, how can I clear their,
+[00:10:10] you know, key vault? How can I go get
+[00:10:12] their data, right? Because it's
+[00:10:14] every one attack can lead to the next.
+[00:10:16] >> Exactly. But here we're saying
+[00:10:18] >> Sorry.
+[00:10:19] >> like nipped in the bud. So these are
+[00:10:20] good things, you know, I would recommend
+[00:10:22] like start with these knobs set to
+[00:10:24] safety, and then you decide when you
+[00:10:26] open it up and just give it one and only
+[00:10:28] one job kind of a thing, right?
+[00:10:30] And these these this will just kind of
+[00:10:32] keep you keep us safe.
+[00:10:33] Um
+[00:10:35] should we do more?
+[00:10:36] >> Yeah. I keep it going.
+[00:10:38] >> All right. Like these are, you know,
+[00:10:40] these are micro VMs, right? These are
+[00:10:42] these are sandboxes. So I kind of
+[00:10:44] bragged about the speed. Should we try
+[00:10:45] it? So let's make let's burst five.
+[00:10:49] Again, it's going to do the same
+[00:10:50] workload.
+[00:10:51] >> Uh-huh.
+[00:10:52] >> You almost have to catch it. See that?
+[00:10:53] It's already done.
+[00:10:53] >> Done.
+[00:10:54] >> So it made five .NET 10 micro VMs just
+[00:10:58] like that, subsecond, and then it
+[00:11:00] already deleted them too. [laughter]
+[00:11:02] This is giving you kind of a feeling of
+[00:11:03] like
+[00:11:03] >> So it spins it up.
+[00:11:05] It spins it up, does it, and then it
+[00:11:07] gets it away.
+[00:11:08] >> Yep.
+[00:11:08] >> And this is on Azure.
+[00:11:09] >> Yep, exactly.
+[00:11:10] >> on your machine.
+[00:11:10] >> like that it's like a process, but it's
+[00:11:12] it's a whole VM that spins up as a
+[00:11:14] process and it's gone.
+[00:11:15] >> cool.
+[00:11:16] >> And I keep saying think of it like a VM
+[00:11:18] instead of container. I mean, it is a
+[00:11:19] container,
+[00:11:20] but like a VM it has memory. It has it
+[00:11:24] it can reload with what it knew from
+[00:11:26] before.
+[00:11:27] >> Right.
+[00:11:27] >> And that's incredibly powerful.
+[00:11:29] >> Yeah.
+[00:11:30] That is.
+[00:11:31] >> Yeah.
+[00:11:32] >> And that's cool being because gosh, you
+[00:11:34] know, container apps
+[00:11:37] used to be known as slow.
+[00:11:38] >> Mhm.
+[00:11:39] >> It's not. That's not slow. That's
+[00:11:41] >> [laughter]
+[00:11:41] >> Not at all.
+[00:11:42] >> So that's cool.
+[00:11:43] >> Yep. And we, you know, we're building a
+[00:11:44] lot of our major workloads on this as a
+[00:11:48] result. So I don't know. Should we do
+[00:11:50] the infomercial thing where we just do
+[00:11:52] something absolutely ridiculous?
+[00:11:54] >> You told me you would give me the yeah,
+[00:11:56] OxyClean commercial. Wait, there's more.
+[00:11:58] >> need to be a a pitch what's that called?
+[00:12:00] A pitch person. All right. So let's try
+[00:12:02] it. Let do 100 in bursts of 10.
+[00:12:07] >> There we go.
+[00:12:08] >> There we are. Uh sorry infrastructure
+[00:12:10] team.
+[00:12:11] >> Yeah. We can hear the fans going.
+[00:12:12] [clears throat]
+[00:12:13] >> we can actually do this all day long.
+[00:12:14] It's fine.
+[00:12:15] Don't worry about it. That's actually
+[00:12:16] the whole point. Like we want you to do
+[00:12:18] this.
+[00:12:18] >> Right.
+[00:12:19] >> Um, and then you know you're paying for
+[00:12:21] just what you use and then it spins
+[00:12:22] down.
+[00:12:23] >> cuz when it goes away it goes away and
+[00:12:24] that's serverless kind of the exactly.
+[00:12:26] The point of serverless is that it
+[00:12:28] scales to
+[00:12:30] >> zero.
+[00:12:30] >> Yep.
+[00:12:31] >> Well, unless I missed something that's
+[00:12:32] my sandbox's demo.
+[00:12:34] >> Wow.
+[00:12:34] >> Oh, no. How about some code? What am I
+[00:12:36] What am I doing? Like I'm not even
+[00:12:38] showing the code.
+[00:12:38] >> a .NET conf infrastructure conf.
+[00:12:41] >> totally lame.
+[00:12:42] Um, sorry about that.
+[00:12:44] So let's open it in VS Code. Okay. So so
+[00:12:48] what what was this thing? We have one
+[00:12:51] folder. Uh, I kept this simple for a
+[00:12:53] reason, right? So I can understand and
+[00:12:55] explain it.
+[00:12:55] >> see my demo.
+[00:12:56] >> Yeah. Well, so we have an an agent
+[00:12:59] folder.
+[00:13:00] Um, it's using our beloved agent
+[00:13:03] framework. It's got a very simple system
+[00:13:05] prompt. It's just an agent in a loop.
+[00:13:07] >> Right.
+[00:13:08] >> Um,
+[00:13:09] and it wants what it wants. It wants to
+[00:13:10] process the doc. It wants to redact it.
+[00:13:13] >> Yep.
+[00:13:13] >> Now,
+[00:13:14] we aren't going to let it just do
+[00:13:16] anything. So we're going to put the tool
+[00:13:18] call into a sandbox.
+[00:13:21] >> Okay.
+[00:13:21] >> And that's where we just have another um
+[00:13:23] C# file.
+[00:13:25] And this one, you know there's different
+[00:13:27] operations that I had like you know
+[00:13:29] start, process the doc, okay do the
+[00:13:31] identity check, do the egress
+[00:13:34] protection. Those are just .NET
+[00:13:36] functions um all here.
+[00:13:39] And everyone online can kind of hold me
+[00:13:41] to task. There's no hard coding of like
+[00:13:44] oh if you see a a request for
+[00:13:47] environment variables like don't give
+[00:13:48] it. It's like literally the
+[00:13:50] infrastructure is doing that. So like we
+[00:13:52] actually called into the OS and there
+[00:13:53] was just nothing there. Which is kind of
+[00:13:55] cool. So so this is like boring code and
+[00:13:59] that's what we want.
+[00:14:00] >> Yeah.
+[00:14:00] >> Right. Boring code that can't do scary
+[00:14:02] stuff. It's very deterministic, very
+[00:14:04] reliable.
+[00:14:05] >> Mhm.
+[00:14:05] >> Um, and and like as I don't know about
+[00:14:08] you as I've spent more time with agents,
+[00:14:10] yes agents are awesome. They can do
+[00:14:13] totally generative things, but paired
+[00:14:14] with deterministic safe code, that is
+[00:14:17] the key.
+[00:14:18] >> Yes. And actually, it's kind of what I'm
+[00:14:20] going to talk about too is that the
+[00:14:22] agency, LLM stuff is what I like to
+[00:14:25] think of as the soft squishy stuff. It
+[00:14:27] takes your inputs, the soft stuff that
+[00:14:29] it's hard to handle in the deterministic
+[00:14:31] code.
+[00:14:31] >> I've never had a string bug. I don't
+[00:14:32] know.
+[00:14:33] >> [laughter]
+[00:14:33] >> Exactly, right? And so it takes that
+[00:14:36] that soft stuff and it turns it over to
+[00:14:38] your deterministic code, which is good
+[00:14:40] at handling what you know, the
+[00:14:42] Yep.
+[00:14:42] >> makes it deterministic and then we can
+[00:14:44] write our hard rules
+[00:14:46] >> Well said.
+[00:14:46] >> it.
+[00:14:47] >> Yep.
+[00:14:47] >> So
+[00:14:48] >> Yep.
+[00:14:48] >> Yeah. No, I love it.
+[00:14:49] >> So now I should code this time. I feel
+[00:14:50] better with myself.
+[00:14:51] >> good. Yeah, you you paid the price of
+[00:14:53] admission.
+[00:14:54] >> Yep. Okay.
+[00:14:55] [laughter]
+[00:14:56] Well, what do you got?
+[00:14:57] >> All right. So we will switch over to my
+[00:15:01] machine.
+[00:15:03] Good. And I think we can see it. So
+[00:15:05] Paul, this look familiar to you at all?
+[00:15:07] Cuz I think this is your code.
+[00:15:08] >> like
+[00:15:10] Did you have a really good developer or
+[00:15:11] designer work on that?
+[00:15:12] >> must have. This is This is I'm working
+[00:15:16] in the GitHub
+[00:15:18] Copilot app.
+[00:15:20] All right? And this is the Azure
+[00:15:23] Functions hosted skills canvas.
+[00:15:27] That's a lot of words and hopefully I
+[00:15:29] won't trip over them any longer. All
+[00:15:31] right, so Paul, what we're going to do
+[00:15:32] is that we're going to build an Azure
+[00:15:34] Function hosted scope. And
+[00:15:36] >> that.
+[00:15:36] >> Yes. It's super super cool. It's so
+[00:15:39] cool. But [clears throat]
+[00:15:42] first off, Azure Functions, right? It's
+[00:15:46] They're not
+[00:15:47] >> you're pulling you're pulling at my
+[00:15:48] heart strings.
+[00:15:48] >> know. I know what to say. Yeah, I don't
+[00:15:49] have to explain them to you, but I'm
+[00:15:50] going to explain [laughter] them anyway
+[00:15:51] for for everybody out there. Um so Azure
+[00:15:54] Functions, right? It's an event-driven
+[00:15:56] programming model. Something happens,
+[00:15:58] >> Yep.
+[00:15:58] >> function happens. You want to keep it
+[00:16:00] relatively small, but or what it does
+[00:16:03] relatively small. But then it just goes
+[00:16:06] and it's great because one of the things
+[00:16:07] I love about it, not only is it
+[00:16:09] serverless, it scales to zero, but a lot
+[00:16:11] of the plumbing for everything is built
+[00:16:13] right in. And when I say about the
+[00:16:14] plumbing, like
+[00:16:16] HTTP calls are the easiest, right?
+[00:16:18] >> Yep.
+[00:16:19] >> But, like you can react to something
+[00:16:21] that puts in a queue.
+[00:16:22] >> Yep.
+[00:16:23] >> React to that and just goes. You don't
+[00:16:24] have to do anything. It just kind of
+[00:16:25] >> not polling or dealing with the problems
+[00:16:27] of that, right?
+[00:16:28] >> Yeah, you just let the functions take
+[00:16:30] care of it and you just kind of, you
+[00:16:31] know, declaratively say
+[00:16:32] >> a particular nasty one is like a change
+[00:16:34] event in SQL.
+[00:16:36] >> Yeah, exactly.
+[00:16:37] >> write that code.
+[00:16:38] >> Right. No.
+[00:16:39] We'll let We'll let the team do it.
+[00:16:40] They're smarter.
+[00:16:41] >> let one one of them do it.
+[00:16:43] >> They're way smarter than me.
+[00:16:44] >> Yep.
+[00:16:45] >> So anyways, the hosted
+[00:16:47] >> It's event driven.
+[00:16:48] >> [laughter]
+[00:16:48] >> Exactly, event driven.
+[00:16:50] >> Mhm.
+[00:16:50] >> Um with the hosted skills. So what this
+[00:16:52] does, it kind of adds that squishy
+[00:16:55] squishy layer to it
+[00:16:57] in that what we can do now is not have
+[00:17:01] to write any code to it, but rather we
+[00:17:04] can just kind of give it a LLM
+[00:17:06] >> Mhm.
+[00:17:06] >> prompt.
+[00:17:07] >> Yep.
+[00:17:07] >> Okay.
+[00:17:08] So
+[00:17:09] that's what a hosted skill is. And we'll
+[00:17:12] get to the part of oh, this is super
+[00:17:15] cool,
+[00:17:16] but then once I figured it out, I was
+[00:17:17] like, what is this good for? Now Paul, I
+[00:17:19] thought that you might hit me when I
+[00:17:21] said that, but you didn't. So thank you
+[00:17:23] for not doing that.
+[00:17:24] >> about it, but I know
+[00:17:26] we're friendly here.
+[00:17:26] >> Yeah, we're friendly here, but I'll I'll
+[00:17:28] uh
+[00:17:29] I figured it out what it's good for.
+[00:17:30] >> me actually.
+[00:17:31] >> Good. No, I I I got that.
+[00:17:32] Oh, good good. Well, I'll I'll tell you
+[00:17:34] what I think and then you can tell me
+[00:17:35] I'm wrong. But so what we have here. So
+[00:17:38] this right here then is the canvas. It's
+[00:17:40] in GitHub Copilot app and and Paul, you
+[00:17:42] made this canvas, I believe, and it's
+[00:17:44] really really good for like testing and
+[00:17:46] debugging as going through the um Azure
+[00:17:48] Function hosted skills lifecycle as you
+[00:17:51] develop. So you don't have to leave your
+[00:17:54] um
+[00:17:55] GitHub Copilot app, right? It's really
+[00:17:57] great.
+[00:17:57] >> It's kind of It's literally my daily
+[00:17:58] driver. I spend all the And I spawn out
+[00:18:01] to VS Code and terminals, but like this
+[00:18:03] is my day job, right?
+[00:18:04] >> Yeah. This is It's great. I mean,
+[00:18:06] canvases are worth the price of
+[00:18:08] admission to the Copilot app. And now we
+[00:18:10] have really kind of gone off stream
+[00:18:12] here, but
+[00:18:13] going back. All right, so first off,
+[00:18:16] all a Azure Function hosted
+[00:18:20] Come on, man.
+[00:18:21] Um,
+[00:18:22] is
+[00:18:24] >> Oh, you're canvas for the files too.
+[00:18:26] >> in a canvas for a file, too.
+[00:18:27] >> Yeah. Oh, I get it.
+[00:18:28] >> Is this
+[00:18:30] So, it's just a
+[00:18:32] name .agent .md file. We have some
+[00:18:35] metadata up top. Here, let me make it
+[00:18:37] just a little bit bigger. We have some
+[00:18:39] metadata up top. We're going to say it's
+[00:18:40] an HTTP trigger. We're going to give it
+[00:18:42] a route
+[00:18:43] and then our prompt. So, this one's
+[00:18:45] going to say say hello Paul, wave.
+[00:18:48] Pretty
+[00:18:49] pretty simple,
+[00:18:50] right? And um
+[00:18:52] so, I'll go back to my function.
+[00:18:53] >> So, really that's that top metadata
+[00:18:55] front matter stuff, that's the trigger.
+[00:18:57] >> That's
+[00:18:58] >> Trigger and anything like the skill kind
+[00:19:00] of needs to know.
+[00:19:01] >> Exactly. Give it a name, give it a
+[00:19:03] description.
+[00:19:04] >> Yep.
+[00:19:04] >> Pretty
+[00:19:05] >> Yep.
+[00:19:06] >> You know,
+[00:19:06] >> And below is just English.
+[00:19:08] >> Yeah, just English.
+[00:19:09] >> Yep, okay.
+[00:19:10] >> All right, cool. So, I also um
+[00:19:14] loaded it up. And so, the whole I won't
+[00:19:17] go over the ins and outs of using the
+[00:19:18] canvas, but it's pretty
+[00:19:20] self-explanatory.
+[00:19:22] But what's cool is that we can go here,
+[00:19:24] >> Mhm.
+[00:19:25] >> pick which one we want of the .agent
+[00:19:27] .mds and you can have multiples in the
+[00:19:29] same one. So, it can find multiple
+[00:19:31] routes for you. You can have timers and
+[00:19:33] queues and all that. NYI I assume means
+[00:19:36] not yet implemented.
+[00:19:36] >> making that a paid feature. Oh, you want
+[00:19:38] two functions? That's $5.
+[00:19:41] Just kidding.
+[00:19:41] >> All right. But [laughter]
+[00:19:43] but all right. So, we have it. I'm
+[00:19:45] assuming are we up and running? We're
+[00:19:46] running.
+[00:19:47] >> Mhm.
+[00:19:48] >> And then cross my fingers that I started
+[00:19:50] everything else up because I have it
+[00:19:52] kind of um my Azure
+[00:19:54] >> dare you to not have it set up because
+[00:19:55] it'll help you with that too.
+[00:19:56] >> Yeah. Well, you never know. All right.
+[00:19:58] So, I am running run running.
+[00:20:02] And it gives you it's kind of cool you
+[00:20:03] get the output here, the
+[00:20:06] the logs.
+[00:20:07] >> Yep.
+[00:20:07] >> You get to see all the commands running
+[00:20:08] below.
+[00:20:09] >> believe in extreme transparency. I'll
+[00:20:11] take that from my my manager. I I really
+[00:20:14] like how he says that. So, extreme cuz
+[00:20:15] you I mean
+[00:20:17] developers like you got to when things
+[00:20:18] go wrong, you got to know.
+[00:20:19] >> It's exactly. And that actually has
+[00:20:22] helped me out too as you know going
+[00:20:23] through [clears throat] and been seeing
+[00:20:24] all this. So right, so it says hello
+[00:20:26] Paul.
+[00:20:27] Wave. So it did exactly what we want.
+[00:20:29] >> Yep.
+[00:20:29] >> And you can go through here and do this
+[00:20:33] you don't tell me the current
+[00:20:35] weather in Redmond use a
+[00:20:40] cool emoji for the conditions.
+[00:20:43] >> Nice.
+[00:20:44] >> And
+[00:20:46] so actually two things I didn't I did
+[00:20:48] hit it. So what it's going to do is
+[00:20:51] go out, going to find it. But what's
+[00:20:53] cool about the canvas is that it
+[00:20:55] actually behind the scenes
+[00:20:57] um as it does this I'll go here.
+[00:21:01] It changed it behind the scenes for me
+[00:21:03] too. So I mean the canvas is actually
+[00:21:04] really cool on how it works and updates
+[00:21:06] things.
+[00:21:07] >> It's an editor, right? But it's still
+[00:21:09] your code.
+[00:21:10] >> Exactly.
+[00:21:10] >> Yeah.
+[00:21:11] >> Yeah. Exactly. And so in in Redmond it's
+[00:21:13] 66 and overcast. It is warm out there
+[00:21:15] today.
+[00:21:16] >> Actually it's not bad. I'm thankful.
+[00:21:17] >> Yeah. Yeah.
+[00:21:18] >> I'll take it.
+[00:21:19] >> But it's a little bit cloudy. Anyways,
+[00:21:21] super cool.
+[00:21:22] Um
+[00:21:23] yeah, so this is where I got to the
+[00:21:24] point okay, that's neat.
+[00:21:27] >> Mhm.
+[00:21:28] >> But now what?
+[00:21:29] >> Mhm.
+[00:21:29] >> Now what? I mean we have all our code. I
+[00:21:31] mean am I
+[00:21:31] >> Why are we here?
+[00:21:32] >> Yeah, am I going to now just write
+[00:21:34] everything in plain
+[00:21:37] text in plain language and hope for the
+[00:21:40] best?
+[00:21:40] >> Yep.
+[00:21:41] >> You know cuz you know
+[00:21:41] >> What could possibly go wrong?
+[00:21:42] >> Exactly. Everything's non-deterministic.
+[00:21:44] Nothing's going to go wrong. And I'm
+[00:21:46] very clear all the time when I talk.
+[00:21:50] >> Mhm.
+[00:21:51] >> Okay. So what we decided that's not the
+[00:21:54] case, I think. And so what I
+[00:21:58] figured out, and you tell me if I'm
+[00:21:59] wrong here. Actually this is great.
+[00:22:01] So
+[00:22:03] mcp.json
+[00:22:04] >> Yep.
+[00:22:04] >> put this into your function. It's just,
+[00:22:07] you know, you're defining it the same
+[00:22:08] way you would do it in like in Copilot
+[00:22:09] or whatever else.
+[00:22:10] >> It's that same JSON file you see
+[00:22:11] everywhere, right?
+[00:22:12] >> Mhm. Exactly.
+[00:22:13] >> Yep.
+[00:22:13] >> And so then what I was thinking is all
+[00:22:15] right, we can have this in here. Now we
+[00:22:17] have tools
+[00:22:18] >> Yep.
+[00:22:18] >> involved.
+[00:22:19] >> Those are your hands.
+[00:22:20] >> These are my hands essentially. So now
+[00:22:22] we have tools involved and let's say we
+[00:22:25] had an old, an old, we had like a .NET
+[00:22:29] library. And I'll open this up and it's
+[00:22:31] called package tools and you'll see why
+[00:22:33] in a second.
+[00:22:34] >> Uh-huh.
+[00:22:34] >> But what it does is, and I'll see if
+[00:22:37] hopefully this can make this a little
+[00:22:39] bit bigger,
+[00:22:41] is
+[00:22:43] where is it?
+[00:22:44] Oh, MCP. Do I have the wrong thing open?
+[00:22:47] >> Yeah, maybe.
+[00:22:48] >> Do do do.
+[00:22:50] All right, here it is.
+[00:22:53] All right, so we're going to analyze a
+[00:22:54] photo, right? So we're giving the tool
+[00:22:55] name, we're giving it a description,
+[00:22:57] we're telling what the input and output
+[00:22:58] is. And that's the great thing about MCP
+[00:23:00] servers is that you're describing what
+[00:23:03] things are so the model can say, oh, I
+[00:23:06] think I might need this. Goes out and
+[00:23:08] asks for it, the tools, your hands do
+[00:23:09] it, hand it back to the brain, so gives
+[00:23:11] it the input and output. All right.
+[00:23:13] >> this is the kind of code I trust, right?
+[00:23:15] I love code like this.
+[00:23:16] >> You're right, right, exactly, because
+[00:23:17] it's, you know, we're catching a bunch
+[00:23:19] of stuff and telling it. So this is the
+[00:23:21] stuff, these are our hands essentially
+[00:23:23] that's, you know, well written, we
+[00:23:25] trusted. Hopefully it's tested. I wrote
+[00:23:27] it, it's not tested at all. But
+[00:23:30] this is the stuff, you know, that we
+[00:23:32] Yeah, exactly. And so we're going to
+[00:23:34] hand this over then
+[00:23:35] >> Yeah.
+[00:23:36] >> to the function because it's an MCP
+[00:23:38] server now.
+[00:23:38] >> Mhm.
+[00:23:39] >> And our
+[00:23:42] Let's see.
+[00:23:43] Oh, it's just an photo analysis service.
+[00:23:45] And so what it does
+[00:23:47] is I made a handy dandy Azure Right
+[00:23:52] browser.
+[00:23:53] >> Oh, no kidding.
+[00:23:53] >> Yeah.
+[00:23:54] >> I need this.
+[00:23:55] >> Yeah, it's so cool. And so what we can
+[00:23:56] do is we can look at a box. This is how
+[00:23:58] I'm sure boxes come to your porch.
+[00:24:01] Pristine.
+[00:24:02] Right?
+[00:24:02] >> Yes.
+[00:24:03] >> This is how boxes come to my porch. Not
+[00:24:06] pristine. And so what we're going to do
+[00:24:08] is just going to pretty much say, hey,
+[00:24:10] is this good? Is this not good?
+[00:24:12] >> Okay.
+[00:24:12] >> All right. And
+[00:24:14] so let's do it.
+[00:24:16] So
+[00:24:16] >> Oh, that's clever. I Okay, I see where
+[00:24:18] you're going with this.
+[00:24:20] >> All right.
+[00:24:21] So we're just going to do this damage
+[00:24:22] check, right? And so
+[00:24:24] it's kind of just saying I'm being
+[00:24:27] really specific now. And we'll get into
+[00:24:28] one we're not being specific. And so I'm
+[00:24:30] going to say, know what, call the tool,
+[00:24:33] send the result back.
+[00:24:35] >> Yep.
+[00:24:35] >> And those tools
+[00:24:37] wrap [clears throat] our old old I don't
+[00:24:39] want to say old because it's modern
+[00:24:40] code, existing .NET code.
+[00:24:43] >> 10 years of training time to that.
+[00:24:44] >> Existing existing.
+[00:24:47] And let's see. The canvas is super cool
+[00:24:49] too because you know what? I can send in
+[00:24:51] parameters. So let's just do cuz it's a
+[00:24:55] regular canvas or a regular um
+[00:24:59] function. Or yeah.
+[00:25:00] >> It is.
+[00:25:01] >> photo-01.jpg.
+[00:25:03] I believe that's what it is. So
+[00:25:05] >> You're flexing too doing the JSON.
+[00:25:07] That's awesome.
+[00:25:07] >> Yeah. Yeah. Just got it.
+[00:25:08] >> Yeah.
+[00:25:09] >> All right. So we got our instructions.
+[00:25:11] We have our parameters.
+[00:25:12] >> Yep.
+[00:25:13] >> And we should just be able to
+[00:25:15] invoke it assuming I hit it right.
+[00:25:20] Invoke it.
+[00:25:22] I found the error code.
+[00:25:23] >> responsive looking, huh?
+[00:25:25] >> No, it's it's the the hit point on it's
+[00:25:27] just a little bit small and I think
+[00:25:28] that's
+[00:25:30] we'll raise that as a bug with the
+[00:25:31] >> Yeah.
+[00:25:32] >> with the team.
+[00:25:34] All right. It goes through. And you can
+[00:25:36] see it's coming through and says, all
+[00:25:37] right, I'm going to hit that analyze
+[00:25:38] photo tool.
+[00:25:40] >> Mhm.
+[00:25:40] >> And it's coming back. So
+[00:25:43] photo one not damaged. Must have been
+[00:25:44] delivered to Paul.
+[00:25:46] And if we go to
+[00:25:49] the one that got delivered to me, photo
+[00:25:51] zero
+[00:25:53] two
+[00:25:54] >> Mhm.
+[00:25:56] >> invoke the trigger. And so I mean, we
+[00:25:58] told it pretty much what to do.
+[00:26:01] Oh, came back. Oh, here we go. Um
+[00:26:03] >> I love this example. I'll explain why
+[00:26:05] after.
+[00:26:05] >> All right. Cool.
+[00:26:07] And it's going to come back and say it
+[00:26:08] should be
+[00:26:10] it is damaged once it goes out and
+[00:26:12] >> this is sight unseen. Like we didn't you
+[00:26:14] know.
+[00:26:14] >> Yeah. No. Yeah. This is the first time
+[00:26:16] Paul and I actually talked.
+[00:26:17] >> [laughter]
+[00:26:17] >> Yeah. We
+[00:26:18] We actually do talk but not about this.
+[00:26:20] >> Yeah. Yeah.
+[00:26:22] So yeah. So this is damaged, right? Box
+[00:26:24] has a torn crushed corner.
+[00:26:26] >> Okay.
+[00:26:26] >> And so
+[00:26:28] you might be saying, all right, cool.
+[00:26:30] And so what the photo analyst and
+[00:26:33] analysis service does is comes in and
+[00:26:36] just takes in the inspection
+[00:26:37] instructions and the blob name.
+[00:26:39] >> Yep.
+[00:26:39] >> Right? And so the inspection
+[00:26:41] instructions
+[00:26:43] happen to be
+[00:26:44] this. So it's not taking in the whole
+[00:26:46] thing.
+[00:26:47] >> Right.
+[00:26:47] >> All right. So one more thing.
+[00:26:51] And actually I got a couple more things.
+[00:26:53] How much time Okay, we're doing pretty
+[00:26:54] good on time.
+[00:26:55] >> Yep.
+[00:26:55] >> All right. So that being pretty verbose,
+[00:26:57] right?
+[00:26:58] But we know that a lot of times they're
+[00:27:00] not verbose. And so here is like
+[00:27:03] now we're going to start relying on the
+[00:27:05] metadata that the MCP and really kind of
+[00:27:07] relying on what the model can do and
+[00:27:09] figure out about what we're sending to
+[00:27:11] it as the MCP server saying, you know
+[00:27:13] what, this is part of the analyst. This
+[00:27:15] function that we have behind this tool
+[00:27:18] does the
+[00:27:19] the analyzing.
+[00:27:20] >> Mhm.
+[00:27:20] >> This other one does the return result.
+[00:27:23] >> Right.
+[00:27:24] >> And also we're saying, you know what,
+[00:27:26] this is what I want you to return. You
+[00:27:28] know, result, response, and photo in
+[00:27:31] JSON.
+[00:27:32] And so I'm also going to say you're
+[00:27:34] going to get a request with the name of
+[00:27:35] the photo and blob storage. So we don't
+[00:27:37] actually have to be super
+[00:27:41] um specific with our input,
+[00:27:43] which is great.
+[00:27:44] >> Yep.
+[00:27:45] >> So we're really loosening it up and then
+[00:27:47] >> Yeah, and that's totally [clears throat]
+[00:27:48] what you were talking about. Like I
+[00:27:49] think there's all these you build
+[00:27:51] software, especially on the server, and
+[00:27:53] you have no idea
+[00:27:55] exactly how your clients are going to
+[00:27:56] call it.
+[00:27:57] >> Exactly.
+[00:27:57] >> And that's when all these new things
+[00:27:59] come out. It's not that you didn't think
+[00:28:00] about scenarios, not that you didn't
+[00:28:02] test. It's just
+[00:28:03] >> Exactly.
+[00:28:03] >> how would I have known this kind of
+[00:28:05] interesting long tail of cases would
+[00:28:08] come in?
+[00:28:08] >> Yep. And that's And that's exactly the
+[00:28:11] squishy part that I was talking about
+[00:28:12] like
+[00:28:13] >> I love that.
+[00:28:13] >> And this comes back as, you know, in our
+[00:28:15] JSON damaged
+[00:28:16] >> And it lets you express your intent
+[00:28:17] without exactly It's kind of open-ended,
+[00:28:19] right? Yeah.
+[00:28:20] >> And as long as we kind of account for
+[00:28:22] that in our
+[00:28:23] >> Yep.
+[00:28:23] >> in our skill
+[00:28:25] >> Yep.
+[00:28:26] >> we're good.
+[00:28:27] >> I love it. And you also used real code
+[00:28:29] and real libraries to do the
+[00:28:30] deterministic part,
+[00:28:32] right? It wasn't sitting there like, oh,
+[00:28:33] how
+[00:28:34] >> do I talk to a blob? Let me spin for two
+[00:28:35] minutes, you know.
+[00:28:36] >> Exactly. Yeah, all the like the package
+[00:28:39] damage vision, that takes care of all
+[00:28:41] the work. Like reads the blob, brings
+[00:28:44] the blob, actually sending the blob over
+[00:28:45] to Azure Foundry to do the analysis and
+[00:28:49] all that other stuff. But
+[00:28:50] yeah.
+[00:28:51] >> I think that's where the skill like part
+[00:28:53] of the hosted skill name kind of comes
+[00:28:54] in cuz like even a good skill a skill
+[00:28:57] should contextualize and orchestrate
+[00:28:59] other tools.
+[00:29:00] >> Yes.
+[00:29:01] >> It's not good when it's just a recipe
+[00:29:03] and it's like, oh, let's wing it and
+[00:29:04] let's build a server that does all these
+[00:29:05] things. It's going to get it wrong. It's
+[00:29:08] going to take forever. It's going to be
+[00:29:09] expensive.
+[00:29:09] >> Mhm.
+[00:29:10] >> But you're contextualizing it and then
+[00:29:12] you're hosting in the cloud as an MCP.
+[00:29:14] >> Yep.
+[00:29:14] >> Others can call it.
+[00:29:15] >> Yes.
+[00:29:16] >> So it's like you're making little
+[00:29:17] building blocks, right?
+[00:29:18] >> Exactly. And that's where I was, you
+[00:29:20] know, after I got my head wrapped around
+[00:29:21] is like, oh, this is what we can do. We
+[00:29:23] can take our existing code and kind of
+[00:29:25] supercharge it
+[00:29:26] in the
+[00:29:28] agentic world, in the AI world.
+[00:29:30] >> Like functions have always supported
+[00:29:31] other apps. This is like for agents now
+[00:29:34] you can give it MCP and tools.
+[00:29:35] >> Right.
+[00:29:36] >> Yeah.
+[00:29:36] >> Without a ton of work.
+[00:29:38] >> Without a ton of work. Yep.
+[00:29:39] >> Right, cuz functions already has all the
+[00:29:41] >> And you did the event driven thingy too,
+[00:29:42] which is cool. Yep.
+[00:29:44] >> So I have one more that will
+[00:29:46] >> Do it.
+[00:29:47] >> How much do we have time? I'll make this
+[00:29:48] quick. I'll make this quick. All right.
+[00:29:51] So what I'm going to do is
+[00:29:54] control C this
+[00:29:56] then LS cuz I have a
+[00:29:59] to reload my
+[00:30:02] dot dot start
+[00:30:03] base
+[00:30:05] dash two
+[00:30:07] SH.
+[00:30:10] All right, so I have a totally different
+[00:30:11] one that we're going to actually totally
+[00:30:13] different function app
+[00:30:15] >> Cool.
+[00:30:15] >> where we're going to load up durable
+[00:30:17] functions.
+[00:30:19] >> Ooh.
+[00:30:20] Now you're getting real fancy.
+[00:30:21] >> Yeah. So what durable functions are is
+[00:30:24] they're durable, right? You can they can
+[00:30:25] stop
+[00:30:26] >> But what does that mean? Yeah.
+[00:30:27] >> They can stop and they can start up,
+[00:30:29] right? And they can do
+[00:30:32] >> They can pick up where they left off.
+[00:30:33] >> Exactly.
+[00:30:34] >> Yep.
+[00:30:35] >> Which is cool.
+[00:30:35] >> Mhm.
+[00:30:36] >> And what we can do with the Azure
+[00:30:38] function or hosted skills part of it is
+[00:30:41] that we can let the durable task
+[00:30:43] scheduler get in.
+[00:30:45] That task scheduler and then like make
+[00:30:48] it figure out its own
+[00:30:50] routing of what it wants to do.
+[00:30:52] >> Got it.
+[00:30:53] >> So let me actually I had
+[00:30:56] one model actually come up with a
+[00:30:59] >> That's cool. That's a good example of
+[00:31:00] like orchestrating.
+[00:31:01] >> Exactly. And what we're going to do is
+[00:31:03] kind of yeah exactly have it orchestrate
+[00:31:05] something for us. And so I'm going to
+[00:31:07] send in what I want to have happen.
+[00:31:10] And then DTS the the durable task
+[00:31:12] scheduler is going to come through and
+[00:31:14] say all right we're going to take all
+[00:31:15] these photos
+[00:31:16] >> Yep.
+[00:31:17] >> and then make a plan off of them cuz not
+[00:31:18] only am I going to classify it just
+[00:31:20] return the text saying you know this is
+[00:31:22] damaged or not. I want to label it in in
+[00:31:25] in blob storage. I'm going to say this
+[00:31:28] one has been is bad. I also want to
+[00:31:30] update my memory to a web app
+[00:31:32] >> Yep.
+[00:31:33] >> saying that this is bad. I also want to
+[00:31:35] update a queue. So it's going to like
+[00:31:37] figure out all these things based on the
+[00:31:39] result of what to do. So it's going to
+[00:31:41] do it for me. It's going to lay out that
+[00:31:43] whole
+[00:31:43] >> And that's sort of your process your
+[00:31:45] workflow and like any one of those
+[00:31:47] things could go wrong. That's the
+[00:31:49] durable part. So it'll recover.
+[00:31:50] >> It'll recover.
+[00:31:51] >> And it's got some determinism, right?
+[00:31:54] Okay. Cool. I like it.
+[00:31:56] >> let's see. Let's see if it works. Let's
+[00:31:58] see did I start that up?
+[00:31:59] We got that started up. I'm going to do
+[00:32:01] that.
+[00:32:02] And I am going to do this and we will
+[00:32:05] get back to that. And then
+[00:32:09] I don't need this.
+[00:32:13] So here's our skill. It's a little bit
+[00:32:16] more verbose
+[00:32:18] here but essentially what we're saying
+[00:32:20] is
+[00:32:21] that
+[00:32:23] you're also you're going to be a
+[00:32:26] um
+[00:32:27] come on that you are going to check
+[00:32:30] delivery photos for a batch. We're going
+[00:32:32] to send a bunch at a time now.
+[00:32:33] >> Mhm.
+[00:32:33] >> And you're going to look for the package
+[00:32:36] in the photo look for dents tears blah
+[00:32:37] blah blah. So this is what we're going
+[00:32:39] to tell our
+[00:32:40] vision analysis thing what to do.
+[00:32:42] And then if it's damaged, if it comes
+[00:32:44] back as damaged, you're going to file a
+[00:32:46] claim
+[00:32:47] and then you're going to also send a
+[00:32:48] note to the adjuster. If it's okay, just
+[00:32:50] tag it as okay and
+[00:32:53] and blah blah blah. So we tell it pretty
+[00:32:55] much what to do and then in our
+[00:32:58] >> It's a real procedure in a way, yeah.
+[00:33:00] >> Yeah, exactly.
+[00:33:02] And so then over here, what we have in
+[00:33:04] the claims API
+[00:33:06] is .NET again.
+[00:33:08] And
+[00:33:10] we just have a bunch of
+[00:33:13] bunch of endpoints that do what we were
+[00:33:16] thinking of doing.
+[00:33:17] >> Okay.
+[00:33:18] >> You know, so one just, you know, if it
+[00:33:20] says tag, it's going to tag the blob
+[00:33:22] storage
+[00:33:23] for us. If it says adjuster notices, I
+[00:33:26] think that probably what that does is
+[00:33:29] updates the queue for us,
+[00:33:32] Azure storage queue, and also updates
+[00:33:34] the database for us as well.
+[00:33:36] So
+[00:33:37] yeah. And so what we do is we give our
+[00:33:41] >> By the way, I love the minimal
+[00:33:44] ASP.NET
+[00:33:45] >> Oh yeah.
+[00:33:46] >> That's really cool.
+[00:33:47] >> .NET
+[00:33:48] All right. And then where is it? Where
+[00:33:50] is it? Up here.
+[00:33:53] What we do in
+[00:33:55] batch check, which is our durable
+[00:33:58] function, is that we have a little
+[00:34:00] metadata on top of it too.
+[00:34:03] And right here, Paul's workflows enabled
+[00:34:05] true. It's an HTTP trigger, but we're
+[00:34:07] going to say
+[00:34:08] you're using workflows now, and that's
+[00:34:10] going to send it off to DTS for us.
+[00:34:13] >> Okay.
+[00:34:13] >> So
+[00:34:14] let's hope I started everything up.
+[00:34:18] We'll do batch check.
+[00:34:20] >> Yep. DTS is like the core backend of
+[00:34:22] durable functions, right?
+[00:34:24] >> Yeah.
+[00:34:24] >> It's kind of can notify, it can store
+[00:34:26] the journals, [clears throat]
+[00:34:28] the state.
+[00:34:30] >> Yeah. All right. [snorts]
+[00:34:32] And so what
+[00:34:33] Last thing, last thing. Do I have it
+[00:34:35] here? Batch photos. Okay. So what this
+[00:34:37] is going to do Here's all our photos. We
+[00:34:38] got 20 of them.
+[00:34:39] >> Mhm.
+[00:34:40] >> And so if I look at one, this is this is
+[00:34:42] coming to your porch. Like nice one. Oh,
+[00:34:45] I same one as before. 13. There it is.
+[00:34:48] That's
+[00:34:50] right on your doorstep.
+[00:34:52] 19. They all look like they got
+[00:34:54] delivered to Paul. I think 20 though.
+[00:34:57] Yep. Same thing. There are some bad ones
+[00:35:00] in here though. Five. I think five's a
+[00:35:02] bad one. No, they're all good. So
+[00:35:05] let's just run them.
+[00:35:06] >> Okay.
+[00:35:06] >> Let's just run it and see what happens.
+[00:35:12] I can run doctor.
+[00:35:15] What did I do here? Is this thing monos?
+[00:35:17] These are
+[00:35:18] Oh.
+[00:35:19] Let's do this.
+[00:35:21] >> Yeah. You can come out of doctor. Just
+[00:35:23] click doctor again probably
+[00:35:25] and it'll go away.
+[00:35:26] >> Oh.
+[00:35:26] >> Oh. Or you can run it again.
+[00:35:28] >> Yeah.
+[00:35:29] >> Uh yeah, if you click that though.
+[00:35:31] >> Ah, there we go.
+[00:35:32] >> This is this is a failed usability
+[00:35:33] study.
+[00:35:33] >> Yeah.
+[00:35:34] [laughter] All right, we should be good.
+[00:35:36] Let's start it up. I might have to
+[00:35:38] restart Azure right then to uh
+[00:35:42] starting, starting, starting.
+[00:35:45] All right.
+[00:35:48] Uh refresh
+[00:35:51] to make sure my photos are there.
+[00:35:52] >> Yep.
+[00:35:53] >> All right.
+[00:35:54] Good. So let's
+[00:35:58] invoke the trigger and see what happens.
+[00:36:03] >> Ooh.
+[00:36:04] >> All right, so we should be
+[00:36:06] up and running. So if I go over to DTS
+[00:36:09] here
+[00:36:10] >> Mhm.
+[00:36:10] >> eventually we should see that
+[00:36:12] orchestration appear.
+[00:36:13] >> Yep.
+[00:36:14] >> And what it's going to do, it's going to
+[00:36:15] take a bunch of photos and do them all
+[00:36:17] at the same time too because it's going
+[00:36:18] to it's going to shoot them all off.
+[00:36:20] And we can see here it came.
+[00:36:22] >> It's almost like task manager but for
+[00:36:23] your app.
+[00:36:24] >> Exactly.
+[00:36:25] >> Yeah.
+[00:36:25] >> And so it has doing 10 at a time, doing
+[00:36:28] 10 more at a time. Got the results back
+[00:36:31] and then it's finally claimed for the
+[00:36:32] bad ones. Request
+[00:36:34] >> out. That's a fan out, right? Like you
+[00:36:35] fanned out to a a ton of
+[00:36:37] >> Yep.
+[00:36:37] >> posts.
+[00:36:38] >> Exactly.
+[00:36:39] >> Yep.
+[00:36:39] >> And then notifies um the adjuster,
+[00:36:43] tags the damage evidence. So if I go
+[00:36:45] back to my claims desk, here they are.
+[00:36:48] Um so this
+[00:36:50] pretend it's got written to a database
+[00:36:51] and we can see them now.
+[00:36:52] >> Mhm.
+[00:36:53] >> And then if I go to Azure AI
+[00:36:57] batch photos you can boom in here.
+[00:37:01] These tags weren't there before. They're
+[00:37:02] there now. Inspection damage inspection
+[00:37:05] okay.
+[00:37:07] Yeah, so I mean
+[00:37:08] >> I mean it did a lot of things.
+[00:37:10] >> Right. And we
+[00:37:11] didn't have that logic set up, but it
+[00:37:13] kind of figured out how to do that with
+[00:37:15] durable functions. And if anything
+[00:37:17] bombed on us it could have started up
+[00:37:19] and went again. So
+[00:37:21] >> Yep.
+[00:37:22] Little fun fact here you can use that
+[00:37:24] backend with any of the services. It
+[00:37:26] doesn't even have to be functions.
+[00:37:27] >> This backend?
+[00:37:28] >> Yeah, the DTS like you can use it with
+[00:37:30] AKS. You can use it with a web app.
+[00:37:33] Whatever you're
+[00:37:34] >> I didn't know that.
+[00:37:35] >> Yeah.
+[00:37:36] >> Awesome.
+[00:37:36] >> See you bring me for some reason.
+[00:37:37] >> Yeah, that's right.
+[00:37:39] Perfect.
+[00:37:41] Cool. Yeah, so that's it. I mean that
+[00:37:43] >> That was awesome. Great demo. I'm going
+[00:37:44] to steal that.
+[00:37:45] >> Yeah, no, totally. And yeah, we'll have
+[00:37:46] it online too put it in the show notes.
+[00:37:48] But yeah, I mean once I figured out like
+[00:37:50] the squishy part is the stuff that the
+[00:37:52] LLM is perfect for. And like you said I
+[00:37:55] like the you had the brain and then you
+[00:37:56] got the hands. And the hands is where
+[00:37:58] our functions or our code are what did
+[00:38:01] you call them? Not our legacy code, our
+[00:38:02] existing code. Yeah, our pre-existing
+[00:38:04] code can go. That's that's perfect.
+[00:38:06] >> totally. Yeah, that's all I mean that's
+[00:38:09] good code so you can leverage that.
+[00:38:10] There's libraries all all sorts of
+[00:38:12] things or the new ones that you want to
+[00:38:13] write.
+[00:38:13] >> Mhm.
+[00:38:14] >> Um the other
+[00:38:16] one of our colleagues Nick Greenfield,
+[00:38:17] you know Nick.
+[00:38:18] >> Yep.
+[00:38:18] >> He did a really cool demo. It's online.
+[00:38:20] We can maybe add to the show notes, but
+[00:38:22] he uses it for dead letter handling,
+[00:38:25] right? So that's another one that's
+[00:38:27] again it's like that squishy phenomenon
+[00:38:29] of like okay
+[00:38:31] we know how to process messages that
+[00:38:32] we've seen before.
+[00:38:34] >> Right.
+[00:38:34] >> Right? But what about all these ones
+[00:38:35] that like we just don't know how to
+[00:38:37] handle it? Now you can actually throw
+[00:38:39] that at the hosted skill
+[00:38:40] >> Mhm.
+[00:38:41] >> and it can start to classify and do
+[00:38:43] better things with that, right? And
+[00:38:44] that's and then you can get in that
+[00:38:46] learning loop. It's just so neat. So
+[00:38:48] it's like all new possibilities. Yeah.
+[00:38:51] >> Pretty cool.
+[00:38:52] >> Love it.
+[00:38:53] All right.
+[00:38:54] How much time we got? Do you want to
+[00:38:55] >> We We got 15 minutes left. Yeah, let's
+[00:38:57] keep it going. Yeah, this is fun.
+[00:38:59] >> Um I showed you the sandboxes. Should we
+[00:39:01] talk about the gateway?
+[00:39:02] >> Yes. Yeah, the AI gateway.
+[00:39:04] >> AI gateway. Okay. So if we'll go to my
+[00:39:06] screen, if you please.
+[00:39:08] Um
+[00:39:10] I I glossed over this mat,
+[00:39:14] but there is even more
+[00:39:16] to the to the saga here. So So remember
+[00:39:19] we used the sandbox. Remember back the
+[00:39:22] heroes? The heroes When the heroes were
+[00:39:23] there, the heroes were, you know,
+[00:39:24] defending evil egress and stuff like
+[00:39:26] that. [laughter]
+[00:39:27] But there was also an agent. And the
+[00:39:29] agent is also calling models, you know,
+[00:39:32] do the LLM reasoning. And it's also
+[00:39:34] calling a bunch of tools. Um so we I
+[00:39:38] decided that this sample also is going
+[00:39:40] to use AI gateway so that
+[00:39:43] I can govern my models and my tools the
+[00:39:46] same way and like really speed up that
+[00:39:48] process. Like what do I mean by that? So
+[00:39:50] if I If I have not just one agent, I'm
+[00:39:52] going to have multiple agents. I'm going
+[00:39:53] to have multiple maybe departments or
+[00:39:55] teams.
+[00:39:56] And
+[00:39:58] we're going to have to start thinking
+[00:39:58] about capacity. We're going to start
+[00:40:00] have to think about token budgets. We're
+[00:40:01] going to have to think about safety,
+[00:40:03] right?
+[00:40:03] >> Yep.
+[00:40:04] >> And I don't [snorts] want every team
+[00:40:06] kind of figuring that out on their own.
+[00:40:07] That's not high value work for them. And
+[00:40:09] also like with budget, they can't
+[00:40:11] possibly know the noisy neighbors that
+[00:40:14] are going to be affecting. So So I
+[00:40:16] decided to use a gateway, which at the
+[00:40:18] very beginning it's it's like an alias.
+[00:40:20] You put an alias in between your model
+[00:40:22] and your tools.
+[00:40:23] >> Okay.
+[00:40:23] >> Right. And now
+[00:40:25] um just by doing that, I can turn on
+[00:40:27] features. I can turn on token budgets. I
+[00:40:30] can turn on
+[00:40:31] uh monetary budgets. I can turn on
+[00:40:33] safety policies. I can restrict things.
+[00:40:36] I can offer new things.
+[00:40:38] And like I'll never redeploy my back
+[00:40:41] ends or my front ends to do it. I have
+[00:40:42] this piece of infrastructure that can
+[00:40:44] just sort of do it. So let's let's
+[00:40:46] visualize that just a little bit.
+[00:40:48] Um so here
+[00:40:50] this is the AI gateway that I was you
+[00:40:52] know honest to goodness using. Quick joy
+[00:40:55] I called it quick joy.
+[00:40:56] And um the first thing you kind of think
+[00:40:59] about is the models. Okay so I put
+[00:41:00] models behind the gateway. What does
+[00:41:02] gateway mean? It's just a endpoint. It's
+[00:41:04] a well-known HTTP endpoint. I always
+[00:41:06] call it the same way. It's always the
+[00:41:07] same one. It's like DNS right kind of.
+[00:41:10] And then um
+[00:41:12] now I have two aliases. I know that I'll
+[00:41:15] always have my latest you know fresh
+[00:41:17] models for mini and I'll have my latest
+[00:41:19] fresh
+[00:41:20] high reasoning models. I have both. And
+[00:41:22] if I drill into this latest
+[00:41:24] look here.
+[00:41:25] So
+[00:41:26] I'm going to lead with the highest
+[00:41:28] priority to get people 61 SOL you know
+[00:41:31] right now that's very good. But also if
+[00:41:33] we run out like I've got a backup right?
+[00:41:36] And and if you start to think about so
+[00:41:38] this is like you know this is model
+[00:41:40] routing effectively. And I can have as
+[00:41:42] many models as I want. Um I can have
+[00:41:45] models from multiple vendors. I can
+[00:41:47] really mix it up but you can kind of
+[00:41:48] think of my developers
+[00:41:51] are just thinking about that endpoint
+[00:41:53] and that alias. And they're shielded
+[00:41:55] from all that kind of operational stuff
+[00:41:57] right? Because with an agent just like
+[00:41:58] an app just like servers you and I have
+[00:42:00] done that for decades
+[00:42:02] you got to keep it running forever.
+[00:42:04] That's always the goal. That's the real
+[00:42:05] goal.
+[00:42:05] >> Yeah.
+[00:42:06] >> And that's the difference between making
+[00:42:07] an agent on your machine versus one in
+[00:42:09] the cloud like this is the difference
+[00:42:11] these concerns happen. So
+[00:42:13] this is pretty awesome when you have
+[00:42:15] multiple things and you need to put
+[00:42:17] these controls you've got it. And then
+[00:42:19] let's look at the policies. These are
+[00:42:20] really neat. So like
+[00:42:22] we have um
+[00:42:24] a budget. And it's not just a budget of
+[00:42:28] like the whole pool
+[00:42:29] >> Uh-huh.
+[00:42:30] >> it's a budget for each client.
+[00:42:32] >> Interesting.
+[00:42:33] >> Right? So now I can kind of be more
+[00:42:34] thoughtful about okay how do I want to
+[00:42:36] allocate and
+[00:42:38] I can reallocate later right? So but
+[00:42:39] these are all the things again I would
+[00:42:41] have to redeploy and like really think
+[00:42:43] hard about that infrastructure. It's
+[00:42:44] just built in.
+[00:42:45] >> Okay. So how are you registering the
+[00:42:46] clients then with this? Are you telling
+[00:42:49] it?
+[00:42:49] >> Great
+[00:42:50] Um there's at least two ways that I know
+[00:42:53] of, and the team would know many more.
+[00:42:55] Um,
+[00:42:57] we do it in an identity based way,
+[00:42:59] right? So your agent has an identity. So
+[00:43:01] it can literally use a managed identity,
+[00:43:03] an agent identity, and that's one way we
+[00:43:05] know the clients, right? Like the um the
+[00:43:08] agent you just made for boxes, like that
+[00:43:10] agent would have an identity.
+[00:43:12] >> Right.
+[00:43:13] >> The other way is you can do it with
+[00:43:14] keys. And you know, it's between your
+[00:43:16] agent and the gateway. That's that can
+[00:43:18] be a safe choice and and you can
+[00:43:19] identify by that key. So those are at
+[00:43:21] least two ways.
+[00:43:22] >> Yep. Okay.
+[00:43:23] >> I'm sure there's more ways, but those
+[00:43:24] are two that I know. Yeah.
+[00:43:26] >> That makes sense. And then what happens
+[00:43:27] if we run out of capacity? Like you have
+[00:43:29] you have a set like somebody didn't set
+[00:43:31] up backup off off a soul and like they
+[00:43:33] just put one in there, they left for
+[00:43:34] lunch and nobody else put a backup up.
+[00:43:37] >> here. Um, like this this even has sort
+[00:43:39] of a story built in. So I have priority.
+[00:43:42] So like many is my fallback. But you
+[00:43:44] could think if you have more models or
+[00:43:47] more subscriptions or even another
+[00:43:48] vendor you work with as a model
+[00:43:50] provider, you can fail over to that one,
+[00:43:53] right?
+[00:43:54] >> So I see. So the first one you put in,
+[00:43:57] that's going to be your fail over no
+[00:43:58] matter what.
+[00:43:58] >> Yes.
+[00:43:59] >> Okay. So like you can't just say, you
+[00:44:01] know, we have
+[00:44:03] 10,000 tokens here and then you're out
+[00:44:05] and then it blows up.
+[00:44:06] >> Yep.
+[00:44:06] >> The first one you put in is always going
+[00:44:08] for you.
+[00:44:09] >> Yep.
+[00:44:09] >> And then you can add
+[00:44:10] >> Well, there's yeah, there's like two
+[00:44:11] parallel concepts. There's priority and
+[00:44:13] then there's waiting. Like if you want
+[00:44:14] to sort of traffic split or something
+[00:44:16] like that.
+[00:44:17] >> That's cool. Okay.
+[00:44:18] >> Yeah. Um, so there you can mix and
+[00:44:20] match, but yeah, it's it's right now
+[00:44:22] it's simple heuristics. Like here are my
+[00:44:24] pri Use these models in in priority
+[00:44:26] order. And this is a dynamic system,
+[00:44:28] right? So the operator of the gateway
+[00:44:31] can at any time reconfigure. And again,
+[00:44:32] you're not redeploying your agents.
+[00:44:35] They're just getting that experience at
+[00:44:36] runtime.
+[00:44:37] >> Yeah. Okay. Yeah, and they're just going
+[00:44:40] like you said to that well-known
+[00:44:41] endpoint. And so as far as a developer
+[00:44:43] goes, I don't care.
+[00:44:45] >> Right. I want to take that for granted,
+[00:44:46] right? I want to do my app, right? But
+[00:44:48] it's this is the hard stuff.
+[00:44:49] >> Yeah. [snorts] That's cool.
+[00:44:50] >> Yeah. So it's kind of neat. It makes it
+[00:44:52] more fun I think to be a dev again with
+[00:44:54] features like this. Um
+[00:44:56] And there's a lot more like uh there's
+[00:44:58] agent hooks that it can do like pre- and
+[00:45:00] post- hooks um and you would call Azure
+[00:45:02] functions with those.
+[00:45:04] Um so it's going to be neat. You should
+[00:45:05] watch the service. Yeah.
+[00:45:06] >> Yeah, that's cool. Yeah, you can write a
+[00:45:07] post hook every time your agent runs you
+[00:45:09] can send you a text like hey
+[00:45:11] >> Yep.
+[00:45:11] >> dude, I did it.
+[00:45:13] >> I did it. [laughter] I did it.
+[00:45:15] Yep. Um people even use it for
+[00:45:16] telemetry. There's there's all different
+[00:45:18] kinds of things but guard rails that's
+[00:45:19] the number one.
+[00:45:20] >> Yeah.
+[00:45:21] >> That's kind of how you run guard rails
+[00:45:23] outside of the
+[00:45:24] the reach of the agent.
+[00:45:26] >> Uh-huh. Oh, cool.
+[00:45:27] >> Yep.
+[00:45:28] All right. Um I don't you want to see
+[00:45:30] more? I can keep going.
+[00:45:31] >> Yeah, keep going Paul.
+[00:45:31] >> Okay, let's just let's tear it up.
+[00:45:33] >> We got all day.
+[00:45:34] >> We got all day.
+[00:45:34] >> We got nine minutes all day.
+[00:45:36] >> Over there they're like no you do not.
+[00:45:38] No you do not. We will pull you. Okay,
+[00:45:40] so
+[00:45:41] uh how about SRE? You had that on the
+[00:45:43] slide.
+[00:45:43] >> Yeah, yeah, yeah.
+[00:45:44] >> Um
+[00:45:45] okay, so
+[00:45:47] >> Yeah, it's a developer show. Let's talk
+[00:45:48] about SRE.
+[00:45:49] >> Let's pull this up and so SRE
+[00:45:52] um maybe not everyone uses that word or
+[00:45:55] that name. I'm really thinking about
+[00:45:56] incidents and support like support
+[00:45:58] response.
+[00:45:59] >> Yep.
+[00:45:59] >> I'm a reliability engineer. I'm going to
+[00:46:01] keep this thing running. We talked about
+[00:46:02] like that's a that's a big job.
+[00:46:04] Um and this is one I'll just tell a
+[00:46:07] quick personal story for everyone here
+[00:46:08] like we
+[00:46:10] we spend a lot of our time in the team
+[00:46:11] operating our services and we want to be
+[00:46:14] spending even more time like innovating
+[00:46:16] and like solving problems and giving
+[00:46:18] customers what they want. So so that's
+[00:46:20] been a big problem for us, right? Like
+[00:46:21] at the scale we're running at. Um so we
+[00:46:24] when we were learning how to do agents
+[00:46:27] we thought a great thing to do would be
+[00:46:28] build an agent
+[00:46:30] that solves a big problem that we
+[00:46:31] already have like we're spending way too
+[00:46:33] many hours and then at the same time we
+[00:46:35] also learn how to build agents. It was
+[00:46:36] kind of like this sort of snake eating
+[00:46:38] its tail thing, right?
+[00:46:40] >> [snorts]
+[00:46:40] >> Um but anyway long story short so we set
+[00:46:42] out to build an SRE agent. I think that
+[00:46:43] was about 2024 and at the time when you
+[00:46:46] saw agents a lot of them were these
+[00:46:47] chatbots.
+[00:46:49] >> Uh-huh.
+[00:46:49] >> But the point of a great SRE agent I
+[00:46:52] think is like it's going to at 2:00 a.m.
+[00:46:54] do something reliable that you trust for
+[00:46:57] your service and your customers.
+[00:46:58] >> Right.
+[00:46:59] >> And you're not like worrying about it
+[00:47:00] and and by the time you get in front of
+[00:47:02] your incident or you get on a bridge,
+[00:47:04] right? Like it will have added value,
+[00:47:06] maybe even mitigated an issue, right?
+[00:47:08] And then again, so that's hard. That's
+[00:47:10] that goes from a simple agent to a very
+[00:47:12] hard one.
+[00:47:13] >> Yes, quickly, right? Yeah.
+[00:47:15] >> And and all the safety things that I
+[00:47:17] showed in the sandbox, that's like
+[00:47:19] absolutely paramount, right? Cuz like if
+[00:47:21] this has access to the control plane of
+[00:47:23] Azure,
+[00:47:24] it can be turning things off, it can
+[00:47:26] reconfigure, it can mess with data, like
+[00:47:28] all kinds So you have to like really
+[00:47:30] be thoughtful. And I think that's where
+[00:47:32] the hard work went into SRE agent. But
+[00:47:34] the the main I'm going to show in a
+[00:47:35] canvas again cuz I'm I'm like hooked on
+[00:47:37] canvases, right?
+[00:47:39] [snorts] Um so let's go here. I see
+[00:47:41] Damian over there too. He writes a good
+[00:47:42] canvas. I've seen that.
+[00:47:44] Um
+[00:47:46] uh so we're here and like couple ways
+[00:47:48] you could think of it. So I'm in GitHub
+[00:47:49] Copilot app, right? And
+[00:47:52] the chat is where I'm doing dynamic
+[00:47:53] things, um but the canvas is where I'm
+[00:47:56] doing more deterministic things, right?
+[00:47:58] It's like it's an app. It's a piece of
+[00:48:00] code. But also I can talk to it from my
+[00:48:02] chat. So that's going to come in handy
+[00:48:04] in a second. So with SRE agent and the
+[00:48:06] resolution
+[00:48:09] slightly unfortunate, but here, let's do
+[00:48:10] it this way. Get out of the way.
+[00:48:12] Everything get out of the way. [snorts]
+[00:48:13] Okay. So it at first blush, it's kind of
+[00:48:16] like a portal. Like what are my
+[00:48:18] incidents? And so this is hooked up to
+[00:48:20] my incident management system. It's
+[00:48:22] literally hooked up to Service Now.
+[00:48:24] And there's like PagerDuty, there's the
+[00:48:26] different, you know, ecosystem,
+[00:48:28] fantastic alerting kind of products out
+[00:48:31] there. So you you listen to those.
+[00:48:33] That's kind of your trigger. And then
+[00:48:34] that creates an incident. And then the
+[00:48:36] SRE agent effectively has these like
+[00:48:38] workflows or plans or runbooks
+[00:48:42] that it can do to kind of think of like,
+[00:48:44] well, if you have on-call engineers,
+[00:48:46] what would they do?
+[00:48:47] They kind of see is it is it the app or
+[00:48:50] is it the infrastructure?
+[00:48:51] >> Uh-huh.
+[00:48:52] >> Um they narrow a bunch of hypotheses
+[00:48:54] sort of down. And if it can be fixed
+[00:48:56] with infrastructure quickly, like, hey,
+[00:48:58] let's give a little bit more capacity
+[00:49:00] >> Right.
+[00:49:00] >> or let's turn it off and on again.
+[00:49:01] >> That's what I was thinking. We probably
+[00:49:03] get in.
+[00:49:03] >> Like, literally, that's like what
+[00:49:04] happens. So, it can do those mitigations
+[00:49:07] very fast. And then in parallel, it can
+[00:49:09] spawn off and start as needed kind of
+[00:49:11] diagnosing the problem. So again, the
+[00:49:14] scenario is alert goes off, you know,
+[00:49:15] 2:00 a.m.
+[00:49:17] Maybe 20 minutes later, you're groggy,
+[00:49:19] you've had coffee, you're on the bridge.
+[00:49:20] It's figured a bunch of things out. And
+[00:49:22] your your customers might be back up
+[00:49:24] into service
+[00:49:25] while you think about why the heck you
+[00:49:27] got into that situation.
+[00:49:28] >> Right.
+[00:49:29] >> Um
+[00:49:30] >> That's That's
+[00:49:31] super great. I mean, cuz like you said,
+[00:49:33] you're up at 2:00 a.m. Ideally, you
+[00:49:34] don't even have to answer the phone,
+[00:49:35] right? You don't have to deal with that
+[00:49:36] until
+[00:49:37] >> that's our goal, too.
+[00:49:39] Um
+[00:49:39] >> whatever. So, but um but to have all
+[00:49:42] that, to have like the root cause
+[00:49:43] analysis there for you, or at least
+[00:49:46] halfway there for you even, is such a
+[00:49:49] big
+[00:49:50] >> big deal. And we've learned a lot watch
+[00:49:52] because we use this ourselves, you know,
+[00:49:54] inside of Azure. And
+[00:49:55] um there are many things that you're
+[00:49:57] like, that's good. That's a good
+[00:49:58] resolution. But it's also good to I
+[00:49:59] think stay curious. You're like,
+[00:50:02] what did it what did it query to come to
+[00:50:04] that triage decision?
+[00:50:06] >> Mhm.
+[00:50:06] >> And it's good to look at those queries
+[00:50:07] and second-guess the agent.
+[00:50:09] >> Of course.
+[00:50:09] >> Right? And then that's how you kind of
+[00:50:11] get your learning loop. You make it
+[00:50:13] better and better. So that's a big part
+[00:50:15] of this. Like, you know, if I if I pick
+[00:50:17] any incident,
+[00:50:19] um I can actually see the runbook that
+[00:50:21] it went through, and I can see the
+[00:50:23] actual Kusto queries
+[00:50:25] that it ran to kind of narrow things
+[00:50:27] down and and test assumptions.
+[00:50:30] And so whether I want to trust that it's
+[00:50:32] working kind of autonomously or if I'm
+[00:50:34] the curious, skeptical dev,
+[00:50:36] on both levels I can engage this thing.
+[00:50:38] >> Mhm. Yeah.
+[00:50:39] >> And I think that's important. Both are
+[00:50:41] actually important.
+[00:50:42] >> Right. No, that's super cool. And
+[00:50:43] there's two parts I wanted to drive home
+[00:50:45] here. One,
+[00:50:45] >> Yep.
+[00:50:46] >> [snorts]
+[00:50:46] >> you're using this
+[00:50:48] today for real work production. And I
+[00:50:51] always, you know,
+[00:50:52] >> For like literally hundreds of thousands
+[00:50:54] of incidents. I'll frame it that way.
+[00:50:56] >> Really easy. And that's a question we
+[00:50:57] always get asked, you know, is Microsoft
+[00:50:59] using this stuff? It's like,
+[00:51:01] Yeah. Yeah. Of course.
+[00:51:02] >> it was
+[00:51:02] >> the opposite. We used it ourselves
+[00:51:04] before we productized it.
+[00:51:06] >> Amazing. And two, it runs its own Kusto
+[00:51:08] queries. That's that's worth it. It's
+[00:51:10] worth it. You don't have to touch a
+[00:51:11] Kusto query.
+[00:51:12] >> That's worth it. That's so worth
+[00:51:13] [laughter] it. I mean, I love them, but
+[00:51:15] I also
+[00:51:16] >> Yeah, I know.
+[00:51:16] >> never make like I I I worry about the
+[00:51:19] day where like this is your test. Like
+[00:51:20] you have to write it.
+[00:51:22] >> Yeah. [laughter] Yeah.
+[00:51:23] If your card doesn't work, then you
+[00:51:24] write a Kusto query.
+[00:51:26] >> Yep. So I would definitely check this
+[00:51:27] one out. And you know, I think over time
+[00:51:31] this won't just do like technical
+[00:51:33] telemetry. It can probably help you with
+[00:51:35] like inventory, right? Like
+[00:51:38] it could help you with other scenarios
+[00:51:39] in your business cuz it's monitoring
+[00:51:42] and making tweaks real time.
+[00:51:44] >> Right.
+[00:51:45] Yeah, and that's I mean, like we said,
+[00:51:46] it's coming back. And I think it's the
+[00:51:48] recurring theme that we've have here.
+[00:51:50] It's coming to handle
+[00:51:52] helping with the squishy
+[00:51:54] >> Yep.
+[00:51:55] >> part of development. Or even here, it's
+[00:51:57] a squishy part of incident response.
+[00:52:00] >> Yep.
+[00:52:00] >> And it's making it come back to the
+[00:52:03] where you can have the put put together
+[00:52:05] the deterministic portion of it, which
+[00:52:07] is what we're good at.
+[00:52:08] >> And it reduces the time that to me is
+[00:52:10] not my favorite part, the querying and
+[00:52:13] the 100,000 communications you have to
+[00:52:15] do. You do that first, and then I spend
+[00:52:17] my A time on like I'm going to double
+[00:52:19] check this or I'm going to
+[00:52:21] ask a what if question. And now I'm
+[00:52:22] spending my time on that. That's where I
+[00:52:24] want to be spending my time.
+[00:52:24] >> Exactly. And that's where yeah, quite
+[00:52:26] honestly, I mean, that's where you
+[00:52:27] should be spending your time is you
+[00:52:29] don't let the
+[00:52:31] Now this is where I'm going to get to my
+[00:52:32] on my soap box. Is don't let you got to
+[00:52:34] add value beyond what the AI gives you,
+[00:52:36] right? Don't let the AI
+[00:52:38] >> Do something cool and surprising, right?
+[00:52:40] And that's where we we still have a job
+[00:52:41] there, so yes. Yep.
+[00:52:43] >> Add value beyond it. And that's exactly
+[00:52:46] >> Cool.
+[00:52:46] >> exactly what it does.
+[00:52:47] >> Well, I don't want to use up all the
+[00:52:48] time. I think that's
+[00:52:50] >> Yeah, I wonder if do we have any
+[00:52:51] questions that came in? Should we talk
+[00:52:53] for 58 minutes?
+[00:52:54] >> we do that? We're
+[00:52:55] >> don't know. I don't know.

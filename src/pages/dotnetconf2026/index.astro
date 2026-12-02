@@ -1,0 +1,95 @@
+---
+export const prerender = true;
+import ConferenceLayout from '../../layouts/ConferenceLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { conference, sessions, topics } from '../../data/dotnetconf';
+
+const totalMinutes = Math.floor(sessions.reduce((total, session) => total + session.duration, 0) / 60);
+---
+
+<ConferenceLayout title=".NET Conf 2026 session notes" description="Explore 43 .NET Conf 2026 sessions with searchable AI-generated notes, transcripts, screenshots, and original recordings. Filter C#, Blazor, Aspire, AI, MAUI, and more.">
+  <header class="conference-hero">
+    <h1>.NET Conf <span>2026</span></h1>
+    <div class="conference-lede">
+      <p>The sessions. The code.<br />The things worth coming back to.</p>
+      <p>Explore .NET Conf through detailed notes, demo screenshots, and transcripts. Pick a topic, find your session, and dig in.</p>
+      <a href="#sessions">Explore the sessions <Icon name="arrow-right" /></a>
+    </div>
+  </header>
+
+  <section class="conference-topics" aria-labelledby="topics-heading">
+    <div class="conference-section-label">
+      <h2 id="topics-heading">Find your focus</h2>
+      <p>Sessions can cover more than one topic.</p>
+    </div>
+    <div class="topic-spectrum" data-topic-controls hidden role="group" aria-label="Filter sessions by topic">
+      {topics.map((topic) => (
+        <button type="button" class="topic-segment" style={`--topic-color: ${topic.color}`} data-topic={topic.id} aria-pressed="false">
+          <span>{topic.label}</span>
+          <strong>{sessions.filter((session) => session.topics.includes(topic.id)).length}</strong>
+        </button>
+      ))}
+    </div>
+    <noscript><p>All sessions are listed below. Enable JavaScript to search and filter.</p></noscript>
+    <p class="conference-coverage">{sessions.length} sessions with notes and transcripts · {Math.floor(totalMinutes / 60)}h {totalMinutes % 60}m of recordings · Imported <time datetime={conference.importedOn}>{new Date(`${conference.importedOn}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}</time></p>
+  </section>
+
+  <section id="sessions" class="session-library" aria-labelledby="sessions-heading">
+    <h2 id="sessions-heading" class="visually-hidden">Session library</h2>
+    <form class="conference-toolbar" data-session-controls hidden role="search">
+      <div class="conference-search">
+        <label for="session-search">Search sessions</label>
+        <div>
+          <Icon name="search" />
+          <input id="session-search" type="search" placeholder="Search titles, speakers, or notes" autocomplete="off" />
+          <kbd aria-hidden="true">/</kbd>
+        </div>
+      </div>
+      <div>
+        <label for="session-kind">Session type</label>
+        <select id="session-kind"><option value="">All types</option><option>Keynote</option><option>Session</option></select>
+      </div>
+      <div>
+        <label for="session-sort">Sort sessions</label>
+        <select id="session-sort"><option value="number">Archive order</option><option value="title">Title A–Z</option><option value="duration">Shortest first</option></select>
+      </div>
+    </form>
+    <div class="conference-status">
+      <p data-session-count role="status" aria-live="polite">{sessions.length} sessions</p>
+      <button type="button" class="conference-text-button" data-reset hidden>Clear filters</button>
+    </div>
+    <div class="session-grid" data-session-grid>
+      {sessions.map((session) => (
+        <article class="session-tile" data-session data-number={session.number} data-title={session.title} data-duration={session.duration} data-kind={session.kind} data-topics={session.topics.join(' ')} data-search={`${session.title} ${session.speakers} ${session.searchText}`.toLowerCase()}>
+          <a href={`/dotnetconf2026/${session.slug}`} class="session-thumbnail" tabindex="-1" aria-hidden="true">
+            {session.thumbnail ? <img src={session.thumbnail.src} alt="" width={session.thumbnail.width} height={session.thumbnail.height} loading="lazy" decoding="async" /> : <div class="session-thumbnail-missing"><span>{session.title}</span><small>Screenshot not supplied · Recording available</small></div>}
+            <span class="session-duration">{session.durationLabel}</span>
+          </a>
+          <div class="session-topic-stripe" aria-hidden="true">{session.topics.map((id) => <i style={`background: ${topics.find((topic) => topic.id === id)?.color}`} />)}</div>
+          <p class="session-facts">{session.kind} · {session.readingMinutes} min read</p>
+          <h3><a href={`/dotnetconf2026/${session.slug}`}>{session.title}</a></h3>
+          <p class="session-speakers">{session.speakers}</p>
+          <p class="session-excerpt">{session.excerpt}</p>
+          <div class="session-tile-links">
+            <a href={`/dotnetconf2026/${session.slug}`}>Read notes <Icon name="arrow-right" /><span class="visually-hidden"> for {session.title}</span></a>
+            <a href={session.videoUrl}>Watch <Icon name="arrow-up-right" /><span class="visually-hidden"> {session.title} on YouTube</span></a>
+          </div>
+        </article>
+      ))}
+    </div>
+    <div class="conference-empty" data-session-empty hidden>
+      <Icon name="book-open" />
+      <h3>No matching sessions</h3>
+      <p>Try another keyword or clear your filters to explore the full archive.</p>
+      <button type="button" class="conference-text-button" data-reset>Clear filters</button>
+    </div>
+  </section>
+  <footer class="conference-footnote">
+    <p>An independent collection of notes from the supplied .NET Conf 2026 session archive. Not affiliated with or endorsed by Microsoft. Original recordings and slides belong to their respective owners.</p>
+    <p>Inspired by <a href="https://www.alexpearce.tech/ignite2026/">Alex Pearce's Ignite session notes</a>. Looking for more? <a href="/resources">Explore the resource guides.</a></p>
+  </footer>
+</ConferenceLayout>
+
+<script>
+  import '../../scripts/conference-library';
+</script>

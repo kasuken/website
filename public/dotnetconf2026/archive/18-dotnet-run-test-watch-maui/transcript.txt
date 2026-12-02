@@ -1,0 +1,661 @@
+﻿[00:00:01] [music]
+[00:00:06] >> Hey,
+[00:00:07] so my name is Jonathan Peppers.
+[00:00:09] I'm here
+[00:00:10] to talk about .NET MAUI
+[00:00:14] and mobile. Sometimes we use the word
+[00:00:16] MAUI just to mean mobile. And I'm
+[00:00:18] talking about .NET Run, .NET Test, and
+[00:00:22] .NET Watch.
+[00:00:25] So let's get into it.
+[00:00:30] So I I joined Microsoft to work on a
+[00:00:32] thing called Xamarin.
+[00:00:34] And I helped move mobile over to be part
+[00:00:37] of .NET and now .NET MAUI.
+[00:00:40] And MAUI released in like May 2022 and
+[00:00:46] the CLI wasn't really a focus back then.
+[00:00:49] And the developer landscape has changed
+[00:00:52] a lot.
+[00:00:54] And so for example,
+[00:00:56] most developers back could hit F5 in an
+[00:00:59] IDE like Visual Studio and do all their
+[00:01:01] work there.
+[00:01:03] And so the terminal wasn't a big focus
+[00:01:05] then, right?
+[00:01:07] Now since then the whole, you know,
+[00:01:09] development has turned on its head and
+[00:01:11] and that's not the case anymore.
+[00:01:14] And so the the terminal is now a big
+[00:01:16] place where people
+[00:01:18] want to do their work these days, right?
+[00:01:21] Part of this is, you know, the rise of
+[00:01:22] VS Code is kind of like this small
+[00:01:25] editor with
+[00:01:27] that is on top of terminal commands. So
+[00:01:29] if you
+[00:01:30] you know about your tasks.json file, you
+[00:01:33] know, it calls terminal commands.
+[00:01:36] And then of course,
+[00:01:38] AI has made this even more important. So
+[00:01:41] nowadays we have AI agents writing code
+[00:01:44] for us.
+[00:01:45] Those agents need to make sure their
+[00:01:47] code works in some way. And so we expect
+[00:01:50] them to run commands like .NET Build,
+[00:01:53] .NET Run, .NET Test to validate the code
+[00:01:56] that they wrote like even works like at
+[00:01:59] right? So,
+[00:02:01] um
+[00:02:02] so this is kind of changed our focus.
+[00:02:04] You know, we're a .NET 11 we have all
+[00:02:06] these commands that it it we didn't have
+[00:02:08] parity for mobile in .NET MAUI and we
+[00:02:11] wanted to make all of them work
+[00:02:13] um for AI and VS Code and just the
+[00:02:16] changing, you know, developer world.
+[00:02:20] So, let's talk about the first one. Um
+[00:02:23] .NET Run is really the foundational
+[00:02:25] piece here uh and the other two are
+[00:02:27] built upon it.
+[00:02:28] Um so let's just
+[00:02:30] let's look into how .NET Run works and
+[00:02:32] and that'll help describe like what we
+[00:02:34] had to do for .NET MAUI.
+[00:02:37] So, mobile
+[00:02:39] has to do a few additional things that
+[00:02:42] like if you are a console app this is
+[00:02:44] not a these things aren't a concern. Um
+[00:02:47] so if I if I go to run a mobile app,
+[00:02:49] Android or iOS, I first need to pick
+[00:02:51] where it's going to run. Do I want it on
+[00:02:53] a emulator, a simulator, or a a device
+[00:02:57] plugged in by a USB cable?
+[00:03:00] Um and then
+[00:03:02] later on we'll of course we need to
+[00:03:03] build the project, but we also need to
+[00:03:05] deploy the project. So, that's not a
+[00:03:07] concept with console apps either.
+[00:03:09] Um
+[00:03:10] and then like, you know, a console app
+[00:03:12] you just run
+[00:03:14] you know, the EXE or or the binary. Um
+[00:03:17] but mobile you kind of have to ask the
+[00:03:19] OS to launch the app.
+[00:03:21] Um so that's another step. Um and then
+[00:03:24] lastly like
+[00:03:26] you know, let's say you .NET Run on a
+[00:03:28] console app it it prints
+[00:03:30] the the console output standard out like
+[00:03:33] right for you right there to read. We
+[00:03:35] somehow need to show what's happening on
+[00:03:38] the mobile app in your terminal for you
+[00:03:40] to kind of see log messages and know
+[00:03:42] what's going on, right?
+[00:03:44] And so we have all this
+[00:03:46] these requirements and what we wanted to
+[00:03:48] do here was to generalize
+[00:03:50] uh the implementation for the .NET CLI
+[00:03:53] so that we're not like baking mobile
+[00:03:56] specific things into the .NET SDK.
+[00:03:59] Um but we we it in a way that the the
+[00:04:01] iOS and Android workloads can fill out
+[00:04:05] information for the CLI to use.
+[00:04:08] Um, so let's look at how that works. Um,
+[00:04:11] so here's here's the pipeline we we came
+[00:04:13] up with.
+[00:04:14] Um, some of this is already here, but uh
+[00:04:17] when you type .NET run, first it
+[00:04:19] restores the project.
+[00:04:21] Uh then there's a phase now in .NET 11
+[00:04:23] of selecting things. So
+[00:04:26] you might need to pick a target
+[00:04:27] framework, you might need to pick a
+[00:04:28] device.
+[00:04:30] Uh then of course it builds, deploys,
+[00:04:34] gets the run arguments. So that is
+[00:04:37] um the arguments needed to launch the
+[00:04:39] app.
+[00:04:40] Uh and then lastly actually run the app
+[00:04:42] um and so forth, right?
+[00:04:44] Um and then so you also expect things
+[00:04:46] like if you hit control C to stop .NET
+[00:04:49] run, you expect that to close the app,
+[00:04:53] right?
+[00:04:54] It's kind of just a
+[00:04:55] uh
+[00:04:56] no-brainer what what should actually
+[00:04:58] happen, right?
+[00:05:00] So how this works is you know in the
+[00:05:03] past, let's say .NET
+[00:05:05] 10 or older older releases, if you had a
+[00:05:08] multi multi-targeted project like a .NET
+[00:05:11] MAUI project,
+[00:05:12] uh you would have more than one target
+[00:05:14] framework and if you did .NET run, you
+[00:05:16] would just basically get an error that
+[00:05:18] says pick a .NET framework or pick a
+[00:05:20] framework.
+[00:05:21] Um so you'd have to pass -F. And so what
+[00:05:24] happens now is we have an interactive
+[00:05:27] prompt uh using a library called Spectre
+[00:05:29] Console,
+[00:05:30] um where it gives you a nice way to
+[00:05:33] select with the up and down arrows and
+[00:05:35] I'll I'll show this in a bit in the
+[00:05:36] demo.
+[00:05:38] Uh
+[00:05:39] we also added some other switches, so
+[00:05:40] there is a list devices switch,
+[00:05:43] um but it'll also prompt and ask you to
+[00:05:45] pick a device. Um
+[00:05:48] and the same thing with uh
+[00:05:50] there's a dash dash device switch, which
+[00:05:52] is seemed to be like the noun that
+[00:05:54] worked the best for us to cover
+[00:05:57] emulator simulator, you know you you
+[00:05:59] pick a name to put there and it will
+[00:06:01] select it for you.
+[00:06:02] And all of these things can run in
+[00:06:04] interactive mode, like if you're if
+[00:06:07] you're running .NET run,
+[00:06:10] um there's a nice prompt. But if you're
+[00:06:12] on CI or something, then you kind of get
+[00:06:15] the behavior as before that that gives
+[00:06:17] you an error and says, hey, you need to
+[00:06:18] pick a device. Hey, you need to pick a
+[00:06:20] framework.
+[00:06:21] Um so we we hope this is, you know, the
+[00:06:23] right way to go going forward.
+[00:06:27] So the contract between Maui
+[00:06:30] and the .NET CLI are really MS build
+[00:06:32] targets. And you know, if you're a .NET
+[00:06:34] developer, you may not
+[00:06:36] do a lot of MS build. You may know that
+[00:06:38] it's there. Um but but just think of
+[00:06:41] these as like extension points where if
+[00:06:44] these targets exist in your project, the
+[00:06:46] .NET CLI will call them and it doesn't
+[00:06:48] have to know the details of of what's
+[00:06:51] happening on the platform.
+[00:06:53] So of course, you know, compute
+[00:06:54] available devices
+[00:06:56] is just like returns a list of Android
+[00:06:59] devices and emulators. Um same for iOS.
+[00:07:01] It'll
+[00:07:03] uh iOS actually has a lot of
+[00:07:04] combinations of simulators that will
+[00:07:06] appear. So it's nice that you can
+[00:07:08] actually type to filter and pick the
+[00:07:10] right one.
+[00:07:11] Um
+[00:07:12] and then deploy to device. That's you
+[00:07:14] know, just whatever needs to happen to
+[00:07:16] get your app onto the device.
+[00:07:19] Um
+[00:07:20] and then compute run arguments. It was
+[00:07:22] actually already here in .NET 10, but we
+[00:07:25] needed to leverage it to make everything
+[00:07:26] work for mobile.
+[00:07:30] So yeah, enough about
+[00:07:32] MS build, but just really just think of
+[00:07:35] these as extension points um that the
+[00:07:39] mobile workloads use.
+[00:07:42] So here's here's what the, you know, the
+[00:07:44] command look like. I'll I'll I'll demo
+[00:07:47] this in a bit. So um
+[00:07:50] just the idea that uh
+[00:07:53] you can pick everything. So imagine an
+[00:07:55] AI agent is running these commands. It
+[00:07:58] could use the interactive mode if it
+[00:08:00] chooses to, but it most likely will fill
+[00:08:02] out the switches for -f - -device
+[00:08:06] and so forth.
+[00:08:10] So let's talk about .NET Watch. Um,
+[00:08:13] so .NET Watch sits on top of .NET Run
+[00:08:16] uh and it basically adds things
+[00:08:19] on top
+[00:08:21] um to make an interactive
+[00:08:24] hot reload session if you want to think
+[00:08:26] of it that way. So
+[00:08:28] you know, let's say you're in any editor
+[00:08:30] you want,
+[00:08:31] it could be Notepad, and then you have a
+[00:08:33] .NET Watch session running. You can save
+[00:08:36] your code files and then the the live
+[00:08:40] app will reload your changes. And that's
+[00:08:42] the whole
+[00:08:43] concept of .NET Watch.
+[00:08:45] Um, so let's look at how that works.
+[00:08:47] Um, so of course, you know, there's a
+[00:08:49] file watcher is kind of the primary
+[00:08:52] thing uh that's happening. Um, and then
+[00:08:55] it will run it will build your project
+[00:08:57] and run your project
+[00:09:00] through the other commands, .NET Build
+[00:09:01] and .NET Run. Um, so it's not like
+[00:09:05] some weird parallel universe thing. It's
+[00:09:08] it's built on top of the commands we
+[00:09:09] already have.
+[00:09:11] Um,
+[00:09:12] and then of course, you know, .NET Watch
+[00:09:13] is a server and your app is the client.
+[00:09:16] And so your app will connect up to .NET
+[00:09:19] Watch
+[00:09:20] and listen for any changes that occur.
+[00:09:22] And so you you save a file,
+[00:09:24] um
+[00:09:26] it will do a compilation .NET Watch will
+[00:09:28] and send a diff over to your app, which
+[00:09:30] will reload the change.
+[00:09:32] Uh and then the .NET runtime will apply
+[00:09:34] the change, right?
+[00:09:36] So this is kind of a you know, when you
+[00:09:38] when you put it together, it's doing a
+[00:09:40] lot of things here. Uh but if we didn't
+[00:09:42] have .NET Run working to begin with,
+[00:09:45] this wouldn't work either. So it's it's
+[00:09:47] these commands really do build on each
+[00:09:50] other.
+[00:09:51] Uh so one other comment, if you can make
+[00:09:54] an unsupported edit, sometimes they're
+[00:09:56] called a rude edit.
+[00:09:58] Um, but just imagine so an example is I
+[00:10:01] I don't think you can remove or rename
+[00:10:03] fields on a C Sharp object. That's just
+[00:10:06] something runtime doesn't have support
+[00:10:08] for yet.
+[00:10:09] Um, but you'll get a message that says
+[00:10:11] this and you can press Control R in .NET
+[00:10:14] Watch and it'll rebuild and rerun the
+[00:10:16] app. Um,
+[00:10:18] so and
+[00:10:20] let's look into it a little more.
+[00:10:22] Um,
+[00:10:24] so let's talk about like how how does
+[00:10:26] this actually happen? Um, like how does
+[00:10:29] the connection occur? And so there's an
+[00:10:31] environment variable named .NET startup
+[00:10:34] hooks, which is a feature of um the .NET
+[00:10:37] runtimes, um where you give it a path to
+[00:10:41] an assembly like a .NET DLL file on disk
+[00:10:45] and it will load that before your app
+[00:10:49] launches. And what the purpose of this
+[00:10:51] is is for developer tooling like .NET
+[00:10:54] Watch. And it gives .NET Watch a chance
+[00:10:57] to have this extra assembly that go
+[00:10:59] comes along with your app.
+[00:11:01] And it has all the code that knows how
+[00:11:04] to connect up back to the .NET Watch
+[00:11:06] host.
+[00:11:07] Um,
+[00:11:08] and then listen for changes and apply
+[00:11:10] diffs and all you know everything that
+[00:11:12] like makes it all work together, right?
+[00:11:14] And so the what we had in in previous
+[00:11:17] .NET versions is um on desktop when you
+[00:11:20] used .NET Watch, it would use uh named
+[00:11:23] pipes, which works on your desktop, but
+[00:11:27] it won't work across the network to a
+[00:11:28] mobile device.
+[00:11:30] And so what we tried to do is like like
+[00:11:32] even keep the exact same
+[00:11:35] um messaging
+[00:11:37] like the same bytes sending over the
+[00:11:39] connection, but use a web socket instead
+[00:11:41] of a named pipe.
+[00:11:43] Um, and that allows us to make this work
+[00:11:46] on mobile
+[00:11:47] at all, right?
+[00:11:49] Um, across across a USB cable or an
+[00:11:53] emulator or simulator.
+[00:11:56] So the the web socket it's
+[00:11:59] very similar to how the named pipe used
+[00:12:02] to work. Um,
+[00:12:04] um but all iOS and Android workloads we
+[00:12:06] define a project capability
+[00:12:09] named hot reload web sockets that opt
+[00:12:12] into this.
+[00:12:13] Um, so in a future platform, just like
+[00:12:15] those MS build targets I mentioned
+[00:12:17] before, it could
+[00:12:19] leverage WebSockets through .NET Watch.
+[00:12:22] And then Android like
+[00:12:24] to kind of describe how the port is
+[00:12:26] connected, we use a tool called ADB,
+[00:12:30] Android Debug Bridge, and you can
+[00:12:32] forward a port from your local developer
+[00:12:35] machine to
+[00:12:37] an Android device.
+[00:12:39] And that's where the connection goes
+[00:12:40] through, right?
+[00:12:42] And and on iOS, we have a similar
+[00:12:44] tool to do the same thing.
+[00:12:49] All right. So here's some example of
+[00:12:50] .NET Watch commands.
+[00:12:52] Like it's exactly like .NET Run in in
+[00:12:56] what it prompts for and the switches. So
+[00:12:59] you have a dash dash device switch. You
+[00:13:01] can call list devices.
+[00:13:04] And then when you get a when you do a
+[00:13:06] successful code change, it kind of just
+[00:13:08] prints a log message that something
+[00:13:10] happened.
+[00:13:11] And likewise, if you do a rude edit, it
+[00:13:14] will kind of tell you in the console
+[00:13:16] window what's happening.
+[00:13:18] And it'll tell you to hit Control R to
+[00:13:21] restart your app.
+[00:13:24] So let's talk about .NET Test.
+[00:13:27] Just like .NET Watch, it is built on top
+[00:13:30] of .NET Run.
+[00:13:33] And what it's just a little bit
+[00:13:36] different. So you have the same
+[00:13:38] workflow as .NET Run.
+[00:13:41] The main difference is at the end, you
+[00:13:44] want some kind of test results to
+[00:13:46] happen. So this could be just in the
+[00:13:48] console
+[00:13:50] shown to you right in the terminal, or
+[00:13:52] this could be like a test result file,
+[00:13:54] like a TRX file,
+[00:13:57] that you would upload in CI or whatever,
+[00:13:59] right?
+[00:14:00] And so the main thing we want to go for
+[00:14:02] here is create a test project that runs
+[00:14:05] your tests actually on the device
+[00:14:07] because
+[00:14:08] you can get different behavior
+[00:14:12] depending on what platform you're on,
+[00:14:13] right? So
+[00:14:15] you know, imagine you have some code
+[00:14:16] that does a web requests.
+[00:14:19] Um,
+[00:14:19] the whole networking stack could be
+[00:14:21] different on Android, iOS, and on
+[00:14:23] desktop, right? So,
+[00:14:25] we we could see where, you know,
+[00:14:27] developers it makes sense to actually
+[00:14:30] run your tests on the actual device. I
+[00:14:34] mean,
+[00:14:35] that could also be an emulator, right?
+[00:14:36] Like so on CI,
+[00:14:39] many of uh, you know,
+[00:14:41] .NET teams, we run our tests inside of
+[00:14:44] emulators and simulators. Um, and so it
+[00:14:46] made sense that our developers would
+[00:14:48] want to do this as well.
+[00:14:50] [snorts]
+[00:14:52] So, the main
+[00:14:54] uh, difference in .NET test and run. Um,
+[00:14:57] so imagine you had a solution file and
+[00:15:00] you did .NET tests on it, and there were
+[00:15:02] like 10 projects in there. It it would
+[00:15:04] actually run all the tests in there
+[00:15:07] in the solution file. So, it does the
+[00:15:09] same thing with a multi-targeted
+[00:15:11] project. Um, and so this is we're still
+[00:15:14] kind of
+[00:15:15] figuring this out, but it is a little
+[00:15:18] weird if you just did .NET tests on a
+[00:15:21] multi-targeted project and it
+[00:15:23] uh, prompts you to pick an iOS device
+[00:15:25] and then an Android device and then it
+[00:15:27] kind of runs them on both.
+[00:15:29] Um,
+[00:15:30] yeah, it it feels a little weird. So,
+[00:15:32] most of the time I pass -f to pick a
+[00:15:35] single target framework. Um,
+[00:15:38] uh, and yeah, so we're we're still
+[00:15:40] figuring this out. Out of out of the
+[00:15:42] three commands, .NET test is really the
+[00:15:46] one we're looking for the most feedback.
+[00:15:47] If this is useful to people,
+[00:15:49] let us know.
+[00:15:52] Um, so let's talk about Microsoft
+[00:15:54] Testing Platform. I just wanted to
+[00:15:56] mention it briefly, um,
+[00:15:59] because uh,
+[00:16:00] when we went to implement this, there
+[00:16:02] are two testing
+[00:16:05] paths a test project can take.
+[00:16:07] Uh, you can be the old VS Test way,
+[00:16:10] which is kind of
+[00:16:11] it's kind of attached to Visual Studio,
+[00:16:14] and then the new thing, which is
+[00:16:16] Microsoft Testing platform or MTP.
+[00:16:19] Um,
+[00:16:20] and MTP is it's it's not how you write
+[00:16:23] your test. It's really um, a test
+[00:16:26] orchestrator.
+[00:16:27] Um, with MTP you can use MSTest, which
+[00:16:31] is kind of the default, but you can use
+[00:16:33] NUnit, XUnit, TUnit, name pick your
+[00:16:37] uh, testing framework, right?
+[00:16:39] Uh, and the way you opt into it is in
+[00:16:41] your global JSON file, uh, which we we
+[00:16:44] have some project templates that set
+[00:16:45] this up for you. Um,
+[00:16:48] and this
+[00:16:49] switches the orchestrator over to MTP,
+[00:16:51] which was actually a little quite a bit
+[00:16:54] easier to get working for mobile
+[00:16:56] um,
+[00:16:57] than VS Test would have been. So,
+[00:17:00] so if you want to use mobile testing,
+[00:17:02] you know, use MTP.
+[00:17:04] If you have other unit test projects,
+[00:17:06] you might look into MTP and the features
+[00:17:08] it provides that there may be something
+[00:17:11] um, that's worth looking into there in
+[00:17:13] general.
+[00:17:16] Uh, so we have we have two new
+[00:17:17] templates. Uh, well, actually for each
+[00:17:20] platform we have uh, .NET new Android
+[00:17:23] tests uh, template, iOS test.
+[00:17:27] We actually have tvOS and uh, Mac
+[00:17:29] Catalyst test.
+[00:17:31] Um, so
+[00:17:33] the idea is that this is a test project
+[00:17:35] configured to run on the OS
+[00:17:39] operating system
+[00:17:41] like natively, right? And so Android we
+[00:17:43] use a thing called uh, an
+[00:17:45] instrumentation
+[00:17:47] uh, which is Android's main way of
+[00:17:49] running tests. And then on iOS we just
+[00:17:52] we use the normal UIKit APIs to set this
+[00:17:55] up.
+[00:17:56] And in Maui Labs we're working on a
+[00:17:58] multi-targeted project. Um,
+[00:18:02] hopefully, you know, we'll get this you
+[00:18:05] know, figured out and sorted and get it
+[00:18:07] into .NET Maui proper, but if you want
+[00:18:09] to look into that and try it out and
+[00:18:10] give us feedback, that would be great.
+[00:18:15] Uh, and so this is kind of what the
+[00:18:16] output looks like. You run .NET test
+[00:18:19] uh, and then it does some stuff and then
+[00:18:21] the end you get kind of your results in
+[00:18:23] the terminal.
+[00:18:24] Depending on your test framework, NUnit
+[00:18:26] may print things little differently the
+[00:18:29] next unit, etc.
+[00:18:32] So let's demo some of these since
+[00:18:35] uh I've talked about it enough.
+[00:18:38] Um so this is a .NET MAUI project. It's
+[00:18:41] pretty much the default template, but I
+[00:18:44] I changed a couple of things.
+[00:18:46] Uh
+[00:18:47] and so let's say
+[00:18:50] that you first run .NET run.
+[00:18:52] Um and it's going to prompt and ask you
+[00:18:55] know what target framework do I want to
+[00:18:56] run on.
+[00:18:57] Um and so I can hit the up down arrows
+[00:19:00] or I can actually type start typing
+[00:19:03] Windows, right? If I wanted to run this
+[00:19:05] on Windows.
+[00:19:06] Uh and then you get a nice rich UI of
+[00:19:09] Spectre console provides us here. So um
+[00:19:13] so I'm just going to run the the Windows
+[00:19:15] app and
+[00:19:18] it probably will pop up on the right
+[00:19:19] monitor. We'll see what it does.
+[00:19:21] Uh
+[00:19:24] and it popped up on the wrong monitor,
+[00:19:26] but this is this is a .NET MAUI app, one
+[00:19:28] you're used to.
+[00:19:29] Um so let's run it on Android, right? So
+[00:19:32] I'm going to do .NET run again.
+[00:19:34] I'm going to pick Android.
+[00:19:36] I actually have four Android devices
+[00:19:39] connected
+[00:19:40] um for my AI agents to use. Um but I'm
+[00:19:44] going to show you a Pixel 10. So this
+[00:19:47] uh is using a program called Vysor that
+[00:19:49] just lets you see my screen.
+[00:19:52] Um so if I if I pick the Pixel 10
+[00:19:56] um
+[00:19:57] it should show up here in just a moment.
+[00:20:00] And so it it's doing a build, deploy,
+[00:20:02] launch, you know, everything it needs to
+[00:20:05] do to get the app on the screen.
+[00:20:07] Um and then you'll notice there's a lot
+[00:20:10] of console output.
+[00:20:11] So this is filtered
+[00:20:13] uh
+[00:20:14] to the process running, but Android
+[00:20:16] prints all this stuff, right? Like this
+[00:20:18] is just a thing that mobile has a lot of
+[00:20:20] logging happening.
+[00:20:22] Um but if I click the button,
+[00:20:24] you can see that um
+[00:20:26] there is a log message on the in the
+[00:20:28] .NET category and so this is what
+[00:20:31] Android logcat output looks like.
+[00:20:34] Um so you get your console write line uh
+[00:20:36] messages right here in the terminal. And
+[00:20:39] so I can control C
+[00:20:41] and um you know the app stops which is
+[00:20:44] great.
+[00:20:46] So let's do .NET watch.
+[00:20:49] Um so I'm going to do Android. I'm going
+[00:20:50] to do Pixel 10.
+[00:20:52] Um and so it does have to do a little
+[00:20:54] rebuilding here. It's injecting uh that
+[00:20:57] startup hook assembly. It's setting
+[00:20:59] environment variables.
+[00:21:00] But it should just pop up in a moment.
+[00:21:03] Um
+[00:21:05] and so it's the same thing. It launches
+[00:21:06] the app, right? And I get the console
+[00:21:08] output.
+[00:21:09] Um
+[00:21:10] but let's say
+[00:21:12] let's say I change this number one to
+[00:21:15] the number 10 and I hit save.
+[00:21:17] [sighs]
+[00:21:18] And something went wrong.
+[00:21:22] Yeah. Well we'll do it again.
+[00:21:25] I have my environment is a little
+[00:21:27] sketchy.
+[00:21:29] I have
+[00:21:30] nightly builds from before today.
+[00:21:33] Um
+[00:21:34] but we'll let's change XAML instead.
+[00:21:38] Uh
+[00:21:44] I just tested this.
+[00:21:47] So let let's look at the XAML instead.
+[00:21:50] Uh
+[00:21:51] I changed the word Hello World on the
+[00:21:54] screen. Let's make it say .NET conf,
+[00:21:57] right?
+[00:21:58] Well that one worked. Hello .NET conf.
+[00:22:01] [snorts] Um
+[00:22:02] and let's just try let's let me just try
+[00:22:04] changing that number again and let's see
+[00:22:06] what happens.
+[00:22:08] Hey it worked that time. So so I changed
+[00:22:10] the number 10 to one
+[00:22:12] and click and it it's it's only
+[00:22:14] incrementing by one now, right?
+[00:22:17] Yeah. So there there's a [laughter]
+[00:22:19] potential bug there but
+[00:22:21] uh
+[00:22:22] one last demo.
+[00:22:25] Uh Uh look at a test project. Okay.
+[00:22:30] So this is .NET New Android test.
+[00:22:33] And I'm on Windows is kind of why I'm
+[00:22:36] showing Android, but I probably maybe I
+[00:22:38] could have done all this on Mac and
+[00:22:39] shown iOS as well. But these things work
+[00:22:42] on iOS and Android.
+[00:22:44] Um
+[00:22:45] and so this is the instrumentation um
+[00:22:49] file in the template. It basically for
+[00:22:51] the most part you shouldn't need to look
+[00:22:53] at it, but it configures MTP for you um
+[00:22:56] and sets up an instrumentation class,
+[00:22:58] right?
+[00:23:00] And on this line here we've configured
+[00:23:02] MS Test.
+[00:23:04] Um you could switch that to NUnit or
+[00:23:06] whatever
+[00:23:07] you know test framework you would like,
+[00:23:09] right?
+[00:23:11] So from here if I
+[00:23:13] uh
+[00:23:14] if I just run .NET Test um of course
+[00:23:17] this is an Android project, so there's
+[00:23:19] only one framework.
+[00:23:21] Um and I picked the Pixel 10.
+[00:23:23] Uh
+[00:23:24] you'll of course I've got the other app
+[00:23:26] on screen.
+[00:23:28] Uh when I run the tests I'll do it again
+[00:23:31] nothing actually appears on the screen
+[00:23:33] uh because this is a an instrumentation
+[00:23:36] project
+[00:23:37] um that doesn't have an app icon. So
+[00:23:39] it's meant for doing testing like this,
+[00:23:42] like it doesn't interrupt the screen.
+[00:23:44] You can show your own views or
+[00:23:46] activities if you want um but we don't
+[00:23:48] do that for you if if it's not needed,
+[00:23:50] right?
+[00:23:52] Uh and just to show that this works I'm
+[00:23:54] going to comment out the the failing and
+[00:23:56] inconclusive tests
+[00:23:58] um
+[00:24:00] and then no reason to look at the device
+[00:24:01] it's connected, but
+[00:24:03] um and then you can see the tests will
+[00:24:05] run and they'll be green at the end,
+[00:24:07] right? Three tests passed,
+[00:24:09] right?
+[00:24:11] All right. So that's that's the demos of
+[00:24:14] of the three commands um
+[00:24:17] run watch test
+[00:24:19] um
+[00:24:21] and you know kind of just to recap
+[00:24:24] everything here
+[00:24:26] um .NET has had these commands for a
+[00:24:28] while and and [snorts] really our focus
+[00:24:31] here is to get parity for mobile, make
+[00:24:34] mobile feel like it's like a first class
+[00:24:36] citizen.
+[00:24:39] And AI agents can call these commands,
+[00:24:40] right? It is really the the main thing
+[00:24:43] that we see happening in the future,
+[00:24:44] right?
+[00:24:46] If
+[00:24:47] your agent can run tests on Android,
+[00:24:50] imagine the bugs that it can fix, right?
+[00:24:54] And you know, of course, you know, all
+[00:24:55] these
+[00:24:56] extension points that we added to the
+[00:24:59] .NET SDK, you know, this could be useful
+[00:25:02] beyond .NET Maui.
+[00:25:05] So we're that's always
+[00:25:07] a bonus, right?
+[00:25:09] So that that's all I have for now.

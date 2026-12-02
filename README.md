@@ -55,6 +55,8 @@ A fast, modern, SEO-optimized personal site — home to five SaaS products, a pu
 - **Portfolio projects** — open-source work and tools
 - **Course catalog** — training programs and workshops
 - **Resources** — GitHub Copilot, Claude, Antigravity, and Codex guides with searchable tables, task guidance, plan comparisons, and dated official sources
+- **.NET Conf 2026** — `/dotnetconf2026` contains 43 searchable session summaries, topic filters, dedicated reading pages, transcripts, and optimized screenshots. Reimport an updated source archive with `npm run import-dotnetconf -- "C:\path\to\dotnetconf2026"`. Imported content lives in `src/data/dotnetconf2026`; public screenshots and downloads live in `public/dotnetconf2026/archive`. Builds do not need access to the original local folder. Notes are labeled AI-generated; missing source screenshots are explicitly marked rather than linked to nonexistent files.
+  Run `node --test scripts/test-conference-library.mjs` against a dev server on port 4327, or set `CONFERENCE_URL` to your server's URL. The checks cover filtering, deep links, reading pages, public assets, no-JavaScript access, and responsive rendering.
 - **Speaking engagements** — live Sessionize integration for upcoming and past talks
 - **The Million Journey** — a public revenue tracker toward $1,000,000
 - **Real-time dashboard** — live GitHub statistics, contribution calendar and RescueTime productivity metrics

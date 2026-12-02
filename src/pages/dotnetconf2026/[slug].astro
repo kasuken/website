@@ -1,0 +1,70 @@
+---
+export const prerender = true;
+import ConferenceLayout from '../../layouts/ConferenceLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { sessions, topics, renderSession, type ConferenceSession } from '../../data/dotnetconf';
+
+export function getStaticPaths() {
+  return sessions.map((session, index) => ({ params: { slug: session.slug }, props: { session, index } }));
+}
+interface Props { session: ConferenceSession; index: number; }
+const { session, index } = Astro.props;
+const { html, contents } = renderSession(session.slug);
+const previous = sessions[index - 1];
+const next = sessions[index + 1];
+---
+
+<ConferenceLayout title={`${session.title} · .NET Conf 2026`} description={session.excerpt} image={session.thumbnail?.src}>
+  <nav class="conference-breadcrumb" aria-label="Breadcrumb"><a href="/dotnetconf2026">.NET Conf 2026</a><span aria-hidden="true">/</span><span aria-current="page">Session notes</span></nav>
+  <header class="session-heading">
+    <h1>{session.title}</h1>
+    <p class="session-presenters">{session.speakers}</p>
+    <p class="session-facts">{session.kind} · {session.durationLabel} recording · {session.readingMinutes} min read</p>
+    <nav class="session-tags" aria-label="Explore related topics">
+      {session.topics.map((id) => <a href={`/dotnetconf2026?topic=${id}`}>{topics.find((topic) => topic.id === id)?.label}</a>)}
+    </nav>
+    <div class="session-actions">
+      <a class="conference-primary-link" href={session.videoUrl}><Icon name="video" /> Watch on YouTube <Icon name="arrow-up-right" /></a>
+      <a href={session.transcriptUrl} download><Icon name="notebook" /> Download transcript</a>
+      <a href={session.notesUrl} download><Icon name="book-open" /> Download notes</a>
+    </div>
+  </header>
+  <div class="session-reading-layout">
+    <aside class="session-contents">
+      <details open>
+        <summary>In this session</summary>
+        <nav aria-label="Session contents">
+          <a href="#highlights-heading">At a glance</a>
+          {contents.map((heading) => <a href={`#${heading.id}`} class:list={{ 'contents-subheading': heading.depth === 3 }}>{heading.text}</a>)}
+          <a href="#screenshots">Screenshot gallery ({session.gallery.length})</a>
+        </nav>
+      </details>
+    </aside>
+    <div class="session-reading-body">
+      <section class="session-highlights" aria-labelledby="highlights-heading">
+        <h2 id="highlights-heading">At a glance</h2>
+        <ul>{session.highlights.slice(0, 5).map((highlight) => <li>{highlight}</li>)}</ul>
+      </section>
+      <article class="session-notes" aria-label="AI-generated session summary" set:html={html} />
+      <section id="screenshots" class="session-gallery" aria-labelledby="screenshots-heading">
+        <h2 id="screenshots-heading">Screenshot gallery</h2>
+        {session.gallery.length ? (
+          <>
+            <p>{session.gallery.length} captures from the supplied archive. Open an image to inspect the slide or demo at full size.</p>
+            <div>{session.gallery.map((image) => <figure><a href={image.src}><img src={image.src} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" /></a><figcaption>{image.alt}</figcaption></figure>)}</div>
+          </>
+        ) : <p>Screenshots were not included in the supplied archive for this session. The summary, transcript, and recording link are available above.</p>}
+      </section>
+    </div>
+  </div>
+  <nav class="session-pagination" aria-label="More sessions">
+    <div>{previous && <a href={`/dotnetconf2026/${previous.slug}`}><span>Previous session</span><strong>{previous.title}</strong></a>}</div>
+    <div>{next && <a href={`/dotnetconf2026/${next.slug}`}><span>Next session</span><strong>{next.title}</strong></a>}</div>
+  </nav>
+  <footer class="conference-footnote"><p>AI-generated notes, not official documentation. Verify code, performance figures, and release claims against <a href={session.videoUrl}>the original recording</a> before relying on them.</p><a href="/dotnetconf2026">Back to all 43 sessions</a></footer>
+</ConferenceLayout>
+
+<script>
+  const contents = document.querySelector<HTMLDetailsElement>('.session-contents details');
+  if (contents && window.matchMedia('(max-width: 640px)').matches) contents.open = false;
+</script>
