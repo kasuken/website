@@ -1,6 +1,6 @@
 // Official OpenAI documentation reviewed manually; do not advance on build.
-export const codexReviewDate = '2026-11-27';
-export const codexReviewLabel = '27 November 2026';
+export const codexReviewDate = '2026-12-05';
+export const codexReviewLabel = '5 December 2026';
 export const codexDescription = 'A practical Codex reference: current models, reasoning and speed, ChatGPT plans, credit rates, separate API pricing, and local or cloud workflows.';
 export const codexSources = {
   models: { title: 'Codex models, rollout, and GPT-5.5 retirement', url: 'https://learn.chatgpt.com/docs/models' },
@@ -12,6 +12,7 @@ export const codexSources = {
   api: { title: 'Direct OpenAI API pricing', url: 'https://developers.openai.com/api/docs/pricing' },
   flex: { title: 'Flex beta wind-down and background-completion alternatives', url: 'https://developers.openai.com/api/docs/guides/flex-processing' },
   changelog: { title: 'Versioned Codex app and CLI release notes', url: 'https://learn.chatgpt.com/docs/changelog' },
+  retirements: { title: 'GPT-5.6 retirement dates and exception cohorts', url: 'https://help.openai.com/en/articles/9624314-model-release-notes' },
   sol: { title: 'GPT-6.1 Sol API specifications and pricing rules', url: 'https://developers.openai.com/api/docs/models/gpt-6.1-sol' },
   astra: { title: 'GPT-6 Astra API specifications', url: 'https://developers.openai.com/api/docs/models/gpt-6-astra' },
   sol62: { title: 'GPT-6.2 Sol API specifications and pricing', url: 'https://developers.openai.com/api/docs/models/gpt-6.2-sol' },
@@ -34,6 +35,7 @@ export interface CodexModel {
   id?: string;
   scope: 'current' | 'earlier';
   role?: string;
+  note?: 'codex-56-retirement';
   credits: CodexRates;
   api?: CodexRates;
   ultrafast?: boolean;
@@ -48,8 +50,8 @@ export const codexModels: CodexModel[] = [
   { name: 'GPT-6.1 Sol', id: 'gpt-6.1-sol', scope: 'earlier', credits: { input: 50, cached: 2.5, output: 250 }, ultrafast: true },
   { name: 'GPT-6 Astra', id: 'gpt-6-astra', scope: 'earlier', credits: { input: 250, cached: 25, output: 1250 }, ultrafast: true },
   { name: 'GPT-6 Sol', id: 'gpt-6-sol', scope: 'earlier', credits: { input: 50, cached: 5, output: 250 } },
-  { name: 'GPT-5.6 Sol', scope: 'earlier', credits: { input: 100, cached: 10, output: 500 } },
-  { name: 'GPT-5.6 Terra', scope: 'earlier', credits: { input: 50, cached: 5, output: 300 } },
+  { name: 'GPT-5.6 Sol', scope: 'earlier', note: 'codex-56-retirement', credits: { input: 125, cached: 12.5, output: 750 } },
+  { name: 'GPT-5.6 Terra', scope: 'earlier', note: 'codex-56-retirement', credits: { input: 50, cached: 5, output: 300 } },
   { name: 'GPT-5.6 Luna', scope: 'earlier', credits: { input: 5, cached: 0.5, output: 30 } },
 ];
 export const codexCurrentModels = codexModels.filter(model => model.scope === 'current');
@@ -138,4 +140,6 @@ export const codexCommands = [
   { command: '/ultrafast', purpose: 'Choose Ultrafast where your model, plan, and permissions allow it; repeat to return to Standard.' },
   { command: 'codex exec', purpose: 'Run a non-interactive task from a script or CI workflow.' },
   { command: 'codex exec resume', purpose: 'Continue a saved non-interactive session. CLI 0.172.0 restores its working directory, workspace roots, and sandbox permissions unless explicitly overridden.' },
+  { command: 'codex --cloud', purpose: 'Start a Cloud chat from CLI 0.174.0+. Use --env <ENV_ID> to select an environment; Cloud sign-in and workspace requirements apply.' },
+  { command: 'codex resume --cloud', purpose: 'Reopen a Cloud chat in CLI 0.174.0+.' },
 ];

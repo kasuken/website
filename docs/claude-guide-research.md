@@ -1,6 +1,6 @@
 # Claude guide: research and maintenance
 
-Latest review: [27 November 2026](resources-2026-11-27-research.md#claude).
+Latest review: [5 December 2026](resources-2026-12-05-research.md#claude).
 The original review below is retained as historical evidence.
 
 Reviewed 18 October 2026. Route: `/resources/claude`. Editable content:

@@ -1,7 +1,7 @@
 // First-party Anthropic pricing, reviewed manually. USD per million tokens.
 // Advance the review date only after rechecking the linked sources.
-export const claudeReviewDate = '2026-11-27';
-export const claudeReviewLabel = '27 November 2026';
+export const claudeReviewDate = '2026-12-05';
+export const claudeReviewLabel = '5 December 2026';
 export const claudeDescription =
   'Compare Claude API model prices, caching, batch and fast modes, task guidance, and Claude Free, Pro, Max, Ultra, Team, and Enterprise plans.';
 
@@ -55,7 +55,7 @@ export const claudeModels: ClaudeModel[] = [
   { name: 'Claude Sonnet 5', id: 'claude-sonnet-5', family: 'Sonnet', scope: 'earlier', rates: { input: 2, read: 0.2, write5m: 2.5, write1h: 4, output: 10 } },
   { name: 'Claude Sonnet 4.6', id: 'claude-sonnet-4-6', family: 'Sonnet', scope: 'earlier', rates: { input: 3, read: 0.3, write5m: 3.75, write1h: 6, output: 15 } },
   { name: 'Claude Opus 5', id: 'claude-opus-5', family: 'Opus', scope: 'earlier', rates: { input: 5, read: 0.5, write5m: 6.25, write1h: 10, output: 25 }, fast: { input: 10, read: 1, write5m: 12.5, write1h: 20, output: 50 } },
-  { name: 'Claude Opus 4.8', id: 'claude-opus-4-8', family: 'Opus', scope: 'earlier', rates: { input: 5, read: 0.5, write5m: 6.25, write1h: 10, output: 25 }, fast: { input: 10, read: 1, write5m: 12.5, write1h: 20, output: 50 } },
+  { name: 'Claude Opus 4.8', id: 'claude-opus-4-8', family: 'Opus', scope: 'earlier', rates: { input: 5, read: 0.5, write5m: 6.25, write1h: 10, output: 25 } },
   { name: 'Claude Opus 4.7', id: 'claude-opus-4-7', family: 'Opus', scope: 'earlier', rates: { input: 5, read: 0.5, write5m: 6.25, write1h: 10, output: 25 } },
   { name: 'Claude Opus 4.6', id: 'claude-opus-4-6', family: 'Opus', scope: 'earlier', rates: { input: 5, read: 0.5, write5m: 6.25, write1h: 10, output: 25 } },
   { name: 'Claude Opus 4.5', id: 'claude-opus-4-5-20251101', family: 'Opus', scope: 'deprecated', note: 'claude-opus-deprecated', rates: { input: 5, read: 0.5, write5m: 6.25, write1h: 10, output: 25 } },
@@ -63,7 +63,6 @@ export const claudeModels: ClaudeModel[] = [
   { name: 'Claude Mythos 5.2', id: 'claude-mythos-5-2', family: 'Mythos', scope: 'restricted', note: 'claude-restricted', rates: { input: 8, read: 0.2, write5m: 10, write1h: 16, output: 40 }, fast: { input: 16, read: 0.4, write5m: 20, write1h: 32, output: 80 } },
   { name: 'Claude Mythos 5.1', id: 'claude-mythos-5-1', family: 'Mythos', scope: 'restricted', note: 'claude-restricted', rates: { input: 10, read: 0.25, write5m: 12.5, write1h: 20, output: 50 } },
   { name: 'Claude Mythos 5', id: 'claude-mythos-5', family: 'Mythos', scope: 'restricted', note: 'claude-restricted', rates: { input: 10, read: 1, write5m: 12.5, write1h: 20, output: 50 } },
-  { name: 'Claude Sonnet 4.5', id: 'claude-sonnet-4-5-20250929', family: 'Sonnet', scope: 'deprecated', note: 'claude-deprecated', rates: { input: 3, read: 0.3, write5m: 3.75, write1h: 6, output: 15 } },
 ];
 
 export interface ClaudePriceRow {

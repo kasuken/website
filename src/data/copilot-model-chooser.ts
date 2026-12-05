@@ -1,5 +1,5 @@
-export const chooserReviewDate = '2026-11-27';
-export const chooserReviewLabel = '27 November 2026';
+export const chooserReviewDate = '2026-12-05';
+export const chooserReviewLabel = '5 December 2026';
 
 export const chooserSources = {
   fixed: {
@@ -12,7 +12,7 @@ export const chooserSources = {
   },
   insiders: {
     label: 'Set up a router in VS Code Insiders',
-    url: 'https://code.visualstudio.com/docs/agent-customization/language-models#use-model-routers',
+    url: 'https://code.visualstudio.com/docs/agent-customization/automatic-model-selection#_use-model-routers',
   },
   endpoint: {
     label: 'Connect a Foundry router to Copilot',

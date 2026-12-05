@@ -9,8 +9,6 @@ export const prerender = true;
 
 const promotionEndDates: Record<string, string> = {
   'flash-promo': '2026-12-31',
-  'argon-promo': '2026-11-30',
-  'carbon-promo': '2026-11-30',
   'mai-promo': '2027-05-16',
 };
 

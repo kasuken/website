@@ -1,7 +1,7 @@
 // Manually reviewed against the linked Google documentation.
 // Review dates describe the source check, not the date of a build.
-export const antigravityReviewDate = '2026-11-27';
-export const antigravityReviewLabel = '27 November 2026';
+export const antigravityReviewDate = '2026-12-05';
+export const antigravityReviewLabel = '5 December 2026';
 export const antigravityDescription =
   'Compare Google Antigravity model access, Neon, Hydrogen and configurable Orchestrator, plans and quotas, with a separate Gemini 4 Argon API reference.';
 
@@ -40,7 +40,6 @@ export interface AntigravityModel {
   name: string;
   provider: 'Google' | 'Anthropic' | 'OpenAI';
   argon?: boolean;
-  retiring?: boolean;
   access: Record<AntigravityPlanId, Availability>;
 }
 const access = (free: boolean, trial: boolean, pro: boolean, ultra: boolean, enterprise: boolean, partner = false): AntigravityModel['access'] => ({
@@ -53,29 +52,25 @@ const access = (free: boolean, trial: boolean, pro: boolean, ultra: boolean, ent
 export const antigravityModels: AntigravityModel[] = [
   { name: 'Gemini 4 Neon', provider: 'Google', access: { ...access(false, false, true, true, true), trial: 'Eligible device only' } },
   { name: 'Gemini 4 Carbon', provider: 'Google', access: { ...access(false, false, true, true, true), trial: 'Eligible device only' } },
-  { name: 'Gemini 4 Argon', provider: 'Google', argon: true, retiring: true, access: { ...access(false, false, true, true, true), trial: 'Eligible device only' } },
+  { name: 'Gemini 4 Argon', provider: 'Google', argon: true, access: access(false, false, false, false, true) },
   { name: 'Gemini 4 Hydrogen', provider: 'Google', access: access(true, true, true, true, true) },
   { name: 'Orchestrator', provider: 'Google', access: { ...access(false, false, true, true, true), trial: 'Eligible device only', enterprise: 'Carbon + Hydrogen only' } },
-  { name: 'Gemini 3.8 Flash', provider: 'Google', retiring: true, access: access(true, true, true, true, true) },
+  { name: 'Gemini 3.8 Flash', provider: 'Google', access: access(false, false, false, false, true) },
   { name: 'Gemini 3.7 Flash', provider: 'Google', access: access(false, false, false, false, true) },
   { name: 'Gemini 3.6 Flash', provider: 'Google', access: access(false, false, false, false, true) },
   { name: 'Gemini 3.1 Pro', provider: 'Google', access: access(false, false, false, false, true) },
   { name: 'Claude Sonnet 5.5 (thinking)', provider: 'Anthropic', access: access(false, false, true, true, true, true) },
   { name: 'Claude Opus 5.5 (thinking)', provider: 'Anthropic', access: access(false, false, true, true, true, true) },
-  { name: 'Claude Sonnet 4.6 (thinking)', provider: 'Anthropic', retiring: true, access: access(true, true, true, false, false) },
-  { name: 'Claude Opus 4.6 (thinking)', provider: 'Anthropic', retiring: true, access: access(true, true, true, false, false) },
-  { name: 'GPT-OSS-120b', provider: 'OpenAI', retiring: true, access: access(true, true, true, true, false) },
 ];
 
 export const argonPeriods = [
-  { id: 'intro', label: 'Through 30 Nov 2026', detail: 'Introductory rate' },
-  { id: 'announced', label: 'From 1 Dec 2026', detail: 'Announced rate' },
+  { id: 'current', label: 'From 1 Dec 2026', detail: 'Current rate' },
 ] as const;
 export const argonApiModes = [
-  { name: 'Standard', rates: [{ input: 2, cached: 0.1, output: 10 }, { input: 4, cached: 0.2, output: 20 }] },
-  { name: 'Batch', rates: [{ input: 1, cached: 0.05, output: 5 }, { input: 2, cached: 0.1, output: 10 }] },
-  { name: 'Flex', rates: [{ input: 1, cached: 0.05, output: 5 }, { input: 2, cached: 0.1, output: 10 }] },
-  { name: 'Priority', rates: [{ input: 3.6, cached: 0.18, output: 18 }, { input: 7.2, cached: 0.36, output: 36 }] },
+  { name: 'Standard', rates: [{ input: 4, cached: 0.2, output: 20 }] },
+  { name: 'Batch', rates: [{ input: 2, cached: 0.1, output: 10 }] },
+  { name: 'Flex', rates: [{ input: 2, cached: 0.1, output: 10 }] },
+  { name: 'Priority', rates: [{ input: 7.2, cached: 0.36, output: 36 }] },
 ] as const;
 export const argonPriceRows = argonPeriods.flatMap((period, index) =>
   argonApiModes.map(mode => ({ period, mode: mode.name, ...mode.rates[index] })),

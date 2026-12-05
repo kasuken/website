@@ -18,7 +18,7 @@ const number = (value: number) => `${api ? '$' : ''}${value.toLocaleString('en-U
     <div>
       <label for={`${prefix}-scope`}>{api ? 'Prompt length' : 'Model range'}</label>
       <select id={`${prefix}-scope`} data-scope aria-controls={`${prefix}-body`}>
-        {api ? <><option value="short">Up to 272K input tokens</option><option value="long">Over 272K input tokens</option><option value="all">Both prompt bands</option></> : <><option value="current">Current recommendations</option><option value="earlier">Earlier available models</option><option value="all">All listed models</option></>}
+        {api ? <><option value="short">Up to 272K input tokens</option><option value="long">Over 272K input tokens</option><option value="all">Both prompt bands</option></> : <><option value="current">Current recommendations</option><option value="earlier">Earlier / exception models</option><option value="all">All listed models</option></>}
       </select>
     </div>
     <div>
@@ -46,7 +46,7 @@ const number = (value: number) => `${api ? '$' : ''}${value.toLocaleString('en-U
       <thead><tr><th scope="col">Model{api && ' / API ID'}</th><th scope="col">{api ? 'Processing / prompt band' : 'Speed'}</th><th scope="col" class="numeric">Input</th><th scope="col" class="numeric">Cached input</th>{api && <th scope="col" class="numeric">Cache write (30m)</th>}<th scope="col" class="numeric output-price">Output</th></tr></thead>
       <tbody id={`${prefix}-body`}>
         {rows.map(row => <tr data-codex-row data-name={row.model.name} data-search={`${row.model.name} ${row.model.id ?? ''}`.toLowerCase()} data-scope={api ? row.band : row.model.scope} data-mode={row.mode} data-input={row.rates.input} data-output={row.rates.output}>
-          <th scope="row"><span class="model-name">{row.model.name}</span>{row.model.id && <code class="cell-detail model-api-id">{row.model.id}</code>}<span class="cell-detail">{row.model.scope === 'current' ? 'Current recommendation' : 'Earlier model · available during rollout'}</span></th>
+          <th scope="row"><span class="model-name">{row.model.name}</span>{row.model.id && <code class="cell-detail model-api-id">{row.model.id}</code>}<span class="cell-detail">{row.model.note ? <a href={`#${row.model.note}`}>Retirement and access exceptions</a> : row.model.scope === 'current' ? 'Current recommendation' : 'Earlier model · check account access'}</span></th>
           <td>{codexModes[row.mode]}{api && <span class="cell-detail">{row.band === 'short' ? 'Prompt ≤ 272K input tokens' : 'Prompt > 272K input tokens'}</span>}</td>
           <td class="numeric">{number(row.rates.input)}</td><td class="numeric">{number(row.rates.cached)}</td>{api && <td class="numeric">{number(row.rates.write!)}</td>}<td class="numeric output-price">{number(row.rates.output)}</td>
         </tr>)}

@@ -1,13 +1,13 @@
 // Reviewed against the linked GitHub sources. Change this date only after a
 // content review, never from the build clock. All model rates are USD / 1M tokens.
-export const copilotReviewDate = '2026-11-27';
-export const copilotReviewLabel = '27 November 2026';
+export const copilotReviewDate = '2026-12-05';
+export const copilotReviewLabel = '5 December 2026';
 export const copilotBillingRules = {
   autoDiscount: 0.1,
   autoDiscountSurfaces: ['Copilot Chat', 'Copilot cloud agent'],
   fusionDiscount: 0.3,
   fusionDiscountUntil: '2026-12-31',
-  reviewedAt: '2026-11-27',
+  reviewedAt: '2026-12-05',
   fusion: 'Participating cloud models billed at standard rates before the temporary paid-plan discount; no separate Fusion fee.',
 };
 export const copilotDescription =
@@ -31,6 +31,7 @@ export const copilotSources = {
   hydrogen: { title: 'Gemini 4 Hydrogen rollout', url: 'https://github.blog/changelog/2026-11-13-gemini-4-hydrogen-in-github-copilot/' },
   neon: { title: 'Gemini 4 Neon rollout and eligibility', url: 'https://github.blog/changelog/2026-11-18-gemini-4-neon-in-github-copilot/' },
   reviewBilling: { title: 'Code review billing default changes on 30 December', url: 'https://github.blog/changelog/2026-11-25-copilot-code-review-billing-will-default-to-the-organization/' },
+  fastRetirement: { title: 'Opus 4.8 Fast removed on 30 November', url: 'https://blog.github.com/changelog/2026-11-30-claude-opus-4-8-fast-deprecated-on-november-30-2026/' },
   mai2: { title: 'MAI Code 2 and Flash rollout', url: 'https://github.blog/changelog/2026-11-17-mai-code-2-and-mai-code-2-flash-in-github-copilot/' },
   enterpriseAccess: { title: 'Enterprise Copilot access and Standalone', url: 'https://github.blog/changelog/2026-10-28-github-enterprise-now-includes-access-to-github-copilot/' },
   terra: { title: 'GPT-6.1 Terra rollout', url: 'https://github.blog/changelog/2026-10-26-gpt-6-1-terra-in-github-copilot/' },
@@ -69,12 +70,12 @@ export const modelAccess: Record<Access, string> = {
 
 export const modelNotes = {
   'flash-promo': 'Gemini 3.8 Flash: promotional rates through 31 December 2026.',
-  'argon-promo': 'Gemini 4 Argon: promotional rates until 1 December 2026.',
-  'carbon-promo': 'Gemini 4 Carbon: promotional rates until 1 December 2026. From that date: input $4, cached input $0.20, output $20 per million tokens.',
+  'argon-promo': 'Gemini 4 Argon: introductory pricing ended on 30 November. Current input/cached/output rates are $4/$0.20/$20 per million tokens.',
+  'carbon-promo': 'Gemini 4 Carbon: introductory pricing ended on 30 November. Current input/cached/output rates are $4/$0.20/$20 per million tokens.',
   'mai-promo': 'MAI Code 2 and Flash: promotional rates until 17 May 2027. From that date, Code 2 input/cached/output rates are $1/$0.05/$5; Flash rates are $0.10/$0.01/$0.50 per million tokens. No separate cache-write rate is listed.',
   'fable-data': 'Claude Fable 5, 5.1, and 5.2: Anthropic retains prompts and outputs for safety checks by default. Organization policies are off by default. Eligible enterprises can request a temporary zero-retention exemption through the end of 2026; approval and model enablement are separate. See the model hosting source for use restrictions.',
   'annual-model': 'Claude Sonnet 4.6: retired for monthly plans; remains available on annual Pro and Pro+ subscriptions.',
-  'annual-opus': 'Claude Opus 4.8: retired for monthly plans on 16 November 2026; retained for eligible individual annual subscribers (currently listed under Pro+). Its separately listed fast-mode variant has different eligibility.',
+  'annual-opus': 'Claude Opus 4.8: retired for monthly plans on 16 November 2026; retained for eligible individual annual subscribers (currently listed under Pro+). The Fast variant was removed on 30 November and is excluded.',
   'extension-model': 'GPT-5.4 nano: not in Copilot Chat. GitHub specifies the Codex VS Code extension with Pro+; check current eligibility.',
 };
 
@@ -96,14 +97,13 @@ export const copilotModels: CopilotModel[] = [
   { name: 'Claude Sonnet 5', provider: 'Anthropic', access: 'all', rates: { input: 2, cached: 0.2, write: 2.5, output: 10 } },
   { name: 'Claude Sonnet 5.5', provider: 'Anthropic', access: 'all', rates: { input: 2, cached: 0.1, write: 2.5, output: 10 } },
   { name: 'Claude Opus 4.8', provider: 'Anthropic', access: 'annual', note: 'annual-opus', rates: { input: 5, cached: 0.5, write: 6.25, output: 25 } },
-  { name: 'Claude Opus 4.8 (fast mode) (preview)', provider: 'Anthropic', access: 'premium', rates: { input: 10, cached: 1, write: 12.5, output: 50 } },
   { name: 'Claude Opus 5.5', provider: 'Anthropic', access: 'premium', rates: { input: 4, cached: 0.2, write: 5, output: 20 } },
   { name: 'Claude Fable 5', provider: 'Anthropic', access: 'premium', note: 'fable-data', rates: { input: 10, cached: 1, write: 12.5, output: 50 } },
   { name: 'Claude Fable 5.1', provider: 'Anthropic', access: 'premium', note: 'fable-data', rates: { input: 10, cached: 0.25, write: 12.5, output: 50 } },
   { name: 'Claude Fable 5.2', provider: 'Anthropic', access: 'premium', note: 'fable-data', rates: { input: 8, cached: 0.2, write: 10, output: 40 } },
   { name: 'Gemini 3.8 Flash', provider: 'Google', access: 'all', note: 'flash-promo', rates: { input: 0.75, cached: 0.075, write: null, output: 3.75 } },
-  { name: 'Gemini 4 Argon', provider: 'Google', access: 'premium', note: 'argon-promo', rates: { input: 2, cached: 0.1, write: null, output: 10 } },
-  { name: 'Gemini 4 Carbon', provider: 'Google', access: 'premium', note: 'carbon-promo', rates: { input: 2, cached: 0.1, write: null, output: 10 } },
+  { name: 'Gemini 4 Argon', provider: 'Google', access: 'premium', rates: { input: 4, cached: 0.2, write: null, output: 20 } },
+  { name: 'Gemini 4 Carbon', provider: 'Google', access: 'premium', rates: { input: 4, cached: 0.2, write: null, output: 20 } },
   { name: 'Gemini 4 Hydrogen', provider: 'Google', access: 'all', rates: { input: 1.5, cached: 0.075, write: null, output: 7.5 } },
   { name: 'Gemini 4 Neon', provider: 'Google', access: 'premium', rates: { input: 3, cached: 0.15, write: null, output: 15 } },
   { name: 'MAI-Code-1.1-Flash', provider: 'Microsoft', access: 'all', rates: { input: 0.2, cached: 0.02, write: null, output: 1.2 } },
@@ -170,6 +170,10 @@ export const copilotAccessPlans = [
 const release = 'https://github.blog/changelog/2026-10-28-';
 const ignite = 'https://github.blog/changelog/2026-11-17-';
 export const copilotUniverseUpdates = [
+  { name: 'Server-to-server authentication (3 December)', detail: 'Copilot SDK services can use short-lived GitHub App installation tokens without a signed-in user.', status: 'GA. Usage is billed to the installation organization; its model policies, budgets, and spending controls apply. Owners can suspend or uninstall the app.', url: 'https://blog.github.com/changelog/2026-12-03-github-copilot-server-to-server-authentication-is-now-generally-available/' },
+  { name: 'Dependency scans in code review (3 December)', detail: 'Flag dependency vulnerabilities and licenses outside a built-in allowed set in added or updated packages.', status: 'Public preview on paid plans, off by default, with extra AI-credit usage. Low-severity vulnerabilities are excluded; the license scan does not enforce your enterprise license policy.', url: 'https://blog.github.com/changelog/2026-12-03-copilot-code-review-dependency-scans/' },
+  { name: '17 new connectors (3 December)', detail: 'New GitHub-verified MCP connections include Azure DevOps, Trello, Cypress, BrowserStack, ClickHouse, and Semgrep.', status: 'Public preview on all plans. Business / Enterprise need Editor preview features and any applicable MCP allowlist entries; connected services have their own access requirements.', url: 'https://blog.github.com/changelog/2026-12-03-connect-azure-devops-trello-cypress-and-more-to-copilot/' },
+  { name: 'Per-model usage tokens (2 December)', detail: 'AI-credit usage REST endpoints now return six raw token categories per model, before price or discount adjustments.', status: 'Counts generally start on 1 December; earlier uncaptured periods return zero. Existing permissions apply. Use billing rates and discounts separately when calculating costs.', url: 'https://blog.github.com/changelog/2026-12-02-per-model-token-breakdown-in-the-ai-usage-rest-api/' },
   { name: 'Code review billing default (25 November)', detail: 'From 30 December, unset billing for licensed members defaults to the repository organization. Explicit Member or Organization choices stay in effect.', status: 'Business / Enterprise. Requires paid AI-credit usage; billing-locked or unbillable accounts stay on Member. The setting for unlicensed members is unchanged.', url: copilotSources.reviewBilling.url },
   { name: 'Team plugin defaults (18 November)', detail: 'Team maintainers and organization owners can select approved Agent Plugins as defaults for direct team members.', status: 'GA for Business / Enterprise in VS Code, app, and CLI. Child teams do not inherit defaults; organization policies still take precedence, and members can opt out where permitted.', url: 'https://github.blog/changelog/2026-11-18-customize-github-copilot-for-your-team/' },
   { name: 'Eight new connectors (18 November)', detail: 'Connect Box, Buildkite, Calendly, ClickUp, Mixpanel, Supabase, Webflow, and Wix through GitHub-verified MCP servers.', status: 'Public preview on all plans. Business / Enterprise need Editor preview features enabled and any required MCP allowlist or service-side approval.', url: 'https://github.blog/changelog/2026-11-18-connect-supabase-box-calendly-and-more-to-copilot/' },
