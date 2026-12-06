@@ -117,7 +117,7 @@ test('reading pages expose real downloads, valid contents and honest missing-res
     assert.match(await page.locator('.session-notes').innerText(), /did not publish a recording/);
     assert.equal((await fetch(`${route}/missing-code`)).status, 404);
     const html = await (await fetch(route)).text();
-    assert.match(html, /property="og:image"[^>]*ignite2026\/social\.png/);
+    assert.match(html, /property="og:image"[^>]*\/social\/ignite-2026\.jpg/);
   } finally { await page.close(); }
 });
 
