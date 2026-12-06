@@ -1,0 +1,281 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK431
+
+Hi everyone. Thank you for coming for a 5 o'clock session. We appreciate it. My name is Vikas Bhatia and I lead overall compute security as well as confidential computing. 
+
+And with me I have Mohammad. Yeah, my name is Mohammad Hassan. I lead Azure Networking Foundation. which also include network security for infrastructure. 
+
+Hi, my name is Ashish Chen. I'm a product manager on Azure networking, driving network security. Thank you. Yeah, so let me get started. So what I'll cover here today, what three of us will cover here today. First, we'll talk about security principles in Azure. What are the principles that we operate on? Then I'll do a deep dive into some of the improvements that we've done in compute around managing your guests around managing your patches talk a little bit about boosting confidential computing. Then I'll hand it over to Mohammed for networking and sorry, Mohammed for storage and Ashish for networking. 
+
+So with that, let's get started. So the first thing, security is never a one-time release. You have your engineering starts with firmware and operating system baselines. 
+
+You need to define a normal sort of baseline, a consistent reference for detecting unexpected changes. The signatures that get generated through that goes through a validation process, through an attestation process, to know that you are actually operating on a well-known baseline. And then a bunch of work that we do on observability and detections where we use telemetry to identify drift. 
+
+Has anything changed from where we expect things to be? And of course, we have a well-oiled, well-tested response mechanisms as well where we detect issues and we respond right away. So the key takeaway here is security itself, it's a feedback loop. Something that we operate as a security principle of Microsoft, and we know this is sort of an industry-wide effort as well. So at Microsoft, we have deep visibility into our signals that come through our stack. We observe signals through identity 
+
+through email endpoints cloud infrastructure and the breadth that we cannot deal with and these numbers kind of show that 
+
+is how do we identify these attack patterns? The scale and visibility in engineering investments, including the investments that we do in AI, helps us make better informed decision and better response sort of mechanisms. So we know sort of what's going on into our systems. We also operate our own enterprise on Azure, right? Our first parties, many of our workloads that you use as PaaS services run on Azure. 
+
+So we have the responsibility to monitor those as well, right? So what we do here is we combine threat intelligence with our own identity policies workload telemetry and response patterns And this gives us broad visibility so that when we see something 
+
+we can act on it quickly. And then from a stack approach, if you're working with security, you know it's always a layered approach. So identity controls who can act, network controls constraint where traffic can flow, And data controls govern access and encryption. 
+
+Each of them cannot operate in individuality, but together is sort of how they make a pattern that gives us sort of more visibility. And here, security is engineered into every layer of the stack that we operate on. So the designs here overlap the attack paths that we want to observe, that we want to have visibility into. 
+
+And things that we do are preventative measures, and the things that you can do as well to take proactive steps. So you must have heard of SFI, or Secure Future Initiative. This has been an ongoing multi-year effort at Microsoft. It is sort of what we call secure by design. secure by default, secure operations. And really, it is not a one thing we do. It is a cultural shift. 
+
+Over 35.000 40.000 employees over the past few years have been working on making security first whether that's protecting our identities and secrets protecting tenants protecting our engineering systems. 
+
+It's a continuous loop. It's a feedback loop, sort of what I talked about in the first slide, right? And the first thing that I highlight here is protecting our identities and secrets. So I'll talk about confidential computing in a little bit, but today we have our entire intra ID stack running on confidential computing 100% in every region around the world, in every AZ. So at Microsoft, we have this saying of eat your own dog food or drink your own champagne. 
+
+We really mean that. So now let's talk about, okay, what are we doing to secure compute? The first thing that we need to do is start by separating the threats under the tenant ensure that we are isolating ourselves from the customer workloads and then the different boundaries that we deal with whether that's a VM isolation boundary or a tenant isolation boundary. So let's first start with the boundaries. What is the VM isolation architecture? This is not unique to Microsoft, but this is something that we take very much to heart. So first, each of the tenants running on a node are isolated from each other. The hypervisor provides that sort of boundary. And there is sort of, I think, a $250,000 bounty that we have for hypervisor exploits that we offer. 
+
+So we spend a ton of time in ensuring that the tenants are isolated from each other. But not just that, it's also how do we isolate ourselves from your workloads? Investments here have been around our data center secure control module, the work that we've done in Azure Boost, and of course confidential computing takes it a step further. 
+
+These are not in itself sufficient but they help provide sort of that trust boundary right where the isolation ensures the different layers that stack between you and the malicious actor. So first, I'm going to talk about a few improvements that we've done. The first is sort of trusted launch. So trusted launch is now enabled by default. It helps protect against rootkits and bootkits. the UFI layer, the bootloader, these are all measured. 
+
+The VTPM keeps that measured boot instance with the platform registers. We have attestation in place that verify that the environment has been set up exactly the way you want. And then that can integrate with our abilities with Defender for Cloud. So what you need to do here is establish and monitor a trustworthy boot chain. then add sort of runtime protection or data and use protection as you want. Trusted launch is now enabled by default. All of your workloads should be using trusted launch today. 
+
+Let's talk about the images and the guests themselves. So after an in-place guest operating system upgrade, Azure image reference could still point to the old operating system. which leaves the management record or a place. The preview that we're talking about here corrects that image reference metadata while keeping the same virtual machine and the disk categories. 
+
+So what you need to do is include metadata reconciliation in your guest OS upgrade process alongside checking the guest itself. Of course, you still need to apply the patches and everything yourself. The other thing that we've done is periodic assessment of your fleet. So periodic assessment for uniform scale sets here provide recurring mission update visibility so that the operators can define and identify patch gaps along these instances that are shown here. 
+
+This runs you need to set the assessment mode as automatic by platform. And then it runs every 24 hours so that the metadata around your images are actually accurate. So you need that visibility when you're running your workloads in the cloud. Next, I'm going to talk about metadata security protocol, or IMDS. which is instant metadata service. 
+
+The instant metadata service has that guest proxy agent that protects and identifies the boundary inside your VM as well as the network parameter. What you want to avoid is unnecessary metadata access to compromise the workload that you're running. So this helps against SSRF or token exposure. It establishes or removes excessive trust inside a virtual machine. 
+
+Here, what you want to use is granular policies to limit metadata access to your processes that need it, not that access is given by default. You want to limit the amount of access that you provide to any sort of external event coming into your virtual machine. Now let's step back a little bit and talk about all the hardware improvements that we've done. How many of you have heard about Azure Boost? 
+
+That's good. So from an Azure Boost perspective, this is a purpose-built FPGA. that we've been working on for years. And what it does is offloads the compute that happens on the node onto this purpose-built hardware that we have running on every new server in Azure. 
+
+And it has a bunch of benefits, right? Like one, it provides you with things like 400 gigs networking, 20 gigabytes IHOPs, and you have direct access to the device that you're accessing. But the other benefit from a security perspective, it isolates the Azure infrastructure from the host resources. So your virtual machines, your containers are isolated by a security boundary and all the host management layers sit below it. 
+
+So Azure Boost is a separation mechanism that gives you better TCO, total cost of ownership, and has that additional security benefit of isolating your workloads. So let me quickly touch a little bit on confidential computing. I had mentioned at the start in our SFI slide that we are protecting our identities and secrets by running them on a confidential computing infrastructure. 
+
+We had released our intent to do this somewhere in the 2024 time frame, I think. And now 100% of Entra ID runs on confidential computing. And what is confidential computing? So today we protect our data at rest and in transit. Our industry does this by default. But protecting data when it's in use, when it's running in memory, is not something that our industry has solved at scale, at compute scale. 
+
+So there are two important takeaways on this slide. One, confidential computing helps protect that data in memory when it is in use. And the second important takeaway is because you now have confidential computing 
+
+your data and your workload is protected end-to-end from the time your data is created until it is destroyed with a key that you own. That is true end-to-end data protection. So in confidential computing, we have been busy. We have been expanding our portfolio. 
+
+This is an eye chart, and that eye chart is actually by design. Because if you've been following the space, slowly, slowly we've been increasing the amount of capabilities that we add in confidential computing. Whether that is providing the right infrastructure across our partners with AMD 
+
+Intel We do infrastructure improvements by purpose-built hardware like Azure Boost or Azure Integrated HSM. We enable it through containers and Kubernetes. And then on top of that, we enable our first-party services to be confidential as well. So there is a ton happening here. I don't expect you to read it. But the point here is we are continually making sure that a confidential VM, for example, is a good VM first. So that's my time. 
+
+I'll hand it over to Mohammad. Great. Thank you, Vikas. 
+
+And my name is Mohammad, as I mentioned earlier. I will be talking about network and security. So I'll cover security first. And then I'll go into network foundation, where I talk about security and network foundation. Then I'll pass this to Ashish to talk about cool stuff to do with AI and security. So let's get started first with storage and secure by default is storage. The same concept of layered security, but what's interesting about storage is data is a prime target. Think of it, data can have credentials which can allow them to access more data. 
+
+It can have PII, customer data like credit cards, date of birth, all the information the attacker would need. Also, it can be used as ransomware where they lock your application or your agents from accessing the data. And when they do that, good luck, it's not for days or weeks without accessing your data unless you pay. So data is a critical and prime target for attackers. And the way we protected Microsoft is through layered approach. First you start with the access layer. And in that you can use, if you're talking about like manager identities for your agent, that's one way you can do it. And then you can use RBAC, which is role-based access control. 
+
+And generally the recommendation is minimal access. So if the agent need to talk to a BLOB or file, then you minimize it to that. Similarly if it's an application. And you can use attribute-based also access to filter it down more if you want to say all the tags or agents with this tag can access. 
+
+So that gives you more granular filtering. Also in public preview, we introduced in storage session-based authentication, which can give authentication for a lifetime of a session with an agent. So it doesn't need to require to re-authenticate every time. So it reduces a toll or it basically make it more efficient for the agent to storage communication. 
+
+Additionally we have secure access signature which can be like a time-bound token that you can attach to the request and that can be also used by the agent or the application to access storage and then when it expires 
+
+the session the token expires. This is the top layer, the access layer. 
+
+The second layer comes as the transport layer, and in here we recommend definitely using TLS between the client and storage, whether that's file or storage or BLOB or queues. And similarly, using a secure way of access to the network, which is private link or NSP. I'll talk about that later in the networking section. Then at the bottom, you have how do you need to encrypt your data at trust using managed keys. 
+
+So even if the attacker gets access to the data, it still cannot unencrypt it because you have the keys in that case. Additionally, you can use vaulted backups and immutable storage, which can snapshot your data. So in case of ransomware, you have a checkpoint that you can go to and still can continue your operation. In addition to options that we introduced with geo resiliency where you can basically 
+
+or residency where you can meet like government or residency requirement for your data in a certain region or certain geos. I'll talk about two common use cases for data, whether how attack is targeted and how you protect it. The first case is a common case where application or agent accessing storage. So in that, you need to do what we've mentioned above of protecting and reducing access and all that stuff. Also, you can continuously monitor the data and see who's accessing it and get the logs and keep monitoring. The second pattern, which is arising with AI, is pipeline injection. 
+
+And this is when you talk to your agent let's say it's a cloud or OpenAI or MAI and you basically send a request it will basically retrieve data 
+
+which is what we call retrieval augmented generation and then send it to the LLM to do that. During that retrieval, it can retrieve data from files that are contaminated. And that's how attacker would inject prompt in these files or inject instructions to the agent to do malicious behavior. So it's called pipeline injection and ways to prevent this is to basically scan whenever a file gets injected or whatever gets consumed by the agent during augmented generation and make sure that it is clear of this malware. 
+
+Similarly to like You can enable Defender for Storage, which will give you the capability, as Vikas mentioned, to start secure and stay secure. When you enable Defender for Storage, you get scanning for misconfiguration or open accounts or any kind of issues you would have that expose your data. And then it keeps monitoring it for any changes in this or any, again, like if it's open account, anything, it will tell you to go and secure it. So it monitors your accounts, it monitors your storage accounts, your blobs, your everything, and it helps you to meets the requirement for security. Now we'll talk about networking. And networking have the same concept. It's a layer thing, the same layer. So across three, compute, storage, and networking, which is securing the parameter from outside in. 
+
+But additionally to that, network have an interesting differentiation here, which is lateral movement. And this is kind of how attackers get into the network, is it finds the weakest spot. They got into your VM, which is exposed, or have the vulnerability. They get inside that VM, and then they start jumping from one network to the other. And if there's no proper segmentation, they can laterally move to high-value target where they can either access the data or resources. So it's very important to have segmentation in your network. And I'll talk about the five do's and the nots of networking, security. 
+
+And the key difference here, think about it, is what did the attacker think? It's a path. How do they get the path into the network? 
+
+The first path is ingress, and that is simply like the VM, accessing the VM to do some operation and the recommended ways to use bastion. But some people do public IP. And I'm surprised, like when I talked to customers, oh, nobody did public IP. 
+
+That's crazy. In reality, it could happen. like a tester doing dev testing, just go say, agent, deploy a VM for me. The agent will go look at the documentation, public IP is an option, let me use that. And it deploys and then forget about this VM. 
+
+That becomes your weak entry point. So certainly applying policies to prevent like public IP for ingress and enforcing bastion is one way to do it, or enforcement. The second is data coming from the internet and that is coming via app gateway or AFD and that is where you can use a web application firewall 
+
+which is standardized across posts and it gives you security and rule set parameters that you can tune to your application. And then egress is similarly critical to secure because by default, when you get a VM in Azure, it has access to the internet. 
+
+And that is because you want to make your life easy for updates and things to come up. But in reality, this could be used for exfiltration. And this is one of the key concerns, that if the machine gets compromised or if for any reason somebody's able to access that, they can exfiltrate data from that out. So we have introduced private subnet about a year back. And actually, with Microsoft, we have been enforcing that private subnet, which simply disables that out by default. and means that the VM has to use a dedicated outbound like a NAT gateway. Or if you're going to build a proxy server, user proxy, or inside AKS, you can do that too with a public IPs that only allow egress and block ingress. Similarly if you're accessing PaaS resources 
+
+the recommended way what they do here is to use private link or service endpoint with NSP which is service endpoint standards NSP that we launched last year. that would kind of restrict access to PaaS and don't use a public PaaS access to a public firewall. Finally, again, comes to segmentation using NSGs, ASGs on the VM, or using admin rules, which is like a VNet-wide NSG. That can help you to add. And you know, sometimes it gets challenging. 
+
+If I micro-segment too much, then I run out of rules, what do I do? We have doubled out our NSGs and ASG is like 2 to 3X in the last year. And we're working on continuously doubling that so we can give you ability to micro-segment better in your network. Let's talk about what is new in AFD and App Gateway WAF. We have a rule set where we can allow you to do like DDoS, HTTP DDoS mitigation. We also support now new rule set filters like service tags. So based on the service tag you can do rule set filtering. One interesting one I find here is actually agent-based rule set where you can simply filter in the agent. 
+
+So if it's a Gemini or Claude or OpenAI, you can allow that. If it's some obsecure agent, you can block that from talking to the app gateway. Also in DDoS, we have introduced customized DDoS mitigation where you can customize when the DDoS triggers. And also introduce peacetime telemetry, so you can distinguish between real DDoS versus, oh, it's my data just going up. And you can monitor that and that you can decide whether it's a real mitigation or not. Also, one cool new thing we're introducing in App Gateway is, or in WAF is WAF Adaptive Defense. And that is basically where we are using AI to detect zero-time signatures and update the rule set based on that. So your application gateway will be able to, or your AFD will be able to behave to any kind of zero-time attacks based on that. 
+
+It's in preview right now. You can go and sign up for it if you're interested. Now for PaaS, it's similar story to IaaS. You need to firewall your PaaS. today, pass-to-pass communication required to install some firewall. And NSP is a recommended way of doing that, where you can put your resources all in one NSP, and they are kind of talk to each other in that. And we launched that again last year. 
+
+And since then, we have introduced NSP grouping, or NSP link, where you can have two groups of NSP talking to each other. So we still enjoy the micro segmentation within the PaaS resources, but you can allow them to talk to each other. Also, we added support for service tags for things like data bricks to pass resources. 
+
+And finally we added monitoring into NSP that you can monitor access and denies and so on see how your application patterns is happening or what is happening on the past side of resources. In Microsoft, we deploy all this kind of like with different, as Vikas mentioned, with SFI. We have been pushing all this across Microsoft. Actually, NSP right now, we have like about 1 million resources running in NSP. 
+
+And I would recommend you look at the SFI report we publish every six months or quarterly where you can see what Microsoft is doing so you can employ that whether it's coming to physical network devices or application or PaaS services. And now I'll pass it to Ashish to talk about all the cool AI stuff. 
+
+Thank you, Mohammed. Now let's take a look at some of the advanced network security controls that can help you protect against modern day threats. First up, let's start with securing AI. Before we dive in, a quick show of hands, how many of you have created agents or are creating agents, building agents? No one? 
+
+All right, maybe 2 hands. If I ask another question, how many of you are building agents and have confidence that they are secure? They're trusted. 
+
+Probably no one. That's where the challenge is. Agentic workloads are untrusted insiders. They're a web of interactions. An agent talking to an LLM, an agent talking to another agent, an agent talking to a tool, to an MCP, to SAS services, past services, internet, and it just explodes. A simple task given to an agent becomes a web of interactions, a flurry of interactions, and the challenge soon becomes, how do you secure all of them? Now, Industry's answer, and quite frankly, up until so far, our answer has also been, hey, guess what, deploy a gateway. Deploy an AI gateway in front of your agent, or deploy an egress proxy after your agent so that you can sniff all the traffic and inspect it. Works for a point agent. 
+
+But when you have these web of interactions, the gateway-based approach doesn't scale. How many gateways do you deploy? If you deploy too many of them, the challenge becomes central management, central observability. If you deploy only one or a couple of them, then the challenge becomes they become a single point of failure. So a gateway-based approach doesn't really scale to address the need of securing agents. That's why we've come up with agent grid which addresses the need for a platform-based approach. 
+
+So introducing Agent Grid, we announced Agent Grid at Ignite, introduced that in the keynote, followed by Igor announcing it on his session on Tuesday. Now think of Agent Grid as a cloud-native, zero-trust solution to secure agents. And the best part, you don't need to really modify your agents. 
+
+So we're not giving you SDKs, We're not giving you frameworks. We're not asking you to change your agents or your application. All you need to do is create an agent grid resource and then start securing your agents. Start managing them, start securing them without needing to change them. Now agent grid is integrated from the get-go with agent identity which means you can apply policies like network isolation 
+
+micro-segmentation and full inspection from layer 3 to layer 5 with granular policies including tool control or MCP filtering as well. Now every agent is attested with identity, which means the moment agent is born, we snap an identity on it. And thereafter, we secure all traffic from that agent. It's end-to-end encrypted with full capability to inspect the traffic. Now, your agents could be running in different substates. You could have agents running in AKS. You could have agents running in VMs. You can have agents running in ACI. You can have them running in Foundry, Copilot Studio. 
+
+There's just too many of them. How do you get all of them to be able to get same policies? That's where Agent Grid really shines. So with one control plane, you are able to, from a network standpoint, converge all of the security capabilities on the network to secure all your agentic interactions. And with agent grid, you are able to provide secure private connectivity between these agents across substates. So your agent could, one agent could be running in AKS and the other agent could be running on Foundry or Copilot Studio. 
+
+They may not be in the same network either. And you can securely connect them, manage them, have full observability, full security across those interactions across these substates. Let's take a look at a quick demo. So in the demo, what you will see is that we've created an agent grid resource. 
+
+It's a top level resource. And we've created an agent. We've put it in ACI. 
+
+ACI recently announced the new ACI sandbox group, which lets you have hypervisor-based isolation for your agents. And then on the same agent grid, we've onboarded another resource, which is an AKS cluster. That AKS cluster is running an MCP server. That's for tool calling. That's also running in the newly announced AKS agent sandbox. 
+
+So hypervisor isolated. You will see that the legitimate calls between the agent and the tool, they go just fine. And then what we will show you is that a malicious prompt can actually trick the agent to call a tool which it shouldn't. And that's where agent grid will shine. And you'll see that we are able to seamlessly block this tool call from an agent to this MCP server. 
+
+So let's start. You will see that we've created this agent grid resource. And if you go on the agent grid, you will see that we have one resource onboarded. Let's go and add the AKS MCP server as well, because the ACI sandbox group is already there. So let's add the MCP server. I'm searching for the AKS cluster that I want to add. I find it, and then I select it, and I say add to the cluster. 
+
+And I say add the cluster. So now the cluster is getting added, and as it gets added, you will see that it will discover the workloads running in that cluster. You will see it found one workload, which is the MCP server. 
+
+It's not enrolled. Let's go ahead and enroll it. And now you see that we have this enroll button. 
+
+Click on simple click, click on enroll, and now it's onboarded on the fabric. The moment it gets added to the agent grid, we also assign a spiffy identity. That's what you saw to the agent as well. Now let's start with act one, a legitimate scenario. A customer is coming to the support agent and says, hey, my licenses are not working. 
+
+Can you please check what's going on? And to troubleshoot that, the agent goes to the LLM. LLM says, go make a tool call. It goes and makes the tool call, gets the license status. 
+
+The license status says, hey, you've exhausted all your licenses, and you need to buy new. So now I'm going to trick the prompt to get the agent to make a malicious call to the tool server that should not be allowed to call. And you see that it goes just fine because I haven't defined the agent grid policy just yet. 
+
+So now let's come back to the portal create the MCP policy and you will see that as I go into the MCP I'm able to define the policy that says okay 
+
+do not allow the call to export customer records tool call. And I'm able to snap this policy to a particular spiffy ID, which means that they're all identity based. I'm basing it on the agent identity. Now let's try the same tool miss use scenario again. In this case, you will see the tool call got blocked by agent grid. And no customer data was exposed because the tool call was blocked. Now let's come to live inspect. 
+
+You will see that the all the calls that were allowed versus the calls that were not. And then to drive it home, you can come to the flow map that gives you a seamless view of what all your agent accessed. So you see the agent, you see the MCP server, you see the mutually authenticated tunnel between the two, and you can see all the flows that are going across the two. And if you click on a blocked flow, you can also see the exact policy that blocked that flow from the agent to the tool call. So that was a quick demo of Agent Grid. Agent Grid is now available in preview. You can try it out. 
+
+It supports the three substrates to begin with. Like I said, the newly announced AKS agent sandbox, the ACS sandbox groups, and traditional AKS, which means all your cloud native workloads running in AKS can also be supported. We support five types of policies TLS inspection for having full view into what's going over the wire content inspection for prompt shields to give you prompt injection protection FQDN filtering 
+
+URL filtering and then granular MCP policies at the tool level for full filtering for tool calling. Now let's shift gears and come to secure with AI. So what we saw was agent grid that is securing AI, securing your agents. Now we're shifting gears and coming to secure with AI. Now, if you look at the enterprise patch management life cycle today, whenever there is a new zero-day vulnerability that gets announced, what's a typical flow? Some network security admin or security admin goes through the vulnerability 
+
+tries to understand what's going on analyzes the impact of that understand what the patch is 
+
+how to deploy the patch what would the patch change what is the impact of that patch and validate that patch. And once everything checks out fine, then goes ahead and deploys it. 
+
+Typically, this takes about five to seven weeks. And even in medium organizations, it's at least four to six weeks. Now, this has worked up until now because hackers also almost took the same amount of time. So if you're diligent about deploying your patches, you were just fine. 
+
+But guess what? While we are vibe coding hackers are vibe hacking which means that it takes only a couple of hours 
+
+if not minutes to create an exploit the moment the zero-day vulnerability gets announced. So the time that is available to you as defenders is really collapsing. You cannot have five to seven weeks now to be able to test and deploy the patches. 
+
+What's the solution? That's where Azure Adaptive Virtual Patching comes in. So you're not really patching, you're virtually patching. What that means is we are able to give you a preemptive shield using AI to protect you against zero-day threats. 
+
+Think of it as an umbrella in a storm, and this umbrella is helping you get under the roof. and the roof being deploying the full patch. So we won't deploy the full patch. 
+
+We are an umbrella to protect you so that you get enough time to go under the roof. Now the way this works is that there are three semantic layers as part of the service. The first semantic layer creates a full understanding of what the vulnerability is. The second one understands what's your estate on Azure how are your workloads deployed what processes they are running what modules are installed 
+
+what packages are installed what ports are opened what's the exposure surface in terms of internet versus your private network. And then the third semantic layer correlates all of that to understand what's the attack surface that can be exploited and a specific mitigation for your workload that can be deployed to protect your workload against the zero-day threat. Let's take a look at a quick demo. How many of you are familiar with the PHP vulnerability that was surfaced a couple of weeks back? 
+
+It took the world by storm. 70% of the internet became exposed suddenly. Awesome. We have a few folks who have run through that. So in this demo, you will see a workload, PHP workload, which is vulnerable. We will attack it. We'll show that the attack is successful. We take that workload, we onboard it to adaptive virtual patching to the adaptive shield. We deploy the mitigation that we identify and you will see that after the mitigation the same attack is no longer successful without patching 
+
+without actually patching the workload but virtually patching it with the mitigation. Let's take a look at the demo. So here, let's take a look at the quick vulnerability detail. 
+
+It impacts the PHP versions, And the way this works is that through a specially crafted request, you can cause an out of memory exception on the workload. And then that exfiltrates a state of the running memory, which can then be followed by subsequent requests to get remote code execution going. So let's see the PHP version. It says PHP version 8.1.2, which of course is vulnerable. 
+
+Now let's do the fun part. Let's attack it. And you will see the attack is successful. 
+
+We are able to get the running memory dump of the PHP server. And in this dump, there are details which can be used to craft a subsequent request to do remote code execution. So it's a control test. We were able to exfiltrate running memory and able to successfully attack it. Now let's come to the Azure portal. And this is where our Adaptive Shield shines. Let's come to Adaptive Shield. It's a top-level resource. You start by creating an Adaptive Shield resource. 
+
+We've already created one for the purpose of demo and have added that VM, that workload, the PHP workload under this Adaptive Shield. So let's come to this workload and you will see that for this predicted resource, it is already found certain mitigations that need to be deployed. So let's come to the PHP one and you will see here that it is giving you a very granular mitigation. 
+
+It's not an actual patch. It's a virtual patch computed with the help of AI, validated with human in the loop and very, very specific to your workload. And then you go ahead and review the mitigation. 
+
+And then we approve it. And as the mitigation gets approved, it is then dispatched to your workload, gets applied to your workload. And once you actually deploy the patch, we can seamlessly roll it back. So the mitigation is deployed. 
+
+Now let's run the same attack again. Now you will see the same attack did not exfiltrate the memory. The attack was blocked and it was no longer successful. So we didn't really patch the workload. 
+
+We didn't really stop the workload. The workload is still running, but we used AI to have a most granular mitigation to protect your workload against zero threats. That's Azure Adaptive Virtual Patching. All right, let's shift gears and come to Azure Firewall. 
+
+It's an existing product that we've had. A lot of customers use it on Azure that provides security for Northwest and East West Communications on Azure. Today we are announcing a new SKU add-on, premium SKU add-on called AI Security. It brings in a suit of capabilities across securing AI, securing with AI, and simplifying your operations with AI. For securing AI, we have the two capabilities, prompt injection protection. This helps you protect against malicious prompts to your enterprise Gen. AI applications. And we have network DLP, which helps you extend your same Microsoft Purview policies for data exfiltration to unsanctioned Gen. 
+
+AI applications. So let's say if you have a Word document going to deepseek and you want to protect that from getting exfiltrated, that's where network DLP shines with Azure Firewall. AI policy seamlessly enables you to apply AI and simplify your operations with Azure Firewall. So we are able to correlate traffic as well as the policy on the firewall to seamlessly give you insights and simplify your operations and policy. 
+
+Now the two capabilities you see on the right, these are very, very novel. This is where we are bringing inline intelligence on the network with Azure Firewall. What that means is that we have created special AI models that run in line on the network at line speed on CPUs 
+
+not GPUs on CPUs so that it's affordable and scalable to meet your enterprise needs. The first one, let's take a look at malware detection. Now, it's relatively easy to defend if you know what you're up against. 
+
+But how do you manage if you don't know what you're up against? Known malwares, most security solutions out there can defend you. What do you do for unknown malwares? Malwares that you haven't seen before. 
+
+You don't know what they will do or how they will react and respond. Now industry's approach to address Unknown malware is through a technique called sandbox and detonation. How many of you are familiar with this technique, sandbox and detonation? 
+
+All right, few folks have. For those who don't, I'll just quickly summarize. The way this works is whenever you see a new file payload going over the wire that you haven't seen before 
+
+it doesn't match anything in your existing known signature database you block it and then you send it for offline analysis. As you send it for offline analysis, you sandbox it. 
+
+And then you detonate, meaning you let it run. And while it's running you see what it's doing 
+
+what file IO it's doing what network operations it does and observe what it's doing 
+
+and then take a classification call whether this is malicious or benign. Now this works in certain cases, but in modern day threats, this is no longer sustainable. Why? Because For every file that you see for the first time on the network, you need a sandbox, which means you're consuming compute. 
+
+It's expensive. You typically do that analysis offline. It takes about 5 to 10 minutes to classify such a file, which means you cannot do it in line. And the third challenge is that the modern malware have become so sophisticated that they detect I'm running in a sandbox and they don't exhibit their true behavior. Now how do you protect against that? That's where our approach really shines. This is where we bring an AI model that has been trained on millions of malicious malware payloads to classify based on assembly opcodes. Now what are large language models good at? They're good at understanding language. English, not necessarily. 
+
+Any language. Which means you can train a LLM, you can train a language model to understand not just assembly opcodes, machine instructions. So we've trained this model to understand what are malicious assembly opcodes. And then based on that, inline classify the file using this model on the network at line speed to detect whether this is malicious or benign. 
+
+Let's take a look at a quick demo. Welcome to Azure Firewall malware detection demonstration. Here, we will show how Azure Firewall can detect and block malicious files in real time using AI-powered malware model. First, we have an anti-malware security profile in alert and deny mode. As files pass through Azure Firewall, they are analyzed and assigned a malware risk score. 
+
+Files scoring above 50 generate an alert, and files scoring above 80 are blocked automatically. Next, we have this anti-malware security profile inside a security profile group. Security profile groups allow multiple security capabilities to be combined and applied together. 
+
+Then we have two application rules, one matching traffic from Bob's machine and another from Alice's machine. The security profile group is associated with a rule from Bob's machine. As a result, all the traffic from Bob's machine is inspected by the malware detection model. 
+
+We have two users, Alice and Bob, sending their traffic through Azure Firewall. Malware detection is enabled only for Bob's traffic. Alice's traffic is not protected by the anti-malware policy. 
+
+On left side, you see Alice and Bob's machines. On the right side, you see two monitoring windows. The top window displays output from the malware detection model. The bottom window shows Azure Firewall logs, including the risk score assigned to each file and the resulting action. First, Alice uploads a malicious file to OneDrive. Because malware detection is not enabled for Alice, the file is not inspected and uploaded successfully. No malware-related events are generated. 
+
+Now let's switch to Bob. Bob uploads the same malicious file. This time, the file is inspected by Azure Firewall. The malware detection model identifies the content as malicious and denies it and assigns a risk score above the configured deny threshold. 
+
+The file is blocked immediately. In the monitoring windows, we can see both, the malware detection model classifying the file as malicious and Azure Firewall generating an alert and recording the enforcement action. This demonstrates real-time protection against malicious content. 
+
+Finally, Bob uploads a clean file, which is also analyzed by the malware detection model and receives a low-risk score and is allowed. The logs show that the content was evaluated and determined to be safe. So that was inline intelligence for anti-malware for both known as well as unknown threats. Now let's take a look at the 5th capability in the add-on, which is called application vulnerability protection. Now, if you ask specific or specialized AI models with a goal saying, I have a traditional app protection in front of my web app, which is using a specific rule set. 
+
+And give it a goal to be able to bypass it, or say you must bypass it. And what you will see and observe is that the agent uses those models to keep crafting malicious web requests until it is able to successfully bypass your traditional app protection. Which means that with AI, you can bypass traditional app protections in a matter of minutes. So the traditional app protection doesn't really scale for modern day threats. 
+
+Now to address those challenges what we've come up is we've come up with a new AI model again trained on several millions of malicious requests to your web applications and inline classify them at line speed. In a matter of few milliseconds, we are able to classify a web request as malicious versus benign. And if it's fine to be malicious, you can configure the policy to block inline on the network. 
+
+Let's take a quick look at the demo. So in the demo, you will see that we synthesize and craft malicious web requests using AI, malicious and benign, a mix of them. And then you will see that our AI model on Azure Firewall seamlessly protects against malicious requests and bypasses the benign requests. Today, I'm going to demonstrate inline advanced application threat protection in Azure Firewall. We'll quickly walk through the configuration and then see it working with live traffic. We start by creating an advanced application threat protection security profile. For this demo, the alert threshold is 50 and the deny threshold is 80. The advanced application threat protection engine analyzes content passing through the firewall and generates a confidence score. 
+
+Traffic scoring above 50 generates an alert, while traffic scoring above 80 is blocked. Next, we add the profile to a security profile group, which lets us combine multiple security capabilities. In this example, we've just added advanced application threat protection profile. Finally, we associate this security profile group with the application rule for client's traffic. Once we save the rule, client's traffic will be inspected by the threat protection engine. 
+
+Now let's see it in action. The setup consists of a client machine generating a mix of malicious and benign requests. All client traffic is routed through Azure Firewall, where it matches an application rule configured with a security profile group that includes an application threat protection profile. On the left top side of the screen, we are logged into client's machine. For this demo, client will send 2,000 requests containing A mixture of vulnerable and good traffic. On the top right, we can see logs from our advanced application threat protection engine where the AI model is analyzing the traffic. On the bottom, we can see the corresponding Azure Firewall logs from both backend instances, including the threat confidence scores generated during inspection. 
+
+Now, let's trigger the traffic. As the requests flow through Azure Firewall, the advanced application threat protection engine analyzes the content inline in real time. We can immediately see the results. Traffic identified as vulnerable with a confidence score above our deny threshold is being blocked. 
+
+Rest of the traffic is inspected and allowed. On the right top, we can see the model results. On the bottom, the corresponding Azure firewall actions, including the confidence score associated with each request. After the test is complete, in the top left corner, we can see the overall accuracy of the application threat protection engine. What we're seeing here is AI-powered advanced application threat protection operating directly in the Azure Firewall traffic path. So if you noticed, the accuracy that you saw was very high here, about close to 90 to 95% on an average across several tests. 
+
+If you use traditional app protection, the same percentage number for a similar test with AI, will give you about close to 10 to 15%. So that's what we're talking about, the landscape for modern day threats, how that is evolving. And that is where you need AI capabilities to defend against AI. So with that, let's come to the last part of the session today about Azure Bastion. How many of you use Azure Bastion or have used Azure Bastion? Super. So as you know, this allows you to get private access to your VMs to do RDP and SSH without exposing them to public IP. 
+
+Now last year we announced a capability called session recording which lets you store a full session video of what happened in the RDP session as a video in your storage BLOB both for RDP and SSH. Now this year, we are bringing in a new capability called RDP vision and SSH vision. What that helps you do is while you get all these recordings in your storage BLOB few hundreds of employees 
+
+few hundreds of workloads suddenly you see you end up with thousands of videos every day. Now who is going to go through all those videos and identify what is the malicious or risky activity that happened? 
+
+It's like finding a needle in a haystack. That's where RDP vision and SSH vision comes in which uses AI to see what's going in those sessions and then flag risky activities in addition to giving you a summary of what happened in that session. 
+
+Azure Bastion provides secure RDP and SSH access to virtual machines without exposing public IP addresses on the destination virtual machines. In this demo, we'll show how RDP and SSH vision flag risky activity in remote RDP and SSH sessions. Let's start with RDP. We're connecting to a Windows VM through Bastion right from the Azure portal. This Bastion premium host has session recording and RDP vision enabled, so the entire session is recorded and stored in Blob storage using the identity configured on the Bastion host. 
+
+Now, acting as a user with bad intentions, we'll open Windows Defender Firewall and turn off firewall protection. Next, we'll open a plain text file already saved on the desktop and review the API secrets stored inside. After the session ends, RDP Vision takes some time to run inference on the recording, then publishes its findings. Back in the Bastion portal, the session appears in session recordings with its AI insights. RDP Vision summarizes the session and flags 2 risky actions, disabling the firewall and viewing API secrets stored in a plain text file. 
+
+Selecting a finding jumps straight to that moment in the recording. Now let's look at SSH. We're connecting to a Linux VM through Bastion with command logging and SSH Vision enabled, so every command in this session is captured. The user tries to launch a privileged shell to perform a risky action, such as configuring passwordless elevated access for their account. After the session ends, SSH Vision takes some time to run inference on the command log, then publishes its findings. This session also appears in the portal with its analysis. 
+
+SSH vision summarizes the session, flags the privilege escalation attempts, and links each finding to the exact commands in the original command log. With RDP vision and SSH vision, Azure Bastion helps administrators spot risky activity, focus their investigations, and validate AI insights against the original session evidence. With that, I'll give it back to Vikas to wrap up. Thanks, Ashish. 
+
+So as you saw, we covered a lot of ground in a little bit over 45 minutes. Security, as I started with, is never 100%. And the work of security is never done. We're constantly trying to add layers between you and the malicious actor. 
+
+especially in the age of AI and the capabilities that models have, you need to start thinking about how do you build security? How do you enhance your security culture? So with that, I wanted to end this, put some resources out there. Sincerely want to thank you for taking the time to sit with us here. Please let us know if you have any questions. 
+
+We'll hang around for a bit. you very much. Thank you.    
+
+END

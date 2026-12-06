@@ -1,0 +1,13 @@
+## Short Summary
+
+Microsoft Ignite 2026 session BRK513 explores the Microsoft AI Cloud Partner Program (MAICPP) Frontier offers designed to help channel, services, and software partners build differentiated AI practices and transition to the agentic economy. The session detailed new measurement and recognition mechanisms such as the Agentic Partner Capability Score and Frontier Partner Specialization, alongside substantial marketplace funding and modernized core benefit packages. Real-world customer zero implementations and partner success stories, such as Centric and Transparity, highlighted how these resources drive business transformation and accelerate growth.
+
+## Key Takeaways
+
+- **Agentic Partner Capability Score**: A supplemental category launching in FY27 that measures agent consumption across Copilot agents, Cowork, Copilot Studio, Foundry, and GitHub Copilot to unlock incentive eligibility and solutions partner designation points.
+- **Frontier Partner Specialization**: The pinnacle recognition for Agentic Transformation requiring 3 DP600 certifications, 5 Frontier Transformation Engineers, specific prerequisite specializations (M365 Copilot, Data Security, Identity/Access Management, and AI Apps/Platform), and an independent audit, achieved early by partners like FPT, AtCore, and EPAM.
+- **Frontier Accelerate for Marketplace**: Streamlined offerings for software companies providing up to $30,000 in Azure sponsorships and $80,000 in incentives during the build/publish phase, scaling up to $425,000 for sales growth and $2.1M for hitting high revenue bars (demonstrated by Centric generating ~$600k in marketplace sales in its first year).
+- **Enhanced Partner Benefit Packages**: Existing core, launch, and expanded packages are retrofitted with M365 SKUs, Copilot across the board, E7, and Agent 365, complemented by a new intermediate "Advanced" package including $3,600 in Azure value and Copilot.
+- **New Skilling Modalities & Training**: Four new modalities arriving in January (Certification Ready, Sales Ready, Tech Team Ready, and Project Ready) alongside the AI Value Accelerator bootcamp for scoping AI and Co-work/ME7 consumption training.
+- **Customer Zero Best Practices**: Highlighted by UK partner Transparity (a 380-person firm deploying over 1,000 internal agents via a dedicated Center of Excellence and Chief Frontier Officer, yielding a 460% ROI on SOW creation agents).
+- **Specialized Frontier Offerings & Distributor Designation**: Features additional specializations like Agentic Business Solutions (Power Apps, Power Automate, Copilot Studio), Agentic DevOps (Azure, GitHub), and Clinical Apps (Dragon Copilot), alongside updated requirements for Frontier Distributors to support reseller enablement.

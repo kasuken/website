@@ -1,0 +1,219 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK452Speakers: Amit Ganguli, Enrique GonzalezBejarano, Enrique Gonzalez Bejarano, Mark Russinovich, Surya SripathiRaju, Surya Sripathi Raju
+
+Mark Russinovich: Good afternoon, everybody. Let's try that again. 
+
+Good afternoon. Yeah. All right. A little better. So, welcome to AI-powered resiliency with modern workloads. 
+
+My name is Mark Rusinovich. I'm CTO and Deputy CISO at Microsoft Azure. And the reason I'm here is that this is an area very passionate to me, resiliency. Working on Azure since 2010, I've seen my share of crazy outages and problems where we didn't plan appropriately and didn't have the right mitigations or detections or controls in place. One of the incidents that impacted me most deeply was 2014. How many people were using Azure in 2014, out of curiosity? 
+
+So, I've got a few of you, and you probably felt this one. This was the great storage outage of 2014. It was innocuous little performance improvement that somebody on the storage team had made to our table serving code, which was heavily used by Xbox. Xbox was already a big user of Azure at the time. And this performance improvement was going to have a big impact on the way that they pulled information about players and game stats. The engineer, very good engineer, did the tests. 
+
+Everything looked good. Did integration tests, functional tests, rolled it out into their test cluster, ran the test there. Everything passed. And so, they said, minor change, low risk. Let's push this out and get Xbox to get this performance benefit. So, they pushed it out across storage temps around the world. And within an hour or so, storage temps started failing. 
+
+They went unresponsive. They went on responsive because what they didn't realize is that piece of code that they'd modified was shared by the blob code path. So, when somebody calls the blob API, it would also -- the code would go down that execution path. And that's fine. That would normally not be a problem. 
+
+But if somebody passed in a zero-length blob read, which doesn't make any sense, why would you read zero bytes, then that would cause that code to go into an infinite loop. And when you have a front end go into an infinite loop, and clients don't get a response, what happens at that point? They retry. And what does the load balancer do? It says this server is offline. 
+
+I'm not going to send you back there. I'm going to send you to the next one, and you see what happened. This failure spread across all the storage dams around the world. That caused us to say no change, no matter how small, is a low-risk change. We should treat all changes as high risk. And so, we instituted something called Safe Deployment Policy, which we follow to this day, which means that when you roll something out, you start in a pilot region, and then you go to a small region, and then you go to medium region, and you go to heavy region. There's big times in between where you're monitoring everything that's going on to make sure that nothing's falling over. And that has dramatically improved the resiliency, the reliability of Azure. But there's so much more to this. 
+
+And it's really the need of the hour. And by the way, we made this slide before last week. 
+
+[ Applause ]
+
+ And before everything that seems to be going on this week too, even though it's not Microsoft. But these things are kind of obvious. If you're not taking this stuff seriously, you're going to lose revenue, you're going to damage customer trust, and you're going to have brand impact. And the reason this is getting even more critical in this era of AI and cheap software production is the way that you differentiate yourself besides data is trust, because the moat of just having the software is not a moat as it used to be. Even complex software can be easily cloned with AI writing the software now. And so, it means that trust is more important than ever if you want to keep your position and serve your customers and have them keep coming back to you rather than going to the startup next door that's just going to vibe code something that is competitive with you. And one of the things that we see and Microsoft has been you know falling into these traps as well and I can't say that we're perfect but we're always striving to get better and better 
+
+is that and this one even applies potentially to Microsoft internal customers that are building on top of Azure is this confusion over what is the platform going to do for me versus what do I need to do for myself. You need to go in with a very clear understanding of the platform's capabilities and how to use them and what the platform is not going to do if something goes wrong. From the very early days of Azure, I would talk to customers. And I would say you need to plan for a region outage because a region could go down. It might be our fault. 
+
+Hopefully, it's not. But it might be out of our control that a region goes offline. It could be utility goes down and the generators don't start, or it gets cut off from the internet somehow, or a natural disaster like an earthquake or a flood takes out the data centers in a region. And they would say, "But aren't you just going to move my app to another region?" And I still see that there's customers that believe today, even, that their data, if they place it in one region, is going to automatically move to another one if something happens. And the same thing goes with availability zones. 
+
+When you place your virtual machine in one availability zone and you pin it there, it's not going to automatically move to another one if that zone goes down. So, just examples of some things that that customers might not be aware of. The other thing is planning for this early. And this goes with all the fundamentals of software engineering, is if you don't plan for it up front, it gets much, much harder to do it later and much more expensive. 
+
+Now, sure, the costs are going to go down with agents, like we talked about before. But even there, you don't want to go into something with a misunderstanding of what the cost is and what the timelines are going to be because you plan on resiliency late in the game, or after the thing is already in production. Another one is what do you actually measure as resiliency and reliability? 
+
+And this one for us was a struggle for us forever. We'd get this customer complaints: Service X is not responding. And we'd say, well, all of our dashboards show that Service X is healthy. So, what are you talking about? And we would drill into it and find, oh, you know what, our health is not looking at what the customer is experiencing. 
+
+So what we did was institute something called common set of service level objectives and service level indicators for all of our services so we've adopted this across all our services things like successful requests per second 
+
+throughput failure rates amount of the rate of requests per second served. And these, with a common library, are emitted for every Azure service. And then we can build automated systems on top of that that automatically infer what the SLO is for a service, because that even might be different in different regions, given the utilization in those regions. But what we're looking for is if this SLO is good enough that customers are happy and we're meeting the high-level expectations of customers, we're looking for changes, and we want those changes to be automated. 
+
+So, that requires planning up front how you're going to measure and then now use ML and AI like we are with that and a system called Brain that can look at those SLIs and say, is there a drift off the SLOs that we had, and those are service level objectives. Then we can raise an incident to the team or declare an outage if it's big enough. So, that's an example of planning up front and making sure your system is properly instrumented, and you have measurements for what you define as resilient. In our case, that example is it's customer level resilience and reliability. And then finally, adopting common standards. So, the SLI/SLO thing, the reason that we're able to have better view of what's going on and make sure that we're meeting customer expectations and looking for issues as things get rolled out or changes in load happen is that consistency. If we had every team going and figuring out their own SLIs and their own schemas, we would get none of the benefits of this common platform and this system called Brain that can reason over the whole thing together. When it comes to the safe deployment I talked about, we integrated safe deployment into our common deployment system and started to say every service, which they'd rolled their own, many of them, till we had this common one, get on the common one. 
+
+And then when we had the common one, it wasn't good enough just to say, "Please use SDP. That's the rule." We have policy now that enforces that safe deployment, stage map, and bake times, so teams can't screw it up. And it's just common to every single service. So, that's another really important consideration as you're thinking about resiliency and reliability. And then when it comes to the shared expectations, you've probably seen this kind of chart, we actually started showing this, and others did when they started talking about cloud and shared responsibilities back in the early 2010s. 
+
+This is that same figure mapped onto some of the concepts now that are really part of any hyperscaler. Where we own the hardware infrastructure, we're responsible for that. We own the Resilient Foundation. Zonal availabilities on services, meaning we own -- when you place a VM in a certain zone, we're going to keep it running in that zone. When it comes to regional services, like services that have a regional endpoint as opposed to a zonal endpoint, or that have offerings that are zone resilient, like Azure Storage -- Azure Storage has locally replicated storage, and it has zone resilient storage. 
+
+For zone resilient storage, our guarantee there is any zone can go down, and you'll still be able to fully operate with your Azure storage, because we're making sure that those other two zones are supporting your read and write operations. And then when it comes to the tools that we want to make available to you whether it's something like Azure Chaos Studio or Resiliency Insights that we've got in Azure Advisor those things are things that we provide to you with guidance and even automation to let you move your application or service into a more resilient posture. Like, hey, you know what, that LRS storage account, it looks like it's part of an app that needs zone resilience. How about if we move that into a zone resilient storage account? And then what we expect customers to do is define their applications and use those primitives underneath to get them. If you want to survive a region going down, and you should think about it, what's the risk of a region going down? What's the impact of a region going down? Tell you when it comes to customers like the big retailers that are on Azure 
+
+when it comes to Black Friday being down for an hour is literally tens of millions of dollars of revenue for them and a huge black eye to their reputation especially when their customers have the option to go to different retailers. So, what they do is actually make sure that it's not just resilient across two regions, but multiple in the U.S. and Europe, because the risk is the impact could be so high of a region problem. 
+
+So, that's something to weigh in and think about how you use those tools on top. And we continue to make these tools better to make it easier. And I'll tell you what, like I talked about yesterday in that innovation session about Azure Catalyst and the era of agents, now is a time where you can have agents go make your apps resilient. It's not like the old days where you'd have to take the whole team offline for weeks to go figure out what's the plan to make it resilient. Let's go code it up to make it resilient. Let's change the Bicep templates. Now it's let's go have agents go do a threat model, come back with the risk analysis, and then go and do the engineering work to upgrade the code and even update the deployment with minimal downtime. 
+
+How don't you do that? So, now you've got these agents that can serve as your advisors and engineers to help your engineering teams do that. Now what you're going to hear about from Surya, and Amit, and then we've got a special guest, Enrique from Banco Santander to come up and talk about how they're using our tools and building on top of Azure to be resilient, is thinking about the three pillars. One of them is the infrastructure. So, this is the virtual machines, making sure that those are up and running, and your use of services. 
+
+Are you using the zone resilient versions of App Service, for example? To think about data resilience. And data resilience is more critical than ever, especially with the agentic attacks that we're starting to see, is making sure that you have backup for your data, making sure that backup is tested and restored. 
+
+And I'm sure there's lots of IT pros in here that have done -- said the backups are running every day, and then something happens, and it's the restore doesn't work because you haven't tested the restore in a while. So, that's something, of course, to remember. And also trying to keep things offline with offline copies is important now. And I raise that one because if you take a look at what's going on with AI-powered attacks my prediction is one of the primary categories of attacks you're going to start to see rising 
+
+and you're already starting to see it now is ransomware because there's monetary value in an attack there. 
+
+You, of course, see nation states attacking. You'll see the people that are doing the viruses like we saw back in the early 2000s happening, where they decide to shut down refrigerators just for the fun of it. But you're going to see ransomware attacks on the rise because now anybody can just get some agents and go ransom somebody. So, make sure you think about your critical data and how you can protect it. And then finally, that's related to cyber recovery. 
+
+If your system goes down, if the bad actor gets into your environment, how do you evict them from that environment? That's also part of the resiliency talk. So with that, I want to show you a little video that's going to kind of set the scene for the rest of the session. Amit is going to come back, and I'm going to let them take over and carry you through the rest of it, show you these tools and how to use them, and how Banco Santander is working. And I just want to leave you with that and the recommendation and actually thank you for coming because I think this is incredibly important, especially right now. So with that, let's go ahead and roll the video and turn it over to Amit. 
+
+[ Music ]
+
+Speaker 1: Every customer experience and critical operation needs applications that keep running. This is where the three pillars of resiliency, infra, data, and cyber, are required. 
+
+Architectures and threats change. Resilience must be continuously validated. Let's give you an overview of how we are helping customers achieve this seamlessly through resiliency experiences on Azure via portal, API, and AI-powered agentic services. This is where you start for anything resiliency, bringing capabilities together in a unified experience without the complexity of navigating multiple tools. Resiliency Agent helps you define goals, detects risks, recommends actions, validates readiness, and you can recover with confidence, all of this while you are able to evaluate the right trade-offs. Whether you want to view and adjust resiliency for individual resources or applications, we got you covered. From corruption and configuration errors to long-term retention, recover with confidence when it matters. Evolving threats demand rapid, scalable recovery across subscriptions and tenants. 
+
+With resiliency and Azure experiences, you can operationalize resiliency, keeping your business moving forward with confidence, no matter what.    
+
+Amit Ganguli: All right. Thank you 
+
+Mark for setting the foundation in terms of dimensions of resiliency infrastructure data 
+
+and cyber as you saw it here and also reiterating the fact that in terms of the resiliency journey it's a life cycle that you need to think about from start to get to state. Hi. 
+
+I'm Amit Ganguli. I'm the Group Product Manager in Azure Resiliency Product Team. Yes, you heard it right. It's a product team, Azure Resiliency. That's what we are focused on. 
+
+That's how seriously we take it. And what I'm going to do in the next 15 minutes or so is build on that foundation and talk to you about the whole lifecycle including real customer scenarios also the ones that we have learned internally with our own experiences and how we are continuing to evolve our tooling and product ecosystem to be able to abstract the complexity that you need to think about in terms of configuring reliability or resiliency 
+
+but at the same time based on your intent being able to configure it seamlessly. So, let's get started. We're going to talk about our favorite customer, Caldova. 
+
+Caldova is now going to introduce a new application, which is a payment processing app in their overall business-critical workload portfolio. Again, what you see here with the architecture diagram is a straightforward diagram where customers come in through Azure Front Door. You have Azure App Service, which is the web app, and then you have the load balancing in terms of the traffic into multiple virtual machines. And then you have the PostgreSQL at the backend for the transactions. 
+
+Of course, you have the Azure Service Bus, which allows you from a messaging standpoint, and then the Azure Key Vault for the keys management. Now what this diagram gives you is a reasonable view of what your security looks like, maybe what you want to do with performance, at the same time as well as network configurations and stuff. But when you think about reliability specifically thinking about how do you mitigate or minimize the impact of infrastructure outage which is where zonal resiliency for example 
+
+comes into picture it gets more nuanced and complicated because you have to think about it across each of the resource types. But today, we are actually abstracting a lot of that complexity out with the resiliency experiences that I'll show you in terms of a demo shortly. So, if you think about your application, you would have that architecture diagram that I showed you. You can actually upload it to the resiliency-powered AI-powered agent and would be able to identify for getting to the right resiliency posture what are the things that you got to do. 
+
+Not only that. Today, when you go deploy a new application, you would obviously be using an infrastructure as code deployment template, maybe in Terraform, Bicep, ARM. We have got you covered there as well. Based on the platform of your choice, we can actually help you generate those templates. Third, as you do that, you would also want to kind of look at the boundary of your application. Previously, we have always supported the hierarchy from resources to subscriptions, all the way down to the management group. But now you have the ability to group multiple resources across subscriptions with what I will show you, which is called a Service Group. 
+
+Let's look at a demo. Now in this demo, I'm going to cover at depth the Resiliency Agent, and later on I'll come into the portal experiences as well. So, on the portal, which is the "Resiliency Overview" Page, I invoke Azure Copilot. 
+
+There are six named agents. One of them is the Resiliency Agent. I go into that agent and I have this architecture diagram that I want to upload to the Resiliency Agent and ask it "Can you help me help configure the right resiliency posture specifically zonal?" This is the diagram of the application that I showed you earlier which I will go and upload into the Resiliency Agent. 
+
+Let's go ahead and do that. Once I have uploaded this image, the agent takes a few seconds and then identifies those resources that were there on the architecture diagram. And it also asks me other questions for specific resources like Azure Front Door, whether I want the standard or the premium SKU. Once I have looked through all the different resources, I go ahead and it helps me generate a detailed view of how to configure zonal resiliency for each of these resource types. I can look at a detailed Markdown file where I can go and look at for each resource type what it takes to configure zonal resiliency for VMs. For example, for load balance, it's resilient by default. There are also other services like the app service where there are specific SKUs which are giving you that option. Once you have looked through all of this and you're satisfied with what it gives you, you want to go ahead and create that infrastructure as code deployment template. 
+
+In this case, I would choose Bicep. As I said, you can also choose Terraform and ARM templates. And once it takes that input, it goes and creates the Bicep templates. I can actually go into each of the Bicep templates for the different resources. As you can see here now, resiliency or zonal resiliency is configured by default. I can look at the other resources as well, how it actually handles the complexity of multiple zones. And then if I'm satisfied with this, I can go ahead and deploy it. And that's how you deploy a new application. But as I explained now, I can go ahead and look at it in terms of the boundary. In this case, I will do it manually, but later, I'll show you how to use AI as well. 
+
+I'll create this application, Caldova Pay. I'll add these members that I just now created as resources. And then I go back to the resiliency portal and search for this application and go into that grouped boundary. And I'll see that all of these resources have now been deployed with the right zonal resiliency status. This is how it's become simplified today in terms of abstracting the complexity of knowing each resource type. Based on your intent, you would be actually able to configure resiliency by default for any new application. 
+
+But that's just the start. As you go through your journey on Azure -- Mark asked this question: how many of you were there in 2014? But obviously, we have had a lot of customers in the last decade or so. And as you run these applications on Azure, there is bound to be a config drift. There's also bound to be new resources that you add or resources that get deleted. And it has literally been impossible for you to track all of that critical estate and identify what are those single points of failure, or what do you need to do to ensure that you get to the desired resiliency posture. This is another area today that we have advanced our tooling and ecosystem. In the previous demo, I showed you Service Group. Now we actually also help you with AI to be able to detect the application boundaries on top of Azure Resource Graph with the interrelations and interdependencies. That way, you are comfortable or confident with the application boundary that is being drawn. 
+
+Again with AI we also have the opportunity today to hyper-personalize a lot of these recommendations for which we need you to also give us a little bit more detail about what's the criticality of your application what are the goals that you desire to actually set with it. I'll show you all of that in a demo shortly. And that then gives us the opportunity to personalize the recommendations that would actually make the most sense, considering the implications of cost and also the ROI that you get out of implementing the right residency posture. 
+
+Finally, it is about acting on these recommendations. There are learnings that Mark again talked about with the service level objectives, the service level indicators. These are things that we have been continuously bringing into the forefront from an observability standpoint as well. 
+
+For these application boundaries, you can look at SLIs. You can look at the Azure health models to identify what is going on with the resources. You can actually run drills powered by Kiosk Studio to validate resiliency postures, so that you are comfortable and confident that it will work if indeed you need it. And all of this you can actually extract as a downloadable report that you can take away with you to engage with other stakeholders who might not come to the portal and at the same time make the right decisions. Again, let me show you a demo on how we are doing this. In the last demo, I covered extensively the resiliency agent. 
+
+Here, I am going to dive into the portal experience as well. This is the landing overview of the resiliency experiences. There's the infrastructure resiliency. I'll talk about backup and recovery in my next demo. The Service Group. 
+
+You have a drop down for the tabs. You can look at now the criticality and goals that I talked about that you can set what's the state thereby and therefore the drills if you're running that. You can look at the top recommendations. But let's get into the resources at scale view. Let's say you start here; you don't have these service groups created. 
+
+You obviously can look at your at scale view for zonal resiliency posture. Again, I'll talk about the backup enablement in just a bit. At the top actions played, you have a bunch of things that you can do with Copilot, but we'll focus on the one which is about creating this service group by determining the boundaries automatically. So, once again, let's invoke the agent and ask it to identify the different resources within my application boundary in the specific subscription that I've provided. 
+
+It runs for a little bit and gives me a confidence-based score: high, medium, low. And then when I compare my application boundary, including the changes that got made that I was showing you previously, I can see that all the high-confidence resources are the ones that I want to actually create that boundary. I'll go ahead and say create that service group, and you see the same experience that I showed you on the previous demo, where you get all of these details. 
+
+You can additionally add the criticality tier and the zonal resiliency goal that gives you specific recommendations on zonal resiliency. And shortly after Ignite, we are going to expand this to regional resiliency, where you have the recovery point objective and time objective to configure, which gives you additional insights on regional resiliency. Now let's go in and see how do I look at cost as well as the impact in terms of any downtime needed. I can ask for all of those details to the resiliency agent as well. It will give me an exhaustive list for each resource type. What is the cost implication? 
+
+What it takes? And I can go into a deeper report. Where on the left-hand side what you see is the zonal resiliency posture, but on the right-hand side is much more richer context. Let's dive into the risk assessment view here. I talked about service level indicators that you can configure the error budget in this case basically is exhausting. And then at the same time, you don't have a recovery plan configured, and you don't have drills, which is where it points out that these are things that you need to address on priority if it's a mission-critical workload. And all of it, with that, you can also download this report, as I said, and then extract it and take it away for making further decisions faster than necessarily everybody needing to come onto this portal experience. This is how we are simplifying the experiences of building resiliency, specifically getting resilient for all of your resources or workloads that today might not be resilient. 
+
+Now I'm going to switch tracks a little bit. I'm going to talk about staying resilient. And I'm also going to introduce data resiliency and cyber recovery into the mix now, of course, and talk a little bit about the regional resiliency constructs as well. As you run your applications over a period of time 
+
+due to the current evolving geopolitical situation as well customers have increasingly asked us to move away from the traditional paired region construct to provide them the secondary region which is a region of choice. That flexibility is increasingly important today, not only from a resiliency standard, but also, it should not be a trade-off in terms of sovereign requirements, where data residency also becomes important. Increasingly, most of our services have started supporting region of choice. We continue to go through this path. 
+
+We haven't fully completed that journey, but we are on the right track. But the second thing, which therefore then becomes important, is also, where should your secondary data copy reside? Mark talked about this, that you should not make an assumption that automatically if the region goes down, the secondary region will magically turn up and your resources will be up. That doesn't happen. So, you have to make that effort. 
+
+And again that flexibility today is expanded with Azure Backup which allows you to use region of choice to be able to use the vault in the secondary region 
+
+so that if need be you can actually restore or recover your services in that region. The other thing which is important is the dimension of cyber recovery. 
+
+Increasingly, our systems are connected. And what that means is there is possibility of cyber attacks all the time. But what you should not do is basically not be able to recover your systems on time. Sometimes you might even have a tenant locked out. So, you need to have the confidence not only in the restore points that you want to recover from, but also the ability to recover, let's say, in a completely new tenant. 
+
+All of this today, we are actually able to serve in terms of the advancements that we have made in the residency portfolio of experiences. Again, let me show you a demo to bring you up to speed on what are these advancements. Once again, I'm going to start with the same "Resiliency Overview" page where I started previously. You have the infrastructure resiliency that I talked to you about at reasonable length. Now I'm going to focus more on backup and recovery, which is my data resiliency and cyber recovery experiences. 
+
+I can either go into this experience drilling down from here. But what I'm going to do is take you back into the resource at scale view that I had showed you previously, where you saw the zonal insights. Now I'm going to switch my focus to the backup status. Let's go into the unprotected resources and look at all of these VMs that I had in my subscription that I want to configure, you know, backup for. Again, you can do it if you know how to do it. If you don't, you can invoke the Copilot and ask the same question to help me configure VM backup. 
+
+What do I need to do? Gives you a couple of options, obviously. You can use PowerShell or any kind of scripting method. But in this case, I'm going to go through the portal path. It tells you to go into the backup blade, into the Azure Recovery Services Vault, which is where I'm going to start. I'm going to create this vault in a secondary region of my choice. So again, I go in. I have this subscription with the VMs in UA North. And now in this case, I want to use Sweden Central. 
+
+As soon as I click it, it basically opens up the option of region of choice, which is what I click. And then I select Sweden Central and go through this whole configuration of creating the vault, which allows me to now have the vault away from the UAE North region and not a paired region. Second step in this whole process is to actually add the resources that I want to protect. I started with the Azure VM previously, so I'm going to bring those set of Azure VMs. Before that, I need to configure for the policy. What's the frequency of the backup? How long do I need that backup? Once I've done that, I can go pick the right VMs from UA North that I wanted to pick up. 
+
+And once they say, "Okay, that's pretty much it," the validation is in progress. The backup will go into the vault, which is in my region of choice, in this case, Sweden. Again, for restore, I have multiple options. I can bulk restore these VMs. In this case, I'm going to restore a single VM to show you how I'm going to restore into the secondary region of choice with Sweden. And it comes from the vault. 
+
+Once I pick up my options and then click on "Restore," that's it. I can go restore. Okay, I'm going to go back to the resource residency blade and then go into now the other dimension to switch tracks into cyber recovery. So, let's look at this vault, the recovery services vault that I created. What does that actually provide to me? How is this actually safer than necessarily your tenant and the backups that you might take in your tenant? 
+
+Today, it's logically air gapped. It is immutable both at the vault as well as at the storage level. It has soft delete, which means accidental deletes are avoided. You have multiple user authentication. Single users cannot necessarily have all the privileges. 
+
+From an encryption setting standpoint, either you can use a Microsoft provided key or your provided key as well. So, that's how the secure the vault is. But now let's get into from a cyber recovery standpoint what do we have. You have threat detection. You have cross-subscription restore. You have cyber tenant restore options as well. 
+
+If your tenant gets locked out, you have the ability to go restore into that new tenant immediately with the backups. All right. So what I showed you was starting resilient getting resilient staying resilient thinking about infrastructure moving on to data thinking about cyber and also how we have evolved our tooling to continuously meet all of these expectations 
+
+including the AI agentic surfaces that we have built to improvise and abstract away the complexity. The next part of the act is with a customer that we are excited to bring on stage, who is going to talk about this lived experience. For that, I would like to welcome my colleague Surya to take over from me. 
+
+[ Applause ]
+
+Surya Sripathi Raju: Hi, everyone. My name is Surya, and I thought I'll just take a quick moment to introduce Banco Santander to you, one of Europe's largest banks available out there, and serving across nine core markets to over 189 million customers. Now as you can imagine, the scale at which they operate, every single service, every single transaction, and every single customer depends on one fundamental thing, which is resiliency. Now Santander is on an ambitious journey. 
+
+They are going ahead with AI-led transformation and combining that with operational resilience. Now it gives me like great pleasure and delight to have Banco Santander with us because we wanted to make this more real, hear from the real customer. So, we do have Enrique with us, who is the Global Azure Architecture Lead at Banco Santander. Enrique. 
+
+[ Applause ]
+
+ Thank you for being here, Enrique. 
+
+It's an absolute honor for us.    
+
+Enrique Gonzalez Bejarano: We are very, very pleased to be here with you in this topic, especially. 
+
+Surya Sripathi Raju: Well, why don't we do this? Start with the most fundamental and basic thing that we all want to hear from our top customer. So Enrique, we saw the staggering numbers and the scale at which Santander operates. I want to understand, what does Santander's resiliency strategy look like? Can you tell us a little bit about that, please? 
+
+Enrique Gonzalez Bejarano: Of course, I will stay humble speaking about the scale with Microsoft. But resiliency for us start with the design phase. Any complex topics, we try to divide it by layers and try go layer by layer, solving these problems. We start with the basics: multiple availability zones in our platform, landing zones in our applications, landing zones. So, we divide the problem in topics, and then we keep these best practices in all of them. Secondly, backup. We are a strongly regulated company. Fortunately, this regulation also implies following best practices. 
+
+In Azure Backup, for example, we face it with your group some very limits of the product, as we kept, in some cases, data for up to 10 years. So, thank you for that. Finally, we not only design for resiliency; we have to test it. 
+
+So periodically, our applications are tested by doing drills, taking out zonal resources, and, in fact, have the proof that the applications are still running.    
+
+Surya Sripathi Raju: Wonderful. Now I'm going to reduce that context and probably build a little bit around that, right? There are so many things that are going on, and there's so much of uncertainty around us with all the geopolitical risks. Now what is Santander thinking about, and how are you and your team looking at making sure that there is business continuity and you're always prepared for it? Can you tell a little bit more on that for us? 
+
+Enrique Gonzalez Bejarano: Yes, every week I open the news and I can relate how uncertain times we are living. We can only prepare. I support Mark's words before. Resiliency have to come in a really early stage. So, our preparation, for example, we follow the same journey as we presented. Our regulatory, for example, have some points where local residency is very important from some of our companies. They need to be located in certain countries or regions. So, this is our starting point. But with the cloud, we interpret as a journey, and we are moving forward multi-regional disaster recovery scenarios. We are doing these steps. 
+
+Surya Sripathi Raju: Thank you for that. Now I think I also want to just come back and bring the conversation to the amazing partnership that Azure and Banco Santander has been having for multiple years now. Can you tell me a little bit about how Azure Resiliency Services and experiences and products have been helping Santander go ahead and make a difference in terms of what your strategy sort of looks like? 
+
+Enrique Gonzalez Bejarano: Yes. For the sake of the time, I will keep it to three topics, but we can keep it for so many, many, many, many layers and resources. I will stay with Azure Backup. One of our key components is Azure Data Lake. And in this year, we achieved native backup for this series that has been a really improvement in these key component or in our applications. Secondly, as I said, region of choice. This is a feature we've been looking forward. 
+
+Surya Sripathi Raju: Yes, of course. 
+
+Enrique Gonzalez Bejarano: I'm really happy to see it here 
+
+Surya Sripathi Raju: It's finally live. 
+
+Enrique Gonzalez Bejarano: We are piloting with it. It's moving for the multi-regional. It's one of the key features that we are moving forward. Finally, we are also piloting with Azure Infrastructure Resiliency Manager, because we design applications, we deploy applications, and then the applications keep evolving. And we need to make sure that it's resiliency. We do the testing. But any tool that help us to keep that resiliency and operation on the scale, it's very useful. I want to end with a question: if you have ever had an auditor with AI assistant, it's incredible. They already do a really great job. And now they bring a scale and depth of the audit process, really, really, really interesting. So, I'm hoping with this tool to not only keep the resiliency posture still active, but to help us to prove also that we are, in fact, resiliency, and it's continuously being evaluated. 
+
+Surya Sripathi Raju: Wonderful. Thank you so much. That was Enrique and Banco Santander for you guys. Thank you, Enrique. 
+
+Enrique Gonzalez Bejarano: Thank you very much. 
+
+[ Applause ]
+
+ Now we are almost. 
+
+I guess I barely have two more minutes. But I thought, why not actually tell you what did we launch in the last six months and what's brand new at Ignite? So, you saw all the cool stuff and all the innovations that Amit demoed and, of course, Mark spoke about it. So, first and foremost, the Azure Infrastructure Resiliency Manager is going generally available at Ignite. So, all those folks who've actually gone ahead and used it and were sort of waiting for the GA to happen, so there we go. 
+
+We have it right now. We're also building all the foundations of zonal resiliency and taking that experience into regional resiliency as well. So, you can go ahead and use similar application constructs to actually do a cross-region DR as well. 
+
+So, that's happening. And, of course, with Azure Site Recovery, which is yet another product portfolio of ours. So, we're continuing to land investments on that area. There are a bunch of other things that have happened where you will now be able to get high-impact reliability risks 
+
+cost-saving opportunities and there's also the integration with ITSM such as Service Now and Jira. Moving on to data resiliency again, we've gone ahead and expanded our workload coverage. 
+
+So you can go ahead and look at the Cosmos database and so many bunch of other stuff that we've done and particularly the other scenario that a lot of our customers have been asking for 
+
+which is nothing but the cross-region backup or the region of choice. So, we are giving that flexibility to our customers. So, that has gone live, too. So, if you're interested, we would highly encourage you to reach out to us and start using this capability. Of course, finally, on cyber recovery. So, a bunch of investments that have been happening. 
+
+Of course, Azure Backup supports air-gapped vaults, immutable backups. We've always had that. Now we're actually taking it a notch and a higher level up, with which we're actually bringing in cyber recovery readiness. 
+
+So, we do have capabilities and scenarios that can support cross-tenant restore, at scale restore, combined with threat detection. We're also bringing out recovery plans for you. So, lots of stuff for you to explore. And a bunch of them have already gone into public preview as well. So, I'm super excited about the amount of things that we've been able to do, and we continue to pursue to being better at this one. So, that's all that I had for now. And do let us know how we did. 
+
+I hope you all enjoyed the session, and I hope you all have a great rest of Ignite. Thank you, everybody.(Onscreen text: msfteventsb2clogin.com) 
+
+[ Music ]
+
+END

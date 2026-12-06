@@ -1,0 +1,255 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK465
+
+Thank you. Welcome, everyone. I'm Don Haina, joined by Kanyo Dimitrov and Ashok Kalidis, the chief AI scientist at Kantar. This presentation is about making business expertise actionable 
+
+not simply asking a model to make an ad but building a system that reliably improves advertisements based on evidence collected and curated over decades. We'll show how Kantar's domain expertise informs a creative decision when improving an advertisement 
+
+how engineering makes it work fast and reliably and how evaluations earn the trust needed for wide-scale adoption. We'll demonstrate the process of generating an improved static ad image and improved video. And finally, we'll discuss the core patterns and processes we found essential for success in products with complex, agentic workflows. 
+
+Now, I'm going to open with a question. What is needed to create a winning ad that's memorable instead of an ad that's an also-ran that you barely remember? The answer is decades of market research and data on reviews of ads, subject matter experts, and detailed understanding of the trends, cultures, and preferences of audiences. In a word, Kantar, a company that's been doing this work globally for decades. And for more on Kantar, I'll turn it over to Ashok. 
+
+Thank you, Don. So Cantor is fundamentally a brand intelligence company. We work with the world's biggest marketers. We give them intelligence on what consumers are thinking, saying, doing, what that means for them ultimately from a marketing investment standpoint. We do this at scale. 
+
+We've been doing this for a very long time in a large number of places around the world. Now relevant to today, creative is in particular one of the areas we specialize in. And our job there is to essentially help our clients make their ads as effective as possible because we know that there is a outsized return on marketing investment from high quality creative. And in this space, Link AI is our proprietary deep learning model to evaluate ad effectiveness at scale. It works like magic. 
+
+Input an MP4 file. Minutes later, you get ad effectiveness scores. It's trained on a massive consumer database, a custom database we've built up over years based on 10s of millions of real consumer responses. We validated it against actual sales data. 
+
+So I must mention, it's a little funny. I've presented the slides many times in the past, and it used to say add effectiveness at scale. Now it says add effectiveness at hyperscale. That actually has only been possible by the work that the Microsoft team have done with us over the past year. 
+
+And Kanye will talk about that in a bit. So before going into the detail, it's good to talk about the overall creative process so that we can place today's demo and product in context. The creative process for a campaign goes from defining a theme or a strategy to fleshing it out 
+
+building an initial creative to then evaluating it critically to then optimizing it 
+
+then actually activating or launching maybe setting real dollars against it sometimes tweaking it in flight and then eventually feeding back learnings into the next campaign. And while Cantor works across this entire value chain with different tools, Link AI in particular has historically focused on the evaluation. 
+
+Large advertisers spend millions of dollars in producing assets, many times that in media costs. So it's critical not to have a really poor ad go to market. The effort we're going to talk about today is really extending this in both directions upstream in terms of building out ideas and particularly downstream in terms of optimizing assets. So why is optimizing important? 
+
+The creative industry is being disrupted. Brands are creating many more assets hundreds or thousands of variations 
+
+adapting to different platforms localizing personalizing even and creators and influencers are producing lots of assets. And importantly, the time frame for all of this is being compressed. And so with generative AI, the timeline is being compressed. 
+
+If an ad is poor, there really isn't time to go back to the drawing board. So if we think about link AI in future, it isn't enough to just say whether an ad is effective or ineffective or it passes or fails. It's really important to understand what needs to be done to improve the asset. and then actually have confidence that whatever improvements we make have indeed improved the ad, that it will indeed perform better. And so our focus today is going to be on that step, the optimization step. All right, I want to finish this section with one important detail, which will assume more significance as we go through today. Anytime we want to optimize something those of us who have worked in mathematical optimization know that we have to define with some precision exactly what it is that we're optimizing. Now at Kantor, through decades of research and validation, we've shown that there are six major drivers of ad effectiveness. Those are shown here. And these are things that we've honed over decades as validated against actual sales or actual brand uplift in various studies. The dimensions themselves should make intuitive sense. Memorability, will the ad be noticed? 
+
+Will it be remembered? Branding, being remembered isn't really enough if people don't associate it with your brand. Messaging, differentiation, meaningfulness, does it meet your needs in the category? And finally, conversion, will people actually be more likely to purchase your brand after watching the ad? So when we say we want to optimize an ad, we're really talking about improving the assessment of the ad on one or more of these dimensions. Now that also means that we need to ensure that the process we have for scoring an ad on these six dimensions is quick, robust, and scalable. And that is a perfect segue for my friend Kanio to talk about the engineering that needs to go behind the scenes to actually make this fast, robust, and scalable. 
+
+Thank you, Ashok. So we want to talk about Link AI as a grader in agentic applications. Specifically in this section, we want to discuss how we improve the scalability and reliability in Link AI so it can power agentic learning loops. 
+
+But first, what is the loop that we're talking about? We have three steps, score, recommend, generate. And for the score step, we are calling Link AI. 
+
+So there are a few conditions to have a really good grader. First, the signal from the grader should be strong and reliable and should be grounded in a high quality data. Obviously, Counter is very well positioned because there is data accumulated over 35 years, a fat testing 40 million, consumer interactions and also 300,000 ads tested. There is also another condition. The loop, the grader should support the pace of the loop. So what does it mean? We want to keep the creative in the loop and involved. Every single interaction through this loop is going through the grader. So every improvement needs to be verified by the grader. 
+
+What the loop needs from these graders? Three things. First is speed. If a turn is too slow, we're not talking about the loop. 
+
+We're talking only about the report. And again, every iteration over the asset needs to go through the grader. So the speed is very important. Then we have granularity. In the beginning, we started using Link AI at a video asset level, but soon we realized that it would be beneficial to evaluate also key frames or images as well as scenes. In this example here, you see that one scene is only 6 seconds from a 30 seconds video. 
+
+It's only 20% of that video, but it's 100% of the scene. So if you want to improve the scene, it will be great to get a signal what is the quality of that scene based on the Link AI dimensions. So interesting side effect of that development is now we start sending a lot more requests to Link AI. 
+
+Previously we were sending only one request for the whole video, but now we're sending a request for all of the key frames, the scenes. So this takes us to the third factor, which is reliability. If you imagine that we have a global company with thousands campaigns per year and hundreds of thousands of assets, they need to go to Link AI. And Link AI needs to be positioned to support that amount of load. So latency and scale become key product requirements for Link AI. They are not only objectives of the backend system, how the backend system works. So next, we want to show you our approach, how we implemented this requirement. 
+
+So this is our recipe for scaling the graders. First, we standardized the ML services. Link AI is an ensemble of ML services which by itself depends on open source models, Kantar proprietary models, and large language models. 
+
+We moved these models from FastAPI to VLLM so we can improve the performance. We also aggregated all of the models that require GPU to run on close by nodes so we can move more of the model services to CPU. And finally, we introduced service template. So each of our tens of model services that power Link AI have unified endpoints, tests, telemetry, manifests. And why this was so important, because our team was using coding agents. And when you provide the template to the coding agent, it can help you to create a model service in a matter of hours, not days or weeks. So we were able to create model services very, very rapidly once we establish this template. And then we start improving the orchestration. The orchestration is the layer that actually coordinate the communication between the different model services. Inputs, outputs, pan in, pan out. 
+
+We tested various packages and picked a Dapper workflow running on Azure Kubernetes service as the backbone of that orchestration. And again, we followed the same pattern. From the model services, we implemented the template that we gave to our coding agents so they can produce for us steps for the workflow in a matter of hours. Next, we analyzed what are the requests that will be coming from Link AI. We identified 2 big groups, live requests as well as batch requests. And for each of that, our product team defined SLAs that we needed to match. 
+
+For each of the SLAs, we defined parallel queues. So when a request is coming, we can put it in the right queue, we can process it for the right time, and we can meet our SLA that we committed to the customer. So now we have the three key components. And the next one was integration. We start load testing. And in the beginning, didn't work. 
+
+80% of our requests were failing. But then we start experimenting with advanced patterns with workflow communication. We improved the setup of our priority queues. We fine tune a little bit our model services and auto scaling based on various metrics. 
+
+And we're able to achieve 99.9 pass rate. Now let me show you how the system actually look from architecture point of view. We have a series of clients, of course, the Counter dashboards, but also Link AI scoring API, which Counter customers directly integrate into their products and platforms. And the Link AI content optimizer, which is a great example for authentic application that is using Link AI as a grader. So let's see what is the workflow. 
+
+We are receiving requests to link API. This lands on our scoring API. We validate the request and then we are placing it into the right queue. 
+
+This queue is powered by Azure Service Bus and we have multiple of this that are matching our SLAs. Then on the other side, we have our request processor. The prioritized queues are very important for us because they buy us time. 
+
+If you don't need to process a video as soon as possible, it can wait. But for the urgent one, we can pull them as soon as possible. And that logic is back into the request processor that is powered by Dapper workflow. And here you start to see the value of the Dapper workflow, our durable and long-running workflow engine. 
+
+Why it's important? Because let's say we have a failure. Everything is persisted in our database. We can start from the same checkpoint. We can even replay the logic. So nothing is lost, which was one of the key requirements that we heard from the customers. No request should be lost. 
+
+It's okay to retry. It's okay to replay. Dapper workflow was answered for us. And then of course we have the model services, which the workflow constantly orchestrates. between the different model options and controlling the flow between these tens of model services. 
+
+We use Cosmos DB and PostgreSQL for storing the results, the metadata, the reference data, and OpenTelemetry for the observability. This is a key point here because the workflow is complicated. We are talking about tens of services. So a lot of things can go wrong. But because We have end-to-end observability. From the moment that the request is sent from a customer to the moment it is complete we know what are the inputs and outputs for every single step 
+
+what are the latencies and this is giving great visibility to the team so we know what we should improve next. And of course, we're following security and configuration best practices powered by Key Vault and app configuration. And Foundry's governing the AI workflow behind the agentic layer. We're using Azure OpenAI service models for reasoning and multimodal generation. Now let's see what are the results that we'll be able to achieve with architecture, with the approaches that I just presented to you. We were able to improve 20 times the batch processing. 
+
+We went from days to hours. We improved the processing of a single video 6 times, from 50 minutes to less than 2 minutes. We decreased four times the operation cost for running that system in production. And we improved the inference 8 times. And all these achievements actually hold in production. The system already scored more than 220,000 assets in production, and we are scoring more than 20 times the number of assets compared with the previous version of the system. 
+
+We are constantly improving the success rate, and we are currently on 99.9%. And we're preparing for the next wave of usage of Link AI, where a gentic application will drive significantly more traffic. The system is currently prepared to handle up to 50 times more traffic Our goal was to build fast, reliable, scalable, and efficient Link AI. 
+
+Without the engineering foundation, nothing we discussed today would have been possible. So in the context of that, these results are game changing. But Counter customers came and told us, we want Link AI embedded directly in our creative workflows as we have them today. We want Link AI exactly in the platforms that we use today. So another big goal for the team was to prepare Link AI for that increased load and integration point with the key systems across the business 
+
+such as digital asset management compliance creative quality platforms activation in DSP. So in these cases 
+
+Link AI is triggered by rules or on demand supports pre-flight and in-flight use cases and returns the results as soon as possible to these platforms to close the loop on improvement. So in summary, Link AI offers additional measures across channels and formats. Moreover, now Link AI supports creator content testing and the scores A benchmark on more than 10,000 of creator assets. And of course, the new Counter API embeds Link AI directly into the client workflows, platform systems. And the significance of that is now we have automated triggers for Link AI. The moment that you upload an asset in a digital asset management system you can call Link AI 
+
+get back the results and start iterating on the quality of these assets without leaving the platform of your choice. And that capability is fundamental, because maybe today this is driven by deterministic event, uploading of asset. But tomorrow, and even today, Ashok will show you just in a second, you can use agent to drive this continuous improvement of the asset the same way. You trigger Link AI, you get the results, and then continuously improve the quality of that asset. And I want to get back to Ashok so he can show you actually how this works in practice. Thanks, Kanyo. 
+
+Now once we have the scoring engine in place that Kanyo has talked about the natural question is 
+
+how do I embed this API the Link AI API and all the other Cantor IP within a larger agentic framework to optimize the asset? So I'm going to show you a demo of how this works. I'm actually going to do it in two stages. I'll start with a static asset. 
+
+So a static asset is the kind like a display ad or a digital banner ad or a print ad like a magazine or a billboard or whatever. And then I will go on to a video asset. So let's start with the static first. 
+
+We can play that, can you? So meet this fictitious company the Quarter Roast company created especially for today an imaginary company that sells premium coffee with a positioning around quality and craftsmanship. We have an asset that we'd like to improve. So let's take a look. We need to score it first, so we upload it. There's some metadata we need to specify, things like channel, country, brand name, etc., that are relevant to the scoring process. 
+
+And off we go. Now you can see on the bottom right panel a set of metrics produced that indicate how effective the ad is, likely to be on a scale of 1 to 100. Now we've talked about some of these metrics before. 
+
+In this instance, apparently branding and meaningfulness are a little lower than the rest. These again are metrics we've honed over decades as being relevant to advertising. So we want to optimize. 
+
+So I'll go ahead, click that button. Now I can pick which metrics to optimize. I select branding and meaningfulness which score low. I probably should do this sequentially to isolate the effects clearly. 
+
+The metrics have some degree of correlation, but also some independence. In the interest of time, I'm just going to do both at the same time. So I generate recommendations. So what happens under the hood first is that we populate what's called a data backplane, which essentially takes all of the information encoded in the ad. For instance, creative tags. So creative tags are characteristics that describe the ad. 
+
+Does it contain a celebrity? Does it have a call to action? Does it feature a demo of the product? 
+
+Does it involve A promotion? So hundreds of these attributes that we know from our experience matter to advertising. Then we have a summary of the ad. So you can look at the summary here. 
+
+It's a pretty rich, evocative summary. And then we have Cantor IP, which consists of data, frameworks, analytic methods that inform what makes an ad effective or not. And all of this constitutes the data backplane, which goes into the optimization engine. So that was the understanding phase. Now it's generating recommendations. And again under the hood to optimize 
+
+you take the data backplane you combine that with brand guidelines ad objectives 
+
+and Cantor IP push that through a set of planners each of which looks at this information through a different lens 
+
+create a set of recommendations a large set of recommendations which are then consolidated into a smaller set. In this instance, 4 recommendations at the end. That's the finalization step. Now the recommendations are done. There are a few other housekeeping steps. 
+
+And here are the recommendations. Four of them, you can see explanations. So let's say I want to look at anyone of them in more detail, I can do that. You can see the picture on the left, the description of the change on the right. Let's look at another one this one is around brand name. So I like what I'm seeing. I want to finalize. So what I want to do, I want to take this last one that we looked at, and I actually want to edit it. I want to add elements of the first recommendation around the background as well. All right, so I go ahead and do that. 
+
+I just type it in. I generate the new visual. And now we can see the new and the old side by side. We can see what changed. Now in this instance, we sought to improve branding and meaningfulness, and we actually registered pretty big increases. You can see that on the bottom. The others held or even slightly improved. Now that's not always guaranteed, but it happened here. 
+
+We'll take it. Of course, we can iterate more. if we're not happy with this outcome. And that's it. 
+
+That's the image optimizer. So onto video. So think of video actually as a set of frames or images that are static, that move really quickly. 
+
+And it is that fast movement that gives the human eye, the illusion of movement. And of course, you have an audio overlay on it. The temporal evolution of these static images contains a story and a message. 
+
+So our framework broadly for video optimization is largely the same as for static, except that we have to look at clusters of these frames or what we call scenes in a video. and the rest of it sort of flows through. We need some additional tooling to handle the temporal part of it, to handle the temporal part of it. Let's take a look at how that works. 
+
+Back to the quarter roast company. This ad is targeted for the Instagram platform, so you'll see that in the formatting. So let's play the ad first and then we'll score it. Great coffee is never rushed. 
+
+Grown slow, 100% organic. Roasted low and slow, the way it should be. Three times, we got it wrong. The 4th, perfect. The Quarter Roast Company, formulation #4. So let's see how this ad scores. Now we speeded this up a little bit. 
+
+It takes a little longer than this. And you can see the scores again show up at the bottom right. The same metrics we saw earlier in this instance, apparently branding and conversion are relatively low. I will go ahead and try and optimize. 
+
+The same selection options show up. Again, branding is about whether the ad will be remembered. For the brand, conversion is whether seeing the ad makes you more likely to buy the product. I'm going to optimize on both. Now under the hood, we use Azure content understanding to break down the ad into scenes. And in this video, actually, you can see there are four distinct scenes. 
+
+You can see how ACU has attached labels below the scenes. And then we need to decode each scene to form again what we call the data plane, which includes a scene summary, a bunch of other information. There's a lot more than what we've shown in this JSON. 
+
+We've only shown an excerpt. And then as with static, we take this data backplane, we combine that with the brand guidelines, add objectives, and cantor IP. We push that through a set of skills, which are analogous to the planners we saw earlier. Each of these skills looks at this information through a different lens. 
+
+creates a set of recommendations by scene this time, because this is video. And then this large set of recommendations is consolidated, aggregated into a smaller set. In this instance, again, 4 recommendations. So there are scene level recommendations, one per scene, and an overall recommendation. So let's look at the overall recommendation first. 
+
+And this is the scene-wise. Again, there are four of them. You can optimize any of them. 
+
+Let's do the first. So we generate a new clip. Now you can edit this prompt if you want. I'm just going to go with what there is here. So that's the original clip. 
+
+That's the new clip. Actually, you can see it also made it slower, the pace slower, which is often a common thing for premium brands. And you can also see it made a natural setting, an organic setting. It added a logo on the top right. 
+
+If you miss the logo, we'll see it again later. Now I want to process the remaining scenes. So I'll just say that I want to add some of my own edits. 
+
+So for instance, I didn't see social media icons on the last screen. Those are often helpful for conversion. So I just added that, type that in. It processes scene by scene. You can see that on the bottom left. And then it asks me if I want to iterate. I'm actually happy with this. 
+
+I just want to assemble the clips into a single video. I do that and now I can see the new and the old side by side. Great coffee is never rushed. Grown slow, 100% organic. 
+
+Roasted low and slow the way it should be. Three times we got it wrong. The 4th Perfect. The Quarter Roast Company, formulation #4. And you can see how the scores have changed here by scene. 
+
+They've mostly gone up scene by scene with the odd exception. So that validates the work we've done. And again, often we have to go through multiple passes and that's okay. And that's it. 
+
+That's the video optimizer. And Don is going to talk to us about the magic that needs to happen behind the scenes with the agents and the engineering to enable this sort of a product. Thank you, Ashok. That's a fantastic demonstration of a superb agentic system. And I'm going to take a moment now to walk you through what it took behind the scenes to build that and some patterns that you can go ahead and use in your own projects. 
+
+So I want you to leave this session feeling inspired to put your own IP and expertise to use. And I want you to feel confident about starting that with Microsoft technology. Today we'll show the high-level patterns we used and the processes we used that we found successful in this endeavor. And we think they'll also ensure success for your own projects. So first, we'll go over 4 key sections here. The IP, the core of this, how Kantar leverage technology to increase the value of its IP over time. the change the technology brought about how we built our system 
+
+4 essential patterns and what you can do to apply these to your own systems key learnings critical decisions and other use cases. So first, let's talk about Kantar's IP. 
+
+Before AI, IP was captured in files and human brains. The domain expertise was gathered from consumers and research on consumers and subject matter experts And humans were the producers and the conduits of this IP 
+
+which was a rate limited thing for their business. Now, going forward, they added a machine learning model, which embodied most of what the data that they held on reviews. And basically, given that it was now on a machine, it could run at a machine speed. That made it objective, tireless, and callable at any time of the day. This API access unlocks numerous use cases, and it allowed them to scale their business and operate in a matter of days. Now with the addition of multimodal models here they can understand image and video and reason through complex tasks They can take the output of the Link AI scoring system 
+
+combine it with an ad's content proprietary rules and brand guidelines. And from that, they suggest ways to improve the ad. And not only that they can actually use generative AI to generate a new ad 
+
+run that back through the scoring loop and create a new video which is then re-scored and iterate on that process if it doesn't meet a certain criteria. 
+
+So again, the Gen. AI recommends a change, the human selects the recommendations, Gen. AI generates the new asset and it's scored again. 
+
+The human can decide at that point whether or not to go forward with the ad. So here's the ad improvement loop with Gen. AI. And you'll see in the green boxes the key steps that Gen. 
+
+AI has enabled. First is recommending and understanding. The human then plays a role in selecting those. 
+
+It goes to the generation phase, which is showed in the demo. And the human can make a decision, a gating decision about whether to go forward with that asset. or continue the iteration loops to improve it. 
+
+Now what's nice about this pattern is it works for both image and video ads. We started working on improving static ads and when we developed the backplanes for information to flow through the system we realized there's very little difference with video 
+
+except you need to account for the much larger set of data and the temporal changes. So again, the human's in the loop here, but it's the same framework. And as we tuned one, the benefits inured to the other. So let's talk about how we built an agentic system around this core IP. 
+
+First, and probably the most important, was a durable harness. We knew the components would change over time. We knew there'd be end-of-life notices on some of the models we used. forced upgrades, and there'd be new technical features we wanted to adopt as the technology improved. The second was a silodigentic task approach with aggregation. We used an ensemble of agents. This allowed us to do selective sampling from the pools, and we also allowed us to select and de-duplicate in a separate step. So rather than giving a very complicated instruction to one agent, we fanned out the assignments to many, and I'll talk about why that has advantages. 
+
+Next we will talk about evaluations for tuning and consistency how we used LLMs as a judge to automate the project 
+
+and how we the project of verifying this and how we made sure it was aligned with human judges. And lastly, I'll talk about functional metrics such as speed, latency, cost, and quality. So let's talk about the durable highness and the siloed agentic tasks. So here we see the swappable components in each of the three stages of the add improvement loop. And you can see the data and tunable components below. So typically in the dark blue box you'll see these are components you wouldn't build yourself 
+
+but you will actually take on like an LLM or something that understands media and the generation step. Now we know those components are going to change, and we know that when they change, the system overall might perform differently. And so when that happens we use the evaluation set to evaluate the change and ensure consistent behavior by tuning the data or the tunable components such as the prompts and the skills. Now, just to emphasize this, a new model was often better, but it can also regress, and you may be forced to make that upgrade. So the key step here was to test the new capability. 
+
+Does it perform the original task? Where does it improve that task? what new failures might appear and retesting familiar behavior over and over again is essential so that the product has the same style and verbosity and looks consistent to the end user. So together, durability and evaluations create a system where we can take a baseline, make changes to the core components, and ensure its stable behavior when those things change. So let's talk about another design pattern that was very durable and important here, which was siloed agentic functionality. Now I'm sure you've all experienced a situation where you ask an LLM a question and you might ask the same question the next day and you get a very different answer. 
+
+This is not what you want to have happen when you're evaluating ads. You want consistent, reliable performance. So let's assume that each agent you ask is imperfective or stochastic, which means it's going to randomly change its answers. 
+
+They're still more or less the same. And it might miss a feature, make an error, or misunderstand the data. So you'll see here I'll represent that as a cloud of knowledge with sort of a blind spot in the red circle. If I delegate a similar task to three of those models, one of two things will happen. So they're each going to come back with their own answer. Their errors might all stack up and be identical, highly unlikely. 
+
+Or in a better case, they're slightly different. So they miss slightly different things. And when you aggregate those answers, it misses nothing. This was the approach we used in the Agentic system where we had multiple agents with slightly different focuses working on improving the ad along the axis and dimensions that we requested. And we used the recommendation aggregator to look at those responses 
+
+figure out what was a duplicate figure out where there might be a conflict and aggregate them into a set of four really compelling changes. Now, I'll talk about evaluation, tuning, and consistency. Getting the performance you need from the system and maintaining it when it's very complex and there's lots of components interacting. So here, first for the recommendation quality, we have to ask the question, is the proposed action supported by evidence? Will a subject matter expert look at the change and say, I agree with that change, that's a good change. 
+
+And is it rational? So we have the explanations. The second is the generation step, where you may have the best recommendation, but when you generate, if the fidelity is not good, it won't result in the change that you intended. So it needs to be able to take the instruction 
+
+make the change to the asset and then you need to look at it and say did it do what I requested and did it leave unchanged the things that I already liked about the ad? And lastly is the scoring. When we make a change, is that change effective? So we started with a good recommendation, we had good fidelity in the change, and we're now asking, does the scoring see that change or not see that change? And is it generating a positive impact on the ad? So a strong result in one target doesn't substitute for the other two. 
+
+You have to get all three right. Good recommendation, good fidelity when you make the change to the asset, and the scoring needs to be able to see it. So let's talk about these three components and the tuning loop we applied to each of them. So each one of those scoring recommendation generation goes through this loop. And that first loop is to establish a baseline and an evaluation set. Second, we inspect any failures. We look at domain expert feedback and any traces where we look at problems or subpar performance. That generates a change where we adjust a skill or a tool. We evaluate that by comparing the evidence, and the human makes a decision. 
+
+Should we roll this into the product? Is this a step in the right direction? And again, I've taken that loop and shown it linearly across the top for clarity here. And you can see in the case of recommendations, these were the test points in the circles there in purple. We looked at the output from each agent the number of suggestions it was making the number of words in each recommendation 
+
+duplication and deduplication rates and the semantic distance between the recommendations. So do we have distinct recommendations? 
+
+Are they being aggregated correctly? And are they meaningful at the end? This is what ensured quality for our final output. And if you think about the iteration loop that that's showing here, as you run that over time, it gets better and the variability decreases. 
+
+So you have a more predictable result and an increasing result. And the benefit of this is when we change a component and we put it in, we can see right where we were relative to the performance we liked in the previous generation. Now, lastly, I want to talk about with such a large evaluation set, we need to be able to run it through our progression suite in a timely manner. 
+
+You can't practically ask a whole bunch of users, the exact same users, to evaluate an original version and a changed version over time. So we used LLMs as a judge, and we automated a lot of that, but it was rooted in the feedback from SMEs, and it was often calibrated. So the experts would define the task rubric and the quality. 
+
+The judges would score that, a lot of it automated. And then we would compare with SMEs to look for any disagreements with the LLM's opinion of that change. So for example, we might ask a subject matter expert, tell us how good you think this recommendation is. And we'd have LLMs that would also tell us how good, if believed those were. Any discrepancy there was something where we recalibrated and we looked at the drift. So automated judges help you scale the reach of the expert's judgment, but they don't remove the expert's accountability. 
+
+You need to have them constantly checking. Lastly, I'll talk about the functional metrics. So telemetry makes every result explainable and every path traceable. You want to be using a large framework. where this type of telemetry is supported because writing it yourself is impractical. The things that we collected were the inputs, the original ad, the target, the brief about the ad, the target audience, the constraints. 
+
+We versioned everything, including the prompts and the skills files. We looked at the grading setup and the rubrics that were done. So for example, by rubric, I mean, are we testing for quality? This is the set of metrics that define quality at this iteration in the products generation. 
+
+and logged all the outputs. That means when we see a failure or subpar performance, we can go back and look at all of those. And I just want to emphasize, a quality failure doesn't equal an execution failure. 
+
+The system may be operating perfectly, but generating bad results, or it could generate really good results, but occasionally it's missing something important. Those are the things we want to look for, and we compare other things like quality, latency, and cost separately. So some concluding thoughts. This is the system we built. It was a durable, upgradable harness that can survive across technology generations. And I'll point out that we changed several times over the course of this project from GPT-4X to 5X, and we had to employ and live with these changes. In fact, most of our motivations for this and learnings were driven by the change in behavior we saw as we made changes to certain components. So this system included fine-tuning, skills, customer-specific information, agents, Python code, a headless backend, and scalable patterns. 
+
+And you can see here it's designed so that it's pluggable with upgrades when they come along. Now, I'll leave you with something that I think is going to be helpful in your own endeavors, and that's the recipe for complex, agentic workflows. Start with the why. There's something about your business and your IP that's unique and offers unique value to the market. You want to make that expertise actionable and doing that will build a moat that's unique to your business. 
+
+What and where? Think about the durable harness that you build. Anticipate component changes. Separate the reasoning step from the predictable execution. Having a good technology platform gives you an advantage in the market. you'll have more alacrity to make changes. Third was quality and trust. Evaluation metrics are key, and we saw how the evaluation and the durable harness go together. 
+
+Define what better means, have a lot of benchmarks, and compare those with human quality to ground them. This builds trust, and the users will value the longevity and reliability in your product. And lastly was safety and security. Responsible AI, it's always essential. 
+
+Errors can ruin your reputation, and you need to secure your data and IP. This is essential, and there's significant liability without that. And with this, I'd like to wrap up. 
+
+That's all I had to say. Thank you for your attention. I'll ask Kanyo and Ashok if they have anything else to add, and we'll take questions after. 
+
+Not really. I think you were very comprehensive. The only thing I'd like to build on with respect to this last page is that if you can get these four things right, you're 90% of the way there. And in our view, this actually is the recipe for making an agent tech workflow successful. 
+
+These are the four fundamental components that you need to digest and get them right. I want to just reinforce that the engineering fundamentals still matter. Having a very strong grader such as Slink AI that can perform under that load that we discussed is fundamental. So we can build on top of that and enable this exciting, gigantic workflow. So please also invest in engineering fundamentals. 
+
+you'll get the paybacks very quickly as you start building more innovation on top of these layers. Thank you. Thank you, and we'll take any questions. Yes. 
+
+Could you come to the mic so that people online could hear? Yeah, I was going to ask. So earlier you were showing a video and I see that there are recommendations that the AI kind of give you. 
+
+This is how you're supposed to, let's say, edit the video. But is there reasoning behind, does it tell you why the brand should be in the next scene instead of the first scene, for example? Yes, let me take that. 
+
+Yes, there is a lot of reasoning behind it. And the reasoning actually is grounded in our consumer research data. So looking at literally hundreds of thousands of ads and consumer evaluations of those in terms of what characteristics actually led to better ads versus what characteristics led to worse ads. And then distilling that information in context of the particular ad that we put out there and coming up with the generative language, the text for improving it. 
+
+And there are metrics we use to validate that association. And in the, I know that the video is going faster, but in there it will show the customer or the client that this is why we want the client to be in this. Correct. 
+
+It is actually an option you can select from there and it will amplify that. Thank you. Thank you, and we'll be around after if you have any other questions. Again, thanks for your attention. Really enjoyed this. Thank you. 
+
+Thank you.    
+
+END

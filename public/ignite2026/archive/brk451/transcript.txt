@@ -1,0 +1,131 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK451
+
+Hello, everyone. Welcome to this session. I am really excited on talking about database migrations. So moving a database is about more than getting rows from one place to another. So in this session, we will see how AI-assisted conversion tools and data migration tools work together. So I am Aditya, product manager in Azure PostgreSQL. Joining with me is Vikas. 
+
+Hello everyone. In first advantage, I will walk through over the tools and migration decisions. Vikas will then share what journey look like them for the team. So we have four stops. First is migrating Postgres workloads to Azure Horizon DB, converting Oracle schemas and migrating the data to Horizon DB, then hearing first advantage experience and choosing your next steps. So before we get into the tools, think of 1 application you might move. What would you need to see before you would trust that migration? So there are two migration paths for to PostgreSQL on Azure. 
+
+One is homogeneous migrations and other is heterogeneous migrations. So in homogeneous migrations, you typically migrate your PostgreSQL workloads to Azure Horizon DB or Azure database for PostgreSQL. And in heterogeneous workloads, you migrate Oracle workloads to Azure database for PostgreSQL or Azure Horizon DB. In this session, we are going to focus only on Azure Horizon DB as a target. So let's start why you might choose Azure Horizon DB for your workloads. So why Azure Horizon DB? 
+
+It's about performance and availability, not just database size. So whether you are already in PostgreSQL or moving from Oracle performance matters. So Horizon DB is designed to keep demanding transactional applications responsive. 
+
+Then for AI applications, vector search help find similar information, not just exact keywords matches. So Horizon DB brings that capability alongside your PostgreSQL data. So with replicas in different zone, A standby can take over quickly if the primary fails. 
+
+That helps your application recover. Now read replicas handle read traffic, reducing the load on the primary. New changes become visible on those replicas with very little lag. 
+
+And for write-heavy workloads, transactions need to be saved quickly. Horizon DB is designed for low-level latency commits with committed data protected across zones. And finally, storage grows automatically with your data that gives room to grow alongside the performance and availability benefits we have covered. So now we are announcing PostgreSQL migration to Azure Horizon DB as public preview via Azure Database Migration Service, which is also called as DMS, Azure DMS. So in Azure DMS, we will be using Azure DMS for migrating your PostgreSQL workloads from Azure virtual machines, from different clouds, from on-prem PostgreSQL to Azure Horizon DB. So there are two migration modes, I would say. for Azure DMS while supporting homogeneous migration, that is online and offline mode. So in offline mode, choose when the business can allow a planned downtime long enough to copy the data, validate it, and switch the application. 
+
+Whereas in online mode the application needs to keep serving users during the main copy And when the copy initial copy or initial load is done then that's where the CDC or change data capture starts. And once the replication of the change data is completed, then the app cutover takes place where you can point out your applications to Azure Horizon DB. 
+
+So networking, sorry. So Azure DMS is available across many Azure regions and it its coverage continues to expand. So before you begin, just check that your migration is supported in that region you choose. Then networking is very important for DMS to bring your workloads from your on-prem or other clouds to Azure. So we do support public endpoints as well as private endpoints. 
+
+So for public endpoints, DMS provides IP addresses which you can whitelist at your source. And that's how you can do the migration. And for private networking, we can connect to your on-prem or other clouds private network using ExpressRoute or using IPSec VPN. And to Horizon DB, we can connect using private endpoints. And that's how you can bring your data. So let's quickly go over the demo for homogeneous migrations to Azure Horizon DB. So I'm going to click on Azure Database Migration Service, and I'm going to start creating the database migration service resource. And here I give the migration service name as DMS ignite hyphen migrations. I click on next. 
+
+I will skip the tags. And then I will just review and create the migration resource in Japanese region. And it's in one of the resource group, Aditya PM. I go ahead and start the migrations and I select PostgreSQL as source, virtual machine as my source server type, Azure Horizon DBS target and online migration. 
+
+I click on continue where I have the networking aspect where I copy this IP addresses, paste it in my source, whitelist this IPs so that the DMS can connect to the source publicly. Then I set up the runtime which used to connect to your source and target. And after the runtime is set up, then I perform the test. 
+
+Oh, sorry. OK, I think sorry about that. So I set up the runtime and that runtime is used to connect to your source and target. And then once the runtime is set up, I go click on the source connection details where I provide all my source server names, password, overall, and I test the connection. And it will check whether my runtime is able to connect to the source. And then I will provide the target details where I provide the password for Azure Horizon DB. 
+
+Again, I test the connection. And then I go ahead and select the databases. So which database I want to migrate. Here, when I say in homogeneous Postgres migrations, when I select the database to migrate, it migrates both schema and data. 
+
+Along with that, I skip the settings part, which is default. And then I go ahead and click on migrate. So the migration ID is created where it is in the provisioning status. And you can see that I have selected one database and it is migrating from your source as your virtual machine to Horizon DB in the online migration mode. So I go ahead and go into the migration ID and do the monitoring aspect where the validations have initiated, where there are certain checks which it checks. whether it is compatible to Azure Horizon DB. Once the validations are completed, then the migration gets kickstarted. So here the validations are completed and you can see all the checks. There are 23 checks which got completed successfully overall. And then I will go ahead and refresh it. 
+
+In the refresh, it will go ahead and start the initial load. Since this is an online migration, I am completing my initial load. where the schema and the full data load is getting loaded. So 21 tables got migrated successfully over here. 
+
+And I can see it in Visual Studio Code which is where you can query your Postgres Horizon DB on-prem or Azure database for PostgreSQL where you can query here and check it out that 
+
+hey my schema is got migrated into Azure Horizon DB. Along with that, I can see the count of the tables, the initial count of this. 
+
+Moving ahead, I will go ahead and do the CDC changes. So in the target, I can see that certain rows are not present. So I will go ahead on the left hand side, you can see the source and on the right hand side target. So I will insert few records in the source. 
+
+which are three records. And in the target, I will cross-validate it whether the data has replicated into the target. So I can see that the data has got replicated. I can see the exact rows in the Horizon DB. 
+
+And that's how I can see that both source and target are in sync and I can initiate the cutover. Once the cutover is initiated, you can go ahead and point out your application to Azure Horizon DB and that's how your migration is complete overall. So here the migration got succeeded for homogeneous migrations overall with online mode. 
+
+Now we have seen the PostgreSQL copy ongoing changes and the cutover workflow. Now suppose your application is also dependent on Oracle packages and Oracle specific queries. So how it will be used in that data on PostgreSQL. So that is our second journey where we are going to look from Oracle to Azure Horizon DB. So migration has got three key pillars, Oracle migrations. One is schema conversion, overall application conversion, and the data migration. So these are the three key pillars. 
+
+And for those three key pillars we have this different tool set where we have schema conversion and application conversion embedded within the PostgreSQL extension provided by Microsoft within VS Code Studio. And there you can use schema conversion and application conversion to convert your schema from Oracle to Azure Horizon DB as well as application. And then we have the Azure DMS, the data movement, where you can migrate your data from Oracle workloads to Azure Horizon DB. So now let's focus on AIS schema conversion tooling, that is Oracle migration to Postgres. So we have an architecture where the schema conversion is sitting inside Azure Postgres SQL extension within VS Code. It does the, it connects to the Oracle database. It extract the DDLs. With the help of Microsoft Foundry, we convert those DDLs into Azure PostgreSQL DDLs. Then we, with the help of schema validation database, we do compile those and check whether the DDLs are correctly executed or compiled. 
+
+And then once it is done we generate the HTML report and conversion object explorer where users can see which objects got converted which objects didn't get converted 
+
+and how how they are like what is the difference between those objects. And once they have reviewed it, they can deploy it using setup experience in Horizon DB. So let's quickly look at the demo. 
+
+So I am creating a workspace. Then I am installing the PostgreSQL extension by Microsoft in VS Code. And once this installation is done, I am going to create Horizon DB server connection details in VS Code and I can test the connection and I can save it. 
+
+So the connection is established. Now I go ahead and create the migration project for schema conversion where I provide the project name migration underscore ignite. Then I provide the Oracle connection details and select the schema which I want to perform the schema conversion. 
+
+So I here select the ignite, which will be again used for DMS as well. Then I click on next discovery where I understand which objects I need to be extracted overall. What are the permissions required to perform the schema conversion and which objects which are not supported that is also being shown here. 
+
+Now I click on next Postgres connections where I have already defined the Horizon DB connection details. I now select the schema validation database. I check the validations overall and I go ahead and give the Microsoft Foundry details. where I can use the AI models to perform the schema conversion from Oracle to Azure Horizon DB. So once the test connection for Microsoft Foundry is successful, I go ahead and create migration project. And the migration project is created for schema conversion. Now I go ahead and start the conversion. So first in the conversion phase, it will go ahead and extract all the objects. So here I have extracted 22 objects. 
+
+Overall the tool has extracted. And then conversion is happening and it has been divided into chunks where all the objects are grouped as chunks and it has divided into multiple chunks. The schema conversion is running. Once the schema conversion is complete I go ahead and review my conversion summary where it gives me the result set and I can see that 100% is the conversion rate and I can see all the different object types table views 
+
+packages everything got converted into 100% and all the objects which got extracted also got converted. Now I go ahead and explore the conversion object explorer, where I can see each and every object, what got converted, what didn't get converted. And I can see the diff you between my source Oracle and Azure Horizon DB, the DDLs. 
+
+Along with that, we have ask and fix mode. where in the ask mode you can understand what happened to that conversion, what are the dependencies of those objects, why it got to certain pattern in Azure Horizon DB. So ask mode will give you that details overall. 
+
+And on the top of the Object Explorer, you can see different filters like schemas, object types, statuses, where you can pick up the filter. So here I have selected package and you can see in the package I select one procedure and it has converted successfully. It is showing what is the package member on the left hand side, the procedure and what is on the right hand side, the target as your Horizon DB. And you can also manually change the DDLs on the right hand side and click on the play button to compile it manually as well in the schema validation database overall. Going to the next step, I go into the conversion report. And in the conversion report I can see how many objects got discovered overall in your Oracle database how many objects got extracted how many objects got converted 
+
+what are the in the discovery tab you can see that how many objects got excluded and to be extracted overall. And in the extraction phase, you can see 22 got extracted. And in the conversion, you can see different object types, what got extracted, what is the conversion rate. And in the package as well, you can see how many members are there for overall total members for the packages. Then I go ahead and I can check my schema conversion is complete. So I go ahead in the VS Code. I will try to visualize the schema where I can see whether my tables or everything is converted successfully in Azure Horizon DB. So I right click here on the Ignite schema and you can see that I am able to overall see all the table structures in Azure Horizon DB. Now there is one more part, setup instructions where you want to ensure that you want to deploy it into higher up environments or any other Azure PostgreSQL environments. 
+
+So you can follow this setup guide where I am just using, with the help of setup guide, I'm just running the setup script. And you can see it will ask me what is the PostgreSQL host where I want to deploy the converted scripts overall. And I'm giving the database name, the new one, that is PGTSignite. And it is going ahead and deploying all the artifacts. into the Horizon DB, Azure Horizon DB. And once it will take a few seconds, once it is completed, you can go ahead and check the reports of the deployment, which object got failed in the deployment. 
+
+And also you can go ahead in the report and check that why that object didn't get failed, why that object got failed and what is the reason in the deployment. Overall, you can see in this example or in this demo, all the objects got deployed successfully. Now, again, we will go into the Visual Studio Code. 
+
+We will check out in the schema PGTS Ignite whether the Ignite schema got deployed using setup experience, and I can see the visualization over here. So this is the overall schema conversion demo. Now we will talk about the application conversion. 
+
+So you can see here there is one command that runs the whole loop. So the skill, we have the skill that analyzes how your application interacts with Oracle, including SQL queries, database drivers and ORM frameworks like Hibernate. It identifies Oracle specific dependencies and helps convert them to work to Azure Horizon DB. 
+
+So the screenshot what you're able to see is the real run in GitHub Copilot CLI. That is 1 SSN convert command and the agent plans and works throughout the migration on its own. So there is a QR code where you can go ahead and scan and install the GitHub Copilot CLI on VS Core. Now the conversion summary showed 100% for this run. So we will also, we have also deployed the converted schemas. Now let's move into the Oracle data where with the help of DMS we will move the Oracle data into Azure Horizon DB. So I'm using the same Horizon DB database. 
+
+So similar in the DMS as of now Oracle to Azure Horizon DB only offline migration mode is supported and we only support Oracle 19c or later. And we have table level monitoring as well in the Oracle migrations. Rest public or private networking, Oracle over TLS, everything is same aspects for Azure DMS overall for homogeneous and heterogeneous migrations. Now let's go over the demo and understand how the Oracle to Azure Horizon DB data migration works. So I go ahead and click on start migration. I click on Oracle. I will select on-prem server and I select Azure Horizon DB and click on continue. And here I select the public access. And these are the IPs, which I'm going to again whitelist in the Oracle server, where DMS can connect to the Oracle server and read the data. 
+
+Now I go ahead and click on setup runtime, where the runtime gets spin up again for the DMS specific. And It will connect to, it is the main component to connect to source and target. So I give the Oracle details overall with the password. 
+
+I will test the connection and the connection is successful. I go ahead and provide the Horizon DB target details and I will test the connection and the connection is successful. Then I go ahead and select the database. And remember, we have selected Ignite database from the Oracle. So I'm going to select the same schema. And you can see I have selected the Ignite schema. 
+
+I skip the settings part and I go ahead and click on migrate. So again, I have done the previous migration for homogeneous. Now I am doing for heterogeneous migration where the provisioning is taking place and the validations are taking place. So it will go ahead and start the validations. And the validations are successful where there are 9 validations which is checking whether the Oracle data migration is possible in Azure Horizon DB. Once it is done, the initial load, since it is an offline migration, only the full load migration is happening here, where you can see that the migration is running continuously. And once it is done, I can see 21 tables, or five, sorry, my bad, 5 tables got deployed with table metrics, how many rows copied, how many bytes. 
+
+Now I will go in the Visual Studio Code and I will check if the data is present. So I will query at the Horizon DB side that if all the rows are present or not. So it will query it and you can see those 5 tables. 
+
+I can see all the data and it has 76 rows overall. So the data migration has been completed. So we have seen how the tool works. 
+
+What does it take to make these decisions for business critical applications? Now our demo targeted Azure Horizon DB. First advantage own story is to move from Oracle to Azure Database for PostgreSQL. Vikas, over to you. Thank you so much, Aditya. 
+
+Hope all of you can hear me okay. First and foremost, my name is Vikas Nair and I'm a senior vice president with First Advantage, managing all of the cloud and infrastructure engineering. I'm super excited to be here. at Microsoft Ignite, talking to all of you. So thank you for your time. I think the slides are... 
+
+That's the slide. So I want to share about First Advantage first so you have context. So First Advantage is world's largest background screening company. As you can see on the screen, We have 25% of the global market share, 1 billion plus records in our proprietary database that we use for all these background checks. And we have 80,000 active customers worldwide. So we do business in 200 plus countries and territories with 200 million plus annual screens. And as you can see, 66% of Fortune 100 companies trust us. 
+
+And 90% of the criminal checks, which is our largest business line, are completed in one day. So that's about first advantage. And one of the challenges we had, of course, and I'm trying to go back, okay, here. So I think I will help you. Yeah, please help me with this. Yeah. 
+
+Okay, next one, please. Yeah. so I mean, the other thing about First Advantage is we help customers know their people. 
+
+I mean, a lot of other providers will tell you who they are, but we can, who they were in past, right? But First Advantage can tell you exactly who they are now. So that's part of our business. 
+
+Please go to the next slide, please. So on this topic, one of our biggest challenges, like a lot of you here, Oracle databases, large databases, and and we wanted to, and they were running on-premise on monolithic systems. So we wanted to get it to Microsoft Azure and this Microsoft team helped us and it really worked for us. And that's... Oh, sorry. You wanted to go next. 
+
+No, go to the next slide, please. Yeah. So, what the slide is talking about is, the success for us was, and then you convert faster, of course, with the tooling and the AIS tool that Aditya was talking about. And once you have all the facts, then you can migrate with confidence. So that's the approach we followed. 
+
+Next slide, please. so what we have done so far is one of our major platforms for our international business. We were successful in moving from Oracle to Microsoft Azure Postgres. And all that's mentioned in there, right? The online was demoing with the data changes, we were able to keep both the databases in sync, and then with very minimal downtime, we were able to cut over. 
+
+Actually, pretty much near to zero times. And then what's planned is we have another five apps. We are super confident that we can migrate them as well with help of Microsoft's data migration services. And we plan to get all of that cut over by Q2 next year. So that's all of our journey with Microsoft. 
+
+So I have one question for you, Vikash. So what were the cost and time savings overall when you came from Oracle to Azure? So from a cost perspective, I would say this was an international platform that First Advantage uses about 12% of our overall Oracle license cost. That's with just one migration. So that was from a cost saving perspective. Now from effort and with the help of the AI assisted tool, when we started this journey, I mean, of course, Microsoft was not, we didn't engage Microsoft and we are still learning about it. 
+
+was taking like multiple quarters to get through. And with this service, we could get it done in a quarter. So, God bless you. Awesome. So, are you excited about Azure Horizon DB? I'm absolutely super excited about the Horizon DB, and I've seen some of the demos. I think some of our, we definitely want to test that for some of our large Oracle workloads. Thank you. 
+
+Thanks a lot Vikas for your time. So I will go to the next one that is toolkits and the next steps overall for migrations. So your entire migration toolkit is like what we have seen is schema conversion. on VS Code and along with that application conversion. So if you want to convert your Oracle schemas, complex PLPG SQL code to Azure Horizon DB, here is a tool, the schema conversion. You can install the Azure PostgreSQL extension and you can find the schema conversion as well as the application conversion both in the same extension overall. And then you have application conversion where if you have applications which are pointing out to Oracle and now you want to move those applications and pointing out to Azure Horizon DB 
+
+that's where the skill what we have developed which is I think it is available in the GitHub. You can go ahead and use the skills using Copilot CLI and convert your schemas application layer which is pointing to Oracle to Azure Horizon DB overall. Then we have the third layer, the Azure DMS, where with the help of schema conversion, you have converted the schema and deployed it in Azure Horizon DB. Now we have the DMS where you can migrate your Oracle data to Azure Horizon DB. using Azure DMS. So that is the convert schema, adapt application code and migrate data. So these are the QR codes for the documentation part where you can go ahead and explore the schema conversion, the application conversion and the data migration overall. So these are the documents where it will give you the entire internals how the schema conversion works how it is interacting with Microsoft Foundry 
+
+application conversion along with that the data migration 
+
+how you can perform your PostgreSQL or homogeneous or heterogeneous migrations using Azure DMS online offline 
+
+both modes. So that's it. So we have a next session coming up related to the flexible server that is Azure database for Postgres flexible server our friends are going to 
+
+I think the session is at 11 o'clock where they are going to showcase the roadmap of Azure database for Postgres flexible server overall with that. Okay. Thank you. Thanks everyone. 
+
+For your time.    
+
+END

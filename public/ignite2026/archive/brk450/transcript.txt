@@ -1,0 +1,315 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK450
+
+So 33 years at Microsoft 2 weeks ago, and I've never, oh, well, thank you. 
+
+Is that, should you be clapping or should I be retiring? I'm not sure. So I think today I have not seen more of a crossroads for infrastructure and databases as I see now. You may be in that situation. Some customers running SQL Server on premises. And they want to stay there. 
+
+All sorts of reasons why they want to stay there. And by the way, we're going to keep cutting SQL servers out. So don't worry about that, right? However, I have customers that are looking for a way to modernize the way they're running SQL server on premises. I've some customers that are thinking about going to Azure as a solution for SQL 
+
+but not ready to do that but they need something a little bit of a bridge to get them there. And then some customers that are running in Azure But tell me, I need a way to go back, actually, temporarily. Something may happen with Azure. 
+
+Could I go run and keep what I'm doing, make it compatible, and run it on premises? And I believe that Azure Local has an offering for all of those things. I'm Bob Ward, the principal architect on the Azure Data team. So today, what we're going to try to do is unpack what is Azure Local, what is SQL Server on Azure Local, what does that even mean? Why would you want to do that? 
+
+What are your options? With some fun technical demonstrations. I'm an open source presenter right on the screen right now, and I'll put it back again at the end of the session. 
+
+Bob Ward Ms. is where all my presentations are. Any public presentation I do, free, free to use. Go share with your friends, show your kids what you want to do to go show off how technical you are, right? So the deck's already up there. Inside the deck are demonstrations that are recorded, but I'm going to guide you through it. 
+
+I'm not going to play an audio. Here's the cool thing, though. All the code for those demonstrations, all the app, all the SQL code, everything is at Bob SQL. You go there, there's an examples folder, SQL locals there. So if you wanted it yourself, see what it's like to go deploy something on SQL Server and Azure local, I've got all that code for you. Also, I would love to take your questions. We're going to do that at the end. So when we finish, I'll stop. I'll stay here personally to address your questions. My colleague, Maionik, raise your hand, please. He will be at the booth this afternoon and he knows this topic extremely well. So if you want a personal discussion about this topic with him, do that today. 
+
+Thursday morning, I will be at the booth all morning as well. Please come by. I'll do a personal consultation about this technology. Well, with that in mind, for me, this is what I see happening a lot right now. A lot of customers have workloads that traditionally run on-prem and want to stay to run on-prem. But every one of these situations you see right here or it could be something else that you have that's running on-prem every one of these situations you see is looking for something a little different like to not just stay what you're doing. 
+
+And in fact, if you think about it, you got a couple of choices. Just continue to what you're doing. It's possible. And there are some customers, by the way, that want to continue to do just that. But I have a class of customers that want to do what I call modernize this on-premise state. 
+
+It's A fluffy word. What does it really mean? It means running on the latest and greatest software. It means trying to take advantage of AI capabilities in a secure way. It means using the latest capabilities of SQL Server to go do those kind of things. It also means maybe finding different ways to make it easier to maintain this infrastructure, to run it, to deploy it, to make it highly available. And in addition, whoops, sorry to go back here. In addition, I see these questions. I think I'd tell you about it earlier. I'm going to go to the cloud in the future. I'm pretty sure I'm going to do that. 
+
+Not ready to do it. I need something though that makes it easier to make that jump. And then also, I saw this a lot when I was in Europe recently. I'm running in Azure, but if something happened for some reason, I need the ability to run what I'm running right now in Azure and do it in an on-prem way. And we think that Azure Local with SQL Server Local and with Foundry Local, which I'm going to talk about, give you all those kind of options. Okay, what is Azure Local? 
+
+Like what is this thing? Is it just running Windows or Hyper-V or what exactly is it? is a cloud consistent infrastructure. 
+
+Now what do I mean by that? It means all the things you could do in Azure like the CLI resource management 
+
+control plane operations those kind of type things the Azure portal 
+
+You get that experience but you get that experience on-prem. And you can run it anywhere you want because it is an on-prem product. So you're going to partner together with our partners our OEM partners 
+
+Lenovo Dell HP a host of others with a hardware solution where Azure Local is installed and deployed on it to give you this look and feel. It could be your own private data center, wherever you want it to be. 
+
+And this is interesting. Azure Arc has this reputation of only being this hybrid software that connects you to the cloud, which it can do with Azure Local. But it also brings capability in Azure Local to run it totally air-gapped. So we have that ability now for you to run an air-gapped scenario and Azure Arc brings that to the table. And you're like, okay, well, if it provides this really cool Azure experience, what do I get to run there? 
+
+Well, one of the number one things you can do is virtual machines. So this entire virtual machine infrastructure that you manage today you can actually run this in Azure Local in a very Azure-like way to deploy things or like marketplace images maintain VMs the same type of ways you do in Azure. 
+
+But also in addition, it may surprise you, Azure Virtual Desktop, super popular solution, also runs in Azure Local and even Kubernetes service. So if you hear that word Kubernetes and you start running out the door, it's okay, don't do that. It's really important, though, because that's going to be the basis to run AI technologies in Azure Local. So this is kind of what Azure Local is bringing to you. Think in terms of bringing this Azure infrastructure running on-prem. Okay, these are your two options. 
+
+And this is pretty new, actually. It used to be just cloud connected. So you would run on-prem the VMs, AKS, Azure Virtual Desktop, all those kind of things, and you connect yourself to Azure. 
+
+through Azure Arc. You don't run in Azure, you're connected to Azure. That supports billing scenarios, which I'll cover at the end, like how does licensing work, because everybody asked me that. 
+
+How do you pay for this thing, right? Things like billing and so forth happen that way, or even Azure Arc services to be a little bit more managed to look at things in the cloud. That's the connected scenario. 
+
+But new is this air gap scenario, totally disconnected. So imagine a scenario where you would download images of what you need into a network share somewhere in this private data center you have. including the Azure local software and the pieces that go with it. And then you do a deployment using Azure resources like the Azure CLI and Resource Manager in a totally air-gapped scenario installing SQL Server what else you need. 
+
+So those are the kind of two options people run. And both of them have certain advantages and disadvantages. Like on the disconnect side, there could be some things that are not possible to run. The connected side is where everything's possible to run. 
+
+But don't discount. The disconnecting could be a very popular option for you. Okay, so you're looking at the slide going, way too much information. This is information overload from Bob Ward. I have been at other famous events, sitting at a booth at Microsoft, where somebody walks in and goes, I'm A VMware customer, looking to get off it. What does it mean to Azure local? 
+
+How do you compare this thing? So let's unpack this slide from right to left. The comparison between Azure local VMware and Windows Server. On the right is Windows Server. 
+
+This is you probably, and you're probably running an environment just like this maybe. You manage everything. Now you've got the tools to do it. 
+
+You have the admin center. You can deploy virtual machines. You have Hyper-V. 
+
+You can even do AKS if you wanted to go do that. Remote desktop services are all managed by you. The entire infrastructure is managed by you, the host, the virtual machines, everything. Again, you get tools to help you do it, but you manage it all. In the middle is VMware, which is a great piece of software. Offers A hypervisor. It provides software to make it a more managed experience than we did if you're using Windows Server. Now you are using VMware software, so that's what you're going to be a part of. 
+
+You're using a contract with Broadcom using VMware. And a lot of people love this solution. It is the number one solution on SQL Server virtual machine in the world. But I have many customers are saying, look, I want some of those experiences. But I would like to do something different. 
+
+And I don't want to go to Windows Server because it feels a little bit more managed by myself than VMware. This is where Azure Local comes into play. Again, imagine software getting deployed on hosts that you buy or purchase from OEM. That software provides a complete managed infrastructure. Imagine a world where example, you've seen the Azure portal before in a browser. You use the browser, but you're using a browser inside your data center. 
+
+And it looks like the portal. And I'll show you an example of what that looks like when I did this demonstration and built this application of that experience of what it looks like. So you get virtual machines, you're deploying virtual machines like you do in Azure. You get Azure Kubernetes Service, which is very important when it comes to AI, because that's what Foundry Local is going to be based on. And we'll talk what Foundry Local is. And then Azure Virtual Desktop, super popular solution for folks to run private desktops in this environment. 
+
+That works on Azure, but it also works in this local solution. Notice here what we call the Azure Local OS. That's like the hypervisor. It has Hyper-V elements into it, and it's based on Windows Server, but you don't know that. Like when you use Azure Local, it's not like you know Windows Server is powering your host that are doing all the virtual machine work for you. Azure Local has the software piece to help you manage all of it and update all of it. Look at the bottom left at the bottom down there. 
+
+Azure Update Manager helps you maintain and automatically update all the Azure Local software components the guest components everything else infrastructure can be managed or updated in a very managed way. 
+
+So that's a look about what is a comparison. Like if I'm going to, today I'm using VMware and I'm thinking about Azure Local, What does it look like? And there are tools. 
+
+And there's teams. And there's systems of people to help you make that jump if you want to go from VMware to Azure Local. And again, if you want to come to the booth, we can talk about what some of those solutions look like. 
+
+Very important for you to understand this because people, I think, are trying to grasp, like, how does this compare to what I may be doing today? Okay, let's do an application type scenario. Let's assume for a second We have this regional care transfer center solution or business scenario. So patients in this Caldova environment are in transit to a hospital. Now, this is not a certified medical solution. Don't go look at this example and go, gee, I'm going to go deploy that in my hospital region. 
+
+It's not that. It's an example, right? So patients come from like ambulances, emergency care into a hospital. And as they come in, their information that actually comes from ENTs, paramedics, and so forth that they're providing. And that is fed into the actual hospital system into the care transfer center application which is pretty cool because you could have employees that are looking like nurses or medical professionals that are looking at an app to see incoming patients that are coming now to kind of figure out what to do with them. 
+
+I can see vitals, I can see narratives or text that the medical professionals put in about what to expect. So imagine that being this experience that's like in a browser application, which is cool. The hospital says, hey, this receiving team, it would be pretty cool if we not just see the list of patients. We could find a way to take advantage of AI technology to make this a better system a better way to treat patients more efficiently and with better standards of care. Now here's the interesting part though. 
+
+All it's got to be local. No cloud allowed. So in this environment for compliance reasons, this entire solution must be running only inside this compliance region that they have. So Azure Local could actually provide that, type of capabilities. It's going to give them the application It's going to give them SQL Server and it's going to give them AI capabilities to go power this application itself. 
+
+So what we're going to do, we're going to walk through, I'm an architect, by the way. So when you're an architect, you have to build architecture diagrams. It's like a requirement at Microsoft. Now GitHub Copilot did help me along the way build this architecture. 
+
+I didn't hand draw this. We're going to use this architecture to build the solution they need. So the care team has a workstation, which is simply a workstation that uses Azure Virtual Desktop like a remote desktop, right, to get into the app. So Azure Virtual Desktop is inside Azure Local, powering a browser-based application that we wrote. 
+
+So to them, they don't really know that. They're in this desktop. They're using a browser. It looks like a browser on their laptop or something, right? But they're actually inside running the browser in this actual compliant area of the infrastructure. So the app's running there, and the app is bolted on and connected to a SQL server, running on Azure Virtual Machine. You guys know SQL Server very well, very popular. By the way, this could be a different version of SQL Server. 
+
+Azure Local supports any supported version of SQL Server in a VM. I use SQL 25 because it has AI capabilities we're going to talk about that allow you to do things inside the engine in a very secure way to use AI. So this application's got a normal way of just storing data, querying data about patients. but also is going to use Azure AI technology in the engine. 
+
+And on the right, one of the important pieces. You've heard of Microsoft Foundry. Foundry local think of Microsoft Foundry running inside our local environment including AI models through Azure Kubernetes services powered by GPUs that we have in our environment. That's a separate AKS cluster that's running this in separate nodes in our environment. So we can build this entire solution. In this case, we are connected to the Azure public cloud. 
+
+We don't have to be. We're connected to the public cloud only for management purposes, not because we're running any data in the cloud, right? So this is our solution. And what we're going to do, you see on the bottom down there, we're going to walk through each phase of how this works. This is the overall thing. 
+
+What does Azure Local look like? What does the database look like? What does the AI technologies look like? And I've got a really cool thing at the end about auditing. 
+
+that I'll show you. Okay, so this is an example of the app. When they go into the virtual desktop, they see a list of incoming patients that are coming into the hospital. 
+
+This is a cue. This information from these ambulances are being fed into the hospital itself so they can see this information, right? In the middle is information about that patient. 
+
+Vitals, narrative from a paramedic or like an emergency person. What's interesting is extracting signals. All this stuff is pretty free text. So we can use SQL technology to pull out key pieces of information about this patient that we want to care about, right? 
+
+And this is really cool. We can go down here and do like a narrative search, like a natural language search of the history of this patient. Because things of this history might apply, then we can go over here and say, hey, can you generate a recommendation of how to treat this patient? We call it a receiving briefing. So think of an actual summary of the patient coming in and we want recommendations of how to best handle this patient. 
+
+Now obviously a medical professional would need to sign off on all of this. In addition, we wanted to audit what we're doing. So this is an audit history being recorded inside SQL Server of our interactions with an AI model in Foundry Local to go process this generate receiving briefing recommendation. 
+
+So I got all the pieces in place. I can see these patients coming in. I get detailed information about them. 
+
+I can even look up history, and I don't have to know keywords about their history. And I can get AI recommendations of how to best treat this patient. So I got it all together now, built into that architecture. Okay, so let's first look what Azure Local. 
+
+This is a view of an Azure virtual desktop in Azure Local. My portal is running inside that data center environment, not in the cloud. And so this is what Azure Virtual Desktop looks like. 
+
+So you can see we can deploy there. This is what a virtual machine looks like. Notice the little icon at the top left. 
+
+That's the icon for an Azure local VM. This is running Windows Server Data Center, and it's running SQL Server 2025. Now it is connected with Azure Arc, so this is really interesting. It gives me this advantage. 
+
+I can do pay-as-you-go licensing. SQL Server could be paid for like an Azure payment because we're connected with Azure. Or I can't even get security SQL itself. So it's a SQL Server you know and love. And this is Azure Kubernetes Service that's going to provide these two AI models for us. One is going to be for a concept called embeddings, the other for a concept called chat completions. 
+
+You may have seen some of these model names. Again, all of this running in this local environment. Okay, so what is SQL Server and Azure Local? Like I just mentioned that several times. It is the SQL Server you know. 
+
+There is nothing special about SQL Server and Azure Local, except we have validated it works really well in that environment. This is us working with the Azure Local team to make sure any supported version of SQL out there today can run in a virtual machine correctly in Azure Local with the storage it provides with Storage Spaces Direct with HA that it provides 
+
+with anything that we need. So we can now ensure that SQL Server runs really well. That's why we call it SQL Server on Azure Local. 
+
+But it's not a different engine. It's the engine you already know. And why is that important? It's compatible with what you have already. 
+
+So if you deploy a SQL Server in Azure Local, it is the same compatible SQL running in VMware on Windows Server itself. Okay, what about Foundry Local? A lot of announcements for this team at this event. 
+
+I don't have all of them, but this kind of summarizes what the things are talking about at this event. Go find those sessions out and talk to them if you want to find out more. The key thing for us is on the upper left-hand corner are models. Foundry Local, through AKS, is going to give us an AI hosting service. We don't have to load these models in SQL Server. We get an endpoint and can talk to them, and I'll show you the details of what I mean by that. But there are other services that the Foundry Local team provides. They are trying to bring the power of Microsoft Foundry, which I really love, down to your environment of Azure Local. 
+
+That's their goal, powered by Azure Arc. So we're going to take advantage of this AI model hosting service using AKS to make this possible. Okay, what do I mean by using AI in the engine? So #1, when we announced SQL 25, We announced the ability to use vector support. 
+
+And you're like, I've heard of that term by a lot of people. I have no idea what it means. I'll summarize for you. It's better searching. 
+
+If you use searching in text data in SQL Server, like light clauses or full text search, there's a better way to do it. We're going to use AI technology, embedding models, to give us similarity searching where I don't have to know the actual keywords in my text. And there's an entire process I'm going to show you of how we do that inside the engine itself. And we're going to expose that to our application where they typed in the little search. The application is going to get a stored procedure, it just runs it, and then we do the work for them inside the engine. Then we're going to do something called a rag pattern. 
+
+You're like, what are you talking about? We're going to be able to take data securely in our engine including the vector search and other information about the patient policies of our hospital right? We're going to feed that to an inferencing model that you show on their GPT in Foundry Local, and it's going to give us the recommendation. 
+
+That's called a rag pattern. But we're doing it in the engine. We don't have to pull the data out to an application and have it do it. just calls another stored procedure and we do it all inside SQL Server itself. That's because we support REST now in SQL. These AI model hosting services, that's their language, is REST support. Security is critical. You can use the security model of SQL Server to control all AI usage now inside the engine. And all the model communication is encrypted, even on-prem with Foundry Local. 
+
+The models are isolated from the engine and their own little Foundry Local service. And you're going to see a really neat trick where we're going to use something called Ledger to have an immutable record of our AI operations. So this is what it looks like to do this searching. We're going to use this Neematron model to help generate these things called embeddings in the database securely. 
+
+for our text. Now that's going to use a GPU to do that. And that's an operation that doesn't happen as part of searching. That's an offline operation we do separately. Then when we have these numbers in our database 
+
+the stored procedure will use CPUs inside SQL Server in the VM to do all the searching in our query processor. This is what it looks like in the code. Well, first of all, this is what it looks like in the app. I kind of briefly showed it. So down here, their goal was to look for patient history. But they don't want to have to know the key words in the history. 
+
+So look at this, tight, squeezing, feeling in the center of the chest. Those words may not be in the history of the patient. But what does that relate to? 
+
+Chest pressure or chest discomfort. So they don't have to put in the word chest pressure, discomfort, something that's natural to their typing. And it comes back with results, which is really important because they may decide to use these results to help go do this recommendation. So what does it look like inside the engine? Well, first of all, I want to show you this. is really cool. If you think SQL doesn't have the latest and greatest for developers, we got JSON, we have native JSON types inside SQL Server itself. Why is that important? Applications love JSON. This app I wrote, the developer said everything's JSON for us. You got to return JSON to us for everything. So we store JSON and then look at this one right here. We have regular expression matching. inside T-SQL. 
+
+So we took that narrative from the paramedic, that's text. We use regular expression to pull out what we call signals like key tags and information that normally you'd have to go read through the text to figure out these keywords. We pull it in signals there all through T-SQL. Now as far as this vector search goes, it's a very simple operation to do this, to set it up. And the power of this for you is it's all T-SQL based. It's an extension of the language everybody uses already. So here we're defining what's called a model definition, pointing to the model in Foundry Local. 
+
+Notice it's a URL. Then we use something called a vector data type. That's a new data type in SQL Server. You create a table that you're going to join to your notes with. 
+
+Then this is beautiful. It's just an insert select statement. We'll do the work behind the scenes to talk to this model to bring in these numbers called vectors embeddings. I don't think these numbers mean you don't have care because we will help you use the math behind the scenes, and I'll show you a second how it works. And we're the SQL team. You need an index. So we build a special kind of index on top of that vector data type. So searching is very fast, even for large amounts of these numbers. 
+
+Great, what happens next? This is a stored procedure that we fed to the application. They call us with like a key information about the patient. We've got the history of the database. Look at this down here. We're going to generate this embedding number based on that prompt they gave us. Now we've got a number there and numbers in our database, and T-SQL does the math. 
+
+You just say vector search. Give me the most similar results for my prompt inside the database. We go behind the scenes and use those numbers to give you backing up, like what are the closest ones to tight squeezing? 
+
+And you saw the results of that, right? Really cool. And this is all done in T-SQL and fed to a stored procedure to the application. 
+
+Great. So what about this briefing thing? Like what am I talking about? So the briefing thing is different. That's a stored procedure that we feed the application. It's going to go talk to this other model, which is a chat completion model like GPT. The embedding model's job in the world is just to generate those numbers. This model is an inferencing model like you know you use today with Copilot and ChatGPT. 
+
+Here's the difference. We are the ones that are going to go build all the prompts for that model to help us generate that recommendation. And we're going to have the data in the database so we don't have the app has to do it. We just tell the app, you tell us which patient, like an ID, and we'll do all the work for you. And we'll give you back a JSON. This is what it looks like. 
+
+So we're going to say include that history here for this briefing. We're going to check this box. We're going to say generate briefing. 
+
+And what's happening? Inside the SQL itself, we're searching the vector search for that result. We have the patient ID, so we look up information about this patient, Maria Santos. 
+
+It's their signals, their vitals. We give it specific instructions to help do this. One of the coolest things about AI models today is the training they have the fixed training they have 
+
+is pretty good on things like medical knowledge medical information. But it doesn't know Maria Santos. 
+
+It doesn't know Caldova Regional Care Transfer. This is called a RAG pattern. We're going to augment the model's knowledge with information about the patient. These signals and the vector search saying, hey, here's information about a patient, not Maria. We're going to hide out the PII stuff, right? 
+
+Here's a patient with these symptoms and problems. Here's their results from their patient history. Based on your medical training, Mr. AI model, what would you recommend us do? My future daughter-in-law, a resident doctor, she's looked at some of the stuff and she said, this isn't bad, actually. 
+
+It's pretty good. In fact technology she uses in her job uses AI models with fixed train medical knowledge augmented by other medical publications to even help do her job as a doctor. So I was pretty impressed with what it came back with. That's our goal. 
+
+And of course, at that point in time, the medical professionals can decide to take the recommendations or not take the recommendations. So how do we build it? looks something like this. is where it gets interesting. You've heard this concept called a skill. We're going to take the skills and store them in a database, in a table. You're like, what? These are simply JSON that we're storing inside our database so that when we need to go feed this model 
+
+hey behave this way we don't have to hard code this in our stored procedure. We go read it because we have a JSON type. We read these instructions and these instructions are going to be fed to that GPT model on how to behave. We also have endpoints and we store those in a table. So now we can dynamically look up what endpoint do we need. You can see here I was calling 535 before. 
+
+Now I'm calling GPT. And those endpoints are in Foundry local. This is the stored procedure that we give to the application. We get information about the patient, We can go in and do this. That's the stored procedure for the vector searching because they check the box. 
+
+Look up patient history as part of this recommendation. Then we go through and extract the signals that I showed you earlier. And then this invoke transfer skill is the key piece to go talk to the AI model. And you're like, Bob, what do you mean talk to an AI model? 
+
+Well, let me show you. So inside here, inside the stored procedure, and you have all the code for this, so you can run it and see it yourself. I'm going to pull the skill out that I need. I have versioning control inside my database. 
+
+What skill should I use to go give this model? And what's the model endpoint? So I'm dynamically reading these things to figure out. Then I'm going to build a series of prompts. When you use Copilot, it's building this behind the scenes for you. I'm just building the native REST that an AI app would do. And I'm doing it based on data in the database for this RAG pattern. 
+
+Here's the magic. This is a system store procedure that does REST inside SQL Server. So we pull all this data together and use the REST endpoint to talk to GPT. GPT has no idea it's SQL Server. The app has no idea GPT is being used. I've abstracted this entire application using AI, using the SQL Server engine. 
+
+And why? Because they told us they want to be secure. that the security of SQL Server controls how this is being used. So it's pretty cool with the final result. 
+
+Now there's one other thing we want. When we go through this briefing process, somebody said we got to audit this. Like we need to know everything that's happening with AI. We have this concept called a ledger table. 
+
+A ledger table. A ledger table is a mutable record of information inside the SQL Server database. It's an actual table that you define. You call it a ledger table. 
+
+Well, why is it important? Well, first of all, it's tamper evidence so we can see if anybody tried to mess with the table. But more importantly, you can say it's immutable, which means even DBAs cannot go in and touch this. So it's a record now of inserts. So imagine that communication that's happening between SQL Server with all that code I showed you. 
+
+We built a skill. We built these prompts. You have the data. We send it to a model with the rest. 
+
+We get back in response. It's all JSON based. About just taking that as a record, putting it in this table, and now it can't be messed with. You can now go audit all interactions with AI because you're doing it inside the SQL Server engine. 
+
+What does that look like? It looks something like this. So I put this on the app as an extra little feature, audit. 
+
+This is really cool. Everything's recorded in this ledger table. I'm just reading a table in SQL Server. 
+
+But here's what's cool about this. I have the raw communication between the AI model and SQL Server. When I hit request JSON, look at all this information. 
+
+This is the skill. This is the patient data. This is all the prompts, the instructions and information about them. So that's the input into the model. All that's being sent in this communication with GPT and I even have the response. 
+
+So now if anybody point in time says like, hey, I don't know if I trust this. Somebody does an auditing of your hospital system. I need to know how you're using AI. 
+
+I have a complete auditing record, again, that cannot be deleted or updated from anybody, even database administrators. So I have a pretty cool solution. If you think about what I just built, I built a solution that an application that's running in Azure Virtual Desktop securely, right? It's inside our control plane, inside Azure Local. 
+
+The staff doesn't know that. They just know they're using a browser, right? And that application inside Azure Local is talking to a SQL server running in my controlled environment. That SQL server has security of all my data, use the security model of SQL to control it. The app just talks to it. 
+
+In addition, that application can use AI technology to provide a richer searching experience for patient history. And then the application now provides this AI recommendation solution. And again, the app developer doesn't know AI is being used. They're just given a stored procedure from the SQL team. 
+
+The SQL team has a stored procedure now. It runs this RAG pattern against this foundry local model, all private to the Azure local environment, and brings the results back. If you're a SQL Server professional you now become an AI programmer because you're doing all this prompt work inside the engine itself 
+
+and GitHub Copod is your friend. I did not build all that stuff manually. I went ahead and helped me build all the prompts because it knows what GPT wants as a model. So this complete now local solution that runs in this Azure local environment. Okay, this is what the ledger table looks like. So it's easier than you think. It's a create table statement. And at the bottom it says with ledger append only. 
+
+That's it. You just create a table. And notice the columns though in here of the table. 
+
+This is my audit, right? So it has the JSON columns, date time, what was the model is being used, any return codes. Again, it's an internal auditing system. You would not normally show that to the app itself. 
+
+I just put it on there so you can kind of see what it actually looked like. And this is what we do for an insert. So anytime that stored procedure calls that AI model to generate the briefing 
+
+it's required to call this insert because the developers of SQL you built this. So it's all transactional. Any failures, even though they're going on, anything, all in Ledger and anybody can go query this audit at any point in time. 
+
+Okay, about 14 minutes left. I'd love to talk to you after it as well at the booth about that solution. Again, you have the code. I'm going to show you the links at the end about how you could go build it yourself and look at it. But I thought it'd be important to address this topic and that our tooling, Why would I address this topic? Because you as a developer, a professional, are using SQL Server this way. 
+
+You're like, this is great. I'm not even using the cloud. It's all working locally. And then all of a sudden somebody comes and says, well, wait a minute, what about Management Studio? I heard I have a new GitHub Copilot feature. I want to use that. 
+
+Well, there's a problem there, right? Because AI models are in the cloud. So you're like, is there a way I could use Management Studio and Visual Studio Code? with GitHub Copilot, with the same local models that I showed you, can, and I'll show you how. So first of all, we just launched this for Management Studio. 
+
+Now, one of my goals as a SQL Server developer is to control deadlocks, to analyze deadlocks. I've been doing SQL a long time. Here's a hidden gem for the SQL team, for you SQL users. 
+
+There's something called a system health session that's running all the time in SQL servers. It's an X event session, extended events. And it records all deadlocks. So anytime there's a deadlock, you can go in the system and go, hey, there's a deadlock. 
+
+Let me go analyze this thing. Well, what you can see here in SSMS, I've configured it now to use what I call autopilot mode with GPT. That's running on Foundry Local. I'm not using AI models in the cloud. I'm using a model I've already got deployed. So I'm in a different, maybe a virtual desktop or VM in that environment. And my goal that I gave it says, hey, go look at the system health session. I've got a deadlock going on. Can you go analyze this deadlock for me and tell me what's going on? It says, sure, you got a simple thing here where you have two different tables and you just locked them in the wrong order. 
+
+You updated one and updated the other in reverse order, a classic deadlock problem, right? I said, oh, yeah, here's the problem. And I'm like, that's pretty cool. And it's giving me actually a query though to find what I call the deadlock graph. 
+
+I'm like, what? do you mean? So I'm like, I'll put that query in this window, get back an XML report. This is inside the system health session. 
+
+You didn't do additional tracing. This is just in the system. Look who it bills me. This XML can be visualized inside Management Studio. 
+
+I did a complete deadlock analysis and something could have taken you a long period of time by using GitHub Copilot. But I did it with a model that's running in Foundry Local to make that happen. So what you're used to seeing with GitHub Copilot on SSMS with AI models can be done now locally. 
+
+That's one scenario. The second scenario is Visual Studio Code. So I have developers in the team that want to look at the schema of this database. 
+
+Like they need to look at the old design, the relationships between tables, analyze how vectors are being used. Visual Studio Code in this particular case is running inside the Azure local environment. Let's say it's in a VM of a developer. And inside here, we can use GitHub Copilot with that same Foundry local model. This is what it looks like. I call it chat with your schema. You right click a database here, and it works with any SQL that you can do. 
+
+Visualize schema, and it generates this visualization of all your tables. And then there's this nifty little option over here with a button for Copilot. So what happens is it builds a prompt for over here in your Copilot chat window saying, hey, use this schema designer to help me. And it comes with a series of tools that GitHub Copilot knows how to use. So it's giving me a summary just by default of my schema. 
+
+And it says, hey, you want to go further? I'm like, yeah, I want more details about the AI schema, about all this vector stuff. So it is using GPT locally, and inside there, it's communicating with the context of the database. This is copilot with this model, feeding the model context with tools, and says, yeah, I'll come back and tell you. 
+
+Here are the details, the details of how the AI schema is being used, including vector types, foreign key relationships, everything you need to do. So now I can use the power of schema design inside Visual Studio Code with the Ms. SQL extension and GitHub Copilot, but I'm all doing with private AI models in Foundry Local. So now you have a SQL server that can talk privately to Foundry Local with all its AI capabilities. 
+
+You have Management Studio that can talk with a local model with all its AI capabilities and also Visual Studio Code. It's a complete environment now for building, managing, and running your database in a complete Azure Local system. Okay, when you think about, as we end today, about what's possible for you, You can build what I showed you and do it in a disconnected way. There are some things that are not fully available in a disconnected way, but a lot of it is. 
+
+So if you said, that's really, really cool, but I need to be in an air capped environment and do what you just said, it is possible to do that. In fact, here's the architecture doing that. You see here, there's no communication with Azure anymore. I'm using Azure Portal and all the Azure infrastructure that I told you through Arc to give me resource management as CLI portal everything I need to control this inside this disconnected environment. 
+
+So again those are the two choices you have is running and we could go build a solution if you wanted to using a disconnected with Azure local which is pretty cool because I've had customers say like 
+
+I love your solution but it's got to be in a complete disconnected way. Okay, so I am not a pricing person, but I get everything costs money and licensing can be complicated. So when I was building this session, I said, I have got to talk about licensing because people want to know, how do I buy this thing? What does it cost? 
+
+So it's important to look at the slide. Let's look at connected first. You are billed in Azure local with cores through Azure, through like an Azure billing model. However, look at this. If you've got data center SA, this is waived with Azure Hybrid Benefits. So you can use your existing licenses from SA with data center benefits to cover those core usages. If you got a license, it's covered. 
+
+Here's the kick. You got to connect to Azure for 30 days. You got to be connected so we can see the core usage that's going on to make sure this billing is happening properly. So if you don't have Azure if you don't have licenses with software assurance you get billed like you're billing like you're running in Azure itself 
+
+like per core on an hourly type basis. And the bill, once you're connected, you can see what that bill looks like. What about Foundry Local? AKS to run the models free of charge. Many of the models you pull down are also free, open source models. 
+
+Some models may be in their catalog that have a license to them. And so if you did that, it'd be up to you to pay for the license of those models. What about SQL Server? 
+
+It's the same. It's a different licensing. You don't use your Azure local license. 
+
+You just use your existing SQL Server licenses. But know this, a lot of customers I've seen in solution want to do this. You can use Azure Arc, connected this environment. You can do pay-as-you-go billing. 
+
+What do I mean by that? I mean, if you run SQL Server and Azure Virtual Machine today, deployed it, you're paying Microsoft on a per core basis per hour to use SQL from a license. You can do that same model if you want here. And I would tell you that some customers that don't have SQL being used frequently out there, that this may be a better model for how you pay for things. So check out, that's an option for you. 
+
+In the disconnected mode, there's no hybrid benefit option for you. So you are paying for physical cores. and no connections required, but there's got to be a way for you to tell us what you've installed, deployed, right, for us to go bill you. have the same type of environment of licensing that exists for Foundry Local and SQL Server itself. So those are the ways you actually pay for Azure Local. 
+
+It's very key for you to understand this because if you're a customer today that has Windows Server like Data Center 
+
+and Software Assurance licensing You can cover the cost of running Azure Local using that in this connected mode. And I am definitely not an Azure Local pricing guru. When you get this deck, you can click right there on that link in the deck, and it has all the details you need to go over the licensing model. 
+
+What I've seen from customers is though they usually talk to the team that's helping them set up Azure Local maybe a Microsoft team or the OEM and they work these details out for you. But I wanted you to see this slide because people want to know ahead of time, like, should I go do this? And is it a whole separate licensing model and how do I pay for this thing? Okay, one last comment for you. Remember I said that some customers may be ready to move to Azure at some point. 
+
+Am I prepared for that? You are. You're already seeing the Azure experience of the portal and resource management and CLIs using Azure Kubernetes Service Azure Virtual Desktop and Virtual Machines for SQL Server. And What I showed you for the app is compatible for Azure SQL. Here's what I mean. 
+
+Here's an example of using Hyperscale for what we just did. Same code, same concept of doing a model endpoint, except this time the model endpoint is running in Microsoft Foundry in the cloud. I can take the same app I built, put in Azure App Service, same database, put in Hyperscale. Remember I put things in tables, the skills and the endpoints, change those up, deploy it to SQL in Azure SQL, and I'm ready to go. 
+
+Same thing. It's the same application that could run now in Azure SQL. You're prepared to make that bridge if you're ready to go do that. Or if you're already running in Azure SQL, you see now you can move back down to Azure local temporarily and run the same type of concepts. We've got customers that are using this technology. And you can go look them up right here. 
+
+Here's a couple examples of them. If you go to the Azure local documentation page, they've got other great customer stories. You may have a great relationship with your OEMs today that you use for hardware purchases. 
+
+They've got great customer stories as well. So you need to know that people are already out there doing this. We're seeing an uptick of people interested in this technology. Now we can explain to them what this is, how it costs, and what's possible, especially because this modern story of moving to AI securely with SQL. So I have resources for you. At the top right-hand corner is the deck, Bob Word Ms. When you get this deck, this is a clickable resource slide. 
+
+So you get the PowerPoint deck, you pull it down and download it, you pull it up, you click on these buttons and it takes you to the doc page. Whether it's Azure local or running SQL Server or Foundry local or how to do this connected or how to go build AI like I showed you here in this actual solution. I hope we kind of set the ground rules and we saw what we said we were going to do in the beginning. What is Azure Local? 
+
+Why would I want to consider it? How does SQL Server work? And especially how can I do that modernization strategy of using AI securely with the SQL Server engine with our app and doing it all in an actual environment that runs on-premises sets you up for success to move to the cloud move back down from the cloud 
+
+or even running in a disconnected way. I would love to stay afterwards and talk to you more about this. I'm here to stay to answer your questions. We're here to the booth. Hope you enjoyed the session today and hope you enjoy the rest of Microsoft Ignite. 
+
+Thank you very much.    
+
+END

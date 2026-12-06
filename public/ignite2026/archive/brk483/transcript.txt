@@ -1,0 +1,235 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK483
+
+Hello everybody and welcome. Thank you for being here. 
+
+You have braved the rain, the wind, a flood in the basement to be here. So thank you. It's a pleasure to have you. We're going to talk about AISDLC. I'm going to start by summarizing quick hits of key announcements that we think are really relevant to technical folks from our partner community. First, Azure Catalyst is an agentic migration and modernization solution. 
+
+It will inventory your on-prem state. It'll build a plan for landing zones. It'll build a business case for migration. It'll build migration waves. It'll help you execute the migration. It'll help you identify security gaps, it'll help you modernize with GitHub Copilot. 
+
+It's fantastic. I think it's going to play a big role in accelerating customer adoption of cloud. And it's extensible. You can bring your own execution steps. You can bring your own skills. So you can go to market with Catalyst plus your unique IP plus your services and transform the customer state. Microsoft IQ has done a ton of work on enabling context in the enterprise to bring the intelligence of that enterprise to bear for agents and humans and compound over time Check out the registry as the place where you register your plugins and your skills for the entire organization to use. 
+
+Check out the business plugins to define the canonical business process that helps agents and people navigate their way through complex multi-step, multi-system business processes. Copilot code review helps you find issues earlier. It is smart about multiple repos, and so it can actually bring in a broader set of code context to understand what's going on. We have a whole bunch of new models. They're really exciting, price performance points that are otherwise just not achievable in the industry. 
+
+I especially love the cyber model. I think it's going to be really powerful for our customers. Foundry has done a ton of work to enable not only hosted agents, but continuous improvement of agents. And so you can optimize, understand root causes, optimize FinOps, improve task performance, improve latency, and do this all in a very autonomous way. 
+
+And finally there's a broad effort on AI FinOps that crosses the IT pro experience the developer experience 
+
+the business owner experience and the end user experience and a big opportunity around that for partners to create economic advisory 
+
+governance practices and operations and optimization practices. And that's a huge blocker to our customers adopting agents more aggressively. And so we're really excited for our partners to invest. If you ask me, what I'll do is I'm going to now talk about transforming the STLC with AI. If you ask me what the two most interesting announcements are for this specific topic, I first want to draw your attention to the GitHub Copilot app. By the way, this is not an Ignite announcement. This is a thing we've been talking about for a bit, and we showcased at GitHub Universe. It is a super easy to use, addictive, and fun way to do software development. What you see here is a screenshot of my hobby project converting my home network to a zero trust network. I have a spec on what I want that to look like in terms of device isolation 
+
+limiting the set of internet endpoints that devices can reach auditing and alerting on all of those things all the controls I want in my home so that when attackers compromise my devices they can only compromise the one device and they can't laterally transition and I'll know it. And so I have this whole thing sort of specked out with the help of AI. 
+
+And then I said, let's go. And in parallel you can see all the stuff down the right where agentic development began on those things this concept of project that organizes multiple agentic streams with an orchestrator in the middle and a very easy to use experience to sort of get out of writing every line of code by hand and get into orchestrating the whole. I also love Copilot Fusion. 
+
+This is the composite model capability in GitHub Copilot. You turn it on, it chooses the best model, and you can achieve frontier performance at significantly reduced cost. Just look at that green line. 
+
+To the left is cheaper. To the top is better. It's beating Opus. It's beating GPT-6. It's just, it's the best thing out there. 
+
+And this, you don't have to take my word for it. Go to benchmarks.github.com any time of day and see how it is crushing the competition on price and performance. You sometimes win on price, you sometimes win on performance, you rarely win on both. 
+
+Copilot Fusion gives you both uniquely available in GitHub Copilot. Now, to talk about AIS DLC, I thought I would take one example from Microsoft and speed run you through a bunch of lessons learned. I'm gonna talk about the GitHub Copilot SDK runtime conversion from TypeScript to Rust. 
+
+There were 430,000 lines of TypeScript in this production load-bearing system. We converted it to 1.3 million lines of Rust. This gentleman, Steven Toob, is a developer in GitHub. He did it on his own part-time over the course of three months for the cost of about $120,000 in tokens. And this was a migration that he did bit by bit with the incrementally introduced Rust code entering production alongside the rest of that component being in TypeScript with interop live with customers over the course of these three months until all of the TypeScript was gone and only Rust was left. 
+
+So what you had before was you had an SDK where there was a headless CLI and in that headless CLI we had the TypeScript runtime running on Node.js. And that was this multi-process thing, and it had various trade-offs. They were able to move very fast with it. was a great way to get things out quickly. But we wanted to be able to run in process. We wanted a memory-safe language, and we wanted significantly better runtime performance. And so we wanted to go to Rust with either of the two right-hand things. Here you can see the line count over time. TypeScript in production is solid blue. 
+
+TypeScript unit tests are purple. You can see the unit tests actually increased because we had to increase test coverage to make sure that we could do the port with confidence. And then you see the purple line going up, that is the Rust. And you see the green line going up, that's Rust unit tests. 
+
+And that was from May through August. No more TypeScript. Here is what Stephen did. He had a variety of prompts. 30% of the time he was reviewing and testing. 17% of the time he was discussing design. He was pushing orchestration to get all the way done and make sure that everything was done completely 15% of the time. And then he was doing some things around basically managing the artifacts like the pull requests, the repos, and sessions. 
+
+And then all the gray was bits and pieces. That's how the human spent his time. Here's an example of how the agent spent its time. This was a 42 hour segment porting the model orchestration. Across the top, you see which models were being used at each phase. So there was quite a mixture of different models. By the way, all of this, there's a public blog post that Stephen wrote, which takes you about an hour to read. 
+
+It's extremely easy. I'm just selecting bits and pieces from it and elaborating a bit on some of the things that he writes about. On the bottom, you can see what the agent was doing. So what's interesting is writing Rust, which are the purple bars, there wasn't much writing of Rust. 
+
+It was very little writing. It was a lot of doing reading and searching, that's the big blue across the top. And then there was a whole bunch of reviewing and then building and testing. And so this is the work that the agent did. Now we had a couple dozen regressions in the categories shown here. Many of these were caught before the code went to production. Some were caught in production. 
+
+None of them was a huge deal, and all of them were very rapidly fixed once they were detected. We think probably some regressions snuck through, and we still have some left, but we don't think we have major ones left, and this is being used at scale right now. And if you look at the outcomes, like the outcomes are very clear. If you look at the preport, 5 seconds to go a single turn in one client session, and then 55.3 milliseconds afterwards in process. Shared client throughput went from 7.55 per second to 120 per second. 
+
+This is sort of empty turn, higher is better, just how much overhead does the runtime incur. And then 10 client memory went from 1.3 1,300 megs to 126 megs for the working set. So significant footprint improvement. And so we got all the things that we wanted from the port. 
+
+Again, one person, part-time, three months. Like this is a project that a year ago, no sane team would have chosen to embark upon. It just would have, the ROI wouldn't have been there because you would have needed an army of people and it would have taken you 6 to 9 months and you would have had all kinds of regressions and a lot of complexity. And here it was like, just go, do it again, do it a dozen times. 
+
+Absolutely worth it. And this is not to say that like Rust is the be all and end all and all type script should go away. That's not our point at all. It's just the ability for agentic SDLC to transform the way things are working is tremendous and it really will adjust the way people work. Here are some insights. interviewed a variety of people on a variety of projects that are outliers at Microsoft in terms of being aggressively agentic. And here are my big takeaways. 
+
+First, find a small team and tell them, go make this thing happen. Make it so that when customers give feedback, we're able to implement that feedback as rapidly as possible. Or make it so that we no longer have any performance regressions. Or make it so that everything is always accessible. 
+
+Like pick your poison and go after it. And then Don't change the product yet. Just focus on the system of quality surrounding the project. 
+
+Look at bugs in the repo. Look at your telemetry. Look at your live site incidents. Do continuous performance aggressions. Increase your test coverage. Generate synthetic runners in production that are going to exercise every part of your product in every region with every configuration. So you're constantly finding all the problems that you can. 
+
+And all of these things You can do no regrets, low risk. It's just going to improve the experience for your customers. And then once you have that, you can unleash agents on your main code base and have a lot more confidence that if something goes wrong, you're going to realize it. But before you unleash the agents, make sure you're super clear about the outcomes. What's the user experience? 
+
+What does the API look like? What are the non-functional requirements? The more time you spend crystallizing that, the better outcomes you're going to get with those agents without them going wild and doing the wrong thing. Now, some people are like, no human should understand the code. 
+
+Other people are like, you can't possibly have that be. This is a situational decision. But you already have code that was written 10 years ago by someone who's no longer with your organization. No one knows how that code works today. It's just that agents enable you to understand it better and operate around it better than ever before. 
+
+So that on its own is already not a blocker for you. So why should it be a blocker going forward? Humans are always accountable no matter what. 
+
+It is never acceptable. Oh, the agent screwed it up. Yes, that's what it was. No, like the human has to own the outcome. That doesn't change. And you have to look at what your end users are telling you. Your evals might say you're awesome and your end users are giving you thumbs down. 
+
+That's a signal your evals are not aggressive enough. And finally, no one has yet been able to answer the question of how do we train up juniors? seniors are able to do this and they know what good looks like and they can move fast. 
+
+Juniors, it's a lot harder. We don't know. No one has been able to articulate for me the model where we're going to make that work. So as an industry, we have to solve that problem. Now, I've shared with you a little bit from Microsoft's experience. 
+
+That's our little experience in a bubble in isolation. To get into what it really looks like in the world of our partners, I am honored to invite up Ramu. And he is going to tell us a little bit about how this works in the real world. 
+
+Thank you so much for being with us today. Thanks. Thanks. 
+
+Pleasure to have you. So perhaps you can introduce yourself and tell us a little bit about what's going on for you. Sure. So my name is Ramachandran, obviously fondly known as Ramu in the industry. So 3 decades with Wipro, the chief partner officer now. For the last 10 years, I've been a software builder, an organizational creator, and a transformation shifter in terms of how industries have actually evolved. So I've set up and been with the Microsoft ecosystem for about two decades now, actually. Fantastic. 
+
+It's a pleasure to have you. Thank you. Thanks Matt. So AI is fundamentally changing how software gets built. What do you think a day in the life of the developer is starting to look like going forward? I think so. 
+
+You made my life easier by actually taking that example of Steve, right? I think that's the world we live in. And I've seen that happening. I probably give you a little bit of an analogy right now in terms of how we've actually started to see developers in the last, I would say, 12 months. Before even getting into the developer, I just want to say in terms of how did we do at Wipro, because we are now a frontier company for Microsoft. 
+
+Just as numbers we had initially before GitHub got acquired by Microsoft, we had about 35,000 people on GitHub Copilot, basically. And first thing we did was to actually set up a center of excellence. And we need to actually bring in many developers who actually are understanding the nuances of how to actually leverage it in different industries and in different areas of how we can actually really see success. And that community of practices helped us to start working through the ecosystem of all the evolutions have happened that Microsoft has given 
+
+whether it is M365 copilot where we have now about 100.000 plus employees leveraging it at scale getting into in terms of how we can actually get to fabric and foundry and then in the foundry of how the various models are there. So we've started to really use that as a way to make sure that we move the work internally and start making that as the way of how we actually have developers to build. So for that there had to be a lot of organizational change management that we did internally got into saying that okay 
+
+there cannot be multiple repos there can be only one repo there cannot be multiple coding patterns that are there that can be patterns that are across the various industries and the way you want to have. So we typically took our entire work into about 20 different artifacts, brought into a way to go to and communicate with our customers with one brand called Wipro Intelligence. 
+
+And we said that a lot of our run business, which is typically taking away the developer productivity in terms of the work that we do with support and maintenance and the infrastructure maintenance work. We said that that's all going to be automated through agents, basically. And that platform, we call it as the Pro Intelligence Next Generation Services Platform. 
+
+Pretty much we're getting there where we've actually now ruggedized to about 70 odd agents that we think are good enough for us to actually do a lot of these works automatically right in terms of really driving it across various industries. Then we also started to reimagine the way that build and transform work will actually happen. And that we called it as the Pro Intelligence next generation generative AI platform, Vega. 
+
+And there we actually said 20 artifacts are important. And the example that you took is exactly what the industry is grappling with right now, which is the modernization of the old legacy code. And a big part of that is mainframe a big part of that is code that probably have nobody to actually even look at it 
+
+code that was actually having significant performance issues code that is probably not able to give the agility to really reimagine the businesses people have actually started to touch that basically. And there's been a lot of benchmarking that we're doing is which model is better for what and also bringing in the token economics for that particular piece of it. 
+
+So that's where the first part of it. So to that, I would say, Matt, from a developer perspective, I would say the example that you took of Steve is moving from an author to an orchestrator, right? The agents, you just know the specification, you provide all of what you need to do from an intent perspective, give it so that the GitHub pulls out the report from a backlog. 
+
+When you come in the morning, you actually start really getting the first way of looking at it. you actually then test that piece of work, right, and start looking at in terms of introducing secure by design, because that's where the hard part is, basically, right? That's where the thing where you cannot go from pilot to production, basically, right? That's where we wanted to actually make sure that secure by design is now becoming an internal part of how we actually really look at and many of it has been announced yesterday as well. So that's one thing that we wanted to make the developer believe in how the person needs to be really taking it more and more. And that is one of the areas that I've been asking the developers to really focus now on in terms of the non-functional aspect of it. Because it's very easy to actually give the happy parts and build something that specifications are able to drive that. But more difficult when you actually really want to create this in a scaled environment and agents need to be taught to actually do that. And that's where a lot of changes have actually happened. We've done some very interesting examples there, right? And Many of it is in regulated industries, both in banking and healthcare, right? OK one of those examples 
+
+similar to the way you took the example on Rust this is a customer that really wanted to actually take some very legacy mainframe code and modernize that was supposed to be a two-year effort got actually done in about seven months basically right? 
+
+And that's where. we were able to actually really give that confidence on a specific module that probably had the largest MIPS consumption to actually really look at in terms of, that's the example that I would want to call out. But I say the developer of the future will be in terms of how smart he can actually orchestrate the work that is actually going to come in. And the last one that you mentioned which is what we are also working very closely is there is a lot of engineering grads that are coming out of colleges. 
+
+How do you actually make them ready for the future, right? And ability for actually creating twins and mental models for them to actually learn is something that we've been working very, very hard on that piece of it. And the confidence is being pushed. Only hiring seniors is a short-term success strategy, not a long-term success strategy. So that's great. 
+
+Thank you for sharing that experience. I mean, that's a huge transformation, I imagine, of your business. What does this mean? How do you think about the GSI business now that these changes are the changes you're putting in place? And what does partnership mean in that context? 
+
+No, absolutely. See if you really look at it I will not be true to this piece of the business that every GSI is actually going through a major major challenge in terms of its 
+
+and the numbers are calling out in terms of the way they have all been. Because all our businesses have been so much of people dependent, right, have actually now gone into a significant shift in terms of a human plus agent model, basically. It's an operating model shift. that we see our businesses. I would say we have now started to really move away from selling efforts to selling outcomes. And when you actually go in from selling effort which is typical to everybody will talk about a time and material and a fixed price and a fixed capacity and all of it 
+
+But nobody is going to talk about can you actually build this particular system that can actually help me to give an outcome that is actually going to be 30 to 40% right? And that's where I think so fundamentally the skill is also changing. And I think so every GSI is going through this new, I would say the mantra of forward deployed engineering, right? And whether you want to have A one-man army or a pod that actually solves the purpose is where we've actually spent a lot more time on that area. We've been working very, very closely with the Microsoft learning team, getting our people to get to that level of what we think would be the true forward-deployed engineering team. And I would say the best part of that is also to start looking at different teams to come together in terms of what the need of the customer is. 
+
+So you will see AI and I keep telling this as a part of the role that I play as a chief partner officer is industry is now going to get pivoted into every disruption that we have actually seen a new set of AI services will come in. Right. And there was an interesting report that I keep telling to all my bosses saying that you do not worry about the past, right? 
+
+There has to be something that we are a homo sapien actually, right? So we reinvent with something new services that is actually going to be there. And I feel that that's where the GSI business is today. 
+
+More and more I see ecosystems coming through. partnerships is becoming more integrated, right? And that's why from the background that I was running engineering, right, I was asked to run partnerships basically, right? 
+
+Because it's more about outcome solutions that are there. And we have started to build a lot of problem solvers Lego block builders, who can actually really get those agents to be working together in terms of how the outcomes needs to be done. That's where the pivot is going to happen. I would say, are we going to be in the same growth path? The growth path will happen through more of platform business 
+
+which is more nonlinear in nature more around outcomes that we can actually really say that how can I actually improve the baggage handling of an airport Okay. 
+
+And hence you pay me based on outcomes of those, right? So those are the new changes that will actually happen. And that's where we are progressing right now, actually, Matt. Big changes. What does the future hold? What are you most excited about? 
+
+No, I think so. I'm more excited about collaborative approach to how we can reimagine things for the future. At Wipro, last six, seven months, we've been focusing on what that means to all of us. We've built a kind of a use case factory. I've got the agent factories everybody is building, basically. It's more about the use case factory in terms of understanding what the AI intensity is. 
+
+and what's the ROI that we can actually really think about it. So we've actually done that across 10 industries and six different service areas. We're trying to bring together a blueprinting mechanism of how to actually bring things together. We're also seeing new buying patterns coming through, right? 
+
+We're going into people that probably we have never spoken to in the past, basically, right? Okay. Where for one of the energy companies together with Microsoft, we're actually doing a complete reimagination of a physical AI and building a digital twin for a plant. 
+
+Okay. And that's running on an Nvidia stack with Microsoft. and how we can actually then take it to once we do it, how can we actually do that for the next set of 2025 plans as a template basically, right? So that's the kind of the approach that we are actually trying to take. And I feel we can actually together look at the intelligence that the platform like Microsoft is giving to how we can actually start thinking about new reimagination services And that's the way the future is going to look like for us. Fantastic. Very exciting. Thank you. 
+
+Thank you very much. I'm now going to turn it over to Sandy, my colleague. Thank you. Matt and Ramu, this is fantastic. 
+
+I mean, it just fired up the whole conversation. I mean, just even thinking about having 1.2 million lines of code written in three months by one person and in production for millions of users on the planet. So it's just phenomenal. And clearly, the fleet of human and now agents working together is the future. How much automation, how your autonomy you do is depending on the majority of the company. 
+
+But I think, Ramu, you just nailed it also. It still has to be secure, still has to be well architected. So super exciting. I'm going to hold you responsible for the mainframe migrations that you mentioned. We've been trying for 30 years. This may be the time. But look, welcome all. 
+
+I'm Sandy Gupta. I lead the global software ecosystem for Microsoft. Really excited to be here. As a platform and a partner company, one of the beauty of being a platform company and really you use the partnership and the ecosystem to really light up the platform. The platform is only as good as the innovation that has on top of it. So it's exciting time as we look at GitHub, which has become the place where we go and build together with agents these amazing solutions. 
+
+Matt just talked about an example of it. And then Foundry, which is our AI factory, which is about building the runtime, the observability. And really you can leverage all the Microsoft assets you heard this week, which is leveraging the Microsoft IQ platforms, the Agent 365 for the control plane. So all of this is super exciting. And to really make it real, One of the things I love to do is get two special guests I'll introduce in a minute and then bring them on the stage. 
+
+First of all, Ulof. Ulof is the SVP for the Unified Platforms at Adobe. He's also the Chief Information Officer, alumni for Microsoft for many years. Welcome, Ulof. 
+
+back to Ignite. And great to have you here. And then I have Prasanna, who is the chief product officer and CTO for Core.ai, which is an AI native company, a global partner for us as well. 
+
+It's amazing to have these legendary leaders here. I'm going to invite them on the stage and have some questions for them that they can unveil what they're doing. Thank you. 
+
+Please. Thank you. Thank you, Sandy. 
+
+Rulof, welcome back. And I know you've got a very crazy, complex role at Adobe, fun as well. But just in terms of the starting point, like how has GitHub Copilot, GitHub services have helped your engineering teams work with AI. Yeah, absolutely. 
+
+And thank you for hosting me here. I think as many others, we let 1000 flowers bloom across the company. We really leaned into adoption with AI more so than centralized control in the beginning. We had to overcome level of skepticism and fear in certain parts of the company. And that was way more successful than we had anticipated. 
+
+There was a lot less resistance than we had thought. And I think I've never seen adoption happen so quickly. But at the other end of that comes governance, cost control, and how do you manage all of this, right? So as we looked at that, we said, we need to standardize. We need to bring something together here. 
+
+And as we look at the different options that were there in the market, GitHub Copilot stood out as one of the best options for us and in fact the best option. And what we really liked about it was, one was the partnership with Microsoft. We have deep standing partnerships with Microsoft. 
+
+So it felt like we will do this together, which was excellent. But also very importantly, we felt we didn't want the model and Frontier Lab lock in. We felt, hey, every week there's a new model that's coming out that's better than the other one or cheaper or faster or different dimensions. And we just wanted that flexibility. So we love that GitHub Copilot gives us that. 
+
+That's amazing. I mean, that's like I'm hearing that from pretty much all of our customers and our ecosystem. So that is awesome. 
+
+I know, Prasanna, you are spending so much time developing the solutions in Foundry, delivered through GitHub, but I'd love to also kind of get a sense of how is Core looking at Foundry as a developer runtime platform. Yeah, absolutely. So we have been working with large-scale enterprise complex regulatory customers for over a decade. delivering voice agents and the business process agents. With all our experience 
+
+we brought in Artemis our new AI native platform running on Foundry to develop us to be able to get much more faster better way of delivering their business outcomes in terms of agents and then reaching out to the customers. So imagine like a bank wanting to deploy AI agent on voice, for example, for disputes, lost cards, or travel updates or whatever. 
+
+So they don't know how to kind of start from zero and run for many, many, many months. Rather, they come to Foundry, get our AI for banking from core platform. And then we have something called Autoloop, which actually kind of allows you to make modifications of the agents for your business process by uploading some operating procedures of it. So the pre-built agent now gets customized to your business, but usually gets integrated to the API. And the outer loop kind of runs the eval and updates the agents. So you can actually get to the outcomes faster but running on more robust Foundry infrastructure 
+
+working with Agent 365 for monitoring it and the entire control plane the Foundry control plane where the agents are visible and you can govern it and all that. So it makes the agents' development faster, cheaper, get to the outcomes rather than focusing on just building and spending months and months trying to get your outcomes. So we take them very rapidly, but with the same level of governance that Microsoft offers. 
+
+It's amazing, amazing. Ulof, I guess the other piece of Adobe is like a software, a giant software company is like while you're using GitHub for your own development, I mean, you have an amazing ecosystem yourself of developers, creators. And so how do you see, as you look at the future, like what could be the enrichment of Foundry and this developer platform we have that Adobe could bring and expand even the reach that we have today? 
+
+Yeah, that's absolutely right. We use AI to build AI products, right, to say it simply. And the combination of having the tool set right and all the model availability when we build the products 
+
+and also as you mentioned just having that easy access to the governance and the the runtime and everything in the cloud 
+
+right? I think it's helped our internal product teams to experiment more to have easy access in a safe sandbox to go and try a new model when it comes out without having to re-architect 
+
+without having to clear with IT and all this right? It's all governed and approved internally. And for us, of course, our customers are asking for the very same thing. They're asking for how can we take some of the toil away in our everyday work, right? Whether it's in the marketing product or in the creative world, right? And I think that we started at a place a year ago where there was a lot of uncertainty of like, how does AI how does it help or how does it replace? And I think we're increasingly understanding that it is a help. You still need human creativity, especially in the creative side. AI swap is a thing. So for us, it's really important to make sure that we use AI in a way that's genuine to our customers. But that doesn't mean that they don't expect and want all of those efficiencies that can be gotten from how do I check if my design that I created is on brand, for example? 
+
+Do I go read all those brand documents or do I use a model in Foundry to check against the brand documentation or previous assets that we have? And we've even worked on some of the fine tuning of models and similar. So I think it's just a fantastic playground for us with everything from the frontier models to the cost efficient models to the open weight models. To your models as well. 
+
+Yes, to our own models, the Firefly models that we also host. Exactly. Yeah. I think it's such a great example of where you're enriching and really helping our customers. support so much faster to go to market for so many other ISVs and creators who are supporting these Fortune 1000 customers. I guess for Prasanna, I know you guys are like the leading company as a native company for CX and EX. And what's kind of the opportunity for enrichment of Foundry from your perspective that you can bring in a similar way like Adobe is thinking about it? 
+
+There are multiple friends. One is definitely the speed to deployment. So with our pre-built solutions and agents that have all the workflows for banking, healthcare, etc., already pre-built, pre-integrated, etc. And our ability to have Autoloop run so that the business operating procedure 
+
+I mean it can be customized to the current enterprise business operating procedure without having to manually change the workflows is a big value for enterprises to take it from an idea to production very quickly on Foundry of course. That I would call it like in the Microsoft keynote teams, the three teams that you have, the whole ambition piece of it. Yes, human ambition, yeah. And then the next one is the safety and the trust piece of Microsoft goals is actually one of those things where the agents the pre-built agents that are pre-built workflows agents that we build other customers customize it can now work closely on Foundry governance 
+
+Defender integrated to Defender Purview. That's within the compliance boundaries. Yeah, the entire observability control plane, that's already there. 
+
+They get inherited automatically because agents built on core Artemis Foundation can actually run as Foundry agents. very deeply integrated into it. So that adds value to the customer. And then the third dimension about the intelligence itself, which Microsoft mentioned. So we deal with a lot of low latency interactions that requires a lot of intelligence in terms of how you handle back channel voices, how you handle turn detection, which gives you a more human-like experience. And what we have done is we actually created a series of models for it in terms of fast guardrail models, turn detection models, and decision models that can make the agent orchestration better. 
+
+All of these models can be deployed onto Foundry. So you get to have that intelligence piece of it also added to Foundry for low latency voice interactions. That's great. I mean, I think Ramu, I think just maybe a great opportunity on your Vega project. I'm just thinking about just clicking to me. What you're trying to do is make it as much autonomous as possible. Oh, you are? OK. 
+
+I have no idea. Thank you. Absolutely great vision there. I think that's such a great opportunity for bringing your models, bringing Artemis agents as part of the developer platform. And just maybe we'll have, I guess, one final question to both of you is, as you look at, I mean, you support thousands of very senior developers who've been in this for decades. And you look at this AI wave that's coming on, changing completely the methodology and stuff. So what do you see next? How do you see some of the things coming up that are either opportunities or things to watch for? Yeah and I think 
+
+of course we as others have had this conversation on juniors and seniors and But I think very quickly on that one I do think AI has also been incredibly helpful for juniors to ramp up quickly because the AI never gets annoyed. You can ask as many questions as you want, as many tokens as you have, I guess, versus getting time for a senior to help you understand the code and all. So I do think it's also helping the next generation ramp up sooner. But I think what we've seen for us is that the first introduction of the first wave that was more assisted development, more the autocomplete plus plus, right? That was like, it was good, but it was like 5, 10% productivity boost. It could do some unit testing for you, right? And then we moved into the delegated development, the agentic development, which really took off. 
+
+That's when it sort of And really good benefits. Maybe we're seeing a 40 to 50% productivity boost. We're also seeing, which I think is exciting, that people who gave up coding come back into coding. Maybe managers or architects or VPs and senior VPs, CTOs come back. 
+
+Because it's fun, right? It's really fun, right? We still spend a lot of time on operations and deployment and security and other things, right? So how do we unlock the next 2X, 5X, TEDx in productivity? And that's where we and others are pushing on AI factories and how can we get 
+
+how can we lean into RSI recursive self-improvement and sort of we're not yet at a place where we can fully trust the agents and the code that's written. But we're also getting to a place where code review through adversarial models is getting good enough that when I ask senior engineers on my team would you rather have the AI review the code or would you rather have a senior engineer review the code? And the answer is increasingly that they want the AI. 
+
+Like they want both, right? But it even gets harder when the AI is developing the code to then have the human. It just becomes a whole different complexity. 
+
+It does, right? And it becomes a bottleneck, but also we're still responsible for everything production, right? So I think we're not there quite yet but we're getting pretty close I think where we can have risk scoring and other things say this is what a human needs to look at versus this is a safe change 
+
+this is an accessibility change it's a simple security fix. More than the code reviewer, which itself is a pretty big client. And when we can get to those self-hosted or hosted AI factors, I think that's the 10X unlock for us when it's not the amount of code you write, it's the value you produce. You can just create really bad products quickly if code is free, but it should free up us as humans to really spend more time with our customers and understand what the value is that we create. Totally. 
+
+Yeah, I mean, I think we went through. same journey in terms of rewriting the entire platform using AI, of course. But the thing is 
+
+yes now you still need the environment and the hardness to be strong enough to make sure the feedback is given to AI so that it doesn't move away from what is supposed to be done and how it self-evaluates what it is writing so that the feedback continuously improves the software. But I think more and more that is going to become more like a standardized. So all the patterns where AI can go wrong in software engineering has already been identified and more and more we are moving towards autonomous software engineering. I think to Olaf's point I think engineers now have to think about more of problem solving in terms of the outcome and what is the value that we are adding as opposed to whether particular language 
+
+Rust or TypeScript or the nuances of those frameworks those will anyway go away. But more importantly, I think software engineering pretty much, I think we are already there in terms of transformation towards autonomous engineering. But what I believe is going to get impacted more is the business process automation. So there we have a lot of opportunity and also there is a lot of value for businesses in terms of driving that with agents and then generating value off of it, compressing the time it takes to run the process today. There are many things that runs days and months, they can get compressed into hours with AI agents helping. 
+
+And more and more the trust the tools that Microsoft is introducing And I think I also had a lot of focus on the trust from many of the colleagues who I met in this conference is that that's the piece that everybody is waiting on. 
+
+How do I trust these agents to get there? Once we evolve into identifying the tooling and establishing the patterns and practices in it, the trust evolves, then the adoption will automatically come in. I mean, look, I think we can talk this for all day. I think this is super exciting. But I want to leave you with a few things. Look, this is, stuff is just evolving. This is not something set in stone. 
+
+It's not, we're all learning. So I would highly recommend get your teams to build the skills. We put a lot of efforts in investing in skills. 
+
+If you go to these websites, you will see a lot of different things that you can learn. And we are learning. And then for services partners, it's super important to have the specialization in some of these areas because that's what customers are looking for. 
+
+It's like, I don't have the capability to fine tune these models or fine tune my agents for this purpose and who are the partners who can help me do that? It's the forward deployed engineers in your teams are going to be super important. And then please do bring, leverage these investments, bring your opportunities. 
+
+You see this investment website, which actually helps you unlock a lot of what we call frontier investments in the deals that you're working on. Thank you so much, Ulof and Prasanna. It was a wow. Thank you. Thanks everyone. 
+
+Appreciate it.    
+
+END

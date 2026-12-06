@@ -1,0 +1,203 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK446
+
+Hello everyone. 
+
+Thank you for staying until the last day. And I think this is one of the last sessions. I hope this session will turn out to be worthwhile of your time and patience. But one thing I can guarantee you, this will be a very strange session. This is not a typical session you see in the conference. And actually, I will explain in a moment why this session is kind of unique in a lot of ways. My name is Haixi. 
+
+I have a co-presenter, Boris, who unfortunately couldn't make it this time because of various reasons. Actually, the fact I'm standing here is a living example of the power of software design patterns. Basically, me and Boris, we serve like active-active backup of each other. We book different flights. We stay in different hotels. 
+
+We eat different food. So that if someone decided to eat very questionable St. food, there's other guys still can present the session. So today my topic is about building adaptive apps. And if you look at the title, that's the promised weirdness of this session, right? At A Microsoft event, we're actually showing you how to get off Azure. And we are not crazy. 
+
+I mean, we're kind of crazy, but we are not insane, I think. The reason we are doing this is that because we spoke to a lot of customers in the past few years And there's a very clear trend that customer is increasingly worried about data residency sovereignty requirement compliance 
+
+all those things. And especially when those are compounded by the geopolitics, trade wars, imbalance of compute resources. And customers asking us, yes, we are okay with Azure, but what happened if we got disconnected? By whatever reason, we need to keep our business running regardless of what happens to Azure. And this is what we are trying to build. We are trying to pave a way so that to show you can still thrive on Azure But if needed you can get off Azure in a more streamlined safer way without segregate your service qualities. So this is our motivation. And the reason we are doing this now is that first of all, the customer voice is clear. 
+
+We need continuously to support this sovereignty and the data residency concerns. But before I go further, I need to clarify that, right? For Azure, the Azure Public Cloud, we are definitely supporting a lot of data residency and regional services. 
+
+That is not changing, right? The Azure Public Cloud, as a North Star, we are aiming to be like solvent by default. so that you don't need to worry about between sovereignty and public cloud. But what we are offering today is like a design pattern that you can follow before we can reach that final goal. And the second reason is that there's a lot of maturity over the past few years about Arc-enabled services and some open source projects that enable us to do this. 
+
+especially Radius. So Radius is an open source project initiated by our Azure CTO's innovation office. Basically, it creates abstractions to allow you to isolate your application from your platform-specific dependencies. And we keep increasingly to hear about AI especially when you worry about your data privacy when doing AI inferences and you keep your intelligence with you when you conduct the business process. So we figure out, yes, it's the right time for us to show our customers how you can actually move the AI on edge so that you can govern your system locally. And those are the motivations, right? And this portability or adaptability is not a new topic. 
+
+It has been attempted many times. Commonly, the first approach and the most apparent approach is platform parity. Let's say if you have Azure on the cloud and you have Azure on your on-premise system, then you don't need to worry about portability, right? Because it's compatible by default. 
+
+However, the reality is that those kind of 100% parity is always hard to reach. So there are always gaps here and there. And if you based on your strategy on the platform parity, there's always like some difficulties to realize that. The second is about using the least common demand monitor. Actually, that's not an accurate term, but what it means is that you use the intersection of the feature set of multiple platforms. So you use the common features that is supported by different platforms so that your application becomes portable. Of course, this is kind of restrictive as well because you can't use platform-specific features. You can only limit your application to a very small set of the features. 
+
+So we don't like that idea that much as well. And there's a third aspect of that is that you can use some sort of abstractions to abstract everything away by using projects like a Dapr to distribute the application runtime. Actually, I worked on the initial versions of this project and I wrote the first Dapr book. 
+
+It's a great project. But what we feel is that in this case if you introduce your dependency to Dapper yes you're kind of concentrating multiple platform level dependencies to Dapper dependency 
+
+which is still not as clean as we hoped because we still want to write your application in your native way without any intermediate service. And the last one, of course, if you have an application server that is portable, then you can just code against that application server. 
+
+If you remember like a J2E or WebLogic or ASP.NET Core, et cetera, then you can just use that app server and the portability comes from the web server itself. Of course, then you are constrained to that specific server that we don't like as well. So these are the other reasons lead us to do this adaptive apps. 
+
+The overall goal is very simple. Basically, we want to say, yeah, you write your application once, then application kind of adapt. to different environment, and then essentially your application can run anywhere you like. So you can have your cloud-based deployment on Azure. You can have your local deployment based on Arc or even your local Kubernetes clusters or local servers or you can deploy something on Amazon or some other cloud 
+
+right? It depends on your business continuity requirements and based on your contract with different vendors. you can do those kind of deployments. 
+
+And to realize that, we follow a few principles. The first one I want to clarify is that what we're presenting today is a pattern. It's not a framework. I mean, we do have tools and utilities for you to streamline the experience. But at the core, it's a design pattern we want to emphasize. so that you don't have to use our tools, you don't have to use our stuff, you can make your own choices. As long as you follow the pattern, we believe this will help you to achieve portability of your allocation. The second is that no lock-ins. We don't want you to lock into any framework, any technology, including ourselves. 
+
+So we are sitting very behind for everything. I mean, we separate the data plane concerns, management plane concerns, as well as provisioning concerns. So on the data plane, everything will be native. 
+
+There's no our runtime or library or set card you need to load. And the management plane, we are not in there either because when we operate, we operate through the existing management planes. So the deployment as well as day 2 operations are all through the native management plane. What we are introducing is this provision time support. So basically once you deploy your application, we use this provisioning tool so that you can land your application to different platforms. 
+
+But once it's landed there, it's subject to that specific platform. And of course, we are still like Microsoft. We need to make sure our solution works out-of-the-box, works great on Azure. But if you chose not to, no hard feelings, you can just take that application and migrate to a different platform. And you may think this is a kind of a counter-intuitive, right? 
+
+Why we do this? because this is where we put our customers' availability and the business continuity to be the top priority which meaning our goal is to empower you to conduct your business. If it turns out that you need to continue with your business on a different environment 
+
+either temporarily or permanently we understand and we gave you the way to do that. 
+
+Actually one of the best customer feedbacks we got from this pattern is that because Microsoft is investing to pave this way that increased the comfort of them staying on Azure because they know 
+
+yeah I can exit if I need it. And the last but not least, we want to enable you to adopt at your own pace. 
+
+We are not like giving you a whole lot of stuff to say, hey, just our way or highway. We're saying you can adopt the pattern at a very minimal scope, then you can gradually adapt more. And to enable this, we need some sort of abstraction. 
+
+I mean, there's no black magic here. To enable this portability, you need to have some abstraction. So conceptually, we came up with this six layer of abstraction. I mean, on the diagram, you see 7 layers. but we mostly view the substrate layer as the infrastructure concerns. 
+
+So basically we look at from the layers perspective we say from a modern applications perspective especially AI-powered application 
+
+these are the layers you need like a runtime AI et cetera et cetera. And for each of the layers, we look at the protocols and standard Azure supports, and we look at the corresponding open source project. Then we assemble an opinionated stack. I mean, the pattern is generic, but our tool is working on the opinionated stack. So we make some choices on the protocols and open source projects to use. And the open source project we chose has no attachment to Microsoft. 
+
+So it's completely neutral. Then we build a tool around it to say if you chose those patterns and protocols and frameworks then we give you the tool to make sure your application can be deployed in different environments. And in terms of the implementation, Basically to the upper left, you have this adaptive app definition. And the key trick is that when this application needs some platform level dependencies for instance if you need an ingress or you need a service call or you need a database you declare this abstract resource to say 
+
+hey my application need this ingress of some kind. So that's abstracted platform agnostic. Then at the bottom line, you can define different environments. And for each environment, you can load recipes. So what the recipe does is to provision a resource type as a solid deployment. 
+
+For instance, when you have an application deployed on Azure, For the ingress, you can load the ingress recipe which will deploy to Azure Front Door. And for the service, they may deploy to AKS pod so that those abstract resource types will be hydrated into solid services. Then on a different environment, for instance, if you AKS everywhere or your own Kubernetes clusters, you can use like native stuff. But your application remains agnostic to that. 
+
+So I want to reiterate right here we are mostly talking about management plan concerns meaning we worry about how you can provision the services in different ways on different environment. When it comes to coding, the assumption is that you're still choosing some protocols of your choice. For instance 
+
+if you do messaging in this pattern we are recommending MQTT so that if your code is written against MQTT protocol then you can use different recipes to map to different message brokers in different environments. So you're not writing against our API. You're still choosing different protocols. And for the databases, you can choose very specific database platforms of your choice. And basically, we just make sure that you have corresponding recipes to provision those databases in different environments. And this is what we are offering today as part of the adaptive apps. So basically we say for common application the most common concerns including authentication 
+
+authorization messaging between the components and AI model management and workload identity and governance. And on the screen you can see those are the protocols we selected. 
+
+And those were the tools, how our tools were built around. So if you agree with that selection, and you can just use our tool to have this streamlined experience. But like I mentioned, it's a pattern. 
+
+You don't have to agree with our choice. It's just like if you follow the same pattern to make your own choices, then you can achieve certain possibilities. And I think I would just dive into the authentication aspect as an example. For instance, a lot of services or applications, the first thing you need to solve is the authentication problem. And of course, when you're deploying on Azure, we all encourage you to use Android ID. Then the natural problem arises is that, okay, what if I'm disconnected from internet? 
+
+What if I'm in an air-gapped environment? I just have zero access to to Azure. Of course, if I have intermittent connection, I can use like token caching to keep my connectivity for a while, but the new logins will be still problematic. So what we are doing here is that we say your application bring its own identity provider. And in this case, we chose Keycloak as the open source project. supports OIDC protocol. And because this identity provider is local to your application, right, so it's always available. I mean, it's as available as your application itself. 
+
+So regardless if you are connected to Azure or connect to internet, you can always use this identity provider to do authentication. And by using federation, we can set up federation with Microsoft Android. We can set up federation with your local Active Directory. And with additional Android features such as Android Connect 
+
+you can do the credential synchronization from your local active directory to your Android tenant as well. And of course, you can connect to other identity providers as well. So this just gives you like a taste of how we create those kind of abstractions and how we implement it. So basically, we try to make the capabilities your application need local to your application, which is always available. Then at deployment time, we can configure to different underlying systems. And with that, I'm going to switch to demos because I don't like to talk to slides. 
+
+I mean, those are really designed for borrowers, not for me. Okay, demo. So here I have my simple stock trading apps. 
+
+I mean, those stock symbols are not real, right? So don't panic if that looks different from your account. So basically, this is a multi-tier application. 
+
+We have a front end, we have back end written in different languages. They are communicating with each other from MQTT broker. And if you look at our deployment, let me make it a little bigger, you can see these are all the platform level features we are leveraging, right? 
+
+So for authentication, we are using Keycloak with Federation of Entra. We have local agent gateway, which I will talk in a moment. And so we have like AI gateway, event messaging, we are using Azure Event Grid. and agents are hosting on Foundry, et cetera, et cetera. So this is all Azure native. And if I go to my resource group, this is a resource group behind this application. By the way, the reason you see here is a local host, it's not a public IP because I have my port forwarding going on. 
+
+So that I can access those services through my local host, but it's not like actually running on my machine. The resource group behind this application is here. You can see I have the Kubernetes cluster hosting my compute. I have the event grid and I also have the data collectors. And if I drill into the Kubernetes cluster, go to services. 
+
+Actually, let me switch to my demo class. Okay, much better. So if I see the services on my Kubernetes cluster, you can see I have my Istio Android, I have my Otel collectors, key cloak deployment, the whole IR. All this is available in our repo. 
+
+You can just, I will show you the link in a moment so you can actually repeat this yourself any time you want. So we purposely chose a reasonably complex application because we want this to be real, right? You can see in this portal application, I'm currently logged in as Alice. 
+
+That's one of the Keycloak local users. And if I go to my Keycloak administration console, you can see I have configured an actual entity provider. which is entra in this case. So I have this federation relationship. So if I am connected to Azure, I can continue to use my entra ID to connect. And if I go to my entra tenant, this is my entra tenant, you can see the federation has to be like a mutual, right? 
+
+So here I'm configuring my trust to my local host environment. And on this tenant, I have a user, which is myself. This is my Windows Live account. 
+
+So registered so that I can use this Windows Live ID to register. So to show you that experience, I'm going to start a new private window. This will be my cloud deployment. 
+
+You can see if I sign in with OIDC, this is the key clock interface. You can see because I have this actual analytic provider configured, it says, hey, you can log in with Entra. So now I'm logging in with Entra. And this experience is just native Entra experience. And because I'm using my service device, right, this is connected to my face. So you can actually use my face to do authentication so that we can, I have to make sure I'm in the shot. we complete the whole loop, right? So I want to keep signing in. And yes, I'm signed in as Hashi Bai. 
+
+That's my user account. So if your application is failed over locally, right, So this is my local deployment. This is actually running on this laptop on the K3s cluster. 
+
+Everything is local. You can see the whole structure is local in this case. For instance, instead of an event grid, we are using a Mosquito MQTT broker in this case. And AM although is local as well, we are using a project called Kaito or Kaito. I don't remember. 
+
+I don't know how to pronounce that project properly, but it's K-A-I-T-O. So that's another project from Microsoft. Basically, it allows you to manage language models as a Kubernetes resource so that you have an easier time to manage your local models. And so that's the basic demo of this adaptive apps, right? You can take the same application deploy it to the different environments 
+
+And with different recipes you can see on the cloud it's hydrated to the cloud-based infrastructure. And on edge, it may hydrate into a totally different infrastructure. But because of the protocol compatibility, that your application is essentially portable across the environment. 
+
+So with that, I'm going to go back to the slides. and talk about AI because of course everybody has to talk about AI these days. So we introduced this adaptive apps pattern only a few months ago and the response we got is overwhelmingly positive. We have a lot of sessions, hackathons, a lot of prototypes. with many different customers. 
+
+And we are kind of moving great in motion. But at the same time, we keep getting asked about AI stories, right? Because everybody's viewing AI systems, especially agentic systems. Then we think, well, it's a natural extension so that we can expand the adaptive apps to adaptive AI as well. So the first thing we did is to, when we do research, we have to look what other people are doing. So we did a survey on the existing authentic AI ecosystem. And there turned out to be a lot of stuff. 
+
+Even if you just look at the middle chain, that's the calling chain, when you have client calling through a network mesh service gateway into your application. The application is communicating with agent, maybe through an agent gateway. Then the agent is hosted on some host and the agent has a runtime. Then eventually you reach the agent. Agent is talking to a large language model either directly or through a model router. Then you need to have like a cross-cutting concerns like governance and observability. And following the same pattern with adaptive apps, we say, hey, we are not like trying to introduce our own stuff. We will just look at what others are doing, then they make our choices based on the popularity. So then we looked at a few projects. 
+
+this is just a little subset, and it's a very dynamic landscape. And actually, I think this shows the benefit of us doing this, right? We're investing money doing this so that you don't have to do those kind of background researches. 
+
+And there are definitely a lot of activities in the Atlantic world. and things are changing pretty much on a daily basis. So we try to look through this map. We say, hey, let's just do something basic at the beginning. So basically we just say we already have the adaptive apps to the left. We just want to extend the pictures to extend that calling chain so that we can incorporate agent into this. So we think about it. I think we will recommend you should consider to use agent gateway. So in our particular case 
+
+we are using we are actually using agent gateway to bootstrap agent identities because agent identities could be managed very differently on different platform. So we think agent gateway is a great place to hook it up. And for the agent hosting, of course, we support Foundry and if you use a different hosting option, great. And agent, we purposely trying to be agnostic to agent frameworks. So basically you use any agent framework. We don't worry about that too much. And for the language model calling, we recommend to use AI gateway or AI router. 
+
+We chose to use a light RIM, but you can use other projects as well. So basically a lot of customers are becoming very sensitive to cost and value generation of the AI system. We believe the AI gateway is a key piece of the puzzle because at a minimum, AI can do some smart routing. 
+
+It routes the complex requests to large language models and routes a simpler request to a smaller, even local model, even some deterministic functions, right? So that you can have the bad a good balance of the performance and also token consumption as well. And for AI serving, as I mentioned, we chose Project Keto because it works natively on Kubernetes. 
+
+It's a very nice experience. And for observability, we're using OpenTelemetry. For identity, we're using Keycloak. And we're using agent governance toolkit to hook up to OPA policies. So these are the features we currently have in the adaptive AI. 
+
+It's mostly to reiterate what we have. I think this feature set that is enough to support a typical agent payload. But our longer term goal is to actually have this portable agent. So basically we are saying there's like a huge complex ecosystem out there. We want to focus that agent part so that when your red agent becomes like adaptable and portable across different environments. So with that, I'm going to switch back to demo. I'm going to show some early work we have. I mean, this is still in progress. 
+
+So everything is not polished. What I'm going to show you is a very simple example about a memory failover. Let's say you have some agent on the cloud, you work happily, you're conducting some business, then the cloud failed. 
+
+Yes, you can rehydrate your agent on the client. You can keep running the application, but the agent lost all the context, right? It becomes, it doesn't know what you're doing. So what we did is that we set up this like a memory portability layer so that if you commit the memory on one side, it will be synchronized. to your client, then you can pick up that conversation on the client. So here I'm just going to, let me try to make it bigger. 
+
+I'm just saying, remember, the king has donkey ears. And Boris said, when we practice this, Boris is supposed to say some like random numbers. Maybe someone can yell out some random numbers. Not too big. 
+
+Anyone? 42. 42 is a fantastic number. And Boris said 42, right? So I'm just going to ask the agent. So it says I'm able to reach the agent. I'm trying to refresh again. Okay, I'm going to sign in. I want to switch to Alice because that's the account we use to synchronize the memory. 
+
+Boris at 42. I forget about the donkey ears stuff. Okay, so it's saved to the advisor memory. And behind this, memory syncs, actually all the memory is saved in Postgres database in this case, and they have synchronization between cloud and locally. But you can use like a different store if you want. And just imagine, sorry, Just imagine I failed over to my local environment. I still have my agent. 
+
+I say, I recall from memory, recall from memory what did Boris said. I have to keep refreshing. I think this is a bug in the app, but we'll fix it. Or you can create a PR for that. Okay, let's try this again. Actually, let me make it a little bigger. 
+
+Let's say recall from memory which number did Boris pick. Okay. I will ask this. Hopefully this will work. 
+
+And say, yeah, Boris picked 42. And this is actually based on my local database synchronized from cloud. And you can have this kind of a continuity. But this is like a very simple example. I will show you a more complex one. 
+
+in the moment. And also, for data synchronization, I mean, there was a slide there. I got it hidden because I didn't have enough time. Data synchronization is always a big problem, right? Because you have data 
+
+let's say in Azure Fabric and when you operate locally 
+
+how you can ensure you can continue to operate on the data when the connection is interrupted. And the pattern we are recommending, I mean, this is not necessarily true to all the systems. The pattern we are recommending is to start with one-way synchronization. So basically, you set up this synchronization pipeline. 
+
+You still have a single source of truth, which is a cloud database. but you pick the elements or ontologies you want to sync and sync to your local infrastructure. This avoids a lot of complex conflicts potentials. 
+
+For instance, in this scenario, when we do the memory synchronization, we purposely turn on this one-way commit. So you cannot commit new memories from the client. Let's say if on this client I'd say Remember, Boris said 400, right? 
+
+I want to override this. And you can see the local advisor memory is read-only. So if you set up your system in this way, you can kind of achieve this basic continuity without very complex two-way data synchronizations. And we don't offer data synchronization integration into our toolchain at the moment because we recognize like each database platform 
+
+they have their very specific tools. And we don't hope we can replicate their data replication features in our toolchain. So in our guidance, we just say, hey, if you want to set up data synchronization, you should work directly with your data platform for the synchronization. 
+
+But like I mentioned, this portable memory is just a very tiny, like a toy sample. And when you have an enterprise grade agent deployment, you want to have this governance of agent at enterprise level. You want to have centralized control regardless of where the agents are located. And you want to reinforce that policy regardless if the agent is connected or not. So that's kind of tricky, right? Because if I got disconnected from the cloud, either I can't do business or I can do business without any governance. So this is why we are adding another pattern into this adaptive app, which is called grant-based consumption. 
+
+I mean, I'm making up the name as we speak. So basically, we have a grant management system on cloud and each agent or each client, they periodically get new grants from the server. Let's say you allow an agent to conduct business up to $1,000 per hour. That's the grant the agent will get. And once the agent is disconnected, you can still operate as long as you're holding a valid grant. So this gives you a better business continuity Not just because if the network is disconnected, nothing works, your agent can still function locally as expected. And if the agent exceeds its quota, then its request will be rejected. And all those grants will be encrypted on the server, has to be verified on the client, and all the client activities is recorded in the immutable ledger. 
+
+so that there's a less chance of cheating. So in this way, you can actually achieve this like a large scale agent control and the governance regardless of the connectivity. And just to show you that, I'm going to show you this sample application. In this case, the scenario is that I'm a big like pizza, not restaurant, but a pizza factory, right? I have 100 chefs working for me, but they don't have great connections. 
+
+And sometimes they crash. And the overall intent is to cook 1,000 pizza for my customers. And if you look at the emulation policy, sorry, I need to switch glasses again. So the first thing you can see is this grant policy. So this grant policy can be based on any numeric numbers. So in this case, we are just based on the dollar value of pizza, but you can choose different metrics. So assuming each pizza costs $5. So basically we are saying initially each cook only have like $3. 
+
+Those are in cents. So they couldn't make anything by default. But over time, we'll refill that grant. Like for each take, we'll give them additional $3. And of course, if the server got disconnected, they can't renew that grant anymore. But if they still hold some balance, they can continue to work. And there's a maximum ceiling to an agent to say, hey, this agent, I know I only trust the agent to make $60 worth of pizza. It cannot make more. So those are the grant policies. 
+
+And I want to remind you right this policy is reinforced regardless if the agent has crashed 
+
+agent has disconnected because when agent tries to do any work it first has to check and validate this grant. And just to show you the possible failures, I have failure injection into the system. 
+
+So this is a really, really unstable system, right? For 30% of chance, an agent will get disconnected. For 10% of chance, the agent will crash. 
+
+And let's see how that works. So if I go to overview, I'm going to load 100 agents. And the agents are working. 
+
+It's all online. It's ready to take orders. And I'm going to launch this large job. And you can see immediately the red agents, they are crashed, right? And if you see the yellow agent, those are agents that didn't crash but got disconnected from the system. And if you look closely, oops, this UI has changed. But anyway, I can't do. 
+
+But if you look closely, I think you have better eyesight than me. Some of the agents, when it got disconnected, there are some like orders got assigned but queued by the agent. And the agent may have some pizza that is queued locally that cannot send me to the server. But they are working pretty well nowadays. 
+
+I don't see the local pizza. But regardless, when the agent got reconnected, the differences will be reconciled. So regardless of all those crashes and all those restarts, disconnections, the idea is that at the end we should make exactly 1,000 pizza. And you can see some agents are blue, meaning they are sleeping. That means they've exceeded their lifetime quota. Meaning, you've already done enough, you cannot do anything anymore. 
+
+So they become sleeping. So this order fulfillment will become slower because there are fewer agents available. But we can check back in a moment. Actually, I think it will finish pretty quickly. 
+
+We're already only 70, 60 pieces away. And you can definitely look at the flow. You can see how the agent is performing. 
+
+Actually, you can see this initial ramp up, right? Because initially no agent had enough grant to make a single pizza. And as the grant accumulates, they start to make pizza, then the grant goes down, they couldn't make any more, then eventually it will level off. And when you see this yellow line, this is a kind of a temporary network conjunction. There's a lot of pizzas queued locally, cannot be submitted. Then over time, it will be reconciled as well. 
+
+So yeah, now we have one pizza successfully made using 100 agents. So if I go back to the demo, And that was the demo, portable memory and something others. And here are the resources, right? This is the open source project. 
+
+It's under our public repo. And we have a document published on Architecture Center. We have some YouTube resources as well. And you can look at the Radius project by itself. It's also open source project. 
+
+And call for actions, right? This is an open source project. We certainly welcome contributions from anyone. Create issues, log PRs, create forks. And we also have a template of organizing micro hackathons, kind of like a half a day activity. you can actually take the activity and just run it yourself, either by yourself or with your customers, and apply the pattern and see, give us the feedback. And with that, I think that's all the content I have for today. 
+
+I hope it was more or less fun in some case. And if you have any questions, please go to the Mac, I was told. And if no questions, I think there's a QR code. 
+
+If you scan, you can send some immediate feedbacks. And with that, thank you very much.    
+
+END

@@ -1,0 +1,189 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRKSP619
+
+Good morning, Ignite. I am so excited to be here this morning, getting ready to speak to you all about working with GitHub Copilot in Microsoft Fabric. 
+
+I am Leslie Welch. I lead the Microsoft Services Data and AI practice at SHI. where I get to work with awesome people like Kevin. And I am Kevin Pereira. I also work at SHI. I am one of the data engineers there, also a solutions architect in the team, and I am very happy to be working with that group. Sorry about that, trying to get this quicker to work on this presentation. 
+
+There we go. All right, so what are we going to be covering here today? Since this is a GitHub Copilot presentation working on Fabric we're going to get started by covering some licensing and some costs because we need to know what it is that we need to be allocating licenses for and what it's going to cost. 
+
+Then we're going to move on to, okay, who is the session really for? And where should we get started, assuming that everybody is new to AI pair programming. Then we're going to set some guardrails around how do we work with GitHub Copilot in a safe manner. We're going to move on to some demos specific to data engineering and Power BI as well. And then we're going to transition over to some takeaways and Q&A for you guys. So jumping right into licensing. The first thing you want to know before you get started here is what it costs and it is a little more complicated than some other things. 
+
+You need the individual license for GitHub Copilot. So you're going to be paying that per user that has a seat. There are Within VS Code, when you have code completions like autocomplete for your code, that's covered under that GitHub Copilot license. But since June of this year, many of the things that we're going to show you working with GitHub Copilot in agent mode, that does also use AI credits. So one very, very important thing to do right out of the gate is admins can set budgets per user or group. This is really important to help avoid an unexpected bill or to have one group or person who's doing a lot of experimentation or maybe doesn't quite know how to do this in an efficient manner wind up blowing through the credits for other people in the organization. So really important thing that I recommend you do. Absolutely one of the first things you do before you give people access to those credits. 
+
+On the Fabric side, GitHub Copilot does not use your Fabric capacity, though just like anything that I would build, anything it builds is going to use that capacity in the service. But you do need to have fabric capacity in order to use that Git integration. You can do it on a trial capacity. That's totally fine. But you will need to have a fabric capacity in order to do all of this stuff. 
+
+All right, so who is the session here for today? definitely data engineers that work in Fabric with pipelines, notebooks, and SQL, as well as Power BI practitioners. But if you really think about it, the concepts that we're covering today are agnostic. So ultimately, the audience that we're targeting is anyone who has expertise in their own craft. but they're new to AI pair programming. So remember, whether you're doing either one of these two particular graphs or you are an expert in something else, this concept still apply. It translates across the board. 
+
+All right, so to get started, where do you start? You're brand new to AI pair programming. So We always have to start with, let's get the tooling, right? So let's get VS Code installed. Then we get GitHub Copilot and Copilot chat. And we go from there. But then once you have the tooling in place, what are some of the good places to start? 
+
+Well, something simple. Start with, hey, let me explain something to me about this particular code base. Or maybe let's go ahead and work on some kind of messaging. But really the most important one that we find in our expertise is starting to craft that copilot instructions. Whether you work in a team or you work solo, chances are you work in a repeatable manner. 
+
+And training your agent to be able to work in the way that you and your team want to work goes a long way. So then moving on to data engineering specifically. So again, start with something simple. 
+
+Start with something along the lines of maybe explain a notebook or a particular solution. Store procedures, functions, things of that nature. And one aspect that I find that is very important to me is writing data quality checks. 
+
+In data engineering, we no longer really work that much with databases that have constraints that check that for us. So being able to start writing some of those is really important. Validation queries, repeatable stuff is great. In today's demo, I'm going to show you some of that and also how to build some notebooks and some stored procedures along the way. 
+
+Here are some safe, smart places for Power BI developers to get started. Today I'm going to show you how to add context to your Power BI semantic models so they are ready for AI. I'm also going to show you how to create layout views to make some of your more complex models a little bit easier to understand. And I've got some other options here on some things that you may have, some good easy wins that we don't have time to do in the space of this demo. But one thing that I do want to call out here is the best practice analyzer check going into every pull request. It's an awesome way to very quickly start incorporating some automated testing into your Power BI semantic model and report development. which is also just going to help reduce some of the tediousness or potentially just a lack of checks along the way. 
+
+If you are new to coding assistants, it might be easy to miss the GitHub Copilot works in different modes and they carry very different risk. Inline suggestions, that's like the autocomplete for your code. That's the one that I mentioned that you get for free with your GitHub Copilot license. 
+
+It's not additional AI credits. And then we have ask mode. That's going to explain the code. 
+
+It's read-only. It's a totally safe place to start, especially if you're trying to understand code that you inherited from someone else. Plan mode researches a change and proposes an approach before anything is written. This is great for kind of going step by step, learning along the way and thinking through the risk. And then finally, within the different modes, which you'll see when we go into our demos, there's this autopilot mode, used to be called agent mode, can act on its own. It can edit multiple files, it can run commands, it can use tools. 
+
+It is powerful. And this is also where a lot of the stories of AI broke my project came from. We want to match the mode to the task. And remember that the more it can do, the more you need to review along the way. 
+
+and the more context you're going to need to add. So that's what we're going to cover next. Again, if you're new to coding assistance, really, really important thing to know is what they actually understand. GitHub Copilot has seen massive amounts of code. It knows syntax. It knows common patterns. It writes them very fast. But it does not know your data. It doesn't understand your business. 
+
+It doesn't know your team standards. It doesn't know your acceptance criteria. And you can think of it in terms of a very fast new hire who never tells you that they don't know. You really want to understand that when it's missing context, it's going to not stop and ask, but just generate that for you. It'll fill that gap with a guess. 
+
+And that guess is going to sound just as confident and correct as everything else. Everything that we're doing today, that we're showing today is about how to close that gap. So we talked about how it doesn't know your business. That includes how your business operates, the business definitions around your data, but also how does your team work? 
+
+What are your standards? What are the things that are really important to do every time you put something into production? So that first piece, which we're both going to show you, is that instructions file. That is going to help incorporate your team standards, patterns, anything that's particularly important for your organization, and it'll read it with every single request. 
+
+One file will benefit your entire team working on the same kind of work. Then we are going to want to point it to the right files for local context. It works best when it can see the code, the model, and any appropriate files or information definitions that are important for that task. For live context, like what's actually in your Fabric workspace or the latest Microsoft documentation, MCP servers give you a way to look those things up live. And then finally, just like we would with other requests that, you know, other pull requests, other pieces of information that we are putting together, changes, we would ask somebody else to review. Keep your asks small, clear, one at a time. 
+
+So you've got that ability to keep it just straight. You put in something like build my pipeline, it's going to make a guess. If you say add an old check on customer ID in this notebook and show me rejected rows, then you're going to get much more concrete something that you can review that's going to align with what you need. And speaking of context, MCP service is a great way to add on-demand live context to your agent. 
+
+Some of the MCP servers that I actually like to recommend to get started for using Copilot with Fabric are going to be the Fabric and Power BI MCP server GitHub if you happen to be working with GitHub and then the Microsoft Learn document as MCP server because it just pulls more up-to-date documentation into your agents so that it's not necessarily working on really old and outdated information. 
+
+Now let's start talking a little bit about some of the guardrails that we discussed a little bit earlier. So version control is definitely your safety net here. Whether you are working manually or now that you're working with an AI bear programmer where things can happen really fast and can get really out of control it's really advantageous to start working with a Git in version control 
+
+which is the one version control method that you get with Fabric. So the way that usually works is that there's going to be a main branch and that's going to be protected. And then we're always going to be working off of a feature branch that's going to be local. It belongs to you. Whether you're making your changes there manually or you are actually using GitHub Copilot to make changes at a much more rapid pace than you could manually, that's always happening locally. 
+
+You're not impacting anyone else. And there's going to be a process called a pull request review. that is going to be human review that is actually going to approve whether your changes that you've made can get into that main branch. So this adds a layer of safety to what we're doing. And then some of the files that you should start looking into shortly after you get started to add into your repository are going to be that copilot instructions markdown file. This is the file that actually helps your agent continue to behave like you. 
+
+The more that your team standards and the more that your own personal standards go into that, the more accurate it is going to be. And then as you continue advancing, start looking at code owners and PR templates for GitHub so that you can ensure more consistency along the review process. Remember, nothing goes to main without human review. Now as we continue considering the way that we work, let's talk a little bit about the workflow and how we can make it repeatable. 
+
+So if you think through the eyes of the agent at first, there's going to be that context. And that context usually starts with the instructions as well as the file that you happen to be working on. Then you're going to be adding your prompt and that's going to continue to inform what's happening. then there's going to be something that gets generated. This could be code, this could be documentation, this could be anything that you ask the agent to do. 
+
+At that point, there's going to be some output. It is your task to review what the output was. If you're happy with it, commit to it, commit it into the repo. 
+
+If you're unhappy, just try it again. And then once you finalize your overall task, go ahead and submit the pull request so that another one of your peers can review that process. Once that has been approved, we can sync that content into Fabric and run and validate that we have accomplished what we intended to do. All right, so now let's go ahead and just start jumping into some demos here. I'm going to kick us off with some data engineering demos. 
+
+Give me one second as I have to log into my laptop from timing out. And here we go. All right, so getting started with the tooling. So I have Visual Studio Code here today that I'm showing you guys. 
+
+And some of the first things that I always recommend is let's go ahead and start getting some extensions in place. So some of the extensions that I find extremely useful for data engineering are going to be the Fabric extension which you can see here 
+
+the Microsoft Fabric and this is going to allow me to connect to my environment. Now there is also going to be, because we still do a lot of work with SQL, the Ms. SQL extension that you can download and install into your VS Code so that it allows you to start organizing your SQL projects, which is ultimately what's going to be built into the into the workspace. 
+
+And then lastly, some of the MCPs that we were talking about. So if you want to add MCPs, the simplest way to get started, just say add MCP over here in the extensions. And then you see that quickly shifts over to the extensions that are MCP servers. Some of the ones that I really recommend, again, are going to be around Fabric, which you can just start typing Fabric and it is going to show up. And then the Microsoft Learn, I find it particularly useful. 
+
+If you type in learn here, it's not going to come up. You have to type in docs. And then that is how it's classified for Microsoft Learn. So be aware of that. So now moving on from that, I also happen to be connected here to GitHub already. And you can see that from this where I happen to be on my branch already. 
+
+Given the time that we have here today, I'm not going to show you that process, but it is definitely a simple process. So once I go in here into my repository that I have configured today, you're going to see a lot of things that I have in here. Where I really want to get started is going to be on this Copilot instructions markdown. 
+
+Now, in Visual Studio Code, if you want to see the easier to read version of this file, just do control shift V and it's going to show you the preview markdown of that. And so here I have a copilot instructions file that you can use on your own after the session where I give you access to a repo. But you can see that this is very specific to my demo here today. So in here I'm just basically saying, hey, my demo is around a fabric I'm sorry, a coffee shop. 
+
+And it's going to be 10 minutes, right? And so I'm giving it what the architecture is going to look like. I'm going through an entire medallion architecture, bronze, silver, and gold. And then I'm also saying in here, okay, for the implementation, I have some CFV files that I'm going to be importing. 
+
+And that's going to go through bronze. Then once I go into silver, I'm going to do some cleansing and the duplication and some quarantining of bad data. And then I'm going to be building my gold in my warehouse. Now, something else that you can see in here as well is that I'm actually saying, hey, for any Python code or any PySpark code, use this additional instruction. So I'm supplementing my Copilot instructions with very specific instructions for this. So if I go into any of those, you can see in here that I'm saying, all right, so for any code that's Python or PySpark, I want to follow my actual team standards. And I have those team standards down here in my standards folder. So if I navigate to that, I can continue to do that. 
+
+So that way my Copilot instructions file is not gigantic in having to load that every time on every prompt, but it's able to load what it needs to at any given time. So beyond that, let's go ahead and just kind of start looking at some prompts in here that I have pre-built for this demo today. So just to get started, my first prompt that I have in here, and by the way, I have all the prompts saved into this prompts folder for you guys to be able to rebuild this at a later time. And so the first one that I'm going to be using here is I want to get familiar with this project because I happened to have built this and I am going to be traveling to Ignite. So I need to make sure that my colleagues can support my project in my absence, right? 
+
+So they can run, and I don't know what I just did there. So let's minimize that again. And they can run this again. So I'm basically asking in here, okay, review the repository and give me some technical considerations so that I can get familiar with the solution here. So you can see that it ran it in one minute and 44 seconds. 
+
+Not the fastest, but it definitely reasoned. It completed in nine steps. And it's telling me here, okay, this is what I have in the project. This is the end-to-end flow. And then in gold, the main objects are going to be the cell line and then this store procedure that's actually going to be populating it. Then I have some additional dimensions and I have some data quality lineage and reruns and so on. 
+
+So this is great information for me to know right off the bat. So then, okay, I read in there that there's going to be some data quality. So I decided, okay, Let's go ahead and run this prompt over here. 
+
+It looks pretty lengthy. And so let me try this one more time here. And there we go. 
+
+Easier to read. I'm asking the agent, hey, write me a read-only T-SQL query that is very targeted, very specific. I'm saying go against this table specifically and then pull a certain list of fields because I'm actually looking for to understand what are those records that were quarantined in my solution. So it looks lengthy and that's okay because I refined this to be repeatable by leveraging GitHub Copilot to allow me to come up with this prompt that's going to become more repeatable. And so you can see here it took 30 seconds to build me a query. 
+
+So when I go over to Microsoft Fabric here into my workspace, you can see where I have all of my objects in here. And I'm going to go into my Silver Lake House into the SQL endpoint, and I'm going to be executing that same query that it provided me. And as I go and look into this right here, we can see that it returned 483 rows. And it's telling me I have quarantined 483 of my records. So I'm super curious about that. 
+
+So looking here, what are some of the quarantine reasons? Well, I can see that there's a unit price mismatch. So remember, I loaded some transaction files in a menu file. And so what I'm noticing here is that some of my transaction prices do not match my menu price. 
+
+So that's a bit of a problem, right? I want to understand that more. But then 
+
+so returning back over here what I want to do next to show you guys that it can do more than just simply querying I'm going to go over to this next prompt over here 
+
+which is I'm asking it to do the same thing just build me a stored procedure because we want this to be repeatable. We want to be able to say, hey, not just Kevin on this particular session gets to do this analysis, but I want to build a stored procedure. 
+
+So once I ran this, and you can see that it took about two minutes and 30 seconds in 17 steps. And the reason for that is because as it was building the store procedure, it went ahead and validated and it went ahead and built the project based on my instructions. And it said, hold on, this is not quite working. Let me try it again and refine it until I get the outcome that I need. And so it created my store procedure. And one of the things that you can notice in here is that it's not just a plain vinyl store procedure, it's actually following my standards for my team around comment this code. And so I have this stored procedure ready in Microsoft Fabric that I can go into my warehouse. And once I execute it, I get the exact same output, right? 
+
+The exact same outcome in here, 483 rows and same exact conditions. So this starts to become more repeatable. But let's just say that I am a data engineer that is not necessarily always doing SQL. 
+
+So I may actually want to do the same type level of analysis, but I want to do it in a notebook. So I have a prompt for that right here. And so if I go into that prompt, and once again, it's lengthy because I leveraged GitHub Copilot to help me make it more repeatable for you guys. But I'm asking the same thing. 
+
+I want to build a PySpark notebook for this demo. I am telling it which table specifically I want to go into, and then what kind of analysis I want to have done so that the output remains consistent. And so once I go into Microsoft Fabric after committing that through my branch and I go and look at that notebook, we're going to see here that it went ahead and built it. 
+
+And I went ahead and executed it ahead of time because I didn't know about the Wi-Fi. And it's saying, okay, I'm going to build a function that's going to be able to read those tables. And once it does read the tables, it's creating some data frames that then it is going to be querying to provide that same type of analysis. So when I go in here, I can see one more time, 483 rows, 13 columns. And I can continue to look at the same conditions and it becomes repeatable. So that's how I can start leveraging GitHub Copilot as a data engineer in Microsoft Fabric. All right, so for Power BI developers, a couple of easy, quick wins. 
+
+that I think are some of the first things that I was excited to be able to do. So this first one, what we're looking at here is a semantic model. The semantic model and report here are part of the GitHub repo. We're going to share those afterwards. And this report and semantic model are actually deterministically built through a prompt which is in there. We're not going to go over that today, but it's something you can look at in terms of creating some of those workflows. 
+
+But in this particular case, we have this classic challenge. We've got all of these fields, but we don't have a description. And if we want to use this with an agent or with any other AI tools, we want to make that data AI ready. So we want to get descriptions in there. And I don't want to copy and paste them into every table and every field. So that's what we are going to start with. 
+
+here. So I'm going to go ahead and open my folder here. I'm going to start running this. 
+
+You'll see within the chat there's an option if you select something like select your instructions you can hit this plus that's going to give it that context and say this is important context for everything that we're doing. And then I'm going to go ahead and add my start running my ad description prompts. And then while that's running, I'm going to walk you through what is going on here. So first of all, on the Copilot instructions here, a couple of things important to know. 
+
+This is pulling from a, let me get this open again. This is pulling from a CSV file. I've actually got a prompt in the repo that will have it generate for you a template based on every field that's in your report. But I just have a simple CSV file. It's easier to read that CSV file. So you don't want to work with an Excel. 
+
+You can just save it as CSV. But this is going to give me all of the actual descriptions for these fields that are running. I'm going to... 
+
+What happened there? Reopen that. There we go. Okay, it's evaluating. So it's pulling from that CSV. Some important things here. Use the description exactly as written. 
+
+Don't rewrite, shorten, or improve it. is really helpful to give really clear descriptions so that it doesn't embellish because it does tend to like a lot more wordy content. Never invent a description. I want to make sure that if something is missing, that it's going to leave that alone and report it back to me when I'm looking at the specific prompt for adding descriptions. One of the other things that I've asked it to do is as it goes through and it finishes that report, I want to know how many objects got updated by each table in the report. I want to know if there's any CSV rows that didn't match what was in the model, or if it skipped something because there was a blank description. Remember, I've asked it not to make anything up along the way. 
+
+And I want to know if there's any measures in the model that don't have a row in there. So I've got a good way to look from both directions and make sure there's no mismatches in the descriptions. I've also added something that I tend to add to all of my descriptions and prompts. Only report these items as a short list. Don't add other checks. 
+
+Don't give me more explanation or commentary. This is going to help reduce your token usage. Every time it gives you a long and flowery description of everything that it's doing, it's generating more, it's using more tokens along the way. So really want to give it instructions to keep things narrow to the point. just exactly what you need. And then I do have this, as I mentioned before, within the repo, I've got something that's going to generate your CSV template from a semantic model if you want to do that. 
+
+One thing that was announced this week is that Fabric IQ is now available in preview for the GitHub Copilot app. So if you're working with ontologies already and you've got those business descriptions available, you know, you've got a more direct way to pull from that rather than using a CSV. If you don't have that available from an external source, you know, taking your data dictionary and using that is another way to get this done. So went ahead and wrapped that up. So I've got the number of objects that have been updated for everything in that semantic model. 
+
+Don't have any unmatched rows. And let me just go back and open my project so you can see what it added. Well, that's opening. 
+
+I've also had it, it's confirmed. It didn't skip anything for blank instructions. The column measures, nothing was missing from that file. So I'm going to go ahead and load my data model here. And as I start clicking through this, you can see that now I've got these descriptions for each of the fields. I've got descriptions for each of the tables. One word of advice for you, don't ask Copilot to generate descriptions. Use your business descriptions, what actually is meaningful to your organization. You'll see in this particular scenario, it says some of the tables have incomplete or no data. When you make these kinds of changes in VS Code, it clears out the data, but nothing has changed within that. 
+
+You just have to hit refresh and you've got it there. The next thing that I want to show you is I've got these three pages here and we can see that we've just got this one model view that's got all of the tables kind of that automatic view that tells you exactly what's in the model 
+
+but it's not really arranged in any particularly useful way. So the next demo that I want to show you is we're going to look at cleaning up the model view. And one thing that I want to call out about that, again, I'm going to go ahead and add those instructions to the context. And I'm going to have it start running this prompt. In this particular prompt for the layout model views, This is running a script that GitHub Copilot created so that it is deterministically generating these model views for this report. And this is a really, really powerful approach to doing this and spending considerably less tokens in the process. In this particular case, I have, within the GitHub repo, you can see instructions that will have GitHub Copilot or whatever coding assistant you're using run through and do this process on its own. But then you are using that same number of tokens each time. 
+
+It generally takes about 6 to 8 minutes to run on this model when I'm testing it. In this particular case, you can see this prompt ran in 25 seconds. And that's because use the tokens to create the script that actually just does that deterministic process. And now every time I need to do that, I can just have it call that script. So I'm using considerably less tokens. 
+
+I've also got a prompt in here that is going to check your model to see if there are maybe some challenges for creating these layout views. If you haven't really done much in the way of modeling, you just pulled in a bunch of tables, it's a super scattered snowflake view. Not really a great way to set that layout up. So this is designed to work with those star schemas or as close as we can get since that is what Power BI Desktop wants to work with so we're going to go take a look at what it has added in Power BI Desktop. And Leslie, it occurs to me that's an awful whole lot of work that you did in 3 1/2 minutes. That is true. Okay, so when we go down to look at our model view, all right, let me run this again and see what happened here. I think I know what happened here. 
+
+I don't know if anybody else is running into this, but the new Power BI desktop, I'm finding it's occasionally turning that auto date time back on. And this does not work with all those invisible date tables, so I'm just going to rerun that super fast. If you're not familiar with that setting, you definitely want to make sure that you have auto date time off for both your local files as well as for your global settings. It will generate a hidden date table for every date time field in your model, which can massively increase the size of your model. And this is particularly doesn't have, it's not set up to work with all those hidden date tables. So all right, we ran it without setting off. 
+
+You can see Again, we've got, ran in a couple of seconds. We've got all of the tables set up. And now when I go and reopen this, I'm going to see how it has set it up for us. 
+
+The instructions that are in here are actually to take every page of your report and create a layout view for every individual page. I find that particularly helpful for troubleshooting. If you are trying to figure out why a particular measure is not working well within your report if you can get that view that just narrows it down to these are all the tables that are represented in my visuals and slicers on that page just makes it a little bit easier to kind of have your mental model around that. And although demo gods are not being super kind to us today, we can see that's still a lot of work and that's still a lot of repetition. We've run into a couple of snags here, but we're still doing pretty good work. very quickly. And that's a lot of the power that we get behind starting to use some of these tools. 
+
+Now we're working really safely because we're working locally, so this is not impacting our production server right now. Yep, while that is loading there, I'm going to go ahead and pull this presentation back up. Oh, there we go. Okay. 
+
+Did that load? Apply external changes. I see what happened. 
+
+I think I opened it too quickly. Well, that is reloading. I'm going to go ahead and switch back here to wrap up this presentation, give you some Takeaways and we're going to present from the slide. 
+
+Let's go swap that. Hang on one second. There we go. Okay. A couple of things to remember as you're bringing this all together for your team. We want to be bringing this into the workflows that you have in Fabric in a way to extend the expertise you have the way we do this safely on the data foundation that we are building for everything else that's coming out of it 
+
+including all of our AI hopes and dreams. is to ensure that we've got a really pragmatic, secure way to check those things, make sure we understand what's happening. The second thing is we want to make sure that we are bringing that context in to help the tool know exactly what it needs to do what's important to your organization 
+
+what are your team standards all of that kind of stuff. And then finally, Git is the piece of this that creates that safety net for you. It's also the ave that we're using to make these changes. But if you are not currently deploying through dev test prod 
+
+dev test UAT prod to get your data engineering artifacts to get your Power BI artifacts into the hands of your users and the teams that use those things Don't start going down the path of AI-assisted coding without first putting in place good practices around source control and CI/CD. Yeah, so as a takeaway, when you go back to work on Monday, where should you get started? So start simple again. Start by maybe, if you're already using Git, start drafting some commit messages with it or pull request descriptions. 
+
+I don't know about you guys, but that's the vein of my existence. I don't like typing what I've just done after I've just done it. Now, leverage the tool also to build your Copilot instructions. This is actually a great time saver, and this is what allows us to build things repeatably, not only individually, but also as a team. Then whether you are a BI developer or a data engineer start looking through some of the simple scenarios that you can start getting comfortable with this technology generating ER diagrams 
+
+writing model documentation best practice analyzer or even on the data engineering side troubleshooting. It's really good at understanding the errors and pointing you in the right direction. You know, writing data quality checks, or maybe even going into parameterization and pipeline expressions, which is a whole other language. Now, some prompts that work really well in our experience when it comes to data projects. As you saw from both of our demos 
+
+bringing the context in there making sure that if you have a file that you're referencing that you really want to work with or even if you have your prompt saved as a file 
+
+you can reference it with the hashtag icon and then you saw on Leslie's demo how she was able to quickly select that particular file. Name the data. When you're working with something very large, be very specific. 
+
+Say, I want to work with this specific table or set of tables. And maybe even particularly, these are some of the partitions so that it understands that and it's not spending additional tokens or time. Ask for tests. Who likes writing tests? And who likes modifying tests after the business changes and that previous condition is no longer applicable? And one that I find extremely useful, ask what could go wrong? What happens if my schema drifts? 
+
+What happens if I have 10 times the volume? Those are things that are very helpful to get started with. And then finally, a couple of quick anti-patterns to avoid in this process. The first one being it can generate a lot of content really quickly. I'm sure everyone in this room has used some kind of LLM and has been through this scenario. 
+
+Agent mode is really fast. We want to make sure that we are reviewing these things so that we're not introducing something that's going to have a big impact on data quality or security. Second, do not prompt against production. Don't do it. Don't ever, ever do it. Ensure that you've got that foundation of having those workspaces for minimum dev test prod before you actually start bringing prompting in to help support your development. Finally, don't skip a test just because something ran. And don't skip reviewing the test just because the test ran completely. And lastly, be really thoughtful. Make sure you understand your organization's policies around this stuff. 
+
+And even for personal projects outside of work, don't add important things like secrets and login information or anything else that you wouldn't want published on the internet into your prompts. I'm going to leave this up for a moment. You can start from either GitHub repo. We've both got the PDF of this entire presentation, including some slides with additional context that we didn't cover today. And you can access both of those there. So you're going to see the link for the other repo as well. 
+
+We've got a couple of links in here on some more resources to learn about diving in a bit deeper into working with coding assistants in Fabric. Also, there are some additional sessions today that may be of interest to you if you want to continue to go deeper in your exploration of how to apply this technology to what your data teams are doing. And then we have a few moments for questions. 
+
+All right, well thanks everyone.    
+
+END

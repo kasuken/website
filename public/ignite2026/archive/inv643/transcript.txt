@@ -1,0 +1,353 @@
+Microsoft IgniteNovember 17-20, 2026Session: INV643Speakers: Alric Olsen, Amjad Masad, Brian Walsh, Devang Thakkar, Grant Smith, Josh Emde, Mark Russinovich, Michael Draper, Navjot Virk, Nc Nagarajan, Pavan Davuluri, Prashant Ratanchandani, Ray Morgan
+
+[ Music ]
+
+Narrator: Please welcome Chief Technology Officer, Deputy CISO, and Technical Fellow, Microsoft Azure, Mark Russinovich. 
+
+[ Applause ]
+
+Mark Russinovich: Good afternoon, everybody. How was that keynote? Pretty awesome? Yeah? 
+
+Pretty cool? Well, my name is Mark Russinovich, and today what we're going to see is the fact that infrastructure powers everything that you saw in that keynote this morning. From the applications to the way the data's managed to the breakthroughs that you've seen. So me and Pavan are going to walk you through some of the cool advances we've made in infrastructure in Azure and talk about how Azure really is the foundation for AI. Fact is that AI is rewriting the rules of absolutely everything, and infrastructure is no exception to that. But the fact is also that we need new capabilities to support AI and that includes things like we need new primitives. If you talk about launching a model and serving it, we need primitives to manage that capacity that that -- those models are running on efficiently. We need new ways to contain those agents. As Satya talked about, agents are insider risks. 
+
+We need ways to isolate them and control them. We need new ways to optimize the stack from the bottom and the top. When we talk about serving a model, it's much more than just the model on a GPU. 
+
+It's everything around it, bringing the data to that model, having that model be scaling out to support the demands of a large-scale inference. And when you talk about infrastructure, we need to be open. We need to support the models people want with the cloud-native support, the frameworks that people want to run these models on top of and to train models on top of. And we need to support governance. We need to provide those controls. 
+
+How do you isolate those agents? And finally, we need to make sure that that infrastructure's available everywhere we need AI to run. Whether that means the cloud all the way out to the edge. And Azure was really built for this moment. Going back to the early 2010s, Azure was the first public cloud to bring high performance computing clusters into commercial clouds. And if you take a look through the later 2010s when neural networks showed up on the scene and transformers showed up on the scene Azure was there first building the world's largest public cloud AI super-computers to serve the initial training for OpenAI's models that actually created this whole world of agentic AI. And our primitives have been evolving through the whole time to get ready for a moment like this. 
+
+And therefore, we are ready for this moment. Azure's one system going from the silicon to the infrastructure on top of the silicon, to the way that we run our services on top of it, the support for the data. It's a full stack that is built for AI. And if you take a look at some of the ways that Azure is leading the industry across things that are important to AI, if you take a look, our microVMs that I'll talk more about in just a second, you can launch a microVM in less than half a second. 
+
+And not just one, but thousands of them. You'll see in my Inside Azure talk tomorrow, I'll show you ten thousand of these sandboxes launching in just a second or two. We've got industry-leading performance for Lustre. Lustre is an open-sourced, managed file system that we run in Azure that a lot of HPC workloads run on top of and now AI workloads are running on top of. 
+
+And if you take a look at a specific AI gesture of saving a model checkpoint as you're fine-tuning it, you can see here 642 gigabytes per second to save one of these large-scale models. And then, we're the first public cloud announcing here at Ignite, the support for RDMA. So this is extremely low-latency, high-bandwidth connection from our storage servers all the way up to virtual machines, including directly into GPU memory. And this means that you can transfer data faster into GPU memory to feed those AI models. 
+
+But not just that. You're now taking the CPU completely out of the picture. And this saves a 95% CPU utilization on those jobs that are moving data out of Azure storage. And then, finally, Azure integrated HSM. This is a security module that we're putting into every single server. 
+
+What this allows us to do is protect hardware keys from the HSMs all the way out to the servers, extremely important when you talk about AI, keeping credentials, keeping tokens and secrets away from the AI models so that they can't mishandle them. And we're able to do that on every single server and supporting 25,000 signing operations per second. This is going to be a key unlock for a high-security agentic AI. 
+
+Now, when you talk about the infrastructure, you're talking about the basic primitives. You're talking about compute, storage, networking, and silicon. But we need those new primitives that I mentioned on top of it. And here at Ignite, we're announcing some new primitives that we consider part of the Azure core layers on top of those basic primitives in the infrastructure. Starting on the left, we've got Agent Grid. And what Agent Grid allows you to do is have full control over the network connectivity of an Agent Sandbox so that you can control exactly what resources it has access to. 
+
+So if it can't access a certain website or you want it to access only a subset of websites, you can enforce those policies right there in the network right next to the Agent Sandbox. And on the right side there, Context Cache. We need to be able to feed these models so that they both save money by not having to recompute work every time they're looking at a fresh context. And we need to be able to support large-scale inference across a whole region even as inference workloads might migrate around. 
+
+An agent gets shut down and a few minutes later gets started up on a different server, we want it to come up as quickly as possible. And that's what content cache, which stores those caches of the context inside of Azure storage, allows. And in the middle, those MicroVMs I talked about, that's powered by something that we're calling AI or Agent Sandboxes from Azure Container Instances. You might be familiar with Azure Container Instances, which is our serverless AI sanbox -- or serverless compute sandbox or containers. We're extending that with new capabilities specific to agents. 
+
+And that gives us that sub-half-second start-up time, for example. But this also is integrated with Agent Grid and Context Cache and Azure Foundry to give us a full spectrum of support for AI on top of the infrastructure. And so we're also announcing as part of that support for openness that we've talked about, AKS AI Manager. And AKS AI Manager includes a bunch of capabilities on top of Azure Kubernetes Service that let you run AI workloads, agent workloads efficiently on top of that using open-source primitives, ability to run containers and run inference on them. They'd be able to schedule resource usage across a fleet of GPUs that you might have under management under AKS. And it's that support for AKS and the ability to take AI to AKS through something like AKS AI Manager that creates this full-spectrum in Azure that's kind of unique in the industry where we have consistent support and capabilities from Foundry which is a fully managed experience if you want to go fully serverless and you want Foundry to manage everything including things like Foundry-hosted agents 
+
+all the way out to AKS where you can roll it yourself do whatever you want to using open-source frameworks like I talked about. Or you can do kind of the middle, where you can have Foundry managing things on top of AKS. So let's go take a look at Foundry with AKS. So what I've got here is Caldova-Foundry, so Caldova, our favorite company. 
+
+And you can see that they've got one AKS cluster. This AKS cluster has been created or set up by the platform engineering team and it includes all the security controls and the open-source components that they want to be able to manage with high security and performance on top of kubernetes. Now, we're going to take a look at how Caldova can bring AKS resources into Foundry and then leverage Foundry to run AI on top of AKS. The scenario that we're going to take a look at here is one of their factories. This is a view of the factory, and you can see that we've got an issue there. Line number 7 needs attention. And this is a common problem in a lot of factories. 
+
+What you've got are something called microstops. You can see Line 7 says, "Multiple stop and restart warnings recorded. Review current line signals and recent records." And if we go take a look at those recent records, you can see that this has been having multiple blips. And each one of those blips is going to cost us time and money. So what Caldova wants to do is see if an agent can help with the diagnosis process because right now, using humans that are going to look -- you'd think I'd know how to use my own tool here. 
+
+[ Laughter ]
+
+ Agents that are going to look and diagnose what's going on has taken over two hours. So let's go take a look at how they can bring another cluster online for inference on top of AKS, which is what their platform engineering team supports, and add inference to it using Foundry. So we're going to add a cluster, AKS, and then we select this inference cluster here. This is the one that the platform engineering team has already set up for the AI ops team. And then we're going to attach it. And we are attaching that directly to Foundry. 
+
+It shows up here right next to the other one that we already had. And at this point, we can go ahead and deploy a model to it through Foundry. And what we're going to do is pick one of these open-source models, Llama 3.3 70B, go deploy it. And now, when we deploy it from Foundry, we get a choice of options. Like I said, the serverless API, we can go and have Foundry just take care of everything for us. We can bring our own compute, raw compute, we can use AKS, and we can also use provision through-put to have a managed models there support. 
+
+We're going to pick AKS. And the next thing we're going to do is pick which cluster we want to deploy onto. And we're going to pick that inference cluster that we just created and then deploy. So now we've got inference from Foundry being served on top of that AKS platform. And the next thing we're going to do is add a node that's sitting there on the factory floor that has a GPU and a camera attached to it. And we're going to make that part of the Foundry experience, too because we want to leverage what's there sitting on the factory floor that we're managing ourselves as a piece of physical hardware. 
+
+So what we're going to do is deploy it, the Foundry model, onto that server through something we're calling AKS Flex Node, where you can bring in nodes from even on premises, attach them on AKS cluster, and then you get that integration with Foundry we're looking at here. Deploy that, and now we've got that camera sitting there, too, serving a model that is providing those insights into that AI application that's going to diagnose what's going on here. So now we're going to go and say, instead of investigating with humans, have that agent built on top of that inference that we've got deployed from Foundry into AKS plus that camera. 
+
+And now we've gone from two hours down to just four minutes. And you can see here, it's one of the images that came off their factory floor through that AKS Flex Node that we had attached to the cluster. So that's a look at how you can use AKS to extend Foundry out to the environment you want. Now, when it comes to AI, one of the challenges that we've been having is modernizing applications so that they're ready for AI. And what's really cool about this moment in time is that we've got this requirement now to modernize for AI that we can use AI itself to help us modernize. And the fact is that modernization really has become urgent at this point in time. So whether it's rising costs for on-prem infrastructures because of the supply chain costs that are going through the roof, especially for GPUs and the lack of ability to even get GPUs, as you're scaling your on-prem infrastructures or it's the security vulnerabilities. Now we've got an agent-driven attacks that can go and penetrate an infrastructure in no time at all and take advantage of it to establish a persistent presence, maybe ransom-ware attack it, or steal information out of it or just establish a persistent presence there. 
+
+This is all happening at agentic speed. And it's on-premise infrastructures that are typically some of the least well understood, some of the least well managed when it comes to patch management, might have outdated operating systems and sequel databases, that need to be modernized. And then, finally, like we said, if you're not -- don't have a cloud-native modernized application, then you're going to have trouble making it Agentic or bringing AI capabilities into it. So what modernization accelerates if you can get agents in there, is Agentic tooling that can speed this path. If you take a look at a typical modernizations journey that an enterprise makes, it's usually multiple phases. Each phase takes weeks of human effort collecting information, collating it, reviewing it, then passing it on to other teams that are now adding their information on top of it. What we see is typically, even for a small app, that can take months up to half a year to take and modernize that single application, just to fully understand it and go through all the process of the modernization. With now agents, you can automate that entire work flow, even eliminating human involvement to just have the agents to go collect that information, present it. 
+
+Of course, we want to make sure that humans can step into the loop if they want to, whenever they want to, for control. So really excited to announce now, Azure Catalyst, here at Ignite. And Azure Catalyst takes a bunch of components that we've already had and brings them together with agents completing this flow from end to end, from discovery to mapping out a plan, to actually executing a plan and then validating that everything works. So what I'd like to do is show you a quick demo of Catalyst in action. So we're back to a Caldova Pharmaceutical and we've got Azure Catalyst here. 
+
+And the first step for any kind of modernization is that we want to go and figure out what we need to modernize. What's our on-premise assets look like? So with Azure Catalyst, you can go collect that inventory in a variety of different ways. You can actually go and have Catalyst do that inventory yourself, or you can bring existing inventory into Azure Catalyst. And that's what I'm going to do here, is by providing our ServiceNow inventory to provide it in information here. So I'm ready to upload my ServiceNow CMDB import file. 
+
+That's what we're going to do. And now Caldova-- or Catalyst, sorry-- has looked at that inventory and tells us that it's identified 10 applications, 25 virtual machines, and other resources that you've got here. And it's already done dependency analysis as well. So it's identified exactly how these things are all related to each other and can figure out what needs to move together and what can wait. 
+
+And the next step is to get that into the list. So you can see this discovery list, where it's identified those applications here. We're going to focus here on Caldova Asset Manager, by the way, this very first-- this top one up here. But at this point, we need to figure out as Caldova, what we want to modernize in what order and whether it's worth it or not. 
+
+Besides all those reasons that I talked about earlier, we might want to prioritize. And this is where Catalyst also can help with the case because it can go look at the cost on premises it can look at the cost in the cloud it can factor in things like Azure Hybrid Benefit and then present to you this is the cost that you've got this is the potential cost savings here's your security posture 
+
+by the way that's going to improve as you move and modernize frameworks going from for examply dot net to dot net core or to new version of SQL or to a new version of Windows. So it provides this whole package so that the leadership at Caldova can say, "You know what, let's go ahead with this. By the way, we want to start with Asset Manager first. And we want to see how that goes and learn from it and then proceed." So starting with Asset Manager, this is where the platform engineering team gets involved because they've got some requirements for how these applications land in the public cloud. 
+
+They've got security standards, for example, and they've got cost governance standards that they want to make sure are enforced. So they can create a landing zone that Catalyst will use, integrate it with the cloud adoption framework, or CAF, to make sure that the application looks the way Caldova wants it to look. And here, you can see that given the CAF and the landing zone, that it's mapped the web tier into Azure App Service. It's taken the data tier and mapped it to Azure SQL database hyperscale elastic pool. And then, this application, the Asset Manager also uses files so it's mapped that onto Azure files. 
+
+Now that we have this map, the next step is actually to go and start the execution of that migration here. And when you start the execution, it's creating run books that are going to use the dependency map that it's gotten for that specific application to figure out the steps needed to go and execute that migration, that modernization into the public cloud. And there's some key steps in here like configuring that SQL database. And this is where the SQL admin is going to get involved independently of everybody else, kind of working in their own way, but integrated with that whole modernization experience that Catalyst is keeping track of to decide how to modernize that database. We also have now the application developer involved using GitHub Copilot, which they're familiar with. 
+
+Over here you can see that the application developer is figuring out how to modernize this application where they can use their standard CICD that they've already got set up for the application to validate that modernization thing like going from dot net to dot net core works and making sure that that application's modernized to live in that new environment with those cloud resources as opposed to the on-premises resources. Again, working with the tools that they know that integrate in that whole Catalyst workflow. 
+
+And now, we're done, you can see Caldova Asset Manager application here now is deployed and actually running inside of Azure. So that's a look at Catalyst. Again, what you just saw is Catalyst is looking at the whole thing. It's looking at the apps, it's looking at the date, and it's also looking at the infrastructure. And the cool thing is that that months long, or at least short months long kind of modernization workload that you might be familiar with now goes down to literally days if you want it to go to days. 
+
+Of course, letting you insert your controls wherever you want to and step in. And it's not just Microsoft that is actually making use of modernization tools like this for our own IT estate, but it's also a bunch of our customers. You can see here, the common themes across these customers is that it's the saving them time, it's the saving them money. It's improving performance. It's making their apps agent ready. And you can see some of the benefits they get out of incorporating AI into their applications. So again, I just want to conclude with, the fact is that you don't need to wait to modernize now. Agents are going to help you modernize. 
+
+And let's take a look at how Columbia is actually using Catalyst to modernize their estate and what the benefits they're getting out of it. Let's go ahead and watch that video. 
+
+[ Camera shutter clicking ]
+
+Nc Nagarajan: Our customers are touching and feeling our product, whether figuratively or literally in our stores or in our e-commerce channel. So the bar has risen. 
+
+Grant Smith: So just from a standpoint of business needs, it made sense to modernize. 
+
+[ Music ]
+
+ Agents are very effective at laying out a lot of potential architecture. Instead of spending four weeks researching a problem and how to solve it, we can get four or five ideas that first day and then we're writing code that next week. 
+
+Alric Olsen: You build up a lot of tech debt as you build solutions. AI has made that something that we can actually tackle. And one of the biggest incidents that we've ran into was we had a banking partner that recently updated their security posture. 
+
+Brian Walsh: We quickly made some changes to the logic apps and we were able to deploy them in the same day. 
+
+Alric Olsen: And without AI, that would have taken weeks or months even. But now, we can direct the implementation of that solution in a matter of days. 
+
+Grant Smith: The business is able to move faster with the requests that they are asking of us. And our customers are able to benefit from us having an agentic approach via faster delivery. 
+
+Nc Nagarajan: To me, at the end of the day, it's about how we are directly enabling Columbia Store starting from how do you design a product, make a product, assembling the product, to sell the product, every single area having the opportunities that are needed to go disrupt, go transform. 
+
+[ Camera shutter clicking ]
+
+Mark Russinovich: Alright. So one of the things you need to be able to do when you want to run AI is run it with confidence. And that means having the control you want for how it runs as well as where it runs. How it runs meaning what kind of security controls you want around it and where it runs meaning exactly what it means, in the public cloud or on premises. And let's take a look at how Azure can support that, starting with how you run it. So one of the key differentiators in Azure is our comprehensive solution for confidential computing. Confidential computing, for those of you that might not be familiar with it, takes encryption of or protection of data at rest, protection of data at transit, and brings the third leg of it, data lifecycle protections tool, protection of data while it's in use. 
+
+Because what you want is that data to not be accessible from the surrounding environment as it's being processed in the clear after it came off the network or came off of storage. It uses something called the trusted execution environment based in hardware that creates a black box around it. And Azure's been at this since 2017, being the first public cloud to bring confidential computing into the public cloud. And our portfolio of support for confidential computing goes across the full stack from compute where we've got support for confidential virtual machines to containers where we have support for confidential serverless containers with confidential ACI to data where we've got support for confidential data services. 
+
+And one of the things that we're doing here at Ignite is even adding, expanding that portfolio. In the compute side we've got new announcements with AMD and Intel for their latest generation of processors with support for confidential VMs 
+
+including confidential nested virtual machines which lets you go and create and manage your own nested workloads on top of Azure with confidential virtual machines protecting those. We've expanded our support for containers, again, going to openness so you can take and support not just confidential ACI but now run confidential nodes for kubernetes or AKS, as well as Kata confidential containers if you want to manage those containers yourself on top of AKS. And then, finally, when you take a look at data, we've now fleshed out the portfolio of requirements for enterprise workloads including confidential backup, confidential disk encryption, and confidential postgres. But Microsoft also lets you pick, like I said, where you want to run your workload. And we've got a very comprehensive sovereign cloud portfolio that includes sovereign public cloud where you have sovereign controls around your workloads in a public cloud, sovereign private cloud, and then partner ecosystems as well supporting sovereignty. So let's go take a look at how you can run AI anywhere. What I've got here is the sovereign control panel. And the sovereign control panel shows you a sovereign-oriented view of what you've got running in Azure. You can see data residency, you can see what we've got encrypted at rest, you can see what we've got encrypted in transit, and it also shows you business continuity with respect to sovereignty. 
+
+And that's what we're going to drill into. With business continuity, one of the things that we're going to want to do is take that workload that we've got running in the public cloud and then run it in our own data center, air gapped, separated from the public cloud on top of Azure Local. You can see that our Azure Local deployment here includes a bunch of nodes here with the Azure Local. And with the script, once we've got that workload moved onto Azure Local, which is very easy because it's the same services that we've got running in Azure, we can take a script. And that script that I just ran actually disconnects completely Azure Local from public Azure. So now it becomes a self-sustained, self-contained instance of Azure in your air-gapped environment here, you can see. 
+
+It's completely disconnected so we can't get connection status and that's because we've severed the connection to public Azure. But yet we can still continue to use things like Foundry capabilities with Foundry Local. So what we're doing here with Caldova is creating an AI health research assistant, using Foundry to create an agent. Now this research assistant agent here 
+
+you can see this clinical researcher investigator is usable by apps on Azure Local completely disconnected from the cloud where it can do things like add documents from local SharePoint disconnected from the public cloud 
+
+to give context to this research investigator that we're running on premises. And because it's there on Foundry Local and accessible by that whole environment, the other teams at Caldova can also build applications integrating this research assistant directly into their own applications. So that's a quick look at our sovereign controls that let you pick where you want to run your workloads. But the fact is, AI has to run everywhere beyond just what we just talked about. Of course, for latency reasons, for security reasons where you might have data sovereignty requirements for where that data is placed, or economics, where you might have your own compute that you want to take advantage of. 
+
+You want to be able to run wherever you want to. So let's take a look at how some of our customers are using the ability to run AI in on-premises environments, including operational environments like you can see here with Rockwell Automation, that is combining Azure AI, IOT Operations, Fabric, Factory Floor Systems, connecting those physical operations. And this lets them get enterprise intelligence but keeping that compute right next to those devices where they need extremely low latency. Or Chevron, which is using Azure to connect drones, robots, and sensors. Or Husqvarna, which is using Azure AI to modernize operations so their factory workers can solve those problems faster. 
+
+Everything you've seen here is one connected system. From the silicon all the way up to the platform and the Azure core primitives that I've shown you, including AKS and the support from Foundry, all the way out to the edge with sovereign cloud. The applications people use, the context the agents draw on, the data underneath, the cloud capability, Azure is the place to operate AI at enterprise scale. But what I want to do is bring up Pavan to talk about how you can extend AI, not just outside of Azure's boundaries, but actually power it on top of Windows. So with that, I'd like to invite Pavan onstage to share that with you. 
+
+[ Music ] [ Applause ]
+
+Pavan Davuluri: Thank you, Mark. 
+
+Good afternoon, everyone. Mark just took you inside Azure's AI infrastructure. Windows extends that infrastructure across cloud and edge and into the experiences people use. Every major shift in computing has changed how people work. Agents are the next shift. I've heard firsthand from technology leaders across industries. 
+
+They're past debating about adopting AI. They're now turning to agents and asking how to run them securely and within budget. Windows is at the center of that work, running critical work across your organizations. 
+
+For us, that's a privilege and a responsibility. The same AI that's helping you scale, is also helping attackers. Our latest digital defense report found weaponizing vulnerabilities, what once took expert skills, now just takes one prompt. And new vulnerabilities across the industry are doubling in rate this year. Every leader I meet faces the same decision: move quickly and take new risks or move carefully and risk being disrupted. 
+
+You shouldn't have to choose. That's why, above all else, we're moving faster than ever on security. So you can build on a foundation of trust and lead in the era of hybrid intelligence. 
+
+Today, we'll show you what that looks like. First, a trusted foundation for your employees, with IT in control. Second, hybrid intelligence built on the most secure platform for agents. And third, an AI estate with connected infrastructure from cloud to edge. So intelligence reaches every person in your organization. 
+
+Let's start with the foundation. Businesses run on Windows. So productivity depends on reliable software, including your security tools. Historically, some protections ran in the Windows kernel, where one failure would impact the entire device. In 2024, we joined with our security partners to build more resilient, end-point protection. Together, we created the Windows end-point security platform. 
+
+Introduced last year and generally available today it enables security providers across our ecosystem to move critical protections from kernel mode to user mode making Windows more resilient while preserving the protections you expect. 
+
+That's right-- 
+
+[ Applause ]
+
+ That's actually kind of amazing. Thank you to many of our security providers who have partnered with us in building this platform and are bringing it into their products. And we're making it easier for you to verify and maintain device security. Announcing Windows Baseline Protection. It brings together critical features like secure boot, virtualization based security, and memory integrity into one easily verifiable state. Users get better visibility into the security status of their device. 
+
+And IT gets a clear yes/no signal for every device in their fleet. Baseline protection will evolve with new versions as we continue to raise the bar on security. We're working with customers, partners, and developers to see how Windows Baseline Protection furthers their product and security strategies. For partners and developers, it provides confidence that the devices running their apps meets their security requirements. Adobe is one of those partners. 
+
+Let's hear their story.    
+
+Michael Draper: Hi. My name is Michael Draper, Vice President of Consumer Trust at Adobe. At Adobe, we believe everyone has the power to create and protecting that experience is fundamental to everything we do. Trust doesn't begin when someone opens an application. It begins the moment they download and install software. Counterfeit, modified, and malicious software, often powered by AI, can interrupt work and put people's information at risk. That's why our partnership with Microsoft matters so much. By combining Adobe's deep understanding of our applications with Windows protection at the operating system level we can help identify risks earlier and create a more secure experience. Our goal is simple, people should know the applications they download are authentic, secure, and worthy of their trust. 
+
+When people trust the tools they use, they can focus on their work and move forward with confidence. 
+
+[ Applause ]
+
+Pavan Davuluri: We're also making it easier for you to protect your devices from the risks of elevated privilege. With Windows Administrative Protection now generally available, IT can enable local admins to run with standard user privileges and elevate only when needed. 
+
+When a task requires admin rights, Windows Hello verifies the user and grants rights only for that task. When the task ends, so do the privileges, and the elevated risk. The next critical priority is keeping devices secure as new threats emerge. AI is dramatically accelerating vulnerability discovery. And at Microsoft, we're determined to move faster than the threats. We're using AI agents like Emdash to scan Windows code unprecedented scale, finding and fixing vulnerabilities earlier than ever before. 
+
+In October alone, we shipped fixes for more than 1,100 CVEs, more than all of 2025. This is how we're raising the bar for Windows security with Windows updates. Security isn't just about responding to threats, it's about finding and fixing vulnerabilities before attackers can exploit them. These fixes only protect you if they reach your devices, which is why it's so important for organizations to apply updates quickly. Our fastest customers patch the majority of devices within just a week of a Windows security update being released. 
+
+Modern management is an essential part of that. On average, Windows Autopatch customers deploy updates over 40% faster than customers using on-prem management. And we're seeing more customers using Autopatch to help meet a faster place of deployment. 
+
+Usage has grown over 50% in the last year, with over 150 million devices currently enrolled. Windows Autopatch is now bringing more control over updates, better visibility into the features within them, and fewer interruptions for employees with just one reboot a month. And the same management principles apply to applications. With Intune Enterprise App Management 
+
+you can now preview automatic updates not just for your applications that you deploy at your organization but also for applications deployed by your users. With the controls and deadline experience you know from Windows Autopatch. Now, let's talk about device management. Windows is standardizing on declarative management, making it easier and faster to configure your devices and keep them in your desired state. 
+
+Policies like those for WiFi and VPN now sync to your device within minutes, stay configured in the way you intend, and remain protected from drift, even when the devices are offline. With Windows, your employees stay productive, and your organization stays protected. That's how we're building the trusted foundation. That same foundation now extends to AI and agents. When an agent, with permission, acts on your behalf, you need to know what the agent can access and what actions the agent can take. That's where hybrid intelligence begins. To tell you more, please welcome our Windows Product Leader, Navjot Virk. 
+
+[ Music and Applause ]
+
+ All right, Windows, let's go.    
+
+Navjot Virk: Thank you, Pavan. Every organization deploying AI is asking three questions. Are my agents secure? 
+
+Is my AI budget going as far as it can? And are my employees getting the most value from it? Windows Hybrid Intelligence answers all three. Let's start with security. We are building Windows to be the most secure platform for agents. Last month, Microsoft execution containers, or MXE, became generally available. MXE gives agents a contained Windows environment to run in. Using Intune, IT can define which files and networks each agent can access and Windows enforces those policies at run time. 
+
+Since G8 we've added more container capabilities across Process Session and WSL 
+
+improved quality and made agent identity harder to tamper with. MXE runs securely on Windows Linux and MacOS but only on Windows it's built into the OS giving you deepest control over what agents can do with your date. 
+
+Let me show you. This is Maria, an IT Security Manager. Her team built the Contoso agent, which runs in its own Session container. In task manager, it shows up as its own user with its own identity backed by Entra. 
+
+It cannot touch Maria's files unless she allows it. So you always know what Maria did and what the agent did with full auditability. Maria is onboarding a new security vendor. She asks the agent to summarize the open issues in Fabric and Contract and draft a reply. Simple task, one file, so it runs in a process container with access to the contract and nothing else. Now, the risky part. Maria asked the agent to test the Windows scanning tool on suspected Malware. To ensure full isolation, the agent spins up a local microVM, runs the test, reports back, and deletes it. 
+
+If anything breaks out, there's nowhere to go. For Maria, it's one simple agent. For IT, every task got the right protection. Today, well-built agents make these choices. But soon, you will set the policy and Windows will pick the right containment on the fly. Leading agent developers are already integrating with MXE. OpenAI Codex has enabled MXE by default. 
+
+And at Meta, MXE is running on tens of thousands of Windows devices. Let's hear from them.    
+
+Ray Morgan: We want Codex to work where you work. With the tools you already use. For developers on Windows, that means making it easier to get started and giving you more control over what Codex can access. We've built a new sandboxing mode using Microsoft Execution Containers. It brings faster set up, stronger network enforcement, and granular controls over file access on Windows 11 devices. That means you can put Codex to work on your Windows environment with greater confidence and clearer boundaries around what it can access. We're excited to keep building with Microsoft so more developers can use Codex in the way that works best for them. 
+
+Prashant Ratanchandani: Hey, everyone. I'm Prashant Ratanchandani, VP of Engineering here at Meta Superintelligence Labs. At Meta, many of our teams build and run agents on Windows, including Muse code. As these agents become more capable, the right isolation and trust are critical. We've tested the different approaches to sandboxing, coding agents on Windows. And MXE has proven to be the best fit for our environment. We've been working closely with Microsoft and MXE since the early releases and today, Muse code runs on MXE by default. With MXE deployed across more than 30,000 Windows devices a minute. The combination of Muse code on Windows with Microsoft's approach for agentic platforms it's something that all AI developers should be considering. For us, it's simple. Trust first, integration and scale, and enabling our developers to move faster with the latest technology. 
+
+[ Music ] [ Applause ]
+
+Navjot Virk: What I've shown you so far is an agent running on the same PC as the user. But sometimes, you want to assign an agent their own PC to ensure complete isolation. Using Windows 365 For Agents, you can assign secure cloud PCs to your agents that can be managed just like any other PC in your Windows fleet. It is available as a computer-use tool in Microsoft Copilot Studio coming next to Microsoft Foundry and it's eligible for Copilot credits. Microsoft's own business operations team uses Windows 365 for agents to streamline auto processing, saving 60% in processing time. Once you contain agents, activating, next you need to combine them at scale. Agent 365 governance now extends to Windows end-point. IT sets a policy once and Windows enforces it on every managed device across all agents. A secure platform is what lets you scale agents with confidence. 
+
+And as you scale, AI costs compound. Hybrid intelligence makes your AI budget go further, using the best of local and cloud. I want to show you two Microsoft experiences we're building that embody this. But first, let's start at a familiar place, the Windows task bar. For hundreds of millions of users, Windows search on the task bar is where intent begins. Recently, we introduced a new Windows search experience that's available in preview. At its core, it's quicker, more efficient in a streamlined design so you can find your apps, settings, and files faster. 
+
+And that is just the beginning. You can also take thousands of quick actions directly from the task bar. You can arrange your windows to organize your screen layout turn on Do Not Disturb so you can focus on your work without distraction 
+
+connect to VPN to securely access corporate resources when you're working remotely or even create a new virtual desktop to separate your workspaces. These are quick, intuitive ways to get set up for work so you spend less time configuring and more time getting things done. 
+
+[ Applause ]
+
+ Yeah. And when you need it, Copilot is right there from the task bar too. Coming soon to Copilot+ PCs, Copilot with Windows Hybrid Intelligence gets three capabilities. First, local context. With your permission, Copilot understands relevant files and recent activity on your PC. Second, local actions. Copilot can take actions across Windows, ranging from organizing files to troubleshooting issues. And third, local agents, local models. Copilot will increasingly use the models running on your PC and use the cloud models only when the task asks for it. 
+
+So let's start with something we all have experienced. You're about to join an important meeting, but your headphones are not working. Instead of investigating yourself, you type the problem in the task bar and open Copilot. With your permission, Copilot will access your system information and check your PC to figure out what's wrong. From here, Copilot will reason over that information using Windows Hybrid Intelligence and here, it's found the problem. 
+
+Audio is set to a different device. You're back in your meeting in seconds and IT never got a ticket. This is one example, but there's dozens more. With Windows Hybrid Intelligence, Copilot can help solve many of the most common reasons people call support. From troubleshooting, diagnostics, and system health. Here's another way Copilot is more helpful on Windows. Like many of you, I live in data and insights to shape our product strategy and I often want to share that research with my team. But my research is spread across the reports I've downloaded over the past few weeks. So instead of spending time manually searching through my downloads, I ask Copilot to move them to a OneDrive folder. 
+
+It asks for my permission to access my local files. And it starts searching through my download folder, identifying the analyst reports I'm looking for. Again, I stay in control the whole time. 
+
+Allowing Copilot to access my OneDrive, it creates the shareable destination and from here, it moves the identified reports right into the OneDrive folder. Saving me time and clicks, taking action on my behalf, all under my control. In just a few seconds, my research is ready to share, and I can go back to shaping the strategy. Pretty powerful way to save time. 
+
+[ Applause ]
+
+ These are a few examples, but they add up across your workforce. 
+
+Support handles fewer tickets. Your employees get time back for the work that matters with the security and control your organization requires. Developers are some of the biggest users of AI tokens. GitHub Copilot can route each task to the right cloud model. 
+
+And now available in preview Copilot Fusion with Hybrid Intelligence on Windows can tap into local models like MAI Code-Flash a coding model that runs on developer class PCs powered by NVIDIA RTX Spark and now also available on PCs powered by AMD Ryzen AI Max Series. Your developers get frontier class help and more of the everyday coding happens locally. Several Fortune 500 companies are already piloting this GitHub Copilot on Windows. And the wider ecosystem is building on the same capabilities from popular agents like Hermes, OpenClaw, and perplexity to Replit, which is building local AI experiences on Windows. 
+
+Christie's uses Replit's local agent on Windows to work with private art collection that never leaves the device. Let's hear from them.    
+
+Amjad Masad: We believe the next phase of software development is agentic. Teams need the ability to turn their ideas into working solutions. They also need data sovereignty, security, and governance with clear controls over what agents can access and do. We're innovating by building applications that leverage local AI inference in our Windows app and agent execution in native operating system sandboxes that respect enterprise policy through Microsoft's Execution Containers. 
+
+Devang Thakkar: Hi, I'm Devang Thakkar. And I'm the Global Head of Christie's Ventures and Innovation Labs. At Christie's, trust is at the center of everything. We handle highly sensitive information. So for us, the most sensitive workloads, data sovereignty is critical. That's why local AI is so important for us. It allows us to use AI while keeping sensitive data local and under our control. And because Windows is at the center of how we work, Replit on Windows provides a strong foundation for bringing those capabilities together with the platform. 
+
+[ Music ] [ Applause ]
+
+Navjot Virk: Hybrid intelligence on Windows gets you more from your AI budget without giving up frontier capability. And Copilot+ PCs are the best place for it. They enable agents to use your PC's local context, files, actions, and increasingly, local models. That means more of the work happens on the device you already own so your every AI dollar goes further. Back to you, Pavan. 
+
+[ Music ] [ Applause ]
+
+Pavan Davuluri: Thank you, Navjot. As agents scale your ambition, hybrid intelligence means you now choose where work runs. Windows connects your PCs, data centers, and cloud as one system, with trust and intelligence spanning them all. 
+
+Everything you just saw applies to this spectrum of compute so you can match the model and the compute to the work. To grow your core business, scale your expertise, and accelerate time to market. For knowledge work, that's a Copilot+ PC, many powered by Intel Core Ultra, they're how most people experience what Navjot just showed you. For builders, Windows supports the broadest range of devices. 
+
+GitHub Copilot Fusion runs coding work locally on NVIDIA's RTX Spark devices like Surface Laptop Ultra. And we're extending it to Ryzen AI Max Series from AMD. For teams that need frontier models on device NVIDIA DGX Station for Windows brings true parameter models to the desk side on the platform you know and trust. 
+
+We designed this portfolio intentionally, with an ecosystem approach. AMD, Intel, NVIDIA, and Qualcomm bring this to life in every tier in devices from every major PC maker. Now, Windows devices are one way you reach your employees with Windows. Virtualization is another. 
+
+For many of you, it's been essential. Five years ago, Windows 365 put Windows in the cloud. It's the same Windows, the same apps, and the same identity. 
+
+The only thing that changes is where Windows runs. So now people can reach it anywhere from any device. Tens of thousands of organizations already rely on Windows 365 for flexibility, security, and scalability you can count on. 
+
+Now, we're taking it further. Faster networks, more scalable cloud, and GPUs on tap have really changed what's possible. So we've enhanced Windows 365 to match. I'm excited to introduce Direct Stream, the cloud streaming technology behind Windows 365. Built on years of work to improve reliability speed security 
+
+and performance it makes a cloud PC feel like local even for the most demanding work. So employees can connect in seconds with nearly 300% improvement in reliability on challenging networks. And with NVIDIA 
+
+coming in preview early next year you'll be able to use GPU enabled cloud PCs across two 4K displays at 60 frames per second using just half the bandwidth for everyday tasks. 
+
+[ Applause ]
+
+ That really changes who Windows 365 is for. Now it's an option for everyone in your organization. So knowledge workers can make it their everyday PC. 
+
+With PC prices up over 40% with tight IT budgets, Windows 365 allows you to extend the life of your PC. You can give compute to anyone in minutes, no new hardware. So as you plan this PC refresh cycle, add cloud PCs to your estate. 
+
+There's never been a better time to get started. Beyond the PC, your servers hold mission critical apps and data that is important and that your businesses rely on. They need to be just as secure, managed like your PCs, and run AI right next to your data. Today, I'm excited to announce Windows Server 2028 is now in public preview. 
+
+The trusted foundation we started with now extends to your servers. With a hardened baseline and trusted launch VMs that boots secure every time. For the first time, servers can be modern managed right alongside your PCs. 
+
+Endpoint teams can use Intune and patch them with Windows Autopatch. And infrastructure teams can use Azure Arc. Your servers will become token factories, built for intelligence you own. That's why we're extending Microsoft Foundry to Windows Server 2028, to manage them as one fleet. 
+
+It's also why we're adding support for AMD MI350P and NVIDIA DGX Station on GB300 at G8. Take a team building agents like an open model, like NVIDIA Nemotron. They now have one path, run on Windows Server, or a client next to their data, scaled to Azure, all experienced on your Windows PC. 
+
+And these choices matter for cost. Shifting high-volume AI work to hybrid intelligence can cut five year TCO by more than half. So every hardware decision you make in the next 12 to 18 months, is an AI decision. It will shape what your teams can do, what your tokens will cost between now until your next refresh. So as you plan for 2027, here is where to start. Plan your refresh by role with Copilot+ PCs and Windows 365 in one plan. So every person gets to compute their work needs. 
+
+And test Windows Server 2028 so you can run your AI right alongside your data. That's one system from PC to Azure, making hybrid intelligence available to everyone on the budget you have, with the value staying yours. Now, what I've shown you today here is already taking shape across organizations like yours. PwC is a great example. Their digital workplace team equips employees and serves clients around the world. Globally, they manage over 360,000 devices in over 130 countries. They're deciding where AI should run across their firm and planning their devices around it. To tell you more, please welcome the teams's global leader, Josh Emde. 
+
+[ Music ]
+
+ Josh, welcome.    
+
+Josh Emde: Thank you. 
+
+Pavan Davuluri: Thank you for being here. I would love for you to share a little bit more about how PwC is driving through the frontier transformation. 
+
+Josh Emde: Yeah. So I'd start with saying, think about how you use electricity. You know, you don't think about where the power's generated or how it reaches the walls. 
+
+Pavan Davuluri: Sure. 
+
+Josh Emde: You just flip a switch and it's there. 
+
+Right? That's where AI is going. We won't think about where it runs, it'll just be in the work. 
+
+Now think of a PwC consultant, Monday, 7:30 in the morning. Work's already staged. The sensitive materials stayed on your machine, while the heavy thinking went out to the cloud. And she didn't choose which, the outcome, AI everywhere and anywhere you are. Now, that invisible, "it's just there" future isn't far off. 
+
+And that's where we're taking PwC. But it's changed how we see the device. You know, the PC used to be just something that we just handed out. 
+
+It was just a device. Now, it's where the firm decides how AI reaches every single person. It's become strategic AI infrastructure. And at our scale with over 130.000 end points across 130 countries-- That change in view is how we scale AI to everyone. Now, there's four things that keeps pulling AI onto the device. 
+
+Like data sovereignty, security, speed, and cost.    
+
+Pavan Davuluri: Got it. 
+
+Josh Emde: And the future is a hybrid AI architecture where AI spans the Edge, the data center, private and public cloud. 
+
+Pavan Davuluri: Yeah. 
+
+Josh Emde: But the device is where it starts because it's already in everybody's hands. 
+
+Pavan Davuluri: Yep. 
+
+Josh Emde: Now, getting the right device to the right person is the first step. 
+
+So let's say that consultant, they need a AI researcher pulling client context, generating material. Whereas the developer, they need coding assistance that clears routine tasks so they can think about strategy and design. Now these require different sizes of hardware to support their different work patterns but also the model sizes for their behaviors. So here it's standardized hardware, deliberately tailored by persona. And I would say the software matters just as much as the hardware. You know with the significant portion of our 360,000 devices running Windows, at that scale, the hardware isn't the sole story. You know, consistent experience that's built into the tools and the applications that people already use, is. 
+
+And that direction is the right work in the right place, invisibly. And here's my advice for other IT leaders going on this journey. It's not just the hardware. AI gets real when three things come together. The user's persona, the hardware, and the software that they touch.    
+
+Pavan Davuluri: Sure. 
+
+Josh Emde: If you miss one of those, it'll fall flat. You really need all three. Start with the work and not the device. And say, the hardware makes AI on the device possible. The software makes it usable and manageable. And getting that right inside PwC is how we help our clients get it right, too. 
+
+Pavan Davuluri: Super excited to hear the transformation, Josh. Really inspiring. Tell us a little bit about in this transformation, in this context, what matter most in terms of how Windows serves you? 
+
+Josh Emde: Yeah. I would say consistency at scale. 
+
+Pavan Davuluri: Yep. 
+
+Josh Emde: You know, with the sizable portion of our 360,000 end points running Windows-- 
+
+Pavan Davuluri: Which we are grateful for. 
+
+Josh Emde: And we have our cloud PCs-- you know, the wind isn't just in the hardware. It's really the experience built right into the software and the tools that they already use. Whether you're on a laptop or whether you're in a cloud PC, that consistency is what turns a pilot into adoption at scale across the firm. 
+
+Pavan Davuluri: For a company the size of PwC and the breadth of employees you have and the different company profiles, tell us a little bit about how you think about PC choices between, say, a consultant and developer. 
+
+Josh Emde: Yeah. So you really have different relationships with AI. So that consultant, it needs an AI researcher pulling client context, generating information, right? The developer needs that coding assistance, that way that they can focus on design and strategy. Here you have the same standards but deliberately tailored different hardware and software stacks to enable them. And then that's the exact same approach we take with our clients, too. 
+
+Pavan Davuluri: In all of this, Josh, how do you manage the scale of the company? 
+
+Josh Emde: Yeah. 
+
+[ Chuckles ]
+
+ That's the hard part. Managing the models, the skills, the versions, the benchmarks, that's the frontier that we're really building towards. What we have figured out is where to start, getting that placement right. What runs on the device, what runs on the cloud. Because we believe you can't manage that consistency until you control that. That management layer is the next mountain that we're climbing. And that's exactly why we treat this as a strategy and not a one-time roll out. 
+
+Pavan Davuluri: Super exciting. Thank you for sharing, Josh, we really appreciate your time. Grateful for the journey that we're on. 
+
+Josh Emde: Thank you. 
+
+Pavan Davuluri: Congratulations. Thank you. 
+
+[Applause]
+
+ Earlier, I said you shouldn't have to choose between moving quickly and carefully. PwC shows you can do both. They're moving quickly and securely, putting each AI workload where it runs best. That's what we want for all of you. We're building Windows to be the OS for hybrid intelligence, providing the most secure platform for agents, making your AI budget go further, and turning your estate into connected AI infrastructure. So intelligence reaches every person in your organization. Thank you for spending your time with us. We hope you all have a lovely Ignite. Thank you. 
+
+[ Applause ]
+
+END

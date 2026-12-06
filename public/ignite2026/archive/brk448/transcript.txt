@@ -1,0 +1,241 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK448
+
+All right. 
+
+Hello, everyone. Welcome to the session, Run Secure Agent Loops in Production with Isolated Sandboxes at Scale. I'm Devanshi Joshi, Senior Product Marketing Manager for Azure at Microsoft. I'm joined by Jeffrey Cannell from News Research, Jan Kallis from Microsoft, and Christian Flashoff from Cognite. And we'll cover agents in production. beyond VMs and containers, what does it mean for infrastructure to build this out? News research will cover how Hermes agents operates at scale with that growth, the massive growth. And AC sandboxes, we look at the Azure Container App sandboxes deep dive, followed by Cognite and the industrial agent fleet that they are building. So with that, Agents in production. So to warm us all up, to warm up all of us with a show of hands, who's running your agents in production? Okay, keep it up if you are also running it securely and it's running exactly what you want it to be and you're good with it. 
+
+All right, great. So now picture your agent that agent running in production crossing the boundaries that you have set 
+
+which it was never meant to cross and your company lands in the headlines. So you're the one left answering all the hard questions. How do you stop it? Feel free to throw some answers at me. 
+
+How do you stop it? How do you maintain your guardrails? Anyone? Governance? Some permissions? Okay, some isolation, I'll take that as isolation. All right, so yes to all of those, but an agent that has to do some useful work needs to access those files, touch those external systems, get context from your code. So all of that needs to happen. 
+
+The more permissions we take away, yes, it does turn out to be safe, but a little less meaningful in value. So the real question is how do we manage this attack vector? 74% of IT application leaders say agents are that attack vector. 
+
+But only 13% agree they have the governance set in place for that management of the fleet. Everyone's seeing that risk. But the question is, where the guardrails are enforced, and that comes down to where your agent is running. Sandboxes are becoming the new infrastructure backend for agentic workloads. But it's not a traditional sandbox we're aware of. It's not the playground for tests. 
+
+It's not the ones where you run just POCs. It's not for MVPs, and then comes the real infrastructure. Across the industry, the agent sandbox is becoming the production-grade pattern in AI application architectures. It's where enterprise-ready agents are running. VMs have strong isolation 
+
+but they're heavy they're slow containers are fast and dense but they share a kernel and that's a thin boundary for untrusted model-generated code. Hardware isolated micro VMs changed the game here. They offer both for this agent execution, the kernel boundary, fast starts, and at the same time, no idle cost. 
+
+Azure Container App Sandboxes are that secure, managed micro VMs offering with hardware isolation. plus networking, identity guardrails, all of that built in. They run short-lived and long-running agents with all your context preserved and ultra-fast bursty workloads with no idle compute cost. And this is already being adopted by both customers and within Microsoft at scale. They are the foundation layer across Foundry Agent Service, GitHub Copilot Experiences, Copilot Studio, SRE Agent, and so much more. And one such company building their agent platform on this, container app sandboxes, serving multitude of users, is News Research, the team behind Ermes Agent. 
+
+With that, I'd like to welcome Jeffrey Cannell. Ermes Agent is currently ranked number one among public open agents on Open Router. processing nearly 2 trillion tokens A day. Welcome, Jeffrey. Hi there. Thanks for having me here. 
+
+Let's grab a seat. Yeah. So for this audience, I mean, let's add some context. What's Armaz Agent all about? Where did you even begin to be this number one open agent on open programs? 
+
+So it's been sort of a meteoric rise, I guess you could say. We started, we open sourced Hermes Agent about a year ago. It was an internal tool that we had built to help our model researchers actually start to work on something like an RSI loop for training. And we open sourced it sort of like as kind of an accident, or as like an afterthought, right? 
+
+It wasn't really like a product that we planned. And then immediately, overnight, like within two weeks, it's like #1 on GitHub. And really the key piece to that was our innovation was a continuous self-improvement loop in the agent itself. That is not something that the user has to actually think about, right? Like a lot of people probably got their first agentic experience with something like OpenClaw where you had to write the skill files yourself and it became sort of this like you know having to manage it 
+
+right? The thing about Hermes agent is it gets better the more you use it. So just like as you use it more in the background, it's organically building up your skill files. and then also doing deterministic code builds of deterministic workflows. 
+
+So if it notices that something you're doing is deterministic, actually we don't want to have this be running through an LLM, it'll build that up. And it just sort of all happens in the background automatically. So that agent loop phenomenon, how does that work with Erma's agent? 
+
+This loop principle that you have going on in news research? Yeah, it's also the risks involved in that agent loop run. The actual agent loop is just, like I mentioned, about self-improvement. 
+
+It's looking at itself to say what is going well here, what's not happening, what's not going well, and it makes the skill file adjustments. The sort of mental model I would put it for is that in sort of like an enterprise application it allows you to take the skills of your best employee and sort of have all of your employees have those learnings as well. And that's a really powerful tool. So your employees are just using the agent. 
+
+It's getting better all the time. And then those learnings sort of get diffused to the entire team. Which is good, but obviously a lot of there's like a lot of questions in the wrists and stuff like that. First of all, when you're in a sort of local, if you're just one person working on your computer, that's sort of your your trust boundary is sort of your whole computer, right? You're running it on there 
+
+that's fine but how do you actually what does it mean to do this in an enterprise environment where your trust boundary is not necessarily 
+
+just because you can do something doesn't mean you should or ought to right? So codifying that was sort of definitely one of the risks that we have to work with. And then also, what you don't want is things in your skill files, for example, that are personal to that employee but not relevant to the whole organization. So just like having a governance player that lets you actually inspect what's going out to all your employees and control it. So all those things were like as we sort of took this self-improvement loop that was excellent for your local sort of guy tinkering on his laptop and had the question 
+
+I'm like okay how are we going to bring this to a large enterprise organization? That's where we sort of started to recognize all of these risks and problems. 
+
+And when this risk was being identified, how did you go about to tackle it? What was the infrastructure of choice that you ended up adding to your architecture to meet this? Well, I wouldn't be here if the answer wasn't Azure, but particularly app container sandboxes was the architecture we chose. And the reason for that really was because We needed all of the features that App Container SaneBoxes needed. 
+
+I mean, it was just sort of like a glove fit scenario for us. And so for us, there were lots of things that we wanted to be able to do. Like I said, we wanted to be able to have the skill files be able to be dispersed to all the employees organically. We wanted to have a control plane that would allow us to set how much money is being spent. 
+
+I mean, we're going into 2027. I don't think there's a world there isn't a person in an enterprise not thinking about token spend in some aspect of what's going to happen there. And really the last piece of it for us also was to have a credible stack. So we're an open source agent, right? 
+
+And we're not tied to one of the particular model verticals, right? Like we're not trying to sell you Anthropic tokens or OpenAI tokens or any specific token. We want you to be able to control that. And what we really think is valuable is the actual sort of what we call like AIIP or collective wisdom that's built up as your teams are using these agents. And Hermes agent is organically sort of coalescing all the learnings and diffusing it out to your team. And so that knowledge sort of being in-sourced and having like a strong governance and data provenance story. So the question was like of all these competing things and like what are we building on? 
+
+Yeah. Okay, so with that architectural experience that you added, how does that truly look like? What is the, can you walk us through the elements of what the Ermes agent component look like? Yeah, so the start of it is sort of like the way somebody actually comes and interacts with the agent. 
+
+So there's three major surfaces for us. There's our desktop client, which is like a traditional desktop app. people who use agent as a service through an API. And then lastly would be through our messaging platforms. 
+
+So you can now, and I'm sure it's been announced around here, you can add your hosted agents to Teams now, also interfaces like Slack. So you sort of have your main entry point, which is gonna be like how are people touching it. Also, we're right now we're beta testing our mobile app right now, which is fully powered by app container sandboxes. 
+
+There's no local option for that at all. So you sort of have your like front door to your agent, how are they getting into it? Then you have this like enterprise control plane setting which is setting up like 
+
+are you what is your you're thinking about you know 
+
+SAML are you using entry ID to like as your basis? And then also sort of all the governance features about how much money is everyone spending on these different models. We have this really cool feature called Spend Intelligence where you're able to say, okay, these classes of people are using Fable for this sort of model. Does that really make sense? And you just sort of have a sliding scale where you can say, well, rather than just having 100% Fable, what if we had 95%? 
+
+Would we still get the same behavior? So all that's sort of like this governance layer that's a traditional, almost like SaaS product, you can kind of think of it. that we built. And then at the end of the day, these actual agents have to be living somewhere and doing something. And like you mentioned when you were talking earlier, the sandbox as a real production thing is like a new idea, right? Because these agents are only useful insofar as they're able to go and build and do things and sort of Rube Goldberg machine their way into a solution for you. And if you don't have something that's highly state, like the highly statefulness of the agents is like a feature, not a bug, right? And trying to decompose those into traditional kind of serverless primitives was a lot. 
+
+It was very difficult. Whereas if we just had a VM that was everything, a VM, all the good parts of a VM with none of the bad parts, that would be perfect for us. Because we're at the stage where if you're thinking multiple agents per customer or per employee or per user I mean 
+
+that's easily we're in the future hundreds of thousands millions 10s of millions of agents 
+
+right? So MicroVM is not really tiny. It's about. It's like the only bare minimum. Yeah, Okay. 
+
+So 2026 has been big for you guys. Like Hermes Agent has had its own journey, all the different stages of growth. So this solution which you talked about running on container app sandboxes when did it go live and you know what some of the production proof points that you can share with us on how is the scale mapping and what's the growth forward? So we have for our Hermes Cloud product, which is like our hosted cloud product if you want us to host it for you. We started it out originally on a different cloud provider and then made the switch to Azure App Container Sandboxes. Right now we've got about 20,000 active instances as of last month. Hundreds of the largest companies using it, but really that's only a very tiny sliver of our user base. 
+
+Many, the huge optionality of running it locally. And really sort of as we were building this up, we were taking the growth sort of incrementally. Because we didn't have the ability to want to tell everyone, if you're running it locally, you don't have to run it with us. 
+
+So we wouldn't want to push it. But we've been building it up, and we have about 20,000 instances now that are running on Azure Container Sandboxes. And what's important for those is that They're served through two surfaces, like the web, so you can go to the web and just have your GUI there. And these agentic workloads are highly bursty, right? 
+
+Like people alt tab out and stuff like that. And we needed a solution that would sort of have the illusion of being like a VM that was always existing, right? Like think about a VM, it's always running, it's there. You own it all the time, even if it's like idle 99% of the time. So we needed something that would have that illusion of that and have the statefulness, but have instant startup time so that we have a real scale to 0 story, right? 
+
+Because if we had to pay for these 20,000 to 100,000 to a million, 80,000, the economics just wouldn't work, basically. So your journey to getting here if you had to give away the final learnings for anyone out here in the audience trying to start up that at scale in production-ready experiences 
+
+what would it be? I mean, first of all, we all know the security story that's going on in the world right now. And so we're going to have to take this seriously. And a lot of ways, the correct place for that is at the hardware VM kernel level, right? 
+
+I mean, it's the area of least trust. It's the stuff we want to minimize, like our security requirements there. You need to have a story about how, like I said, the economics of this is all going to work out. So really focus on getting your only paying for what you need, not to push Liberty Mutual or something. 
+
+I watch too much college football, those ads they run. And then finally, the last piece I would take away is, I've said this a couple times now, is that software features, like intelligence is going to be like table stakes, right? It's something like everyone's going to have access to. And so what's really valuable for your organization, I think, is to have a story where that AI IP that you're building is like being additive to your organization. It becomes your secret sauce. 
+
+All that the tacit knowledge like Satya was talking about like that's the real thing that's going to be like your different So you need to have a scaling solution that's going to allow you to do that to own it and also actually scale. 
+
+I do think going into the future, like CPUs, RAM, those prices are only going up. Like it's going to be anything you need you have to assume that the relevant the compute for that's going to be twice as expensive in a year 
+
+three times as expensive in a year. And what happens, the worst thing that could happen is you have success and then you're not able to actually scale it up when you need to. That's the pinch point. Yes. So with that, thank you so much for joining us. I think that gives everyone a great example of what it takes to move from building an agent to running an agent platform securely at scale. 
+
+Give a round of applause to Noos. And with that, I'd like to hand over to Jan Kalis to take us through the deep dive on Azure Container App Sandboxes. For ACA sandboxes. And I would like to start with a big thank you to all our customers and to all of you who came in to be interested about sandboxes. We are seeing over 2 million daily sandboxes that are running across all the 44 regions. So it's a huge success. So thank you. 
+
+Thank you again. Now, how about we see the product in action? So in the first demo, I would like to create a sandbox. 
+
+And if you're creating an Azure resource, because Azure Container App Sandbox is an Azure resource, you go to Azure portal, right? Okay, so let's start in the Azure portal. And you see right here that you can either start searching for sandbox that's how majority of people start discovering resources 
+
+or right here you see container apps sandbox groups. So this is an entity where all the sandboxes live. 
+
+And I don't need to create one because I have already created this first group. What you notice immediately is that we load custom experience that is really optimized for a great customer experience around creating and managing sandboxes. And the only thing that I need to do is to click create sandbox and decide what base image do I want to start with. 
+
+All these base images are built by us and released at least once a month. You can see that there is a lot of different development frameworks, even harness agents, and we'll talk about that. So I'll create this Python Pi version. 
+
+The next step is choosing size. So you can go from 1/4 of core to 16 cores that really should meet all the most demanding tasks for you. And if you wish to add a label, you can add a label. So I'll press create. 
+
+Validation was successful. Voila, here is the running sandbox. I can list because that's the bash to that running sandbox. 
+
+On the side, you see some egress. We're going to play with it a little later. So hold on to that a little bit. Then down below, we see some resource statistics. You can see the log stream that the sandbox is emitting, the processes that run on the sandbox. You can see the sandbox's file system. You can attach your volumes and connectors and triggers. 
+
+We'll talk about that a little later. We also, of course, realized that not all of you built Azure resources in the portal. And so that's why we are giving you options to use one of our SDKs, either Python.net. 
+
+There are more coming. And of course, the ACA CLI, we'll show that in a minute. And for those infrastructure as a service diehards here, we do of course have Bicep and Terraform to create your sandbox groups. 
+
+And I believe that many of us use agents. Then you can install these agent skills into your favorite agent. And the agent can not only create the sandbox, but also deploy code to the sandbox and debug the code in the sandbox. So it's really turning very quickly into a development environment. Now let's go to CLI as promised. 
+
+I of course need to start with clear. And the first thing is to say where I want my sandbox to be created. So because this is an Azure resource, I have to set the subscription, the resource group, and the sandbox group. So this has been already set. You see it's the demo one. And the command that I'll run is ACS sandbox create. And because I want to keep things orderly, I also create this name CLI. And that's it, done. So if I go back to the sandboxes. You see that here is another one that was created in CLI. Now, developers are really excited about sandboxes. 
+
+And it is our pleasure to announce that the Azure Resources extension for VS Code now natively supports sandboxes. So you can create a sandbox Of course, choose the same parameters that you've already been proficient in. And here it is. I can open a sandbox shell. 
+
+So now here in VS Code, the bash is now connected to that remote machine. So I can do list, but also I'd like to prove you that this is not a bash on my Windows machine. So I'll just show you the OS release file. 
+
+If I only can type. And here we are. Okay, it is running Ubuntu. Great. So we've shown you 3 quick ways how you can create a sandbox. Now, there's more fun, of course, because you've now seen that sandboxes live in a sandbox group and sandboxes can have different states. We haven't shown it, but we'll show it to you a little later that they can be running, they can be stopped. And one big learning from our previous product that was called ACA Dynamic Sessions we learned that customers really want to bring their own custom images because they want their dependencies they want their custom agent harnesses running in the sandbox. So that's where custom disk images or disk images come in. And you can also snapshot those sandboxes for long-running tasks. And that would be the next demo. So let's get into the next demo. But one more thing. Aha. What if there is an app that is running inside of your sandbox? How do you get to it? 
+
+How do you expose it to the outside world? So this is where the so-called ingress proxy. So that's a proxy that is outside of the sandbox that is not controlled by the code that is running in the sandbox. that you can map a port to a specific port in the sandbox and you can also turn authentication. So let's get to the demo. So in this second demo, I already have running sandbox and I also have two images. So you see that I have two custom images. The one is called Orchestrator. 
+
+The other one is called Metrics. These are just simply converted containers or OCI images that were converted into the base image that the sandbox can boot from. Now, when we look at the sandbox, there is some URL. And this is exactly the ingress port, so port for incoming traffic. So I can assign it a port. 
+
+I can say wake up when traffic is coming in. And I can also add in some authentication entry. So if I would add my tenant ID, so everybody from this tenant would be able to sign in. 
+
+Or If I add my ID, only I would be able to sign in. But I've already done it, and I already opened it here. And you see that this is app that is running inside of the sandbox. And what it does, it will create, it will spawn 25 additional sandboxes. And those 25 additional sandboxes have all the same role. They will be using this metrics, this other image. And their task is just to be counters. 
+
+So these are just counting from 1 to 1,000,000. Then if I stop these, we'll stop them, create a snapshot. And then whenever you need to continue that task, you can press start and they will automatically pick up where you left it off. Now typically, these tasks may be different tasks. So each agent may be on a different schedule. 
+
+So some are paused, some are running. And then if you go back to the sandbox group, you see that we have here 26 sandboxes because the one is the orchestrator and these sandboxes are on a different schedule. Now when you don't need them, you can very easily just delete them and then voila, You're back here, back to the one orchestrator. 
+
+So what you've seen in this demo, how easily you can create custom application and access those applications from outside. Now let's expand a little bit on the anatomy of the sandbox because what if there is an agent that is running inside of your sandbox and that agent needs some external endpoint like maybe LLM endpoint maybe some internal database or internal knowledge base. This is where the egress proxy is coming in. And again 
+
+this resource is completely outside of the sandbox so the agent or the code that is running inside of the sandbox cannot change parameters of the policy that you set for each individual sandbox. There is one more capability of the egress proxy, which is secretless sandbox. So the sandbox would be able to authenticate against the endpoint without having the secret. 
+
+How is that possible? Well, maybe that's a great segue to the next demo where we would see this in action. So this is my next sandbox that is running. And you see that there are some There's some traffic that was going through the egress proxy. Some of them are denied and some of them are allowed. 
+
+How come? Well, because there is a so-called deny all policy on all traffic. So all traffic will be denied, but there is allow rule for github.com and my special endpoint. So this is, imagine this could be your LLM. So each time I will access, I want to access something on the allow list, you would see that call goes through. So if I go again, let's say to GitHub, then I, again, my typing today, I apologize. So where do we want to ping? We want to ping to bing.com or let's do GitHub. That's on the allow list. 
+
+Did I again, did I do it again, Jan? Jan, this is, you know what, let's do, my typing really is not good. So OK, let's try again. So, curl. This is the easiest demo. Okay, so maybe, you know what, you trust me guys, right? You all trust me. 
+
+So Devanshi, please curl. Yes. Then www..github.com. Awesome. And enter. 
+
+Beautiful. And now we should see here a green line coming in. Thank you, Devanshi. 
+
+And here, no, not yet, but it's coming. Here it is. Wonderful. Okay, we made it. 
+
+Now, I have a script here that is called ping.sh. So this script, what this script does, it pings on my special endpoint, and you see that it embeds a secret. And this secret is called my secret. I also have this other sandbox that is running the traffic inspector that would show us the secret. And so if I need to type again, but hopefully. Okay, this looks promising. And the traffic inspector says, okay, so the API here is my secret because that's what I'm passing on. Now imagine that you can go to security and here define a key value pair with your secret. I've already done it. 
+
+So what I need to do now is that I need to adjust this rule to not to be an allow rule, but so-called a transform rule. And I'll add the transformation. And the transformation would be that the header for X API key is referencing this key from my secrets. And save it. Now let's bring up the inspector. 
+
+Let's do this. And let's bring up the inspector. And here it is. 
+
+You see that the XAPI key has changed because it was injected by the proxy. So that was all about the egress proxy. And again, thanks, Devanshi, for saving the demo here. 
+
+And now the next thing if your agent runs in a sandbox because the sandboxes are ephemeral 
+
+meaning they get deleted then you may want to save the memory or some data in a storage that outlives the sandbox. Like for example, manage data disk or manage BLOB, that's what is out-of-the-box. We also out-of-the-box allow you to bring your BLOB storage. And very soon we'll be announcing saving your data into a database, either SQL or Postgres. 
+
+is of course following those secret-less principles that we have talked about before. But it wouldn't be great infrastructure without external and managed triggers and connectors. So imagine the sandbox allows you to run your agent secret safely And the managed triggers and connectors allow you to safely connect to other systems. The triggers, of course, can wake up the sandbox when needed based on certain action, and the connectors can access third-party systems in a secret manner. So let me show you how this could work. 
+
+in real life. So I go to, again, sandboxes. I'll hit create, and this time I will create a GitHub Copilot sandbox. This GitHub Copilot sandbox 
+
+as you see has some information that there is already some preset transform rule and allow rule so that the agent works well and it already injects the token for my GitHub account to authenticate me against GitHub. But if I scroll down, here is a work IQ calendar connector or other more than 1700 connectors from the Logic Apps team who recently announced this as container namespace. So this is available. This is also integrated into Azure Functions. And so what you can do, you can add the work IQ calendar. You would need to authenticate when you create it. 
+
+I already did it. They, for example, also support on behalf of. So if you're programmatically spinning these sandboxes, you can even manage the authenticating on behalf of a person. And then if I run Copilot, then this gets authenticated and I can chat with Copilot. 
+
+But because I had fat fingers, so I'm not going to try to type again. So this is an answer of the copilot. I ask it, can you please summarize my calendar for this week? And so this is my Ignite calendar for this week. 
+
+We had a lot of fun. And it actually can access my calendar through the work IQ connector. Now, this was the very last demo. If you want to have your hands on this technology, we have a Lab 722 tomorrow. We have two more runs where you can try this technology in action. And to summarize, we talked about sandboxes being fully managed and built in on Azure. 
+
+We talked about the explicit boundaries both on the kernel level but also on the egress proxy. We showed you the snapshotting And we talked about the options for agent storage. And we also showed integrated connectors and triggers. And it is my utmost pleasure to introduce Christian on the stage from Cognite. They have built industrial AI on top of sandboxes. 
+
+Christian, welcome. Thank you, Jan. Very impressive demos. So it's going to be hard to beat, but I will try my best. A few things about me. 
+
+My name is Christian. I'm A principal solution architect at Cognite. And I'm going to show today how we leveled up our agentic experiences with the help of ACS sandboxes. But a few words about Cognite. 
+
+Cognite is a company that got founded 10 years ago with a simple idea. We wanted to bring the power of machine learning in the eye into the heavy asset industries, such as oil and gas, manufacturing, energy, etc. But before we could even get to the AI part, we realized that we need to solve the data problem first. 
+
+So what do I mean by that? Let's imagine this refinery, fairly complex operations, thousands of equipments in there. And if we only look into one single pump, we will find data unstructured and structured data from multiple sources. Pressure data may come from one source system 
+
+work orders maintenance data from another source system piping and instrumentation diagrams from a third source system and the 3D model from a fourth. 
+
+Each of them have different formats, and they may even have different identifiers between these systems. So if you want to build solutions on top of this, you would have to do point-to-point integration to each of the system every time, and it simply doesn't scale. So we ended up building Conga Data Fusion which allows you to connect to the source system once 
+
+create a contextualized copy of your data and essentially get a knowledge graph with all of these connections. And now that pump is connected to its sensor data, to its maintenance data, et cetera, et cetera, through a single API. 
+
+instead of point-to-point integrations. If we fast forward until today, our data platform has been deployed to a large set of industrial companies. It holds the largest industrial contextualized set of data in industry with over 100 trillion data points, 5 billion nodes in the graph, and 400 million documents and files. And as I mentioned before, all of this is accessible through one single API interface. 
+
+So around three years ago, we were able to launch our agentic offering on top of that API, which we call Atlas AI. And since then, it's already serving all our industrial users in the fields in production use cases to increase production or to make the operation safer. So let's take a look into that architecture and how we built that. 
+
+Our Atlas AI agents have fairly standard components. We have a system prompt, we have language models, we have tools orchestrated by an harness, skills, sub-agents, all that stuff I think is known by now. But what really made the breakthrough for us is when we gave our agents access to a computer. And that computer is actually sandboxes. 
+
+And a few words on why that matters is industrial questions may not fit a generic set of tools. The agent needs to write code and run that code in a secure way while being connected to one of the most sensitive operational data we have. So we needed something that is safe and fulfills all of these enterprise requirements. And that's exactly where ACS sandboxes helped us to level up our Azure customers. 
+
+Few reasons why it mattered. Well, conversation for every user needed to be isolated on the kernel, not just trusting the agent. Second, we just saw great demos on how we control egress. Well, we want to make sure that we know exactly which endpoints the agent can access without having to put the secret in the sandbox itself by leaving it outside. We're talking enterprises, which all have private networks. 
+
+So that sandbox needs to connect through that private network from the sandbox. In addition, we saw the super fast startup time. Well, we need all dependencies to reach our APIs and other things right outside of the box. So having a custom disk image was crucial to us. Last but not least, any enterprise solution, We need observability, metric logs, all these kind of things. With the help of using ACS sandboxes we were able to get our first sandbox-enabled agent developed in days 
+
+and we got the solution into production within weeks which is very impressive for the space we're in. Plus, it's already now part of our core agentic offering. 
+
+Enough with the theory. Let's take a look at what that really means in practice. Imagine you are a maintenance engineer on the refinery that I've shown before, and you want to do maintenance work on a heat exchanger. 
+
+Heat exchanger is a piece of equipment that helps you to cool down a hot fluid or gas with a cold fluid without these two ever touching. So you have a bunch of pipes involved on one side and a bunch of pipes on the other side. And now you need to maintain that piece of equipment without causing an incident. 
+
+So without the manufacturing having to stop for longer than you need it or to cause any bigger issues. So traditionally, engineers have to go and hunt the correct piping instrumentation diagram in one source system, connecting with others, and then just doing that work manually. Let's Take a look how an agent enabled by ACS sandboxes can do this. 
+
+The user goes in searches for engineering diagram it goes to the knowledge graph it tries to find the right document 
+
+downloads a document inspects it and once it's found it it's presented to the user to then validate what we have found. 
+
+Well, here we found an engineering diagram of a heat exchanger. Looks complex. Let me explain it. 
+
+These 2 oval boxes are the heat exchangers. All the other pipes, circles, squares around there is the whole system that we now need to isolate, which is a fairly manual effort. Let's see what the agent can do. If you just ask the agent, can you create isolation boundaries, which is the technical term for doing that job. Again, it has a sandbox. 
+
+It is downloading the files. It's inspecting files. It runs code against it. carries additional information from the knowledge graph. It does all of that work because it has access to a computer without predefined tools. And it creates a plan for the user on this is how we can do the isolation boundaries. The user can invalidate the plan. if that is all as they would expect, and go and do their maintenance work. And most impressively it has now taken that drawing we saw before and has actually highlighted each of these pieces of equipment 
+
+identified which valves have to be turned off in order to safely maintain that piece of equipment. Again, this has been a very manual process with the help of Atlas Air Agents. and ACS sandboxes, we can actually hand over that task to AI and have an additional co-worker. This one of many use cases, the one I wanted to demonstrate today. Which brings me to our learnings. When we used ACS sandboxes, we had a few learnings. First, designed for security. We had to isolate the kernel. Let's not trust the agent that build the right thing. 
+
+It may do it, but it may not do it. So isolation was super important for us. In the demo I just shown, you did not see the complexity of sandboxes. And that's essentially what we tried to do. We tried to focus on the customer value. 
+
+And that's where the third point comes in. Well, partner with Microsoft so you don't have to do all of that sandbox pumping by yourself. And you can Just consume what's already out there for you. Thank you so much, and now back to Microsoft. All right, thank you so much, Christian, Jan, and Jeff. Let's summarize quickly. 
+
+So agents need isolation for default, trusted, untrusted workloads, the real-time, runtime executions that they enfold. And Azure Container of Sandboxes have given that for you with managed, secure micro VMs at ultra-fast speed and for you to bring it to your production scale. running every agent workload, whichever type from industrial agents to building SAS agent platforms, all to support your needs. 
+
+And as you saw today from News Research and Cognite, this is not theoretical. This is in practice, organizations like themselves are already putting their agents into enterprise-ready experiences. The infrastructure underneath them is what is making this accurately available and trustworthy. So with that, get started. This is our product blog along with the documentation for the portal to get started that we just saw Jan walk us through with. I'll give you guys a moment to take your pictures. And from there, we also have a lot of rest of the Ignite sessions on the same topics along with the hands-on lab that Jan was talking about, lab 722. We have two more runs of this lab that takes you through all these concepts. You can try them. 
+
+And if you did like the session, do give us some feedback. Take the survey. Here's the QR code for that. 
+
+Thank you for joining us today and have a great rest of Ignite.    
+
+END

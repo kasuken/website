@@ -1,0 +1,197 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK453
+
+Good afternoon, everyone. Well, thank you. Maybe I just should stop presenting and then take the credit for it and leave. So welcome to what is new and what is next in Azure Storage session. 
+
+I'm Ong Wu. I will be co-presenting with Vaivaba. And we have an awesome guest speaker, David Meyer with Databricks. We have a lot of exciting announcements as well as cool demos, so this will be an exciting session. I want to give you a brief session overview. 
+
+There are five parts to this presentation. And the first part, I will walk you through how storage evolve along with workloads. And then in section 2, three, and four, I will deep dive into each of the key workloads that storage support, starting with mission critical. 
+
+Second is cloud native. And then third workload that we will be focusing on is AI. Lastly, I will be highlighting some of the innovation from partners. 
+
+Some of you are in the room. And we will not be where we are without the innovation from the partners. So bottom of my heart, thank you so very much. When and preparing for this day two months ago, we wanted to explain the role of Azure Storage in AI era. And Gutenbach's story resonated with us very well. 
+
+Around 1450, books are very difficult to produce. It took time and accuracy was missing. And Gutenberg invented typesetting, which accelerated scientific evolution and industry revolution. And let us juxtapose with storage role in AI. If you think about it, agents are stateless. 
+
+It has to start over. And without the memory, it starts over again and again. Think about LLM as the brain of AI. Then storage is a memory to that brain. So I'm going to leave you with one question here. 
+
+What will intelligence build when it remembers everything? This is how crucial storage plays in the AI evolution. This is a refresher slide. Storage is an intelligent data platform underpinning AI workloads. And we have three key storage categories, block storage, object storage, and file storage. 
+
+In this section, I will explain how our investment innovations are tied to three workloads that I mentioned. And I also wanted to give you a glimpse of the scale that Azure Storage provides. We are one of the largest distributed cloud storage systems, and we currently are operating at 1.5 billion transactions per second. managing more than 700 trillion objects. And when it comes to AI for training workload, both OpenAI and Microsoft AI train their complex model using Azure Storage. When it comes to inferencing, all the files and artifacts that you upload to ChatGPT or Copilot are stored in Blob Storage. I also wanted to explain how evolution of storage requirements evolve. Interesting thing is that it's additive. 
+
+None of the requirements were removed by it keeps adding. So we started out with mission critical applications virtual machine and disk. It requires high resiliency, very low sub-millisecond latency, and lots of IOPS. And when it comes to cloud native 
+
+for example like analytics workload multiple analytics engines are running simultaneously accessing the data lake with many files and petabytes of data. And those workload requires high throughput and many petabytes of data. And when it comes to AI agents, those requirements still remain the same. But for training workload, it is at the exabyte scales with very high throughput, and inference workload require very low latency, high throughput, as well as many petabytes of data. This is our first quiz. 
+
+Show of hands, you can vote only one time. So what is your biggest storage challenge as you scale AI? Raise your hand for number A, Managing data growth and cost. 
+
+Don't be shy. Interesting. All right. What about B, meeting performance and latency requirements? Okay. What about C? Okay. 
+
+Number doesn't add up. Some people don't raise their hand, so there might be a category that pertains, but I expected that much and it aligns with the presentation. So thank you for that. So let me start with the first workload, mission critical. Azure Block Storage has been the forefront of supporting mission critical workload. Those are workloads running on VM and Kubernetes. An example is a database application running millions of IOPS with very low latency. 
+
+And I'll give you a refresher on block storage. Block storage, we have two families. One is Azure disk, comprises of ultra disk, premium disk, and standard disk, which balances performance and cost depending on the disk that you select. And we have Elastic SAN. It provides shared capacity and performance against across volumes and it provides a similar sense semantics. 
+
+A couple of these key things to highlight. Premium V2 provide very flexible performance which allows you to scale IOPS throughput and capacity independently. And we have made significant investment in resiliency, which I will be explaining in a couple of slides. And also we make tremendous amount of investment in simplicity to operate. So let's start by resiliency improvement. Show of him how many of you are familiar with availability set that we introduced 10 years ago. 
+
+Why? This is more than my first quiz, so I'm impressed. You remember. So I'll try to explain it to you. This feature is availability set on steroid with VMSS. So what is VMSS? 
+
+What is availability set? It allows you to deploy VM and this fault domain in a single zone. And for applications which requires to be in a zone for VM latency to be very low, availability set is needed. What we did was to integrate the capability with VMSS Flex. So VMSS Flex taking care of the fault domain provisioning, as well as managing as well. So this is crucial for application like SAP and Epic database. 
+
+This is available for preview and this is the first time that we're announcing it. And let's go to Azure Disk Resiliency. There are three features that we are announcing today. 
+
+immutable snapshot. Now you can define retention period that your snapshots cannot be updated or deleted so that when you need these snapshots to recover sensitive data snapshots are available for you. 
+
+It is available for preview right now. Second feature that I'm announcing is multi-disk crash consistent snapshots. Think about a SQL database where data is on one drive and logs is in another drive. Capturing crash consistent across multi-disk require a lot of coordination at the application layer. This capability allow you to do that without manual intervention from your end. And lastly, we are announcing general availability of instant access via VM restore point. What it does is that you take a snapshot. 
+
+As soon as snapshot restore point is created, you can recover from that snapshot right away. You don't have to wait for the snapshot replication to be completed. So this is very important for some of the mission critical workload that they need to take a lot of snapshot and they recover from it many, many, many, many times. So Vaivawa is going to provide demo of how Epic application running on Azure disk capturing some of the scenarios I mentioned. 
+
+So Vaivawa, take it away, please. Let's start with a quick demo. Mission critical applications often depend on large databases that are distributed across many disks. Creating A usable copy of those environments for scaling, analytics, or recovery traditionally can take hours. 
+
+Last year we demonstrated how instant access snapshots allows administrators to create and use a disk immediately without waiting for the snapshot data to finish replicating from standard storage. For this demonstration, our environment uses an E372SV7 virtual machine with ultra disks running a simulated electronic medical health record. 
+
+A second E192SV7 virtual machine will become the copied environment. We begin by creating a restore point collection on a VM and enabling instant access. The restore point can use the application aware scripts to quest the database and flush any outstanding writes before capture. This helps ensure that the selected databases represent a coordinated application consistent point in time. 
+
+Administrators can select only the disks that make up the application as well. This allows administrators to ensure that you avoid copying unrelated storage while preserving the data logs and configuration required by the workload. Once a restore point is created, we can immediately begin by creating new disks from it. Although we're showing the workflow in the Azure portal, you can use your favorite automation tools or CLI to run the same scripts. We attach these new disks to the copied virtual machine and start the same simulated database and we run IO stat to look at the performance. 
+
+Let's get that going. The R08 and W08 columns show you that the copied environment is immediately usable and delivers production-relevant performance while these disks continue to hydrate in the background. When hydration is complete, the disks return to their normal UltraDisk performance and latency profile. 
+
+This is a year-over-year advancement. Instant access has begun from snapshots of a single disk and now is available for multiple disks that are available as part of a single VM for a multi-disk application consistent snapshot. This helps healthcare organizations, but also other mission critical applications that are running in your enterprises. Now that we've spoken about disk storage, let's switch over and talk a little bit about NAS and SAN. 
+
+Every customer I talk to wants to know how to make their enterprise data usable with AI. But that data rarely sits in one environment. It's spread across on-premises NAS or SAN or in other clouds. So how do you bring all of that data into a single usable place in Azure? It starts with Azure Catalyst, previously known as Azure Migrate. You can size your NAS environments on-premises now with Azure Catalyst and get a recommendation of where this data should sit in Azure. 
+
+This could be in Azure Blobs, Azure Files, or Azure NetApp Files. This way, you actually know exactly where your data is going to land before you migrate a single byte. Once the destination is determined, Azure Storage Mover takes over. It is an agentless technology and it's built to work at scale. So whether your data is sitting in Google Cloud, Oracle, AWS, or on-premises S3, you can bring that data onto Azure, to Azure Blobs or Azure Files. 
+
+Some estates are more complicated than others. You may have a mix of file, SAN, analytics data. So what do you do then? You can leverage our partner migration program, which is part of the storage migration program ecosystem that enables you to bring that data to Azure. The best part is that the tooling is available to you at no extra cost. So you can use a mix of our tools or partner tools and get to the final destination. Now, not all data moves to Azure. 
+
+Some of it stays on-premises and stays hybrid. So for that, you can use Azure File Sync and connect it to Azure Files and use cloud tiering or hybrid access as well. The core thing is you want to assess the data, move it, and turn it into knowledge for AI. Let's talk a little bit about Azure Files. This is our fully managed NAS built for on-premises data, lift and shift, as well as cloud native applications. Many of our customers already use Azure Files. 
+
+But the question is, how do I now use that same data with AI applications? Or how do I run new cloud data use cases? Azure Files is evolving to support just this. We are announcing the preview of NFS on Azure Files HDD to enable customers to run a wider range of general purpose Linux applications on Azure Files. On the Windows side we are continuing to improve the out-of-box experience that you get with virtual desktop environments by enabling higher scale as well as faster logins with SMB metadata caching. 
+
+Whether you're running on Windows or Linux, BCDR is critical. We have announced A slew of BCDR capabilities in the last two weeks that really help you protect your business critical applications. So whether your data is available as a trusted copy in the same region or an alternate region, you can now get that data if needed in case of a disaster. Not only that, you now don't have to replatform your files data if you want to use it with AI. So if you're running an AI workflow on Copilot or with Work IQ or a Foundry agent or you're running agents in AKS or ACA 
+
+you can now directly mount and use your Azure files data with these workflows. You can also manage the state that is across sessions for these agents. With that, we are announcing a brand new capability, which is the Azure files with scale performance now available in preview on SSDs. Some of the most demanding workloads are run with file data. This can be HPC scenarios, that run seismic processing or genomics pipelines or AI inferencing. 
+
+All of these need the same thing. A large amount of data in a single place with a lot of parallel clients accessing it where file storage should not be the bottleneck. With the scale performance, each share can get up to 1 petabyte of capacity, 1,000,000 IOPS, as well as 20 gibibytes per second throughput. That's massive scale for parallel processing, 4x the capacity we supported before and 10x the IOPS we supported before. So your data and compute can grow together. Most importantly, this is the Azure files you already know. So your applications can continue using the storage system as it always did, but with this increased headroom. Now, to reach these higher limits, we had to tweak the architecture a little bit. 
+
+So let's talk a little bit about that. One, we introduced the name resolver, which remembers where every file lives. So whether you're accessing via NFS, REST, or in the future with SMB, the request will go straight to the file instead of spending a lot of time searching for it. Second is a scaled out namespace. 
+
+We keep the metadata information, that's the names, folders, other listing information, separate from the file content. And we spread this across different partitions. What this basically means is that data that is listing files as well as read or write to your actual file content is not contending for resources in the backend. You can continue to access this with many more clients, and we will continue growing this with additional partitions in the backend. 
+
+Let's actually look at what this looks like end to end in a demo. Now, as we talked about, each file share now supports up to 1 petabyte of capacity, a million IOPS, and up to 20 GB bytes per second of throughput. For throughput intensive workloads, the economics really stand out. This is about five times lower monthly cost than other clouds for the same throughput. So how do you actually get here from on-premises? This starts with Azure Catalyst or Azure Migrate. 
+
+We start with an assessment. Now, here we have an example of a storage array that supports seismic processing across four large NFS shares. And these large shares are upwards of 500 terabytes with a room to grow. Now, when we look at one of these shares, you have a 594 terabytes data with significant IOPS and throughput requirements. Based on this, we're evaluating if this can go to Azure Files SSD as a migration destination. 
+
+Here's what that chair looks like in Azure. Now let's actually put this to the test and have a workload run on this. Now that we have the assessment complete, let's actually look at what the workload looks like. To show this, we're using a cluster of 10 virtual machines with the NV GPU accelerated VM family, commonly used by geoscientists. With high bandwidth networking and GPU enabled visualization and parallel access to a single NFS Azure file share gives us the scale for the demanding scientific workload. Now let's put this cluster to actual work for seismic processing. 
+
+Geoscientists rely on massive seismic data sets. Here's a typical processing workflow, a simulated 100 terabyte survey running across 10 Azure VMs. This processing is storage intensive and the same job and same VMs on the left and on the right. 
+
+On the left, you have Azure Files, as you know previously, and on the right, Azure Files with these new scale limits. With scale performance, you see that this has already moved a lot faster and finished processing. And it's about twice as fast as what you would previously get on Azure Files SSD. 
+
+This is because in this simulation, the double throughput with the new scale performance cuts the time in half. Once the processing completes, scientists can now get access to their 3D interpretation, examining layers, faults, and finding all of the new carbon footprints. Azure Fault SSD delivers the same performance, but with scale performance, it is a lot faster. Now let's talk a little bit about Azure NetApp files. Azure NetApp Files brings native NetApp capabilities, enterprise capabilities to Azure, but it is optimized to give you the best performance in the cloud. 
+
+EDA is a great example. Our published benchmark shows that ANF delivers leading performance not only against other cloud storage services, but also against on-premises dedicated systems. Large volumes with breakthrough mode enables you to get up to 80,000 GB bytes per second of throughput per volume. This uses 6 storage endpoints to get you that scale and dedicated capacity. In our latest EDA benchmark, this has translated to over 5,000 completed job sets with 1.8x higher performance compared to previous with the breakthrough mode. ANF also scales to 7.2 petabytes in a single volume with cool access allowing you to cool down some of your data for lower costs. 
+
+When you're ready to migrate your data to Azure NetApp files from your on-premises ONTAP systems ANF Migration Assist enables you to actually move this data in an efficient manner with incremental copies of your data to minimize downtime. Now that we've talked about NAS, let's talk a little bit about SAN as well as cloud native workloads. If you're adding compute, you want storage to keep up. Imagine you're doubling the workers for a processing job or your database is getting a lot of new requests. 
+
+You want to keep latency as low as possible as you continue to serve this new application scale. We start with Azure Elastic SAN. Two years ago, we launched Azure Elastic SAN being the first to bring a SAN model to the cloud to offer cost efficiency as well as ease of storage management for mid-tier workloads. Today we're announcing the next generation of Azure Elastic SAN which brings additional 2 tiers that provide mission critical level performance as well as scaling and efficiency improvements with advanced storage capabilities. The new Elastic SAN or the Elastic SAN next generation is built on the direct drive technology that we've talked about before for Azure Block Storage 
+
+providing end-to-end optimized performance with higher performance as well as low sub-millisecond latencies. The next generation of Elastic SAN comes with two tiers. The business critical tier that enables direct attach of the volumes to VMs that support mission critical applications like SAP HANA and Epic with up to 400.000 IOPS and 10 gigabytes per second throughput. This also comes with low sub-millisecond latency. Gender purpose tier also can be used in two ways. 
+
+You can use direct attach, but you can also use iSCSI in case of bare metal scenarios. This can go up to 80,000 IOPS and 10 gigabytes per second with still sub-millisecond latency. Very exciting. This is a strong fit for databases as well as agent persistent stores. The next generation ESAN is also thinly provisioned, meaning that customers no longer have to physically provision all of the capacity they need up front. The volumes actually allow you to grow up to 5x the logical volumes to allow future growth. 
+
+So you provision for what you need today, but you continue to grow and auto scale kicks in to enable you to drive your future growth. We're bringing all of this together with Elastic SAN going all the way up to 1 petabyte of capacity, 4 million IOPS and 160 gigabytes per second throughput aggregate in a SAN. On the roadmap, we are also enabling thin clones for fast copies as well as VM restore points to support your VM application consistent backup and restores. 
+
+Now, by show of hands, quick quiz. So if I had a future growth prospect of 150 terabytes, but today I'm using close to 30 terabytes, how much do I provision for? You can scream out the answer. 
+
+Don't be shy. OK, the answer is 30 because you really just have to provision for what you need today with some headroom. And Elastic SAN will auto scale and enable you to get to 5X. So that's 150 terabytes in the future. 
+
+Let's take a look at this with a quick example. If you have five different workloads that are running on a single Elastic SAN, Look at these different applications, right? So we have Epic, databases, agent stores, app servers, and so on. The volumes expose a total of 150 terabytes of logical volumes, but today you're only using about 25 terabytes. So you add a buffer and you provision about 30 terabytes today. 
+
+That's what you provision, that's what you pay for. But you have significant headroom to get up to the 150 terabyte. That is 80% less physical capacity that you provision today for your future growth. On the performance side, these five workloads are adding up their peaks to get to about 600,000 IOPS. 
+
+But typically, the workloads don't peak at the same time. And so what this really enables with the elastic SAN pooling is that an Epic or a SAP HANA can sit on a business critical tier with reserved IOPS and throughput. And the general purpose applications can scale for the remaining throughput in the SAN, allowing you to get to significant scale and to provision lower. In this case, you could provision about 500,000 IOPS and allow it to auto scale as needed. 
+
+Now let's take a look at this in a demo. At preview, customers start by selecting the Azure Elastic SAN SKU, and the next generation comes with provision capacity and provision performance independently. We start with about 400,000 IOPS, 4,000 megabytes per second throughput, and 20 tebibytes of capacity. This will be the maximum limit for the SAN. 
+
+Now in this demonstration we have line of business databases that are running on general purpose volumes and also SQL Server with payment processing 
+
+mission critical running on a business critical volume. The business critical provides low sub-millisecond latency and allows you to reserve the IOPS and throughput to protect the mission critical workloads from noisy neighbor contention. For this workload, we reserve 80,000 IOPS and 640 megabytes per second, and you can see this final environment. We generate load using HammerDB for 6,000 warehouses and 32 virtual users alongside IO stat. Now these workloads share the SAN and can go up to the 40,000 IOPS as you looked at. But here what you see is the general purpose volumes are going up together, but they never cross the 80,000 that are reserved for the business critical volume. On the business critical side what you can actually see is that the SQL database can go well beyond the 80.000 IOPS so that if there is actual headroom in the SAN database 
+
+it can get well beyond that. In this case, it goes all the way up to beyond 200,000 IOPS. So there you have it. When additional SAN performance is available, our business critical workload reaches well beyond what is reserved for it. However, the general purpose volumes always use what is available to them, but tend to peak at different times and use the SAN provisioning performance as and well needed. Now that we've spoken about disk storage, NAS and SAN, let's talk a little bit about analytics. The way the customers use their data is changing rapidly. 
+
+You may be using different analytics engines, but you don't want to keep copying data around. Our goal is to use Azure Storage as the durable data foundation underneath all of your engines. Azure Data Lake Storage 
+
+or ADLS is Microsoft's cloud storage built specifically for data analytics providing fully integrated capabilities with Microsoft Fabric Azure Databricks 
+
+and Spark so you can choose the engine that you prefer. We are really focused on three things here, performance, openness, and AI. With performance, we have enabled vector reads that makes Spark queries on ADLS really fast, and we'll talk about that in just a second. We want your data to stay open and accessible regardless of what compute engine you use. As well as with AI, we want you to be able to use the same AI data for AI applications as well as agents, whether you run them on Microsoft Foundry or Azure Databricks. 
+
+That's really the big point here. Your data is durable and your compute should be a choice. Now let's talk a little bit about vector reads. Vectored reads make Spark analytics on ADLS faster with no code changes. 
+
+Spark reads many pieces of the same Parquet file. And every piece has its own network round trip to storage. This can really add up across thousands of files and many, many jobs. 
+
+Vectored reads uses improvements in the ABFS driver to validate those reads merge reads that sit together and fetch them in parallel. This means you have fewer requests that go to the storage backend at the same time. In Microsoft testing, we've seen that queries run up to 12 times faster and you have 22% lower read calls as well as lower P90 time latency of up to 41%. Now results may vary per workload, but there's no code changes to use this. 
+
+But you do have to enable it and use it today. So please try to Try it out in your environments. Now most of you are familiar with Microsoft Fabric. This is our unified SAS analytics platform at Microsoft that supports end-to-end data workflows including data ingestion 
+
+transformation real-time stream processing analytics 
+
+and reporting. This is integrated with the broader Microsoft Fabric technologies, and this is built on OneLake. OneLake is in turn built on Azure Data Lake Storage. Azure Data Lake Storage provides the scale, durability, and security, and OneLake adds in a single namespace, catalog, and security model. The resiliency comes from Azure Storage, serving whether it's availability zones or geo-replication for disaster recovery to a paired region. 
+
+So whether you're accessing your data through SQL, Spark Notebooks, or Power BI, you will get the same security model connecting to the data. One lake gives you the simplicity of a single data lake, and this is built on ADLS. ADLS, similarly, is a cloud storage that you pick for Azure Databricks. And we have with us today David, who's the SVP of product for Azure Databricks, to talk more about that. 
+
+Hello, How's everybody doing? I'm not going to get quite as in the weeds. Azure Databricks has been a product since 2018. And when you use Azure Databricks, it abstracts a lot of the things you just heard about. 
+
+So yeah, let's see. Built on Azure Storage. So Azure Databricks had its origins in Spark and things like this, but it really got momentum when we started talking about this lake house architecture in 2019. And everybody in the industry told us we were out of our minds. 
+
+They called it the mother of all anti-patterns, etc., etc. But now you'll see that every warehouse is a lake house because it's strictly better. What it allows you to do is keep all of your data in low-cost storage, in this case ADLS, and perform all your warehousing workloads on it without having to move it to a warehouse. And that's where these formats these tabular formats like Delta and Iceberg became the foundation of the lakehouse for things like Azure Databricks 
+
+for things like Fabric which you heard about before. And just like Fabric, manages all the underpinnings of ADLS for you, so does Azure Databricks. So this thing on the left, the lakehouse, to crunch data in the lakehouse and do warehousing for Azure customers, we spin up about 35 million VMs A day. 
+
+You'll see later we do a trillion transactions a day into ADLS. This is warehousing and analytics and data engineering at scale. And Azure Data Lake Storage is the foundation for all of that. 
+
+This year, we started to talk about another thing called Lake Base. Just like in 2019, we talked about you could do your warehousing in the lake, and nobody believed it, but now everybody does it. You can run your Postgres with the data sitting at rest in the lake, in ADLS. It fully separates compute and storage, and it's magical. 
+
+It's magical in the following way. A typical database to clone production might take 10s of minutes, hours. With a lake base to clone production, it's instant. It's instant and free. It's just a pointer on disk. 
+
+To restore a checkpoint, less than a second. To create a new database, less than a second. To create a very large database, how much storage do you have to provision? 
+
+None. You just create the lake base and it scales as the database scales. So it's the only branchable database of its kind. You can branch the database like you branch your code and it all resides on ADLS in the storage. Similarly, Tons of AI is done on this Databricks platform. Agents and things, and they all work in Copilot and Foundry, etc. 
+
+All of these agents and all of this AI, it's just resident in the lake. The entire Azure Databricks system is just a lake system. Compute is elastic, and the data is stored in the lake, and you don't have to think about it. 
+
+So let's talk about what this means. Lakehouse is the warehousing with data at rest in the lake. When you're not using the warehouse, you only pay for storage. And the data is in your ADLS and you have full control of it and it's all standards-based. Lakeflow is this machinery that can process as much data processing as you want to throw at it. All the largest ETL pipelines run in Azure Databricks, again, resident in the lake. LakeBase is the database, the only of its kind. 
+
+It's available GA today in your environment, again in the lake. And then all of the search capabilities in Genie, Genie Agents, AgentBricks, et cetera, are just working on top of this thing in the lake. The system in the middle, it's Unity Catalog. It governs all of your data and AI. It has full RBAC policies, attribute-based access control, lineage, et cetera, et cetera. 
+
+It traces all of the stuff in the system. And you can have all of your structured data, Delta Iceberg, other formats if you still use them. as well as your unstructured data all of the files 
+
+videos et cetera from your system all of the database data the Postgres files 
+
+open source file format in your lake and all of the index data from AI search. Again, all of this is governed on top of ADLS. Now, that's the bulk of the systems we do. We also use a lot of disk storage from the storage team. 
+
+For example, if you're running a massive cluster, processing tons of data, shuffle data will sometimes not fit into memory and be stored on disk. Also in GPU clusters to run AI, you're often going to be using the storage on the node of the GPU to cache context so you don't have to use as many tokens. So we use disk and block storage for that. And then Fabric and OneLake was mentioned earlier. So anything you're organizing in Unity Catalog 
+
+anything in Databricks can zero copy into Fabric be available to Fabric engines but also anything in Fabric can zero copy into Unity Catalog through these Delta and Iceberg interfaces. And then this year, we gave customers the option to store managed catalogs of Databricks in OneLake natively. So you can store your managed catalog in OneLake or ADLS. 
+
+It doesn't change any way you interact with it. It's still governed by Unity Catalog and mirrored to OneLake for consumption with downstream fabric tools. So throughout this whole stack, it's fully baked on the stuff that we've been talking about so far today. And as I said, this works at extreme scale. And at scale that you don't have to think about and pre-plan. The Azure Databricks system manages it for you. There's over a trillion requests a day into ADLS. and almost 50 petabytes written per day into these systems. And much more is read every day from storage. So this is an industrial scale system you can use for your data and AI. And it's been wonderful to partner with the Azure core team to deliver this. I remember in 2018 when we first moved Databricks into Azure A lot of customers scaled up very quick and we hit a lot of scalability limits in the underlying primitives in Azure Core. But together, we co-developed solutions to all of these. And just in the last year, fundamental enhancements in Azure Core has let Databricks manage all of this for you. 
+
+For example, the number of buckets you can have in an account. server-side copies so you don't have to have all the IO of copying things through your edge of the network. And these kind of primitives put into Azure Core allows Azure Databricks to serve all the data and AI for the largest Azure customers in the world. So I want to thank my friends here and Ong for inviting me today. And it's really a pleasure to work with you. 
+
+for the last 10 years and the next 10 years. Thank you very much. Thank you. So let's take it forward. And this is our last section talking about storage investment in AI. And I'm going to go straight to the announcement that we have. We have plenty of exciting announcement there. First, Azure Managed Lustre. We have made significant investment in scale for customers who want Linux parallel file system and POSIX compliant. Azure Managed Lustre is good for AI and HPC training workload. We have increased the scale by 5x in a single namespace. And we are announcing general availability of seamless expansion, which allows you to expand capacity and throughput while applications are running. And we integrate seamlessly with AKS, so you can provision AMLFS through AKS, and you can enable it from Azure CLI command as well. We position Azure Blob Storage as a substrate for AI, and we have significant investment in this area. 
+
+And we're making three announcements. AI and ML workload requires listing of millions of objects in a second. And we are announcing accelerated listing, product named Photon, which allows you to list millions of blobs within a second using Apache Arrow. Session-based authentication is another thing that we are very proud of. AI agents require authentication to access BLOB object, and then every single one requires round trip. What session-based authentication allows you to do is create a session-based authentication for container in a specified time 
+
+and then within that time period you don't have to authenticate. So it's accelerated the BLOB access process. Lastly, BLOB over RDMA. We are the only cloud provider which provides direct access from GPU to BLOB using RDMA. And I'm going to show you a detailed slide right after that. This is one of the better slides that our PM team created. This is like a type of slide that you feed it to AI and it will generate code for you. 
+
+So let me explain it to you how that works. In traditional path, when you move data from BLOB storage to GPU, CPU is in the critical path. It has to copy bytes by bytes from BLOB storage to GPU memory and host RAM. If you look at the bottom layer, CPU cores are high and the latency is high. With BLOB over RDMA, CPU is out of the critical path. 
+
+RDMA over NIC is offloaded and then it copies bits directly from the BLOB storage to GPU memory, host RAM and NVME attach. So CPU goals are free up to do more important tasks, as well as latency improvement is 88% lower with BLOB over RDMA. And we are announcing Azure Blob Storage Turbo Tier. 
+
+How AI workloads work is that it requires low latency as well as very high throughput. And at the same time, it's a petabyte of data. So what Azure Blob Storage Turbo Tier provides is that hot writes come into the SSD layer so that you can get the very high throughput and low latency. And in the same storage account in the namespace, you can use lifecycle management to tier the cooler data into the cold block storage for cost saving. We are the only cloud provider which provides this capability within a single storage account in a single namespace. 
+
+It is available for preview and there's a link associated with that. We're going to skip over the demo session because we are strapped for time and then we're going to go into the partner session So I mentioned that Azure Storage would not be where it is without the support of partners. And this is a list of strategic partners that we work very closely with. And I'm also going to show you innovative announcement from the partners that we are announcing at GA. And thank you very much for partners to enable those very compelling features. And lastly, we are announcing BLOB access point because it allows partner data on-prem to make it available for AI workloads without copying the data bits by bits. 
+
+The data can stay on-prem, but our 1P workload can access the data through familiar BLOB APIs. This is a summary of our announcement that we made in this session for storage. I've been presenting it for the last 14 years representing storage and I feel that we have one of the strongest showing at this Ignite across our block files and objects portfolio 
+
+as well as partner ecosystem. And I'm the person mainly presenting the slides, but there is an army of folks walking to make this happen in Redmond. And thank you very much.    
+
+END

@@ -1,0 +1,159 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK529
+
+Hello, everybody. 
+
+Good morning. Hope you all can hear me. All right. Thank you so much for coming this morning and deciding to spend your time with us in VRK529. 
+
+Hope you all survived the wet weather yesterday. I'm from Seattle. I was just telling Abby this morning. Even for me, it was something new that I haven't experienced, but thankfully everybody stayed dry. 
+
+So my name is Jeevan Paturi. I'm A Vice President for Software Engineering in our Azure Hardware Systems and Infrastructure Group. Today, I want to take you all through a journey of how we have been leveraging AI across all of our divisions. 
+
+And if you happen to attend a session by Katie George, who's here, thank you, Katie. A couple of days ago, she talked about how Microsoft is using AI to transform its own operations across different functions. And this is one of the examples that she also quoted, which is also available in our playbook. I encourage you to go and read that. Before I start, just a show of hands, how many of you are connected to the supply chain domain in any form? OK, good. 
+
+Like almost 1/3 or 1/4. So some of these examples may be familiar to you. But for the others, I'll set up a context. So our division is responsible for not only designing the custom chips, which hopefully you all saw in the announcements on the first day, Cobalt and Maya. So these are the chips that we design from the ground up. 
+
+And also manage the supply chain for all the components for those chips, as well as every other hardware that goes into our data centers. So my team, I own the software and services that help plan, forecast, fulfill, source, as well as decommission the hardware. So the example that I'm going to talk through the talk today is going to be on the first half where we get the hardware into the data centers. 
+
+So it's roughly in three parts. I have fairly short content, so we should have more time for Q&A at the end. So first I'll talk about how we are moving beyond simple task level automation to looking at more end-to-end workflows. Then I'll give you a walkthrough of a real example that we put that in production and a few lessons learned that I'd like to share with you for some takeaways. 
+
+So in our world because we are responsible for supporting all the capacity that's needed for powering all the services at Microsoft One of the important things that we look forward to is delivering the capacity to the right location at the right time. And when we started designing this workflow, we looked at the problem area that we looked at was on-time delivery is how do we measure us being able to meet the customer demand on time. 
+
+And I'll go into more details, but roughly this problem involved looking up information across 15 different systems, 100 plus human touches. And the solution that we have gets all of that done in 5 minutes without a lot of human touch. So we also started our journey by focusing on small tasks like purpose-built agents. We actually have close to 115 enterprise-grade agents that we've built very specific problems that individual teams are focusing. And like everybody else, we also saw improvements on small task level items, such as summarizing things faster, drafting information faster, analyzing information better, and even connecting things better. 
+
+But the overall business outcome was still not impactful. The decisions were still taking time, handoffs were still not eliminated, context sharing also became difficult and so on. So we figured out in a few months that just automating individual tasks does not automatically create better end-to-end decisions. 
+
+So when you look at individual's task, which is automating discrete activities, you speed up one step and you're able to measure the productivity. When you start looking at the workflow, which is a connected sequence of decisions and actions, you improve the flow and you also are able to measure cycle time and quality. But when you start looking at the whole thing, which is how people and AI and the systems can work together, you can focus on how the value is changing across the workflow. And ultimately you are able to get the business outcome that you want. 
+
+So the transformation scales as you go up this curve. So how did we approach? So we started looking at what are some of the high friction workloads we have in our business. And some criteria that we were trying to apply were, where do we have high decision latency? So in this example, our business users were spending a lot of time collecting information about demand, inventory, and all the constraints that were in the system. And often collecting that information was taking longer time than actually deciding what to do with it. The context was fragmented. People had to hunt down the information by going to multiple different systems. 
+
+The handoffs were becoming repeated. So you ended up explaining things over and over again to the different system owners on why a certain process is being looked at. And whenever we have exceptions which is very common in our business because we have part shortages we have date changes 
+
+or we need to use substitute parts it would overwhelm the standard business flow that we have. And we also noticed that many complex decisions were queued behind a few number of people who were able to look at things end to end or who had the full understanding. So as we move up the curve in the journey, we were thinking about where in our business to start and how to identify the biggest pain points. So I'll walk through a very specific example here. It's very simplified, our actual workflow when we use the lean methodology to map out. 
+
+We had like 100 plus steps and 100 plus human touches. But let's say one of the things that in this workflow people look at is, are we at risk of delivering the capacity? Is the milestone at risk? So when you ask the first why, one of the reasons could be that the site, and by site here, I mean the data center that receives the capacity. So the request to get the site ready is pending. 
+
+So why is the request pending? Well, because the materials have not yet arrived. Why did the materials not arrive? Because they have not yet shipped. 
+
+Why did they not ship? Because the purchase order was not sent to the supplier. Why did the purchase order not get sent to the supplier? Because the purchase order is not yet approved within our systems. And as you can see, you can keep on digging. So in one example, the PO was not approved because it is still within the SLA, but the approver did not know the relative priority of which order to approve first in those two or three days that they take. In other case, it is being held beyond the SLA because the pricing information did not match between what was what's on the PO versus what was in our quarterly RFP process. So this example was clearly, it had all the criteria, like there was a decision latency because we had to sift through all of these systems. The context was split across all the 15 plus systems. It required a lot of human touches to get to one single answer. And each time there was a question of the why, people had to re-explain the context from one system to the other. And only a few people could actually go and spot, I know exactly why that POA is blocked. 
+
+Here is how I can unblock. But they could only manage so many, whereas we had to keep up with the thousands and thousands of demands we have in the system. So it was fairly obvious that automating one single step wouldn't fix this, or individual steps would also fix this. We need to look at the problem end to end and figure out how to drive the outcome. So the important question that we framed was, will every material order and site dependency be ready before the customer committed milestone? 
+
+If not, why and who needs to act? So let's look at how we did this. is a framing that I really like. Hope you all saw it in the keynote, both by Satya and Judson, where they framed how the human ambition is a starting point, and intelligence is the engine, and trust is the foundation that makes it possible. So how did that fit into what we were trying to do? 
+
+In this case the human ambition is the shift in the role of the people where they're not just chasing status or trying to gather information but they're owning the business decisions the trade-offs 
+
+and the exceptions. Intelligence is how we use AI to help connect the context and also measure if the workflow is delivering the business value that we expect it to and trust. Like how do you figure out what actions you can hand off to AI versus what actions you still retain and leverage that information to keep the workflow improving continuously. 
+
+So let's dive a little bit into each of them. So in the human ambition part, where we want to look at how people in AI can work together, in the past, we look at our business people as knowledge workers. So they spend a lot of time gathering the data, reconciling the status, escalating issues, creating the context. We see that their role will be moving to become knowledge managers versus knowledge workers, where they define the policy, They define the trade-offs. 
+
+They explain what could be the exceptions and what should be done in that case, but yet they still remain accountable for the end-to-end business outcome. But the setup only works when you're really clear on who owns what part of the decision. Like in our example, in the delivery readiness, AI recommends what to do. 
+
+It synthesizes the context. It proposes options, but the human is still in charge of certain steps that they deem very important. So in this case, The purchase order approval is still owned by a human because they want that control. On the intelligence side where we are using AI to help connect all this context so you have one single system where all the order the materials 
+
+the shipment and the site status is all brought together in one place The humans define the knowledge. So they define the policies, they define the know-how so that the AI can use that to synthesize the information and present options. 
+
+So AI is able to tell, okay, these are the specific sites at risk, these are the dates that are at risk, here is why, based on the policy that the human defined. And also it knows who it needs to reach out to take the next set of actions. We're also using AI to help measure the outcome of this workflow. Like how many times are we actually able to, did we miss the customer commitment? 
+
+What's the end-to-end flow in the cycle time and between the handoffs? What's the level of accuracy of the decisions that are made by the humans? So all of this, is where AI excels. 
+
+You hand off all the non-value and actions to it. Trust. So the AI, when it recommends what's happening in the workflow, we've designed it so that it explains the reasoning, it explains which policy it used to come at the decision. And ultimately, at some specific points that the business user selected, human is still in charge. So like in the purchase order, human approves. or in making some trade-off decisions, AI just presents the options. 
+
+The human is still in charge of approving them. The other thing that we've invested is this continuous improvement loop. As we see the workflow functioning over the period of time, we started looking at what are those actions where humans could be comfortable handing off the decisions to the AI. And leveraging that on a regular feedback cycle, that's kind of helping us figure out what more actions we should be handing off. So what has changed for us is we stopped looking at, okay, how many individual agents do we have in the system or what individual tasks we've improved. We continue to focus on what's the end-to-end business outcome. And in our case, it was the on-time delivery. Our outcome was being able to deliver the capacity on time at the right location 
+
+the right frequency and being able to get to the root cause in less than a few minutes rather than spending with all of those human touches. running really fast. So I'll spend a few minutes on this one. So what are some of the lessons that we learned and what could you all take away from this? So first, you don't have to start on a huge transformation program. I would, some of the criteria that work for us is applying those principles and finding what are those high friction workflows you have in your environment. 
+
+and choose one of those, focus on the end business outcome, and AI or any other tooling that you use is really in service to get to that outcome. And I want to spend a few minutes explaining how we've approached from a solution point of view is if you take a traditional IT or a software project you start with a business problem 
+
+you start with requirements And then you have a design phase. After the design, you have a build phase. After build, you have UAT or SIT, depending on the environment. And after that, you have launch. And then you have hyper care and so on. 
+
+On a good day, it may take between 6 to 12 months, or sometimes projects can go on 18 or 24 months as well. So as we started these AI transformations we deliberately picked a different approach where we brought people together the people who actually do the work in this case the business users the engineering folks software engineers IT or product managers together in A1 virtual squad and gave them a very focused goal of working within 6 to 8 week window. 
+
+And in fact even the discovery process we started leveraging teams where we would interview users on the business problem 
+
+we would use the transcript from the teams That itself becomes a 50 70% accurate spec to start off from. We also have the actual solution builders, the engineers and the business sitting physically wherever it's possible together, where the engineers observing what the business is doing. So in this example, we could actually see how the operator was switching between the different 15 tools. 
+
+what information they were compiling from one, how they were calling up different people to explain what was blocked. So all of that was really powerful for the engineers to synthesize and internalize and figure out, okay, how can the system do all of this behind the scenes? So that squad way of working was really how we were able to deliver the capacity faster. 
+
+the solutions faster. And we are now applying that to almost everything that we do in our group. So coming back to what you could be doing is once you start selecting that high friction workflow and focusing on the end outcome and then bringing the technology into mix, how do you know you are successful? So one thing you can go back to is Have you changed how the decisions are being made in your world? Like how many decisions are being made by people? How many are being handed off to the AI or the system? And are your people spending less time having to explain the context? And of course, are you actually realizing the business outcome that you set out to have? 
+
+So if there are three things, this is the last slide that I have. The three things that I want you all to take away is how to How to think about the problem end to end is, one, start with the business problem. In our case, it was, how do I make sure that I'm able to deliver capacity on time at the right location? Designed with the people in the AI combination in mind. In our case, we sat with our users and understood exactly which steps they wanted to have control. 
+
+So of the 100 plus touch points. I think they needed like three or four areas where like the peer approval where they wanted control and the rest of it they were happy to have the system do the busy work of gathering all the information making the connections. Of course, very important is always trying to measure whether your solution is delivering the impact that you set out to have. So that's my talk. Hope that was helpful. 
+
+We can use the rest of the time for Q&A, or I'll give a gift of time back to you as well. Thank you. Happy to take any questions I was requested you to come to the mic if you have a question. Hi, what were the best ways that you found to understand all these steps in the process? Because people think they know what they do, and they really don't know what they do. So all kinds of stuff, and you got to really dig in. But that's a hard process. So what was the easiest way or the most insightful? 
+
+Way that you found? we've approached, we've used the lean technique quite liberally here. So we actually used all the lean tools to go and map out due process flows. Although we didn't spend a lot of time doing that. 
+
+Sometimes Kaizens can run like 2 weeks, three weeks, a month, but it was like a day or two of getting everybody together. And once you start mapping out visually the flow and start asking these questions, which of these steps are value add, non-value add, That tool really worked for us. I think you had a great point in your question is, what are the things that we should also not be doing? Just because we've been applying the same principle all this while in this world where AI can go and bring all of that information for you we quickly found out that many of that dashboards and the reports they had built for their own productivity we could all eliminate those. 
+
+Thank you. It seems that you guys even at Microsoft have this customer zero team and program and so have gone as far to have your own organization that's helping enable this across the organization. I'm a technology company of 1000 people. What are the key skill sets and groups that need to be put together to enable this? And are you finding that most organizations that are successful are kind of creating this at least initially centralized group that's going around and upskilling and getting everybody ready to do this? 
+
+And where are you getting those people from? That's a great point. So I think most of the orgs that are, we being a software company, we do have software engineers or IT people, right? So in my group too, the way we are set up, the business and engineering are set up together. 
+
+So the kind of business owns where the investments go. We did carve out a certain percentage of the team to start some of these incubation projects. And we iterated very quickly, where things didn't work. The first part I was talking where we also started building small agents that are looking at individual tasks. But as we were looking at, well, after a few months, what's the end business outcome? 
+
+Are we still achieving those. So that kind of helped us take a step back and focus on the workflow. I think on the skill set, it's bringing the solution builders and the business folks who actually have the problem as much close as possible. Even we were operating in a completely different pattern in the past where we would just the engineers would wait for a requirements document to land on their desk and they would do the design and They would meet the user at the time of testing 
+
+which is too late. I think this bringing folks together closer, this forward deployed engineering model, that's really helping. And that's a pattern that I see across different groups here. And also the Customer Zero Council was also a great forum for us to share ideas between the groups within Microsoft. 
+
+Like I, for example, Corey, who was there with Katie the other day, We borrowed a lot from what our finance team was using. And then we were able to go and show what our supply chain is doing. And more importantly even our broader organization so we do chip design we do supply chain 
+
+all these functions this pattern of looking at end-to-end business value we were able to apply that to doing chip designing faster 
+
+doing firmware engineering faster and then supply chain operations faster. So the principles can seem to be scalable, no matter what the problem domain is. But the key thing was for us to go and explain this story and show where it's working. Cool. Thank you. Thank you. 
+
+Hi. I wanted to ask, you talked about the people still being in charge of the decisions and also mentioned the improvement loops to help kind of when possible hand even more off. So as you're reimagining some of these processes, how do you How do you do that and not a couple of years have to kind of reimagine that again? 
+
+Oh, that's a great question. I think what we found in practice is having a regular checkpoint, like for example, we evaluate how these workflows are doing almost on a monthly basis. We look at our, for example, in this case, our goal was we had a certain percentage of on-time delivery we wanted to meet. We want to see with the introduction of this workflow, did that measure improve? If it's falling behind, what are the reasons, what parts, and then try to go and adjust. 
+
+I do think that it's hard. I don't think we're going to see the change a few years out because things are so dynamic even in our world. Like when we started using GPUs in our processes, everything that we had changed almost overnight. So we had to go and react to that much fast. So I think that having a monthly, quarterly cadence would be a good approach to go and see how these things are evolving. Thank you. 
+
+Hi. My question is related to the relative speed of AI and humans in a process. We've all seen that AI can move really, really fast and then humans become the bottleneck. So how do you address that in this process when you're thinking about the workflow from grounds up? 
+
+So it's actually efficient and humans are not being. I think so when we looked at those 100 plus human touches, right, where we had a very deliberate focus on what are those things that we want to retain having the humans approval. Like in this case, our folks are very adamant that the purchase order approval, we're not going to hand that to the AI. We really want to go look at all these things that we check or have some prioritization decisions. So I think once our business users started seeing which of the parts the AI can actually go and do things faster, it became very clear that the number of things that they wanted to have control started shrinking. So I think giving that visibility is a key. And in our case, I know I kind of brief, I didn't mention that, Researching each blocker for every deployment used to take an hour and a half on average. 
+
+And now they're able to get to an answer in less than 5 minutes. So their research time has been cut down. They are now able to focus on picking up more tasks that they were not able to do in the past. 
+
+That helps. We are a manufacturing company. My question kind of goes back to the tooling thing you talked about. 
+
+We have a highly proprietary SaaS application we built for our internal processes. There is some customer interface, but it's a pretty traditional SaaS And we do know there is a lot of potential to agentify it. But we are trying to do it very, very fast. I don't think the approach of bringing everybody sitting and ideating and probably that will be two years for us, for us, for our culture. We are not a software shop. So I'm actually looking for Are there any tools like process mining tools? There are plenty of them. I use them in ERP world. 
+
+Anything similar? Can you give us some guidance? Yes, absolutely. So even in our world, by the way, I manage a tech stack that's composed of SAP, IBP, our own Dynamics 365, first party tools. 
+
+It's PDM systems from other third party providers. So it's kind of a mix of systems that we manage as well. And we also learned what we found very useful for us to build things much faster is we leverage Foundry and Fabric quite heavily. 
+
+Fabric is a way to bring all the information from these systems into one place and Foundry is, of course, being able to create agents much faster. The process mining we do use a set of tools for so as I was answering the question where we map out these processes using the lean steps We capture using the one BPM syntax where you have different processes 
+
+the connections and what steps. We did try to apply AI and mining on that information but what we found was most of the things would have been collected a couple of years ago 
+
+and the actual process on the ground would be very different than what was recorded in the system. where we kind of moved away from leveraging those tools. And we were fortunate enough to bring the people together and have those discussions. But there are certainly tools. 
+
+I'd be happy to chat with you offline on some good ones that we found. Sort of a follow-up to the previous question. When you talked about purchase order approval being a non-negotiable. 
+
+Did you encounter many of those kinds of non-negotiables hardlines? We're not going to let AI do this. And also, what was the, Microsoft? So I imagine the backdrop was quite, the background rather was quite favorable towards this kind of improvement. Do you have any advice for other organizations where there might not be so much appetite immediately? That's a good question. So, sorry, the first part was, could you repeat the first part again? 
+
+The first part was what other non-negotiables. Oh, non-negotiables, yes, yeah, I think in this readiness on-time delivery example, you know, the PO was one. There was another one where, like to certain sites, like, you know, we also support government cloud, so, you know, there are some more export restrictions on what components can go where. Even though the system does its own verifications for compliance, there needs to be more human validation. So it all boiled down to more on either process-wise people needed to be in the loop, or they still didn't yet trust the system to make decisions where they wanted to observe how things would evolve. And then slowly that improvement loop came into picture to go and take those out. So Yeah, it's a class, broadly I can classify them into things where by compliance we were required to have a human and areas where they were not yet trusting, but we could go and ship that out later. I think where you mentioned where the environment may not be that. I feel like if you start small with a few examples and you show, and because with AI we are able to build these prototypes or applications much faster. 
+
+Once they're able to see the value, I feel like it'll build its own flywheel. And that's the way it worked for us. We started with seven simple agent tasks that we took. This was last year with the technology. 
+
+Then it took us, I think, 10 or 12 weeks. Now it becomes much faster. In a week or two, we can build something. But at that time, once we had those seven solutions, we learned what worked, what didn't work. 
+
+Once people started to see what these solutions can do for them, they kind of started becoming evangelists for those by themselves. So now what started as a 100 use case backlog, now I have 200 use cases that we have to go and build because they're like, well, I want this, I want this. I saw the procurement guys get this benefit. I'm in sourcing. 
+
+I want this in my world and planning and so forth. So I think that's one thing we found is keep repeating what's working. Of course, the learnings what didn't work in what cases. That generates a lot of interest in the community. Sorry, one more question. Do you find that when you focus on outcomes for AI solutions that they become more durable to constant reorgs that happen within a company? Because that just causes chaos all the time in my role. 
+
+Simple answer is yes. Yeah I think that's why even our first approach of just automate tasks and focus on small problems those tasks can go away those individual tasks after a few months 
+
+but the end-to-end business outcomes still remain. So this one, the on-time delivery is going to be with us as long as we deliver capacity. So it's all about how much better we can get almost on a monthly basis. So absolutely. 
+
+I think that's why this one is, we kind of learned this along the way. If we were to start right now on our AI journey, this is how it would start. Get me the business problem, AI tooling, automation, dashboard, whatever it is, those are just secondary. 
+
+Am I able to get to that goal faster? So I can imagine Microsoft's got a set of very mature systems but what to have you sort of taken the decision to proceed with this one particular use case what's the entry criteria for that you know with business readiness platform readiness and what are those sorts of checks that you've put in place? That's a good question. 
+
+So the criteria for picking the workflow was these four or five things, right? I think in terms of technology, we were, as the foundry and fabric, these are the two key pillars that we build our stuff on. As they continue to make sure we had to invest less and less in our own custom things. I think a couple of years ago, we had to build our own layer, but now these tools are so mature. 
+
+We spend a lot more time on validating, doing evaluations, evals, and building guardrails versus the actual coding the solution part. So I think for us in the environment we're in, because we're a mix of first party and third party systems, Foundry and Fabric were a great, great, great match for us. That is great. Thank you so much, wonderful questions. 
+
+Hope you all have a great rest of the Ignite. Thank you.    
+
+END

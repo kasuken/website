@@ -1,0 +1,195 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK555
+
+Perfect. Hello, everybody. 
+
+How are we doing? Thank you for all making it here. We know there was challenges with travel and people have come from long and far to join us today. 
+
+My name is Anthony Bartolo. I am joined by Hank Bowman. And this is Lost in San Francisco, Build AI Agents that Find Their Way. How many people are currently dabbling in creation of agents? Right? A couple of you. 
+
+How many people, this is their first time being in San Francisco? Right? A lot of you. And what are you doing to navigate the city? Right? You have an application on your phone and it tells you how to get from A to B. 
+
+You want to find a restaurant, great Mexican restaurants out here like El Matador. You want to look at the reviews that are on the phone. But you got to go through all these apps and go through all these searches and do all these things. And the whole thing and the premise of agents is it doing it for you. And so Lawson San Francisco is the brainchild of Hank Bowman here in terms of how do we look at agents and how do we create agents to solve problems? And how do we then help you build these agents to start your ideas in terms of what else could you automate? 
+
+What else could you make easier to provide you information, to do tasks on your behalf? And so for this specific challenge here we're looking at a mission of an agent 
+
+an AI agent that can find its way through a city reasoning about each quest that it has to solve and calling the right specialist for help. So instead of going to the mapping software and the specific San Francisco software, what have you, it doing it on your behalf to capture that information. And this is the crucial piece about this. That automation allows you to have the information at your fingertips. But even with agent creation the premise of the human in the loop that still verifies what you're trying to accomplish 
+
+and if it's meeting its goals is equally as important as the agent creation itself. Now, Hank is going to go through the majority of the mission and what we need to accomplish this. is a great precursor to Lab 667, If you sign up for that one, how many people are joining us for that lab later on? So there's a couple of you that are joining us for that, which is awesome. This will give you that head start. And we'll actually have another surprise at the end of this presentation as well. But without further ado, Hank, take it away. Perfect. 
+
+Thank you so much, Anthony. And let's go into the journey to Ignite. So what we're going to demonstrate today is how to complete a game that we have made. 
+
+And that game is called Lost in the City. So we will start by being dropped randomly into the city. We will have an agent that helps us find our way through the city. We will have an agent that solves some clues. We will get handed over like a city guide and we have to look in that. So we will build an agent for that. And then finally, we have an agent that needs to be able to read the secret code in Klingon. 
+
+And then finally, we will arrive and be granted access to Ignite. So what are we going to build? We're going to build an agent, of course, to help us with that. So every agent has input and output. 
+
+And in the middle, all the magic happens. First, we of course have a model that will be served from Microsoft Foundry. We will have a set of instructions that we will retrieve from an MCP server. And then we will have a set of tools, FoundryRQ, some MCP servers, some A2A agents, and some memory helpers to help us solve the quest. So let's dive into the first part that we actually need. We need a model for our agent. 
+
+But a model alone is not enough. We need to wrap that into a piece of software, which also goes by the name of the agent harness. For our session, we're going to use the Microsoft agent framework for that. And that framework that harness will help us connect to different tools, make sure the instructions come, the right instructions come to the model. There is an ability to see what the model is actually doing, the agent is actually doing in the log files, and it will help us do the agent loop all over again. So let's start with a small demo and see how we would build that. 
+
+Switching to my machine, and it is actually there on the screen. Excellent. So what we're going to do is we're going to build this in the agent framework in Python. So we will build the agent step by step by step. 
+
+So the first thing we need to do is to create a client that connects to Microsoft Foundry. Here we have Microsoft Foundry. Here we have our connection strings. And here we have our models. 
+
+You can deploy the models from here. A lot of sessions about all the different types of models we have. But we have three models here deployed. 
+
+We have GPT 5.6, GPT 6 Luna, and an embedding model approved. We can click on that and we get the connection string that we can use in the agent. So we set up our client. Then we create an agent. We give it instructions. You're a friendly workshop agent. 
+
+Reply briefly. We give it a name, and then we can start sending messages to the model in a loop. So we send a message, the model sends a message, we send a message, the model sends a message. So we have our agent loop that is just doing messages at a time. So basically, if we would run this, we have a very basic chatbot. 
+
+And we just gave FreeGPT to everyone who is using this. So that is not what we want, but this is the basis you need for every agent. Okay, let's move back to the next step. 
+
+We need to connect to our gaming server to retrieve the instructions from the server and to actually play the game. So let's talk a little bit about MCP first. So MCP solves the problem of every AI application needing its own integration for every tool and data source. It provides one open standard so that any agent or model can connect to any system through the same interface. And this makes your life so, much easier. 
+
+And if we look at MCP, how does it work? So my agent will just start discovering. It will send a request, give me all the tools that you have. And the MCP server returns a list of tools. Hey, I can start a quest for you. 
+
+I can get your player status. I can submit an answer for you. Then we have that list of described tools. Then our agent, our model, decide which tool it actually needs to complete the instructions that it's got. And then it sends a call back, oh, start a quest with the required parameters. And it comes back to the agent like, oh, It is started. 
+
+Welcome, Hank, to this game. And the cool thing about the MCP is it can not only expose tools, but it can also expose prompts. So in the MCP server, I can set as the owner of the MCP server the prompt that they will use to play the game. Okay, so let's connect to our MCP server. in the next demo. So here we're going to add the MCP. 
+
+So basically it is still the same thing. We have our OpenAI client and then we're going to create an MCP streamable tool. We will point to the game server and give it an authorization key. We're going to start here and then we retrieve the game prompt. In the previous one, we just had a friendly workshop agent. 
+
+Here, no, this one. Here we're going to retrieve that from the MCP server. We give that to the agent, but now here we have a list of tools. And one of the tools is the gaming MCP server. And now this is what we're going to do. We're going to send, hey, we're going to start the game. And we have our message loop. 
+
+So let's start that one. And it should start our game now, connecting to the MCP server, discovering all the tools. Welcome, Hank, your quest is ready, but not be gone yet. Your player session is connected. 
+
+Do we want to start? Let's go. Let's go and start the game. There we go, start. 
+
+Oh, bum. Here we have our first quest. And I know the quest. So what we have to do now is travel from one point to another point. But we don't know what is going on in San Francisco. We notice that it can be raining here. Just a little bit. 
+
+Goodness, it was raining. We know there is traffic. So sometimes it is easier to walk, easier to bike, depending on the traffic and the weather. So what we need is an agent that actually takes all those things into account and helps us make the right decision. And that is exactly what we have to give as an answer to this quest, which transport mean do we need to get from point A to B? So for that, luckily, we built Agent 42. It is a very smart agent that takes weather, traffic, all in account and gives us the right directions and the right transport to do that. 
+
+So first let's talk about A2A. So A2A solves the problem of AI agents built in different frameworks from different vendors that are unable to connect to each other. So A2A give us an open standard to discover these agents and for these agents to communicate to each other. So if we look here, we see that it can communicate four different things in one try. And I didn't know that. 
+
+I thought they were just sending text up and down. But it is not only text. It can send, obviously, text. They can start chatting to each other. 
+
+It's very funny to see. But it can also send structured data, which is very handy at some point. It can send URLs to files and it can actually send raw data. It can generate an image and give the raw data back to another agent. So what did we build? We built agent 42. So you can ask it a question, how should I get from A to B? 
+
+The agent will first check if your key is valid and maps it to your player ID. Then it compares the different traffic. It uses Azure Maps in the background that has real-time traffic in most of the big cities. So it combines that 
+
+connects to a weather API to get the actual weather and then calculates because it also has a model in it It reasons over that which transport is the best and gives that back in a structured way so that our agent here can continue with the quest. And we have all the information that we need. So let's do that and see what it is today. 
+
+If it is, I have no idea if it is raining outside. It's supposed to be raining later. Yeah, it is supposed to be raining, so no scooter, I think. you want to be covered, right? Yeah, and it was a lot of traffic around here is what I saw. So, OK, so we will stop this one by typing exit. Oh, yeah, that was good. 
+
+Nobody saw me. They're doing this clear. There was no error. We go here. And we basically repeat the same thing. We're going to make a tool that connects to our A2A agent. So here we have our gaming MCP server. So we create a client. with a API key to the URL of the A2A agent. We create the A2A agent here. We give it a description and we point it to the URL. And then we connect it as a tool. 
+
+That is it. So now when we run it, Python, this is demo 3. We will connect again to the quest. It will ask us, hopefully, oh, do you want to continue with the quest? Yes. And now we should be able to ask for help by typing help. 
+
+It will go, we are going from Grand Avenue to Columbus Avenue. So now it is connecting to the HOA agent in the background. It is using Azure Maps to calculate the route. And here it comes back with the advice. 
+
+The weather outside is European, 40 degrees. American, 57 degrees. It was chilly. And here we have the distances. So the recommendation is a bike. 
+
+The weather is still clear. So a bike is definitely the fastest. It also gives you like this really cool map of the exact routes. And I can see that indeed a bike would be pretty fast here. And it will give us all the directions, all the turns. So you will see this in the workshop. This is the gaming interface. And Anthony, I think you will show it a little bit later. But you can click on here and actually see the complete advice. from the car and the reasoning and the recommendation being a bike. So our answer to the agent is what transport will you take? 
+
+It is bike. And it should now grant us to continue to the next quest. And the next quest is here, you meet a stranger and here is a city guide. 
+
+What is the answer to the question? Let me see. You made it one answer to unlock. 
+
+This neighborhood became the generations home, which bookstore founded the Skype call. Okay. So this is the question we have to answer. And for that 
+
+we are going to connect to Foundry IQ because we got like a few 100 PDFs with all the information and Control F did not really solve the problem here. Okay, first have this slide, then we will continue to foundry IQ. So we talked about A2A and MCP. So to make it clear, MCP connects an agent to tools and data, while A2A, agent to agent, connects agents to other agents. So these two things complement each other. MCP gives it agents capability and 80A let them collaborate with each other. So now we can move to Foundry IQ. So what we want is basically talk to 1 interface and ask the question and get the answer back. We don't want to be bothered anymore with building a custom rack, writing that for every agent. We basically want to upload and connect to our data sources and let someone else in the cloud handle it. So what Foundry IQ does is it exposes an MCP server for us where we can ask our question to and get the answer directly back. We don't get back all the search entities anymore and have to reason over that. So it solves that big problem of building a good RAC solution for you. 
+
+And with RAC, I mean retrieval augmented generation. What we all talked about, I think two years ago, every session was about how to build a RAC. But it's good to see that is solved now in this single product. So the only thing we need to do now is build that database, connect to that data source. 
+
+In this case, there are like 20 markdown files and load them in Foundry IQ. So let's switch to Foundry IQ and Let's see how we can do that. So here in Microsoft Foundry, we have a tab called Knowledge. Here's our database, our knowledge base. And the only thing we have to do is give it the description, check the mode, can be extractive data or answer the question for us. We connect to a model, have some settings here, and connect to our data source. And our data source is a bunch of markdown files. 
+
+So that is it, takes 5 minutes to do. And now in our agent, we can connect to that MCP server. Here we have Foundry IQ. Where is it? 
+
+Here is the city guide. So we point to our Azure AI search endpoint, our Foundry IQ endpoint. We give the knowledge database and we connect like we connect to any other MCP server. And now we can give that city guide to our agent. 
+
+Where is our agent here? And put it in the list of tools. So what we have now, we have three different types of tools. They do three different things, but it was only connecting to the tools rather than building the tools in our own code. So let's exit this one and see if we can be able to continue the game. We connect to Foundry IQ. We get some. Update, we connect to the game, we will ask to continue, the game will resume, and we have the question again. 
+
+I can look it up, yes, look it up, please. It's now doing the connecting to the MCP server in the background, asking the question. It goes through all the documents and it comes back. 
+
+So the answer is it's the City Light bookstore. So it found it in the documents, gave it to the agent, and we are ready for the next quest and that is transport again. So I'm going to want to leave it here. with the game, the rest of the game you can play in our workshop. Right. You don't want to give away all the answers, right? 
+
+No, And absolutely for what you're going to show later. Yes. So the last thing I wanted to show you is we have this agent now on my machine. Nobody wants to have an agent on their machine. If we build them for clients, we want to have them. 
+
+in the cloud. So hosted agents in Foundry solve the problem of having to build and run even your own infrastructure. We can just put this agent in a container with any framework and deploy that to Azure AI Foundry. And it doesn't matter which framework. And connects to all the good things we have in Foundry 
+
+like performance it handles our scaling it handles our security and it handles observability for us all. So I've done that. 
+
+So the only thing that you have to do is to create a Docker file and use an Azure CLI command to deploy it to Foundry. So now I've done it. takes about 5 minutes and we're not going to wait for that. So I've pre-done that for you. So here we have my hosted agent. 
+
+I'm at version 4. So the good thing is you can deploy them over and over and it's automatically versioned for you and you can publish the version that you want as a default version. So now here we can also play the game. 
+
+I can say hello. And it will connect to that game server for us now. Also retrieves the instructions. And it is exactly the same code that I used in the previous demos. Here on the right, we see that the container is being started. We see all the output. And here we see that we can now actually start our game. We can go to traces and see everything that happens in the background for us. It's connected to the MCP server and it said hello and we see which model it is using. And so I highly recommend to take out this week some sessions that about Foundry hosted agents because it is a very cool and easy way to host your agents inside Foundry. 
+
+So small recap about what we just seen. First of all, we need to start with picking an agent harness or building it ourself and connecting to our model. We connect it to an MCP server to start a game and to retrieve our instructions. We used agent 42 and connected over A2A with it to ask for our transport. 
+
+We retrieved data from family IQ. And finally, I didn't show you that because that is what you have to do. we can read a secret note. And finally, we hosted that agent in Microsoft Foundry. 
+
+So I'm over to you, Anthony. You did it in record time. He solved the challenge in 28 minutes. And you'll have 75 minutes if you've signed up for the lab, Lab 667, to complete this challenge. I wanted to show you something that can also help you along the way 
+
+because we all don't have the luxury of having Hank on speed dial to help us get through this right? And that's part of the challenge. So I wanted to talk a little bit about harnessing GitHub Copilot to help you on your journey in completing this challenge. And we all know GitHub is our software repository where we can have our versioning for our software and what we're trying to build. GitHub Copilot is the new, well, not new, it's been up for a bit now in terms of functionality. In essence, the utilization of an agent to help you code. 
+
+And I emphasize that. I still emphasize the fact that human in the loop is of great importance. You still have to verify what's being done, meets the needs of what you're trying to accomplish, and you're not just letting AI create its own thing, right? And as Hank showed, the Foundry platform is a very powerful one, especially utilizing agent framework. to create these agents and giving you this jump start in terms of what you're trying to accomplish. How about we combine the three inside of an IDE to help you move forward in addressing the challenge and not worry about hey 
+
+is Hank on speed dial that can help me out with this? So let me flip back to my machine. And I wanted to showcase so I'm inside of VS Code and anybody who's going to be participating in the lab will have access to a lab environment that will have VS Code and GitHub Copilot already enabled amidst the lab. 
+
+The benefit here is there will be in-person proctors that will help you go through the lab, but GitHub Copilot can actually do that on your behalf. There's added functionality that not a lot of people talk about and I want to make sure that we highlighted this today because we wanted to make sure that this Enablement is real world. It's got to be something that makes sense for you in the organization that you support. How many people have ISO standards or manage healthcare organizations or education or where sensitive data resides and you have to be very careful in terms of how are you coding things? I know on your example, you have open APIs that were shown. 
+
+In some examples, you can't have that because there are security parameters that have to be followed for the organization. In the creation of your developer environment, you can create what we call skills. And these skills will keep you in check in regards to what's being built out for the agent. So as a perfect example, I'll show we have a skill that deals with privacy specifically. And one of the rules that we have for our organization, never request, collect, or extract real names. 
+
+You saw when Hank was going into the challenge, he was going into being a fictitious name, he made a handle. That ability is something that you can enforce using AI in regards to the parameters and the guidelines you have to follow when you're building out your solution. This is what makes it real. 
+
+Your organization, even if it doesn't have an ISO standard or certificate standard, has business rules that you have to adhere to. In creation of these scales and Copilot can help you because you can actually provide that the business logic is what you're trying to accomplish. It can create those skills on your behalf. 
+
+Scales can also ensure that you're using the right resources. So if you've been assigned through governance, here's a subscription, Azure subscription that you're supposed to utilize to deploy to. it will have the instruction set in terms of this is the subscription I'm attached to that I can deploy my solution in that respect. To add to that 
+
+the functionality of extensions available in the IDE again this will be available in the lab 
+
+is the connection directly to Foundry through Foundry Toolkit which is made available inside of VS Code. This allows the instruction set that Hank showed through the GUI on the Microsoft Foundry site made available within the IDE. This allows you as a developer to stay in the flow. When you're building out your applications, I don't have to switch back and forth in regards to the applications to build up my solution. I can stay within my IDE. It has my instruction set specific to my subscription 
+
+tied to my skills that I've enabled and now I'm building up my solution right in the IDE directly in Python. Now, again, varying levels of degrees of expertise that you have, and like you said, Hank did in record time 28 minutes. This is a great help in terms of those that don't know how to get started and you get stuck. You have that brain block in terms of what are the next steps? 
+
+What do I need to accomplish? With all that information now made available in terms of skills and what have you I can now start going into here and having discussion with Copilot in terms of what are the first steps in terms of what I'm trying to accomplish here. And the beauty of this, and this is part of the lab that Hank was showing earlier, What's required of you is literally inside of the lab. 
+
+So I need to create a single Python agent built with the Microsoft agent framework that combines 3 capabilities and you'll add one at a time MCP 
+
+A2A and knowledge retrieval. Think of this as the business logic that the organization that you support has provided to you in terms of what are your next steps in terms of building out the solution. And literally, it is copy and paste this as your question in the copilot, but it's not build this on my behalf. It's teach me how to build this. And it'll take you through the steps. 
+
+And it's an important distinction. And the reason being is that, again, you still have to verify what AI is accomplishing on your behalf. even with the business rules set, it may do something that's outside of the parameters of what your organization accepts in terms of implementation. You're still in control of that. You have to make sure that you verify what's being created makes sense. And that's why it helping you as opposed to writing it on your behalf is important. 
+
+Because if it does it without your acknowledgement, if it does it without your verification, and it does something that causes a data hole or a security breach. Is AI held responsible or are you? And these are the things that you have to consider when you're harnessing these tools. Skills are important. Having those parameters to sit in place to understand what needs to be built and allowing the agent to have that as a rule book is important 
+
+but it's not the final solution. you as the human still have to verify what's being created makes sense and doesn't breach any security parameters on behalf of your organization. So with that entailed I can go back here and literally chat with the agent and have that conversation in terms of next steps and what I need to do to build a solution that connects to the MCP. 
+
+And it'll provide you based on the framework that is found through Foundry here's what you need to do here's what will light up in terms of services and take the next steps on accomplishing that. I'm not going to do that here because I want you to do it in lab. 
+
+Speaking of which, I just want to do a quick review. So instructions provide the agent what it needs to accomplish. What are we doing today? What are we going to build out for the solution? Skills are something that is repeatable. So the skill of, you're not capturing real people's names, you're capturing fictitious handles. 
+
+You are using this subscription to deploy to your solution inside of Azure. Agents, as Hank was showing, is the end all, the result. So now you have this agent that has an understanding from the instructions and skills in terms of what I'm going to accomplish as a role. One of the roles as Hank shared with Adrian 42 the knowledge of how do I get from A to B knowing the weather 
+
+knowing the distance I have to travel on and on and on and being that specialist and not requiring you to use multiple applications to get that same data. Now, as I mentioned, we have 4 deliveries of this lab. that are occurring this week. 
+
+Two tomorrow, one on Thursday, one on Friday. What's great about this is this solution, you build it inside of a environment which we provide to you. The machines are all there as well, so you don't have to use your own laptops, which is great. You're using our machines. But you have the ability to take this code once it's been completed and fork it to your own repo and continue on your learning. And that's the benefit of this lab is that this lab is made available as open source for everybody to take advantage of. So if you haven't registered yet, there's the QR code, and that will give you the links to all the labs so you can pick one to register. I'll leave that on the screen for just a sec. Now, to take it a step further, a lot of people love the labs because it's hands-on experience, right? The challenge being it's step one, do this. 
+
+Step 2, do that. And we've gotten a lot of feedback that in that scenario, it's hard to remember what you actually accomplished. So we've taken it a step further and created what we call an OpenHack. Now, the OpenHack is not new. This is something that we've been doing for a couple of years now, I think five or six years now. Last year, we actually had the pizza open hack, which was wildly successful. And the benefit here, and you can see the verbatims that we saw, people were not remembering what they were doing in terms of steps inside of the lab. And so forking the repo of the content that they build inside of the lab helped. But in a challenge-based scenario, you're not being told, step one, do this, step 2, do that. You're literally being told, step one, you're creating an agent to connect to an MCP server to do X. Now, we don't leave you blind in terms of not having the information on how to do it. All the documentation is provided 
+
+and you can also use the GitHub Copilot scenario that I shared in terms of helping you create that agent based on the instruction set that's being provided to you in terms of the challenges. But the benefit there is that the ability to think through the challenge as opposed to step one, do this, step 2, do that, has been very powerful. We've seen a lot of success with that. That's actually, if you want to scan that QR code, that's the challenge from last year. Hank has graciously opened it up as open source. So you could actually take this back to your offices and run it on your subscription and run through the challenge. 
+
+It's literally creation of an agent that connects to an MCP server that outputs what pizzas you can order and to actually place the order of the pizza. This originated 2 years ago at Build, and we had over 900 people participate, and we've seen another thousand over the last year and a half. And so we're very excited. This is available as open source that everybody can take advantage of it. Oh, we're missing the other slides. They took them out. 
+
+Oh, that's not good. Okay. So I will put up the, oh, Hangle put up the other slide. 
+
+I don't know why they took it out. No, it's gone. One second here. But it's on the slide. 
+
+I have it on the slide. I got a backup slide. This is not my first rodeo. All right. Here we go. 
+
+let me just, it's okay. One second here. All right. So we're excited to announce here at Ignite, we are doing the road tour of the new challenge, Lost in City Challenge. 
+
+The one that we're doing here is Lost in San Francisco, specific to San Francisco. We have another 11 Challenges happening in North and South America. This is huge. Free events challenge-based learning 
+
+access to GitHub Copilot access to Foundry at no charge to you and you're amidst engineering like us in terms of proctors that can help you through these challenges. The benefit here, like I said again, it's a challenge-based. And we guarantee that nobody leaves without completing the challenge. And people have been excited about this. We've had full rooms of 300 400 people in some cities in some 
+
+like Mexico City and in Sao Paulo it'll be delivered either in Brazilian Portuguese or in Spanish so we'll have that capability. 
+
+But these fill up quickly. So if you're interested in terms of participation, definitely register. You'll get a taste of it this week, but this week there will be workshop-based, it won't be challenge-based. 
+
+These ones will specifically be challenge-based in regards to how to complete the challenge. And that's the end of our presentation. Thank you. Thank you. Please fill out the evals if you like this presentation or if you would like to see changes to this presentation. We're happy to take your feedback. The feedback we collected last year from the Pizza Open Hack allowed us to work with the Foundry team to really increase their capabilities on Foundry based on your recommendations. So this is very important to us in terms of what did you think of the presentation? What did we miss on? What can we do better? 
+
+Or if it was great, let us know it was great, which is awesome. Hank, as always, this was an awesome talk. Yes. All right. And we thank you very much for taking the time. 
+
+Thank you.    
+
+END

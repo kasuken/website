@@ -1,0 +1,13 @@
+## Short Summary
+
+In session BRKSP604 at Microsoft Ignite 2026, Dell and Microsoft leaders—including Dell engineering technologist Matt McSpirit and New Belgium Brewing guest speaker Adam—showcased how Dell Private Cloud and the Dell Automation Platform simplify deploying and managing Azure Local in connected and disconnected environments. The session highlighted automated blueprints, disaggregated architectures with PowerStore storage, and local AI capabilities like Foundry Local and upcoming AI Factory infrastructure. Through a customer story from New Belgium Brewing, they demonstrated how hybrid setups seamlessly bridge on-premises manufacturing data with public cloud analytics while meeting strict sovereign and operational requirements.
+
+## Key Takeaways
+
+- Dell Private Cloud offers a disaggregated architecture using PowerEdge servers and PowerStore storage (supporting Fibre Channel or iSCSI), enabling independent scaling of compute and storage alongside a 6:1 data reduction ratio guarantee on select PowerStore models.
+- The Dell Automation Platform features built-in blueprints (such as cluster deployment, node add, node repair, node replace, and decommissioning) and Automation Studio APIs to automate firmware/BIOS updates, Azure Arc registration, and end-to-end bare-metal provisioning.
+- New Belgium Brewing successfully bridges on-premises manufacturing workloads running on VMware with cloud analytics and forecasting in Azure, while looking toward Azure Local and Dell Private Cloud for future flexibility and unified operations.
+- Azure Local now supports advanced deployment options for sovereign requirements, including Key Vault integration for Active Directory-less remote sites, air-gapped/disconnected environments (dark sites), external SAN attachment, and rack-aware clusters spanning physical boundaries.
+- Foundry Local runs on Azure Local (ranging from small CPU-based nodes to NVIDIA GPU clusters featuring L4 and RTX 6000 Pro cards) to provide free, local AI model execution and application building without incurring unpredictable cloud costs.
+- Dell announced its upcoming AI Factory infrastructure (launching in the first half of 2027), utilizing mega hardware like the XC9780 and NVIDIA HGX systems with automated orchestration to deliver frontier-level on-premise AI performance at scale.
+- Microsoft expanded its workload ecosystem on Azure Local to include Microsoft 365 Local (automated deployment of Exchange, SharePoint, and communication suites), GitHub Enterprise Local, agentic retrieval (Edge RAG), and Azure Catalyst for migrating workloads from Hyper-V and VMware.

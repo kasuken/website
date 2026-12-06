@@ -1,0 +1,181 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK430
+
+Welcome to our session. My name is Varun. 
+
+It's not that I was trying to remember my name. I was trying to see if the slides are updated or not. My goal is that it's post lunch session that you don't sleep. So if you achieve that goal, that's awesome. 
+
+But thank you for being here. We're going to discuss how can you architect your workloads to exercise the maximum compute flexibility which essentially means how can you gain more capacity from compute which would mean that we provide capabilities to you but you also understand how do you need to work through the system and work through your workloads to attain that flexibility. talk about all of this. We have great set of speakers. 
+
+I am Varun. I am principal product manager in Azure Compute. I also have Rajesh Ramachandran, who's going to show up in a little bit. He's also a product manager in Azure Compute. Rohan Sucheti, he's a senior product manager in Azure Compute. And we have Chris Bailey, who's the director of product from IBM. 
+
+And we're great to have him with us today. From an agenda standpoint, we'll go through and we'll talk about how do we want to showcase capacity that you can acquire using flexibility across different architectures. And what does that mean through single instance VMs, VMSS, which is virtual machine scale sets, or Kubernetes through AKS, et cetera. And then Rajesh is going to talk about leveraging this flexibility at scale using our products and services. 
+
+And Rohan is going to talk through maximizing cost effectiveness through the flexibility. And Chris is going to talk about how IBM is playing a role in bringing that flexibility to you. So to begin with, building compute flexibility across different architectures. The question to ask is why architecting flexibility is key for modern workloads. As you all know and you've experienced, acquiring capacity is challenging in any environment, not just Azure. 
+
+Every environment is capacity constrained today. The thing that you need to think about is how do you optimize cost? How do you get the best price performance for your VMs? How do you not pay a premium by having on one fixed SKU and how can you adapt to different SKUs as pricing shifts or as SKUs, new SKUs come up and how can you easily adopt them? 
+
+Because a new SKU has better price performance that it can deliver to you. The second aspect that customers ask to us is about accelerated deployments. How can they accelerate their deployments and not have this capacity that is deployed or fixation on one type of capacity that you need to get. How can you get more access to capacity? How can you start with a SKU, but then you can pivot to a different SKU when that SKU is not available? How can you automatically get that capacity from us? The last piece is the piece which a lot of customers get tripped on 
+
+which is management which is more about you want to deploy your capacity but you have a single SKU that you're trying to deploy. You don't know if the capacity is available for that SKU or not. But there could be other SKUs that your workloads can run on but it becomes a loop of trial and error that you try to deploy a SKU that you don't get and then you have to go to the next one 
+
+and you might not get that one and you have to go to the next one. How can we simplify that is a management cost that you have to pay that sometimes goes under the covers and you don't realize it, the cost that the operational teams are paying about that. We want to talk through like how can we help you across all these vectors in this talk. 
+
+How we think through this is in three different vectors. The first vector is SKU flexibility, which is the hardware flexibility, where you can run your workloads across different hardware types. For that, we have certain products which are already in market, which a lot of customers use. For example 
+
+I'm going to go bottoms up versus top down on this one which is for Kubernetes customers AKA Snap which is Azure Kubernetes services node auto provisioning 
+
+and we'll talk through that. It basically gives you options of getting capacity using different SKUs. The same concept is also available as part of VMSS, which is virtual machine scale sets. We call it VMSS instance mix, where you can give us different SKUs and you can get capacity through that. We also have a product and service named Azure Compute Fleet where you don't have to specify a SKU you can specify attributes that could match to the SKU and we deploy that SKU for you to get that capacity. 
+
+Going on the same lines one of the things that we realized was that we need a way for you to define the configuration of your VMs outside of the deployment pipelines because many times you use the same configuration and you deploy multiple VMs across it. And that's why we're bringing compute templates to preview at Ignite. 
+
+And I'm going to talk about that in a little bit. And the last one being single instance VMs, where single instance VMs you would deploy using one SKU. We are enhancing that experience by making it adaptable, where you can give us your preferred SKU and we will try to fulfill that capacity with the SKU that you've provided us. But if you're not able to because of capacity constraints, we can give you an adjacent SKU which gives you the same performance but gives you the capacity that you need. 
+
+The second facet that we think about is location flexibility, or known as regional flexibility, where many workloads and many customers work through different regions. They have deployments across many regions. And how can we simplify management of their workloads and deployments across different regions? And that is where Azure Compute Fleet multi-region deployments come into play. 
+
+It's going to get in GA soon, and Rajesh is going to talk about that in his part of the talk. The last piece being time flexibility, where a lot of workloads need compute, but they also want to either save cost. They're not sensitive to when the workload will run or for how long will it run, but they want to optimize cost from that standpoint. 
+
+And that's where Spot and Spot Plus come into play, which Rohan is going to talk about, and DT Subfamily, which is a new SKU that we are launching. And that gives you a better, that gives you flexible, better pricing in lieu of performance variances that you would want to think through. Now let's talk about adaptive placement for VMs. As I was talking about a little bit earlier, in single instance VMs, you would deploy a SKU. 
+
+You would give us a SKU, for example, D32SV5. And if you don't have the capacity for that, it would fail. So with adaptive placement, what you can do is you can give us your reference SKU. 
+
+In this case, it would be D32SV5, and then you would opt in into adaptive placement. What that gives us a signal for is we should fulfill the capacity using the SKU that you've given us, but if we are not able to, we could move to another SKU in the same family. In the V5 family, we could move to, say, from Intel to AMD to fulfill that capacity. And what we've observed is many customers in their deployments use a mix of both Intel and AMD SKUs when they deploy their workloads. So we want to make that simple. 
+
+From benefits what we've seen in the customers who have really adopted it our first party services and some of our other select customers is the allocation success that they've observed with the adaptive placement is significantly higher than what they were observing with the non-adaptive 
+
+which is the single SKU that you were getting. It also reduces the trial and failure where it takes the guesswork out of the system where you are now giving us the responsibility of fulfilling the capacity for you with the constraints that you've given us from that standpoint. And the last point is about like we would always try to fulfill your capacity using the reference queue that you've given us. 
+
+And if you don't have that, that's when we fall back. And we use the same images and the network configuration and whatnot. So everything else around it remains the same. Let's look at a quick demo on this. So in this demo, what you would see is this two-part demo. In the first one, I'm trying to deploy a single VM. 
+
+which is standard E16v5. And I don't know if the capacity is available for this VM or not. But when I do a lookup after the deployment is done, I notice I got this queue that I was asking for. I'll go to the portal right now and I'll see what does that show to me. I look at the VM1. 
+
+Have a look at the JSON file. And in that, you'll see two entities here, which is the VM size and the preferred VM size. Both of them are the same in this view. Now what I will do is I will try to increase the scale and I'll try to deploy 5 VMs of the same SKU. So out of the five VMs that I'm trying to deploy, our preference is always to give the SKU that you're asking for. And as I look at the output for this one, you'll notice that one of the five, I was not able to find the capacity. And in that, instead of deploying the Intel SKU that you were asking for, we deployed the AMD version of it. 
+
+But we succeeded the deployment. You got the capacity that you were looking for. I see all the five VMs here, and I look at the VM. And you see the preferred size versus the size that was deployed are different. So you were asking for the Intel one, but we fulfilled it with the AMD one. And similarly, you could have asked for the AMD one, we could have given you the Intel one. 
+
+But out of the five that you asked, the four were the SKU that you asked for. And that's what we always try to optimize for. Compute templates. We're bringing this into preview as well. And it's our take on how do you want to simplify deployments. As you can see, you could have different variations of SKUs that you want to put in or different configurations. And sometimes managing configurations across deployments become a challenging thing where you could have typos or you could use a different configuration somewhere else and it can easily drift from the thing that you want it to. So with compute templates, you can dissociate the configuration from the deployment. So you provide the configuration in one place and you can version it and you can share that configuration across different deployments. 
+
+And as you change the version, the latest version of the configuration is what gets deployed. as the deployment happens. It's available in preview for single instance VMs. 
+
+I would urge you to kind of go try it. We've seen that it significantly reduces the time for deployment from just the configuration and reduces the errors as part of the deployments as well. The last piece that I'm going to talk about is a bit on the cost optimization standpoint. where we see a lot of customers who deploy their VMs and want to react to a scale out. But when you deploy the VMs, it's not just Azure who has to deploy the VMs. Customers also have to go and deploy their workloads on it or define configurations, which sometimes takes a lot of time. Standby pool 
+
+which was released at least two years back at this point in time in GA helps you to create a pool of VMs that can be pulled from when your deployments require more number of VMs. And they're pre-warmed, pre-configured, so as soon as the traffic hits, you're able to use them. 
+
+But it has a cost. The VMs that stay in the standby pool, you pay for those VMs. And to simplify and reduce the cost aspect of it, we're bringing prediction into it, where we can look at your patterns and we can then predict what time the spikes happen. And then we can pre-warm those VMs in your standby pool and then you can pull from it. So it reduces the time in which the VMs are sitting idle in your pool. Let's look at a quick demo of this as I talk through. So in this, what we will look at is I have a scale set and it has a pattern where it scales up and scales down. at a period of time from say 8 A.m. 
+
+to the evening. And because of looking at the history of it, I am 90% sure that the accuracy of this forecast. I can set the min and the max of the pool. I can say the pool always need to have at least five and at the max 40 VMs. And as I define that in this visualization, what you would see is I'm assuming 9 A.m. is when the rush is going to come in. Before that, the standby pool stays below the 5 threshold, and before 9 A.m., it starts to ramp up the standby pool, and you see these VMs showing up. And when the traffic hits, you can pull these VMs into your scale set, and then you can start serving your traffic. And in the background, the standby pool is going to fill these VMs back again so that if new traffic comes in, you're able to react faster to it. And as the day goes by, the prediction works as designed, and it takes it back down to five VMs. So you're not paying the cost of 40 VMs always running in your infrastructure. 
+
+So that gives you a better prediction. It gives you cost optimization. and it helps you react to the demand that you're going to see for your workloads. Similarly, standby pools is available for Azure container instances, and you can apply the same prediction model to Azure container instances as well. With that, I'm going to pass it on to Rajesh to talk about flexibility at scale. Hey, thank you, Arun. 
+
+Hello, everyone. I'm Rajesh Ramachandran. I'm from the compute team. While Warren showed you the building blocks deploying across VM sizes and having capacity ready when you need it, let's now take it to scale. Thousands of cores, workloads that burst and then disappear, and schedules that some of you might be already running for years. The question I wanted to answer is how get cloud flexibility without rebuilding how you run. 
+
+Compute flexibility has always mattered. Today, it is becoming more fundamental on how we architect and scale in the cloud. Demand for compute is all time high, driven by AI, HPC, financial workloads, and semiconductor designs. 
+
+But here's what is interesting. Demand isn't about growing. It's about dynamic and less predictability. Some workloads need steady, predictable capacity. Others scale to 10 to thousands of cores for a few hours and then scales back down. And then some have hard deadlines. 
+
+So what's our goal? Make compute flexibility an infrastructure capability and not an application burden. Well, compute flexibility isn't about one-size-fits-all. 
+
+For cloud-native applications, flexibility might mean scaling replicas and VM across VM families using AKS or virtual machine scale sets. For enterprise HPC and EDA workloads, the challenge is slightly different. These environments rely on sophisticated workload orchestrators or schedulers, established job skews and tightly integrated infrastructures. Customers want cloud elasticity without re-architecting their application or replacing the orchestration platforms they trust. Azure's role is to provide the flexible infrastructure underneath while respecting both models. Now let's start with cloud native. If you're on scale sets, you already have more flexibility than you might think. 
+
+On scale sets, Instance mix lets you list up to five different sizes. VMS is picked by the lowest price, capacity, or your priority order. That's one scale set instead of 1 SKU. A leading global payment platform adopted it in about four weeks, and allocation failure dropped 64 folds, sorry, 68 folds. When one of the size wasn't available, another one completed the job or the request. On AKS, node pool provisioning does the same, but one layer up. Pending pods says what they need. NAP built on open source Karpenter picks a VM size from what the node pool allows and adds the nodes. When demand drops, it consolidates. Whether you run VMs or containers, you describe what you need. 
+
+not which SKU. And if you bring your own orchestration, that's where Azure Compute Fleet comes in. Many of you would have already have schedulers that you trust, Kubernetes batch systems or your own control planes, but Compute Fleet is built for you. 
+
+And today we have two new announcements. Single instance VM launch mode is now generally available. One request provisions VMs across all sizes, zones, and pricing, then hands them over to your orchestrator. VM CPU types is also generally available. You ask for the course, not VMs, and the fleet picks from your approved VM sizes by the price and the capacity that you specified. 
+
+And multi-region is in preview today, with GA coming soon. It widens the search across three different regions. Now let's look into the two GA capabilities more closely because they are exactly what an external scheduler needs. With vCPU capacity type, you stop asking for hundreds of an exact size. You ask for the total cores and tell the fleet which VM size will you be accepted. So your price performance, it matters with your price performance or whether you need spot or on demand or a combination of both. Fleet picks up from the eligible VMs, optimizing for price and capacity availability and fills your core count with the right mix. For a grid scheduler, core counts are the natural units. The single instance VM launch mode delivers it. One provision individual VMs in bulk across sizes 
+
+zones and absolutely spot or on demand depending upon how you want it to optimize for your cost and to meet your targeted budgets they come up with a plain execution host and register with whatever runs for your jobs. 
+
+Fleet does not manage your jobs. It gets the capacity that you need. Your scheduler stays in charge. That's the pattern you will see with IBM Symphony and LSF. And for customers who run enterprise HPC and EDE schedulers, we are taking one step further. Today, we are excited to announce the general availability of Azure Resource Connector for IBM Spectrum Symphony and IBM Spectrum LSF, integrated built on Azure Compute. This means the scheduling investments that you rely on now come to Azure with flexibility underneath across different VM sizes, capacity types, and regions. This isn't about replacing your scheduler. This is about connecting workload intelligence with cloud scale infrastructure choice. Keep your scheduler. Azure gives you the capacity. 
+
+Now let's see how to get to that. So getting started is very simple. You go to marketplace and search for IBM Spectrum, open the provider plugin for Symphony or LSF, get it now. 
+
+The plugin is totally free of cost. So who's this for and what actually changes for your cluster? It's built for teams that already runs IBM Spectrum, like risk grid workloads on Symphony and EDA farms on LSF. 
+
+Today, most of these clusters are fixed. When a risk runs or a regression wave hits, demand waits in the queue. Size the cluster for the peak instead and then capacity sits idle the rest of the time. This is tied to the VM types you picked up front. 
+
+With the connectors, it's slightly changing. The queues drives the capacity. IBM Host Factory sees the backlog and asks compute fleet for host, which is new host, Fleet picks up the sizes that you provided. The host joins the cluster, runs the work, and scales back when the queue is drained. Same scheduler, same SKU, same jobs, now with Azure capacity behind them. Let's look at how these pieces tie together and who owns what. 
+
+Here's how it ties together, like from top to bottom. Your HPC and EDA application submits a job. Symphony and LSF manages the queue, the priorities and the scheduling. That's the workload intelligence and it stays with IBM. IBM Host Factory and the Azure Resource Connector turns that demand into request so Azure Compute Fleet can understand the incoming request from IBM Host. Fleet picks up from your approved VM sizes. 
+
+based on your mix and what's available. Those VMs joins the IBM cluster and runs the workload. Underneath these workloads needs file storage that keeps up. 
+
+Absolutely, we need storage. That's an important component as well as we run these workloads. So Azure NetApp files for EDA and Azure managed lusters for HPC. The key distinction, fleet does not replace a symphony or LSF. 
+
+It gives them more places to run. Now let's look at what is new in storage for these workloads. Compute is only half the story. The workload needs storage that keeps up. 
+
+For EDA, Azure NetApp Files is the default. Our latest benchmark shows we are 1.85 times more EDA jobs per volume set, while most are not added with most not added with latency. Cache volumes, which brings on-prem data into ANF, are now generally available. 
+
+And the reverse direction as well, where ANF backs to on-prem in preview mode as well. For HPC, the Azure managed cluster now scales 5X and is generally available, offering capacity from 25 to 120 and throughput from 112 gigabytes to 2.5 terabytes per second. So how do you design all of this? Well, we will start at the job and the queue. 
+
+They go through 4 steps. Number one, classify what's less constrained for each workload, like memory, licenses, runtime and deadline. Number 2, widen your VM sizes it can run on instead of hard coding one's queue. Number 3, set a capacity policy per queue. And #4, build in resiliency with checkpoints and retries. 
+
+Next, here's what it looks like on the same cluster. When we look at RTL regression jobs like those are jobs that runs in thousands in short 
+
+They are independent jobs so put it on spot with a wide VM pool and let the scheduler retry any time that is getting evicted when the VM get evicted. I believe you know about spot, which is an evictable VM, so which is ideal for short-living, short-running jobs as well. 
+
+Place on route is the opposite. It's A long-running job with memory heavy, so it has to go on to on-demand because they are going to be long-running jobs. And of course, they are memory intents as well with checkpoints. So flexibility isn't about choosing the cheapest VMs, it is choosing the right capacity for each workload. So keep the orchestrator that you trust, expand your capacity choice, optimize for completion, availability and cost. To show how this comes together, let's invite Chris from IBM. 
+
+Thank you, Rajesh. So IBM Spectrum Computing. So IBM Spectrum Computing provides unified orchestration for any workload on any hardware anywhere. And this delivers 4 primary outcomes. 
+
+The first is faster results. We intelligently take the workload and schedule it to the infrastructure that is best placed to execute that task as fast as possible. We leverage CPUs, we leverage GPUs, we leverage accelerators, we even leverage quantum to make sure that we execute the task as fast as possible. We then improve utilization and optimize cost. We dynamically share available resources. 
+
+We have the ability to do partitioning, preemption, displacement of resources. And when we run out of resources, we have the ability to then elastically and dynamically scale. Whether this is moving from on-prem to cloud bursting or running entirely on Azure and expanding and shrinking the workloads according to the demand that's coming through the system. And finally, we enhance productivity by providing simplified operations, self-service capability for end users, and the ability to monitor and manage those workloads at scale. Now, this is delivered through IBM Spectrum Collective, which builds on decades of industry usage of LSF, Symphony and Conductor. 
+
+Now, these are used by some of the world's largest enterprises and frankly, at unbelievable scale. We have individual customers managing millions of cores. Across the products, we have hundreds of millions of cores being managed. Now, LSF or load sharing facility primarily works at the infrastructure level. It's historically been used for high performance computing and for more scientific use cases. 
+
+It's used by 23 of the 25 world's largest semiconductor manufacturers for EDA, the design, validation, verification of semiconductors themselves. And this is placing billions of transistors onto silicon. And that is a massive compute task and an end-to-end workflow. It's also used by 10 of the 12 largest automotive manufacturers. 
+
+It's used in health sciences and genomic research. It's used by the top three cancer research centers in the US. We then have Symphony Works Works a layer higher. This provides a service capability. So rather than scheduling work to infrastructure, it provides a service to provide results as quickly as possible. And this typically gets used in financial institutions. It's used by four of the five largest US financial institutions to do things like risk calculations. And calculating financial risk is something that needs to happen at as low latency as possible particularly if it's being used for risk during intraday trading 
+
+where time is literally money. And then one layer above that, we have Conductor, which provides the implementation of certain well-known analytics capabilities like Apache Spark, Dask, Anaconda. Now, as well as these traditional workloads, it's also used for other workloads which are highly compute intensive. For example, AI. AI training and fine tuning requires large amounts of CPU and GPU. AI inferencing 
+
+similar CPU GPU scheduling and potentially with the need to balance inferencing 
+
+which needs to be prioritized against fine tuning or training which can be done as a background task on available GPU when it's not being used for inferencing. So we then take these workloads and we schedule them to infrastructure. And we leverage Compute Fleet to make sure that we have precisely the right of infrastructure, the right amount of compute to the level of demand I have at any given point in time. Let's see how this works for a service. 
+
+Now I can deploy workloads through console CLI, but most commonly API as part of an application. That workload lands on a task queue, which we then use to place on the best available compute. And we constantly analyze that task queue, doing multi-dimensional analysis to understand where to place it and whether I need to start adding additional compute. 
+
+So to begin with, we'll start to more densely pack the available compute that I've got. But as the task queue starts to grow we leverage compute fleet to request more cores more CPU to memory ratio to enable us to dynamically scale out and complete those tasks as quickly as possible. And of course, once that task queue starts to shrink, we again shrink in the available resource. 
+
+So let's see that running. Now, because we're really just infrastructure, watching a demo of infrastructure scaling in and out is not particularly interesting. So this is the best that we can kind of do from a demo perspective. On the right hand side is the compute infrastructure as seen through the Azure console. Below that is a CLI showing us essentially top of the machines and the resources that are deployed. 
+
+And you can see there's two machines deployed. And that's because we've got an ongoing background workload and we've configured our resource pool to have a minimum of two machines deployed. Now what we're then going to do on the left hand side is use a load driver to suddenly deploy 6,000 parallel tasks. And we're going to start from those two hosts, and we're going to scale Ank quickly in order to meet the compute demand. 
+
+Now, what I've configured is a range of instance types which are available for use, and a ratio of CPU to memory that my application needs. And what it does is very quickly scale from those two instances to 14. And one of the things that you'll be able to notice as we scale out is that we're not using a single instance type. We've specified a range of instance types that we're happy to use. We specified the CPU to memory ratio that we need for the application that we're using. And we're relying on Fleet to deal with the rest of that for us. So it meets my demand request. 
+
+I just lay out this is the criteria for that request. So we very rapidly scale out in order to complete those tasks as quickly as possible. So having scaled out, we then run through the execution all of the tasks. And one thing that you might notice if you can read it 
+
+but I will admit that the screen is small is that each of these tasks were expected to take 5 seconds and they essentially do because we've scaled out to allow that to happen rather than them being queued and therefore having to run in sequence. Now the moment those tasks are completed, we then automatically release the additional resources. We only use the amount of resource that we need to execute the job. We scale out dynamically as we need the resource. We scale back when we don't. And even we can use spot instances and rely on the flack that as those disappear, Fleet will automatically replace those for us. 
+
+Back to you, Rajesh. Thank you, Chris. Well, to close up, here is the takeaway. Orchestration stays workload aware. infrastructure becomes flexible. For HPC and EDA, that means preserving workload-aware scheduling while giving the infrastructure more room to adapt. With the IBM Resource Connector and Azure Compute Fleet, we are bringing these two layers together. 
+
+The goal is simple. Give workloads the compute they need and when they need it without infrastructure dictating how you build. And that flexibility pays off for cost too. When your workloads can flex on timing and on hardware, Azure can deliver capacity faster for less. Next, I will invite Rohan to show you more on that. Thank you, Rajesh. 
+
+And good afternoon, everyone. I'm Rohan, the product manager on Azure Compute. And today I want to showcase new products that Azure is launching to help you use your workloads flexibility to optimize your costs. Today I'm excited to announce 2 new products to help customers with interoperable workloads, that's Spot Plus, and with workloads that don't need to run at peak performance all the time. That is our new DT series VM family. Let's get started with Spot Plus, the newest member of the Spot portfolio in public preview today and available in all Azure regions. We heard your feedback. And with Spot Plus, we're bringing longer runtimes compared to standard Spot. 
+
+Billing protection. That is, if your VM is evicted in under 60 minutes, Azure will not charge you for those Spot Plus charges. Enhanced notification experiences. 
+
+So we give you 2 minutes heads up when before an eviction and a rebalance notification that gives you up to 15 minutes warning before a possible eviction. With the enhancements in Spot Plus, the question becomes, how do you decide what to deploy on Spot versus Spot Plus? This goes back to your workload requirements. For interruptible workloads, the Spot portfolio is a good choice. Typically for workloads that need longer runtimes, think of HPC workloads, think of ML training workloads, Spot Plus is great. 
+
+For workloads that need longer notification periods, think of CICD agents. That's another great use for Spot Plus. For workloads that are extremely retryable and have a lot of resiliency, that's where we'll keep recommending Spot as the lowest cost option. 
+
+Now, I have a short demo. where I'll walk you through the new Spot Plus experience. Let's start by creating a VM scale set with Azure's latest V7 VMs. Here, I'll opt into a priority mix with on-demand and Spot Plus VMs. Here, about 20% of the VMs are on-demand, the remaining 80% being Spot Plus. 
+
+And this is the hero feature. You'll see Spot Plus is more than 80% discounted as compared to the pay-as-you-go price. We see that the VMs have deployed and are running successfully and a few hours into the running we get a rebalance notification. This notification gives us a 15 minute warning saying that this particular Spot Plus VM is at risk of eviction. Let's go into the VM. Here the VM has acknowledged this rebalance notification and has started checkpointing. 
+
+And we see a preempt notification 2 minutes before eviction. The VM has started shutting down gracefully and has exited. The remaining Spot Plus VMs in the scale set continue to run as normal. And that's Spot Plus. Longer run times and earlier evictions. We're excited to have you try them out. Moving forward, I want to introduce our latest VM sub-family, the DT VMs. A lower cost offering with improved price performance for general purpose workloads. What we've seen at Azure is that most workloads rarely need 100% of peak performance. 
+
+Still, customers provision their workloads for peak, which leads them to pay for performance they may not need. With DT, we want to give customers the ability to optimize their deployments and reduce costs. So, announcing the DTV7 and DTAV7 VMs. The DTVMs run on the latest generation Intel and AMD processors. 
+
+DTV7 offers 20% better performance than previous generation DV7, and the DTAV7 provides 35% better performance than previous generation DA v6s. We've designed DT to support a broad range of workloads, and it's designed to optimize those workloads, which leads us to create efficiencies that we can pass on to our customers. Now, DT comes in a variety of sizes, from 2 to 32 vCPUs, 4 core to memory ratio and with the options to enable or disable local NVMe storage. This gives you the opportunity to choose the right VM for your workload. Finally, when choosing between D and DT, the key question is whether your workload needs consistent peak performance all the time. For many common workloads such as VDI, dev test workloads, CICD workloads, CPU usage fluctuates, making it ideal for DT series VMs. DT also provides them with latest generation performance while lowering costs. For workloads that need more consistent peak performance, or needs larger VM sizes greater than 32 VCPUs, D-series remains the VM of choice. 
+
+In essence, choose DT when you want to lower costs and choose D when performance is what you want to maximize. Once again, extremely excited to launch Spot Plus and the DT-series VMs We're looking forward to you using it and giving us feedback. And to bring it all together, Azure is building flexibility as a part of the architecture, not something we want you to optimize for each and every workload. What that means is you bring your own orchestrator, LSF with Symphony, or compute fleet, AKS, et cetera. 
+
+From there, based on your workloads flexibility, Azure gives you tools and products to lower costs, accelerate your deployments, and simplify management. So I'd urge all of you to look at your workloads today, choose a few of the products that we've showcased today, and optimize your infrastructure. With that, thank you for your time. And we're looking forward to your feedback. Perfect. And now we'll open the floor for Q&A. So the question for everyone is, there any chance for an ET? Today, not on the roadmap. We're going to start with the DTVMs. We're going to expand the portfolio to cover more CPU architectures in the future. 
+
+E, not on the roadmap today. Perfect. Thank you all. If no other questions, thank you for the time, everyone. 
+
+Thank you for the time.    
+
+END

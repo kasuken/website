@@ -1,0 +1,12 @@
+## Short Summary
+
+Microsoft Ignite 2026 session BRK516 ("EMEA Leadership Live: Accelerating Partner Impact for SME&C Customers") outlines the FY27 strategy for empowering small, medium, and corporate (SME&C) customers across EMEA through the E7 frontier suite (combining M365 E5, security, governance, Copilot, and Agent365). The session highlights real-world customer use cases—such as We Change AI, Grandius Supermarkets, and Multi-CED—demonstrating how partners can bridge the gap between employee shadow AI usage and secure, governed professional deployment. Finally, it details FY27 partner profitability investments, the MAICPP ecosystem, and spotlights regional partners Atea and Axians as "Customer Zero" success models.
+
+## Key Takeaways
+
+- E7 Frontier Suite Strategy: Microsoft positions E7—combining M365 E5, security, governance, Copilot, and Agent365—as the core package to secure and manage the projected 1.3 billion AI agents in EMEA by 2028.
+- Real-World Transformation Examples: Showcased SME&C successes including We Change AI's Navigator platform (generating 80,000+ personalized training plans across 22,000 users), Grandius Supermarkets' "Grand Chef" app (increasing basket size by 20% and conversion by 31%), and Multi-CED (reducing promotion data processing time by 70% with Microsoft Fabric).
+- Tackling Shadow AI & Copilot Trials: With 80%-88% of employees bringing consumer AI to work, Microsoft extended the 30-day Copilot trial for up to 25 employees per customer through the end of March to help partners establish secure professional entry points.
+- Unprecedented CSP and Partner Profitability: FY27 features the largest CSP investment envelope ever, shifting funds from basic SKUs to upsell/growth SKUs, supporting a partner services opportunity of over $7 for every $1 of Microsoft revenue.
+- MAICPP and Co-Selling Advantages: Utilizing MAICPP frontier partner specializations and Partner Marketing Center Pro (supporting translation into 132 languages) helps partners co-sell with Microsoft, achieving deals that close 2x faster with a 76% higher win rate and 36% larger average size.
+- Customer Zero Best Practices: Regional award winners Atea (EMEA Channel Partner of the Year running 14,000 internal agents) and Axians (EMEA SI Partner of the Year operating across 36 countries) emphasized that adopting AI internally ("Customer Zero") is mandatory for building authenticity, trust, and expertise with customers.

@@ -1,0 +1,12 @@
+## Short Summary
+
+Microsoft Ignite session BRK496 explores how Cloud Solution Provider (CSP) partners can build profitable security practices by helping small and medium-sized businesses (SMBs) secure their environments and adopt AI safely with Microsoft 365 Business Premium. The session highlights key SMB challenges like shadow AI and agent security risks, presents Forrester economic impact data showing high services revenue potential, and showcases real-world partner transformations from Arrow Electronics and IT&T. Additionally, Microsoft details its WIN formula investments—including co-op funds, solution assessments, deployment accelerators, and a 7.5% security suite promotion—to support partners through the H2 renewal wave.
+
+## Key Takeaways
+
+- Explosive Growth of Non-Human Users and AI Risks: Non-human agents (1.3 billion) now outnumber human users (1.2 billion), introducing SMB risks such as shadow AI, fallible agent access, and AI-powered credential theft, with 40% of SMBs stating an attack over $100k could put them out of business.
+- Microsoft 365 Business Premium as the Security Baseline: Business Premium integrates protection across identities, devices, email, and data, serving as the essential foundation for SMBs to adopt AI safely and close security gaps left by productivity suites like Business Standard.
+- Substantial Partner Services Revenue Potential: According to a Forrester study, partners can achieve 19% year-over-year revenue growth and substantial per-user-per-month services revenue by bundling security posture assessments, identity management, and advanced suites like Defender and Purview.
+- Partner Automation and Standardization Success Stories: Real-world partner IT&T successfully standardized 1,500+ customer seats on Business Premium using an opt-out model combined with Microsoft security capabilities and Enforcer automation to scale services without increasing headcount.
+- Microsoft WIN Formula Investments and Promotions: Microsoft supports partners across the customer journey using Cloud Ascent, ASPX, PMC Pro marketing campaigns, solution assessments, deployment accelerators (up to $2,000 per engagement plus $1,600 for compete takeouts), and a 7.5% off CSP promotion on security suites.
+- Capitalizing on the H2 CSP Renewal Wave: With 60% of CSP customer renewals occurring between January and June (H2), partners are urged to act immediately by landing renewals, upselling to Business Premium, and expanding with Defender and Purview.

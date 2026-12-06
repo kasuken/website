@@ -1,0 +1,503 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK543Speakers: Audience Member, Mark Russinovich, Scott Hanselman
+
+Scott Hanselman: All right. (Onscreen URLs: https://github.com/shanselman https://github.com/markrussinovich) 
+
+[ Applause ]
+
+ No, stop. Please, stop. It's just fantastic. Well, thank you so much for spending time with us today. This is Mark Russinovich, CTO of Azure. 
+
+Mark Russinovich: I'd like you to read my title, please. 
+
+Scott Hanselman: Deputy CSIO. Technical Deputy CISO, they say. 
+
+Mark Russinovich: That's right. 
+
+Scott Hanselman: Technical Fellow, Microsoft Azure, MVP Windows, PhD. 
+
+Mark Russinovich: Always a Windows MVP. 
+
+Scott Hanselman: It was, like, 1992. 
+
+Mark Russinovich: It was. 
+
+Scott Hanselman: PhD from Carnegie Mellon in computer engineering, professional model, thought leader. 
+
+[ Laughing ]
+
+ Did you just add that to your LinkedIn? 
+
+Mark Russinovich: Yeah. 
+
+Scott Hanselman: And then I am a Junior Prompt Engineer. 
+
+[ Laughing ]
+
+ So just to make sure you're aware of the pecking order here and the importance and what you're really here to see. Mark Russinovich is here. And I am Scott Hanselman, I am also here. 
+
+[ Laughing ]
+
+ So, we have commented that we are in a very unusual time right now. And you may have seen Satya talk about this in some interviews. Creation is cheap. 
+
+Mark Russinovich: Creation is cheap. And how many people -- so I'll be honest that I feel like the ground is very shaky underneath me now. How many people have this feeling like, we're not sure what's going to happen, how fast it's going to happen, what's it going to look next year? Yeah, I think we're all in that space right now because things have changed so fast. There was this kind of monumental key moment in the fall of last year, almost exactly a year ago. I think it was Opus 4.5 or 4.6. I can't remember the exact number. But it appeared on the scene, and suddenly we went from agentic coding to really high-powered agentic coding. Everybody went home for the holidays and was vibe coding everything, And it was clear that things were different. 
+
+Scott Hanselman: Yeah, and arguably more has changed in software in a year than has previously. But it is also worth noting that a lot of us are of a certain age, and this is just another era of panic. There's a panic all the while, whether it be the moving from Assembler to C, or whether it be IntelliSense. 
+
+Mark Russinovich: Or from on-prem to cloud. 
+
+Scott Hanselman: On-prem to cloud, that was a moment of panic. I think we're just feeling like, is this panic moment different? And we also think it's important to say the quiet part out loud. This is -- that is freaking scary, dude. 
+
+Mark Russinovich: Yeah. (laughing) Like, it's awesome, man. Because now you might look on social media and everyone is like, "Let's go token maxing!" I just don't necessarily think that that's healthy. We need to be thoughtful about what we're doing with AI, what we're creating with it. We do acknowledge that the 80/20 rule doesn't really apply anymore, where 80% of the work can be done in 20% of the effort. Now it feels 80% of the work can be done in 2% of the effort. And then the question is, how do you go from being a "slop cannon" to being a vibe coder to being an agentic software engineer and actually putting out quality production code? 
+
+Mark Russinovich: So, that's what we're going to talk to you about this afternoon is talk about how software production has become cheap and show you some of the cool stuff that we've done with agentic coding, given that it's so cheap. And then we're going to talk about, what is a platform? And what is the meaning of extending a platform? How is that changing? And we'll give you some examples of that. Then we'll talk about the key part that is really required to using any kind of these tools, which is judgment. 
+
+Scott Hanselman: How do you develop judgment? 
+
+Mark Russinovich: How do you develop judgment, especially, when these tools are evolving? How do you know when to apply judgment where it's necessary, where it's not necessary, where you don't want to waste your time? I think that's a big question that is constantly changing. Depending on the harness, depending on the project, depending on what's going on with advances next month, that's always changing, and that's part of this kind of uncertainty of, like, how do I know that I've got a grasp on what I'm building enough to have the confidence to ship it? And then we're going to talk about where judgment comes from. How do we know how to judge the output of a model and what it's doing? Where did we learn that? And then we'll conclude with what do we do about the problems with developing judgment in a world of AI doing things for you? 
+
+Scott Hanselman: Right, because the only thing that matters, in my opinion, is what happens when we're gone? What's going to happen to the vibes? You can't ship vibes. You can't ship vibes directly into production. And then when you're gone and the vibes are all that remains, what are the young people going to do? How are the young people going to develop their judgment, develop their sense of "code smell"? Is coding cooked? Is typing code cooked? Are we all cooked? These are kind of hard questions. 
+
+Mark Russinovich: Do we just sit around all day because AI is deciding what to do and doing it all and doing a great job at it? 
+
+Scott Hanselman: And we have strong opinions about that. So we're going to show you some stuff that we made, show you the platform we made it on, and then how we're going to think about what's next. Okay? So let's start with an interesting project that Mark had just, kind of, in the shower one day. He was just, like, shocked. Is that what happened?(Onscreen text: github.com/markrussinovich/venn-vdm) 
+
+Mark Russinovich: It's kind of similar to that. So, Jev -- how many people have heard of Jev? So quite a few of you have heard of Jev. This is what's called a decision model, and it appeared out of nowhere roughly six weeks ago. A company called TypeSafe came out with this, and what they'd done is trained an LLM to produce answers to questions. So you feed it some questions, and it gives in a set of potential answers, and it'll give you an answer. It'll say, "Probability of X is this, probability of Y is that." And this is kind of the System 1 fast reaction type of AI. 
+
+Scott Hanselman: This concept of "System 1" thinking or "Systems' 2" thinking came from a book that was written in the late '70s. And the idea that it's Systems 1 thinking are things that you just know; it's like, yes or no. It's in my chest, I know it immediately. And Systems 2 thinking is thinking deeply. So if you think that an LLM is thinking deeply and coming back with a response, that would be System 2 model. The proposal here is that a Systems 1 model is, like, "Answer this question, 'yes' or 'no'?" Thumbs up, thumbs down, thumbs middle, kind-of-maybe. There's a newel and a bool. We'll talk a little bit about that. So a Systems 1 model evokes that concept of System 1 thinking, make a decision, and it's strongly-typed. 
+
+Mark Russinovich: And it's strongly-typed. So it, like, it's going to give you a concrete, definitive answer you can count on one way or another. And this is much more economical and fast than letting the model go think and ponder things for a while and then come back with an answer. So it really just exploded in terms of popularity because people are like, "This fits a little niche in an agentic workflow." 
+
+Scott Hanselman: And when you say it's a lot more efficient, a lot cheaper, we're talking about orders of magnitude. 
+
+Mark Russinovich: Orders of magnitude, yeah. 
+
+Scott Hanselman: Orders of magnitude. This is a big deal. 
+
+Mark Russinovich: Pennies versus tens of dollars to do things. 
+
+Scott Hanselman: So you could say, "Take these tickets and categorize them," or take these things and say, "If they're spam," or whatever, and pass that to something. And an LLM, even an inexpensive one like Luna, would say, "Well, I don't know. Maybe think about this, what does the user want?" And then it's going to say, then it's going to go and say, "Well, I think that this one is," whatever. And then you have to parse the English. But what you really wanted to do is return an enum, say, categorize these or yes or no, and that needs to happen quickly. And decision models can return this stuff 100 times faster, 1,000 times faster, for fractions of pennies. 
+
+Mark Russinovich: That's right. 
+
+And so, it was about two weeks ago, I think it was two weeks ago, the Sunday morning. I'm reading some AI newsletters catching up from the week, and it talks about how Google came out with Gemma Embedding 2. And Gemma Embedding 2, an embedding model is one that takes some text or an image or audio and creates a multi-dimensional vector that represents the content in a very succinct form. And you can do really cool things with embeddings like compare them with one another and see if they're similar or different or what they're associated with. So you could say 
+
+you know embedding of a sentence might have an association with king and another one queen and you can see the difference in the embeddings directions for those vectors that those dimensions that represent king versus queen. And so when that came out, I'm like, "That's kind of cool." And I haven't thought about embeddings in a while. What if you could create a decision model based on embeddings instead of text and then have this kind of System 1 for embeddings? And what is cool about embeddings is that you can learn from history. So if you've got, like I said, an embedding, you can say which other embeddings are similar to this one? 
+
+And if there is a decision that you made off of those that you liked, then that decision you can likely make again, and it's the decision to make off it. So I saw this potential for a new category of decision model instead of text being embeddings, and so this idea was Sunday morning.    
+
+Scott Hanselman: Yeah, so we talked about this idea that this is the intersection between embeddings you already have on data that you already have, like RAG or anything that you've "pre-chewed" and created these embeddings. And this is the intersection, thus Ben. And he's got a System 1 head, a Jev-compatible head on top of embeddings you already have. And it can make decisions quickly. You may have seen examples where, look, an AI can play Doom. And you can -- 
+
+Mark Russinovich: And, in fact, when TypeSafe came out with Jev, they're like, look how Jev can play Doom. So I'm like, I need to do -- 
+
+Scott Hanselman: We need to do that. We're got to play Doom. 
+
+Mark Russinovich: So we're going to play Doom and Let me set it up. 
+
+[ Computer music plays ]
+
+Mark Russinovich: How do you make it -- 
+
+Scott Hanselman: We'll go at the beginning. 
+
+Mark Russinovich: So what this is actually doing is it learns from reinforcement, reinforcement learning where it's looking at embeddings of the image of the screen, making decisions, recording the results of those decisions, and then learning, you know what, when the screen looks this, if I turn to the right, that's a good thing to do in terms of winning at the round. If it looks this, fire the pistol. So after running a whole bunch of simulations using the same API, it trains a custom head or it learns off the embeddings the right moves to make and can do actually way better than just random shooting a course or one that's just based off of looking at the images. So, this is slowed down. You can see the decision model's answers there. And then this is an example of it coming up with the right decision. 
+
+Scott Hanselman: So being able to learn like this, this is not simply feeding a screenshot into an LLM and spending $100 to go and do something like a toy and do this. That is wasteful. That is not economical, and it's just the wrong tool for the job. With something like then, this can be done for fractions of pennies. You're not necessarily even sending the screenshot. You're sending the text that represents what's happening on the screen as a JSON document, and then it can come back with an enum: turn left, turn right, fire, make an evaluation, update the embedding, and then go and play this game. 
+
+Mark Russinovich: So two things, just to conclude on the value of this. It actually does better at some of TypeSafe's own Jev examples than Jev does because if you change it into embeddings, there's actually richer information it can extract about categorizing things based on previous categorization decisions. But the other thing about this is that to get to this project, everything you see on that project page, if you go to it, including the videos, including the examples, including all the documentation, was one week, literally from Sunday to Sunday, of me in my part time, not my day job, taking that to the completion. And that was using agentic AI, something that I would have never even bothered trying before because I knew it would have taken me months to actually do. And I was able to do this in, literally, a week. 
+
+Scott Hanselman: And we're showing you this. We could do an entire talk just on Venn and how fun and exciting it is. 
+
+But the point that he's making is that he would just be like "Oh you know 
+
+I don't have eight months of weekends and I could have a team go and work on this." You have a whole team effectively of research assistants. This was stuck in your head, you needed to get this out. 
+
+You were obsessed for 10 solid days. So we're going to show a little bit later how this was done. So we've developed a thing that will allow you to review agents' work, see what the agent did, and where your judgment plays in because this is not vibes. You don't vibe a research paper. 
+
+You do the research. You do the grunt work. And then you add the human part. 
+
+And we need to call that part out. Another example, and yeah, we're running a little late, another example of something that I never would have even bothered with is, we get these new haptic mice from Windows. And then the new laptops from Windows have haptic touchpads. And if you have a Surface Pen, it's got haptics. And haptics aren't just it vibrates. Haptics can play a waveform, and they can make different feelings. If you have a Nintendo Switch, you can rumble and feel what's going on. And we have APIs in Windows, except third parties have to call those APIs. So I had an idea: what if we invert that and I just look at everything that's happening on the screen and instead of us having the third parties call the APIs we'll have Windows itself call those APIs. So I made an app called Haptics Anywhere, and this was done in, I don't know, six hours. And I can't let you feel the mouse because you're over there. So I made --    
+
+Mark Russinovich: It's really cool, I've tried it. 
+
+Scott Hanselman: I made visual haptics. 
+
+Mark Russinovich: You feel it bumping over these screen elements. 
+
+Scott Hanselman: So I'm feeling this as I move around. So rather than Explorer have to call these APIs when I move around, it will call them for me. 
+
+Mark Russinovich: I think it's the first useful app Scott's made. 
+
+Scott Hanselman: Ooh. . . 
+
+[ Laughing ]
+
+ So mean. All of that is an example of, "Well, I had an idea, but do I want to invest into that idea?" Now, I've taken this idea since to the team that made the mouse, and they're brainstorming, and then that maybe it'll go into Power Toys. Again, I wouldn't have invested the time if I didn't think it was a good idea. But the amount of work that was involved was a lot of toil. If you look at the code for this and you spend time looking, for example, in the native dot-section here, it's just me doing DLL imports and stuff that I know how to do. There's -- 
+
+Mark Russinovich: And I have PTSD from doing that my whole career with system terminals. 
+
+Scott Hanselman: This is just a nightmare. And this is all boilerplate. There's no value in this. And if I had done it myself, it would have been copy-pastes and mistakes, and I probably would have lost interest. 
+
+Mark Russinovich: Going to header files. 
+
+Scott Hanselman: Yeah. So, you can see both of these things up at GitHub. They are completely open-ended and completely flexible. But we want to call these out as examples of really fun things that we came up with and we implemented and then we continued.(Onscreen URL: github.com/shanselman/haptic-outside-labs) And we'll continue to work on them. 
+
+But in both instances, we needed something to sit on. We needed an operating system. We both used Windows. I used my Surface Laptop Ultra to do all of that work. But what is an operating system? It is a playground of APIs. Some of these APIs were experimental. 
+
+I wasn't checking versions of Windows. I had to go and check whether or not that library was on the machine. I had to see if the API was available, if the hardware was available. There was a lot of probing into the system to figure out if I had this available. But my question to Mark is, if I can do this in a week, why don't I just ship that to a billion people? 
+
+What could go wrong? We just give them the vibes.    
+
+Mark Russinovich: Actually, we've got other examples we're going to show you. It's like, this is so cool that I built for Windows. One of them is made by somebody, Scott. 
+
+Scott Hanselman: Yeah, so check this out. So this thing is a delight. This is just a fun little application called Deskland, and this is just something that I found online. And the young man put this together, and he vibed it. Now, I want to give shout out and respect to this young person for doing this because it's amazing. Right? Like, don't knock the hustle. If we go over to my machine here and we look at my desktop, we got this really beautiful, cute little desktop. Go ahead and pick up one of those guys and move it over there, and then the cloud moves out of the way. 
+
+[ Laughing ]
+
+ Watch this. Let's just move all my icons over here. 
+
+[ Laughing ]
+
+Audience Member: Wow. 
+
+Scott Hanselman: Right. So -- 
+
+Mark Russinovich: See the kite flying there. 
+
+Scott Hanselman: So here's where things go wrong. 
+
+Mark Russinovich: What happens if you move one of those under the guy with the kite? 
+
+Scott Hanselman: Put the ninja on the kid? 
+
+[ Laughing ]
+
+Mark Russinovich: What -- Oh. What happened to him? 
+
+Scott Hanselman: He's underneath it. There's a shadow. He's gonna walk away and get out of the way. But the part that's even cuter about this -- there he goes. Look, you can just pick something else. 
+
+Mark Russinovich: Ooh, islands. 
+
+Scott Hanselman: So, this is where I think the narrative falls down because someone sees this on Twitter and they AI generate a tweet and they go, "Oh man, software is cooked. Microsoft sucks. Why don't they just ship that, right? This kid vibed that in a week. We should give it to everybody." 
+
+Scott Hanselman: That's what you hear. "Do they even know what they're doing over there at Microsoft? What the hell?" So I went in to go and look at it, and it's genius. He does a bunch of really innovative things; like, directly injecting unsigned DLLs into Explorer.exe. 
+
+[ Laughing ]
+
+ Right. There's nothing wrong with that. I want to show you that I had to tell Windows Defender three times before lunch that, "It's cool, Bro. It's totally fine. Just chill out, Defender. I got this." You know? Threat quarantine -- Stop! 
+
+Mark Russinovich: And me, as a CISO at Microsoft, have to report you for this. 
+
+Scott Hanselman: Yeah. So, (laughing) This is super fun, and you can go and check out Deskland, and you can get it for yourself. But is it okay for us to ship that on a billion machines? And I would argue maybe it's not. There's been a lot of conversations about the start menu, and people are like, "Whoa, whoa -- I vibed the Start menu in a minute, dude. Ship it to a billion people." So then, Mark just did that. 
+
+Mark Russinovich: Yeah. So I did. I said, "I'll vibe the Start menu." So one of the challenges I got with Start menu, especially looking for sysinternal tools to launch them, is I would type in "Process Explorer" and the Start menu wouldn't find it. And it's sitting right there installed. I even installed it from the WinGet from the Microsoft Store, and it's just not finding them. And I'm like, "It's sitting right there, why can't you find it?" So, I was thinking, "What if I just made my own start menu?" 
+
+Scott Hanselman: Did you see how the jump? You're just like, this sucks. I'm just going to write my own operating system. 
+
+Mark Russinovich: Yeah. So I -- 
+
+[ Laughing ]
+
+ -- so I created this thing called SemanticStart. And what I did with SemanticStart was, let's go scan a whole bunch of places on the system for things that are installed, even if they're not officially installed using the Windows installer, but they're just things that are on the path, even, that I know when I launch something off the path, it's just going to launch. If they're in the Start menu, it's going to find it. If it's in WinGet installed packages, it's going to find it. If it's in Power Toys, it'll find it. So you type "memory", and it finds all these things. 
+
+Scott Hanselman: Why does it find them? It doesn't find them because memory is in the title. This is where Mark, I would argue, broke a rule is that you did something that maybe we couldn't ship to a billion people. He went to Wikipedia, and he looks up each one of these utilities and then enriches the content. 
+
+Mark Russinovich: Kind of. Where's the browser tab? 
+
+Scott Hanselman: Browser's right there. 
+
+Mark Russinovich: All the places where this goes. 
+
+Scott Hanselman: Okay, right there. 
+
+Mark Russinovich: So here -- 
+
+Scott Hanselman: Your enricher is down there. 
+
+Mark Russinovich: No, I'm looking for the locations. So it's got collectors, and like I said, here's the Power Toys collector that goes and finds things in the Power Toys collection. So we can type that. But then, once it finds it, it wants to have information that it enriches. So when you search for things, it'll find those things beyond just the executable name. So it's got all these enrichers. It'll go get version out of the PE file. It'll find the MSIX manifest, the shortcut, the local docs. 
+
+Scott Hanselman: Oh, the resources thing is crazy. 
+
+Mark Russinovich: Yeah, it'll go into the menu items and find the menu text and add enrich with that. 
+
+Scott Hanselman: If you type "pivot table", it will find Excel because Excel has menus that have the word "pivot table." 
+
+Mark Russinovich: Really? I've never tried that. 
+
+Scott Hanselman: You've never tried that? That was what you told me yesterday. 
+
+Mark Russinovich: I was lying. Whoa! (Scott &amp; Mark in tandem) 
+
+[ Applause ]
+
+Scott Hanselman: Ta-da-dahhh (vocalizes dramatically) 
+
+[ APPLAUSE ]
+
+ So, you might then say, oh Twitterati, "Dude, you actually just shipped that to a billion people." Well, are you breaking any laws by scraping the internet at this point? Are your enrichers cool? Is it okay to enrich those things? 
+
+Mark Russinovich: It is okay, but think about the reputational harm to Windows if it pulls incorrect information somehow, or if it pulls information that's actually harmful from Wikipedia, which is one of the places where SemanticStart will go pull that information. It's just non-reliable sources of information. And it's fine for me for this tool and anybody else that wants to use it because it actually really makes it powerful. But you got to know these caveats are there. And for a company like Microsoft to count on these unreliable behaviors, ship it to a billion people that expect reliability and trust out of the platform, is just not something that's possible. 
+
+Scott Hanselman: Right. So, I think we need to understand that the point of having a billion people do something and have something that they really count on versus just making a thing is very, very different. An example would be on this particular machine that I was recently using, and a young person looked over my shoulders, and they were looking at my Task Manager. This is a Surface Laptop Ultra. And hopefully, we won't piss off Taskman. We pissed off Taskman. 
+
+Mark Russinovich: How'd you piss off Taskman? 
+
+Scott Hanselman: I ran it. 
+
+[ Laughing ]
+
+ There we go. So look at this. I want to make sure Sam Altman can see that. 
+
+[ Laughter ]
+
+ I'm sorry, that was kind of mean. I shouldn't have said that. 
+
+Mark Russinovich: Strike that from the record. 
+
+Scott Hanselman: Yeah, sorry. Delete that footage! Yeah. So I've got my 80 gigs of GPU memory here, like you do. And then I want to go into GitHub apps, and I want to open up MAI Code Flash or Flint and put that onto my GPU. So I'll go and just casually load a couple of 70 gigs-worth of stuff onto the GPU, like you do. 
+
+And I want to know where that's coming from. So where in Taskman is all of my GPU memory? So I went and I wrote an app called "GPU Taskman". And GPU Taskman will show you the processes and then what kind of AI stuff is in your process doing work. If we look here, Llama Server is currently loading a40-billion-parameter model named "Flint". Now, why can't Taskman show that? Because to do that, I have to do the same thing that SemanticStart does and break a bunch of rules. There's no way for it to know it. It's just a bunch of opaque stuff in memory. So I have to do a ton of inference. I have to go and look at the process and look at the actual parameters of the process see the Flint model in there see that it's loading Llama Server. 
+
+And I actually have a whole section that explains how do I know what I know.    
+
+Mark Russinovich: By the way, that stuff, like, they changed the command line, they changed Flint. They add a word or letter to it, and your thing is broken. 
+
+Scott Hanselman: So this is all based on inference. 
+
+Mark Russinovich: Heuristics. 
+
+Scott Hanselman: Heuristics, exactly. And it's just inferring and heuristic-ing all of these things. And then I find out that working on my machine versus working on someone else's machine is very different because it works amazingly on my machine, but then someone says, "Hey, what about Intel? Hey, what about ARM?" One guy says, "What about this particular ARM GPU?" And he says, "Any plans on supporting this?" And I'm like, "I don't know. Sounds good. I don't have one of those. Why don't you tell me about it?" And as you know, people on the internet are super nice. And he's like, "What do you expect, bro? Should I link to its Wikipedia page?" 
+
+[ Laughter ]
+
+ So thank you, internet stranger. 
+
+[ Laughing ]
+
+ But then he was chill, and he was like, "Let me know if I can help testing." The point there is that I'm going to spend the rest of my life playing whack-a-mole. 
+
+Mark Russinovich: You're getting nerd-sniped by these people. 
+
+Scott Hanselman: I'm getting completely nerd-sniped because it's like, I got a must-buy whatever this thing is. 
+
+Mark Russinovich: I have to make this thing complete. 
+
+Scott Hanselman: Oh yeah. So I've got all these pull requests for things like support this Intel thing. 
+
+Mark Russinovich: It's all Scott does all day is review these pull requests. 
+
+Scott Hanselman: Which we're going to get to because this is super complicated. I can't ship GPU Taskman because I would be playing, like I said, whack-a-mole to go and support all of these things. But it's the Windows APIs that allowed us to write that. It's the Windows APIs that allowed us to write semantics. 
+
+Mark Russinovich: It's kind of interesting because if you take a look at what we're doing with Windows, it's a platform, it's got some APIs. We're building our own UX experiences on top of it, ones that would never actually ship with the platform for the reasons we talked about. If you think about what's going on with SaaS or any of the products that your companies have, they're all heading in this direction. They're all heading into this is a layer of APIs for customers to build custom experiences on top of. And that's actually a great sign of the future for what Windows is becoming. 
+
+Scott Hanselman: So Windows is trying to be a place for you to build these things. So rather than being like, "Hey, why doesn't Windows ship this to a billion people?" you should say, "Does Windows provide the APIs that I want to go and do the crazy stuff that I want to do?" He's got local models and enrichment happening inside of SemanticStart that I can detect with GPU Taskman. I have a whole playground of APIs that I can call from GPU Taskman that makes Windows -- is possible because of Windows. And then I can run things in a sandbox with things like MXC or Windows Sandbox on Windows. So Windows is now a playground to make code. However, cheap code needs good judgment. And this is where things get interesting. 
+
+Mark Russinovich: Well, so the question is, how did Scott and I do these kinds of things the way we did it, as fast as we did it, with that kind of taste? 
+
+Scott Hanselman: I know this one. Vibes and in one shot. 
+
+Mark Russinovich: Yeah. Did you one shot? 
+
+Scott Hanselman: No. No. It was not one shot, it was many shots. 
+
+Mark Russinovich: And then was very many, many, many, many shots. 
+
+Scott Hanselman: Right. So, we started asking ourselves this because people go out there and they're like, "Yeah, I one-shotted in Minecraft. Yeah, software is cooked." I love that, "Yeahh". That's my AI voice. I love that voice. 
+
+Mark Russinovich: Do it again. 
+
+Scott Hanselman: "Yeahhhh!" 
+
+[ Laughing ]
+
+ Yeah, it's great voice. It's -- 
+
+Mark Russinovich: Let's have everybody do it. 
+
+Scott Hanselman: It's broad, all cultures, gender non-specific. All the AI bros are like that. 
+
+Mark Russinovich: "Yahhh!" (audience chimes in) 
+
+[ Laughing ]
+
+Scott Hanselman: "It's vibes, man." But here's the thing. It's 82. We got a lot done really quickly, and we have -- we're going to spend the rest of our lives -- 
+
+Mark Russinovich: Then we sculpted it. And I talked about this even in the old days. 
+
+Scott Hanselman: Sculptor sculpting. 
+
+Mark Russinovich: Yeah, sculptor sculpting is what I always do. It's like, you start, you've got a general shape, and then you start to sculpt it as you play with it, and you step back and look at it, and you say, no, this, I need to chisel here a little bit more. I need to chisel that. 
+
+Scott Hanselman: So here's a spicy take, and I said this once on TikTok, and I actually got destroyed, and I hid the video. If you can vibe it in one shot, arguably, it was not an interesting problem. 
+
+Mark Russinovich: I agree with that. 
+
+Scott Hanselman: That's a spicy take. 
+
+Mark Russinovich: Or it's just a . . . 
+
+Scott Hanselman: Or, it's just simple. 
+
+Mark Russinovich: Flashy, flashy -- 
+
+Scott Hanselman: It's a flashy a parlor trick. So we started asking ourselves, because we would show each other tools that we made, and he was like, "Well, how long did this take?" How do you think, Mark? Because he's making different stuff than I'm making. 
+
+Mark Russinovich: I was actually curious. What led to what you're going to see here is Venn itself. I was like, "Where did I apply decisions?" Versus just saying, "Okay, okay, keep going." I was curious about that. And also, I was curious about how much time I spent, how much money it cost me to do the Venn project from end to end. And so I was like, let me write a tool that will go and analyze exactly what those sessions look like. And so, this is where Agent Sessions Insights came from, which is -- here, you can see it on GitHub. 
+
+Scott Hanselman: So he's got Agent Session Insights, which basically takes all of your coding agent sessions across agents -- across Claude, across GitHub Copilot, across Codex, because he used a bunch of different agents to do that work. I use GitHub Copilot app and then a bunch of different models, and then does a replay or a TiVo, to date myself. 
+
+Mark Russinovich: With AI analyzing where judgment came in, where the key points where judgment was in the project. 
+
+Scott Hanselman: All right. So, I made GPU Taskman across 16 sessions over the course of two weeks, making multiple releases, working over niche hardware, localization, evidence. 
+
+Mark Russinovich: It says declining localization. 
+
+Scott Hanselman: Declining localization. Well, I mean, I told the guy I didn't want to do it in his language. But it took 101 turns. So the vibes, the "one-shot" are actually "101-shots". I eventually hit the target, which is awesome. It took 16 days of wall time, but about six hours of actual -- 
+
+Mark Russinovich: You sitting there working on it. 
+
+Scott Hanselman: Me sitting there working there. And this is the part that I thought was the most interesting, it cost $140 bucks. So that's important because we don't also talk about the cost. And you might think, "Oh, well, they've got unlimited whatever, they got the best models." Well, we can actually go and figure that out as well. We can see exactly what happened and the model mix, including on-device models, and how much it cost for individual models. And you can see that I was using GitHub Fusion, because not everything needs a freaking Frontier model. That would just be the AI equivalent of rolling coal for no reason. Sometimes you just drive a Prius. 
+
+And there were cases where I was using very inexpensive models and doing great, and there were sometimes when I was using Astra and spending a little bit of money. And the result was this, which I feel like was worth the $140. I thought I was happy. 
+
+And then here's the cool part: I can go down into here to the "Interactive session playback", this was my idea.    
+
+Mark Russinovich: Yeah, and you can see when during the day and night Scott was working. 
+
+Scott Hanselman: You can actually see the time of day. And there's a company that I've been working with that Mark and I showed called Hyperhat, hyperhat.com, that has evaluation systems that you can take. You'll go and do a simulation, and then they'll make you a playback. So this was inspired by their work. And the part that I like is this idea of going next direction. So check this out. There was a couple of directions that I wanted to look at. Number 45, I think, was a spicy one. User told the agent it was overcomplicating a straightforward triage. The agent acknowledged the excess. 
+
+[ Laughing ]
+
+ Bro, what's going on? It's just not that hard. 
+
+Mark Russinovich: You're in a -- what? You're in a pin? 
+
+Scott Hanselman: You're in a pin. I don't know what I was saying. I don't know what I meant by that. I was dictating. 
+
+Mark Russinovich: You're right. 
+
+Scott Hanselman: Yeah, you're right. I turned a straightforward triage into a whole bigger thing. I'll stop now. The decision is already clear. 
+
+Mark Russinovich: That's the kind of deep, insightful judgment. 
+
+[ Laughing ]
+
+Scott Hanselman: That is the kind of high-end engineering work that we're doing over here. 
+
+Mark Russinovich: That's 40 years of software engineering. 
+
+Scott Hanselman: At The Microsoft. Bro, what are you doing? 
+
+Mark Russinovich: You're doing it. You're overthinking. 
+
+Scott Hanselman: The user -- this is actually a pretty good one. The user asked the agent to prove whether power limit behaviors are real. 
+
+Mark Russinovich: This one, I grant you this one. It's actually pretty good. 
+
+Scott Hanselman: So I'm having a whole conversation with it about it, and it cost me 45 cents. And then we go back and forth. So, I can see where moments happened, and I can see what time of day I was doing it. And then we've found this to be really, really interesting because this is about metacognition, thinking about thinking; and thinking about how you think. So we've been applying this, and you can apply it as well. Agent Session, review an Agent Session Insights. So the Agent Session Insights will generate this entire report for you. And it's entirely local, it's entirely private. 
+
+Mark Russinovich: Yep. 
+
+Scott Hanselman: Alright? 
+
+Mark Russinovich: And I just found it fascinating because you kind of lose track of where you're applying judgment to go back and look and say, okay, here's how I shape this thing. 
+
+Scott Hanselman: Yeah. And you have parts of this now. If you use GitHub Copilot, you can say "/chronicle", and go "/chronicle", you can get insights, tips, and cost savings tips all built into both Copilot CLI and Copilot App. It will make a private local SQL database for you, and you can then introspect and find out that, like, what time of day do I fall apart? And it told me you need to step away around 2 a.m. because we can literally see the chart of you turning into a hot mess. All right. So those kind of things matter. But then we're starting to realize that with all these people out there generating all this code, that our own attention is becoming -- 
+
+Mark Russinovich: Well, actually, yeah. I mean, you can see that with Scott getting all those PRs. It's like those are all demanding his attention, even if it's just to look at what the AI says and say, "Okay, it looks fine to me." That's still attention of some Malin. Just clicking "Okay" is attention, and AI is really stopped up with an attention bottleneck. It's human attention. If you think about human attention, the attention is almost always related to a decision. It's like, is this okay? Do I need to tweak it? Do I need to approve it? Do I need to reset it? Do I need to learn more? It's always in its decision that your attention is being applied towards. And what is the key to good decision making? 
+
+Scott Hanselman: Well, you have to have enough information. 
+
+Mark Russinovich: Good context. 
+
+Scott Hanselman: I'm starting to realize that I will pick those million context windows models that cost more. But then I realize that I have a 40-year-long context window, and that's bigger than a million. And we're good because we know stuff and we've been around, but we need everyone else to also know stuff and stick around. We need people to be in tech for a long time and experience these moments. Are you learning differently? I'm curious, did you learn a lot on Venn? 
+
+Mark Russinovich: I did learn. I did learn. But on the intention part, I think you need to get that. How do you get that high-quality context? 
+
+Scott Hanselman: You do it. You read. You calm down. 
+
+Mark Russinovich: And you use something like -- 
+
+Scott Hanselman: Agent Review. Yeah. So Agent Review is interesting as well. Mark, I've been trying to convert him over to GitHub Copilot app for a while. It's a session multiplexer. But when we started realizing that you can do canvases over on the right-hand side, he's like, "Well, hang on a second, I can make a custom Russinovich UI." 
+
+Mark Russinovich: That is specifically focused on helping me make good decisions about what is going on in my agent-coded projects. And the key to good decisions is if the agent is off there, it's generating tens of thousands of lines of code. It's changing, creating a lot of functions. It's changing things, and I'm like, "What did you do? What's the impact? What's the risk of the changes you made?" And I don't want to have to sit there and chat with the model to say what's going on and go back and forth. I basically just want to say, "Tell me what's the important stuff I should focus on." 
+
+Scott Hanselman: All right. So watch this. The left-hand side is all GitHub Copilot. The right-hand side is all Mark. I can click "Maximize Panel," and now I'm looking at a review of something specific within our application. I can see architectural edges that have changed, and I can start a review of this application. And this really blew my mind. Mark has broken stuff down into the layers and the tests and everything that was affected. And I can go and say, "Well, I want to see the impact. If I take this PR, where are the functions?" We're generating UML diagrams, effectively. In the old days, we would have been like, "Oh, man, I don't know about this change. Let's all go to the whiteboard." It's generated the whiteboard. 
+
+Mark Russinovich: So the goal is to try to get as much high quality information as succinctly as possible in front of me so that I can say, "I understand what the agent did, and it looks fine to me based on the review." I can even go into the code. 
+
+Scott Hanselman: Right. So look at this. We sit there and we say, everyone's saying, "Yeah, you need to read the diff, man, you got to read the diff." Look, you can read the diff and then get just little chunks of context, little bits of information about, well, I think it's a low risk, and here's why. 
+
+Mark Russinovich: This function, why did it write this function? I can look at the diff, but why did it do it? Actually, you can go from the code to the session history where you can even if the model is a thinking model, it'll show you what the model is thinking as it's writing that code. And that is like, okay, now I understand why it did that and how it fits into the big picture rather than me having to go decipher it from just raw code. I can also look and see what other code is calling it, what dependencies there are on it, to understand you know what, if the whole project is dependent on this thing being right, I need to spend more time on it. 
+
+Scott Hanselman: Right. So being able to do this and then individually go through and review each layer as you move through the system and see each thing that is changing it's almost it's its own app within an app. And then you can see here we just got into a section which is now a RustAdapter into Python. And then Copilot will go and ground an explanation. This is the stuff we keep telling you, is ask Copilot about things so that you can get smarter. Right now most coding tools just show you the diff. This one takes the diff and then teaches you while it's doing it. And in this case, it's doing a just-in-time AI-generated grounding while I can go and read. How was this verified? 
+
+How do you know that this is even true? We've got tests. We're learning while we review. Then we can say Mark reviewed. Is that Mark reviewed? Mark it as reviewed, and then move on to the next thing. 
+
+It completely changes the way that you read code.    
+
+Mark Russinovich: So I think this is kind of the future of where things are going with any agentic-coded oversight, which is trying to help you make those decisions faster by bringing the important context to you like this. 
+
+Scott Hanselman: We'll have Agent Review out as a public repository very, very soon -- 
+
+Mark Russinovich: We're still beta testing it. Yep. 
+
+Scott Hanselman: So, this consensus, though, that gets built, whether it be Mark and I working on one thing as a small team or working on a larger group, building consensus now is the bottleneck. 
+
+Mark Russinovich: If you think about your teams working on a project, I mean, I see this every day at Microsoft. Like parts of the pipeline are so sped up with AI and then it's like "Well we need to talk to this team about it and what they think and if they're okay with it and what it fits in their prioritization." And then that introduces this human delay of days. And then "Oh they also have to talk to this other team about it." and you get this like 
+
+"Okay now we all have to get together and agree to do something." That can take weeks when the actual "doing" it of it if you just had AI do it 
+
+would take days. And so, I realize that this is the fundamental bottleneck to agentic acceleration is human consensus. It's not just individual humans making decisions. It's a group of humans that have different scopes of responsibility. They're all involved with somebody, and this is the difference between the AI-pilled company with three guys that can start up, generate a product that's $100 million because they're starting from scratch. There's no consensus to build. There's no backward compatibility. There's no customer expectations. Their UX is fresh. 
+
+The product is fresh. So they can move at lightning speed. But I guarantee you, look down the road if they're successful a few years, and they'll be bogged down with consensus. So I think this is the opportunity for us to figure out how, like, Agent Review to speed up consensus. Bring the context. Have agents work together representing the different perspectives and priorities so that humans, when they get involved, it's, like, they have all the information there in front of them. So I think that's the kind of next frontier for --    
+
+Scott Hanselman: So you start swarming your agents. You can make all of this code. The code is now hitting the wall of consensus. But the other wall that it hits is the wall of human judgment. Where does that judgment come from? Where does "code smell" come from? We live in a world where a million monkeys and a million typewriters can go and write Python, but is it right? Is it correct? Does it do what we need it to do? 
+
+Mark Russinovich: And what we're seeing is that expertise, this expertise that Scott and I bring with our decades of software engineering, me more than him, can actually make effective use of these tools, and that it's actually a magnifier. Everybody is kind of recognizing that. The more skill and experience you have, the more "taste" you have, the more it's going to magnify that. It's going to do a 10x on you. And if you're a 10, it's going to magnify you to 100. If you're a three, it'll take you to 30. And so, this is actually causing an interesting effect, not just in software engineering, but all AI-exposed professions, which is biasing towards hiring senior people or keeping senior people because they're the ones that can use these tools the most effectively. 
+
+Scott Hanselman: Right, and we are worried about this. We think this is a huge problem because the hiring pipeline is going to just completely drop out. And where do you think you're going to find your seniors from? If you don't make seniors, you're going to hire them from your competitors. So we believe that we need to double-down or triple-down on hiring early in career. But then the question is, what do you teach them? What do you tell them? We're not hiring early in career people in the industry. And the AI labs have completely collapsed there. 
+
+Mark Russinovich: This is the biggest example. So that previous thing was "Canaries in the Coal Mine", a Stanford economic study, which showing AI impacted professions senior hiring going down, gap of 13% versus junior versus senior, when non-AI impacted professions have seen no decline in junior hiring. And then this one, because people were like, "There's problems with that study," but Anthropic a few weeks ago published this, AI impact on Anthropic's own hiring. Last year, one in three Anthropic engineers or employees were juniors, basically shortly out of school. This year, it's one in 10. And that is, I think, concrete evidence that this is starting to happen. 
+
+Scott Hanselman: So we've written a paper you can read at the Association of Computing Machinery and the Communications of the ACM, where we talk about the hollowing out of the junior pipeline. And I'm going to dedicate the remaining years of my career to helping solve this problem. And we're working with folks at Carnegie Mellon -- 
+
+Mark Russinovich: And writing GPU. 
+
+Scott Hanselman: Well, and then also vibing a couple of GPU apps occasionally. But this is my number one thing when I'm not vibing at lunchtime. You know, focusing on this matters because we all know that AI boosts seniors and it slows down early-in-career folks. I was given an opportunity to get to be senior because I would sit down with smart people and they would spend time with me. The tools need to nurture them. The teams need to nurture them. We need to figure out how AI can do more than just help people. AI can help you do all kinds of things, but it rots your brain. It fundamentally impacts the formation of how your brain acknowledges code, and you're getting less mastery. We see in schools, kids are doing great on homework and lousy on tests, but being an adult is a series of tests. 
+
+Mark Russinovich: Well, even for us. I mean, we were talking about Venn and what I learned with Venn. I did learn with Venn. But I know that I didn't learn it as deeply as I would have if I'd had to really code Venn myself. And it's that imprinting through making your brain hurt that is how you learn and retain information. And we're kind of distancing ourselves now. So we -- it's actually, we have to force ourselves. We got to go to the gym. 
+
+Scott Hanselman: You got to go to the gym. You got to eat your vegetables because muscles grow with time under tension, and we think that's important. But there are also organizational things that we can do. We believe that traditionally, and before AI, you have a Tech Lead. And the Tech Lead's job is to get a bunch of early-in-career people together and ship some code. And you grind them up and you chew them out. You chew them, you spin them, you spit 'em out. And that's before AI. But what if you put together a system like they have in nursing and medicine where you have a tech lead whose job it is to ship the project, and then a preceptor whose job it is to ship senior engineers? They are not metric-ed on PRs and user stories and whether the project is successful or not. They're metriced on whether or not those young people have "taste". 
+
+Mark Russinovich: And their goal is to get those juniors to make their brains hurt. 
+
+And as much as that sounds like menial punishment, it's actually really great for them because that's the way they're going to learn by lifting those weights. We actually have started that program at Microsoft. We ran a pilot with about 15 "preceptees" and 13 preceptors in Azure Core in the spring. And what we found at the end of that is that the preceptors and preceptees loved it. The managers of the preceptees said that their code that the preceptees wrote was more secure and reliable than their non-preceptee cohort. And we also saw that they were using AI roughly a day more a week than the non-preceptor cohort was as well. 
+
+And that was with very light mentorship through the Preceptor Program. We're running a much larger program now with about 150 of each across Azure Core. And we're expanding. 
+
+And you want to talk about the CMU partnership?    
+
+Scott Hanselman: Yeah. So we're partnering with CMU. So the idea here is that you've just come out of school. You've got your first job. Is that the end of your education? We all know that software is one of those things where you have to always be learning. Everything I learned in school, all of the programming languages, all the operating systems, they're all dead. 
+
+They're all gone. I learned how to learn in school. So you come in and then you learn on the job. So we're formalizing the learning on the job. But we partnered with Carnegie Mellon so that young people 
+
+as a part of their preceptorship can also receive degree shards chunks of degrees to work towards a master's degree that then gets paid for by Microsoft's training budget. 
+
+We think that a model like this where schools partner with industry is going to be even more powerful than your traditional internship/apprenticeship-type models.    
+
+Mark Russinovich: And it's actually modeled off the nursing -- I mean, sorry -- the medical profession, including the name, Preceptors. 
+
+Scott Hanselman: The Preceptors, if you have anyone who's a nurse in your life, are formal trainers that have been taught how to teach. So rather than bringing someone in and saying, "All right, welcome to the company. You're an intern, dig yourself out. You're an apprentice. Good luck. We're going to destroy you." Instead, you find smart engineers, and then you teach them how to teach. You find people who are wired to teach. You teach them the pedagogy of teaching, and their job is now growing seniors and then keeping them at the company. 
+
+Mark Russinovich: So that brings us to conclusion of the talk, I think, which you see kind of, like AI is completely changing software engineering. 
+
+It's fun to build on top of these platforms like Windows has become. Human judgment is the bottleneck, and we need to figure out ways to actually maximize our attention by giving us good information so we can make these decisions. And then I think we all have to play a part in making sure that our systems are robust and growing the next generation together because our companies are going to depend on it, our kids depend on it, the society actually depends on it. 
+
+And so this is, I think, something that everybody can take back to their own companies and try to figure out how you get your own kind of mentorship program in place as the industry at-large, the world at-large, tries to figure out how to make this systematic, bringing education and institutions together to create this robust system that we can now -- that we'll have to grow people and grow that expertise quickly.    
+
+Scott Hanselman: Thank you for spending time with us. 
+
+Mark Russinovich: Thanks, everybody. Thanks. 
+
+[ Applause ] [ Music ]
+
+END

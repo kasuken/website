@@ -1,0 +1,12 @@
+## Short Summary
+
+Session BRK518 at Microsoft Ignite 2026 outlines the FY27 strategy and growth priorities for Microsoft's Small, Medium Enterprise and Corporate (SME&C) segment across the Americas. Leaders and top partners from Insight and TD SYNX shared how leveraging the Microsoft AI Cloud Partner Program (MAICPP), internal 'Customer Zero' AI deployments, and precision tools like ASPX and Cloud Ascent accelerates customer impact and copilot adoption. The session emphasized shifting from AI enthusiasm to execution by focusing on business value, co-sell alignment, and agentic solutions.
+
+## Key Takeaways
+
+- Leveraging 'Customer Zero' for Authenticity: Partners like Insight (deploying M365 E7 and Copilot to 13,000 employees in 8 weeks with 90% adoption) and TD SYNX (reaching over 10,000 licenses and 6,000 internal agents) demonstrated that internal AI adoption is essential for building authentic customer stories and closing deals.
+- Precision Targeting via ASPX and Cloud Ascent: Microsoft's ASPX and Cloud Ascent tools provide customer propensity signals and data, which partners like TD SYNX augment with internal context using Copilot Co-work to prioritize accounts and drive precision targeting.
+- MAICPP and Agentic Specializations: Record investments in the Microsoft AI Cloud Partner Program (MAICPP) unlock co-sell eligibility and pipeline growth, particularly through new specializations in agentic business solutions, agentic security, digital sovereignty, and clinical applications.
+- Partner Marketing Center Pro and FY27 Co-op Funding: Partners can utilize Partner Marketing Center Pro—Microsoft's AI demand generation platform active across all Americas languages with over 15,000 users—alongside newly updated FY27 co-op funding rules to maximize marketing ROI.
+- Marketplace Expansion and Frontier Accelerate: Microsoft expanded multi-party private offers to 30 new markets and introduced Frontier Accelerate for marketplaces to support System Integrators (SIs) and Software Distributors (SDCs) in commercializing agentic solutions.
+- Value-Led C-Suite Engagement & Frameworks: Acknowledging that 80% of AI budgets originate from business lines rather than IT, successful partners use structured frameworks like TD SYNX's 'AI Game Plan' and functional tools (such as Insight's legal AI NDA reviewer cutting review time from 48 hours to 5 minutes) to prove tangible ROI and navigate governance challenges.

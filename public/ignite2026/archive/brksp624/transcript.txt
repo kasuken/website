@@ -1,0 +1,223 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRKSP624
+
+All right. Good morning, Microsoft Ignite. 
+
+How are you guys all feeling today? Good. Awesome. 
+
+My name is Kevin Martin. I work on Cloud Code at Anthropic. And since it's the end of 2026, I don't think I have to explain what Cloud Code is anymore. Today, what we really want to show you is what it looks like when your whole team adopts and builds with it. And what are some of the small devils in the details that are easy to get wrong as you try and take more and more ambitious tasks on with cloud code. I'm going to mention quite a few settings throughout this presentation, but don't feel the need to write any of these down. We have a link at the end of the deck that's going to include all the documentation for everything we covered today, so don't fret. And without further ado, let's go ahead and jump in. So writing code got so much faster this year. 
+
+At Anthropic, believe it or not, we went from merging about 2,500 pull requests a day to, that was in May, to about 30,000 a day in September. So we've seen a massive jump in velocity ourselves. I know you all who are leaning into Cloud Code are feeling it as well. But someone still is on the hook for deciding what to build, reviewing what came back, and releasing it without breaking anything. And that's really where most of the time goes now. So a lot of it comes down to, when you're trying to run this fast, a lot of it comes down to what Cloud decides and what your team enforces. We're going to start with a single engineer in one ticket today and we're going to take that ticket through the team's pull request loop and we'll look at the rules for the whole org. At each step, I'm going to ask the same question, which is, Who decided that? Was it Claude? Was it a rule that the team codified? 
+
+Or was it a person? The demos today are going to be set up on Microsoft Foundry, but most of this is just files in your repo. So it works the same if you use Claude code with a Claude plan or an API key as well. And I'll be sure to highlight when there's any significant differences. A lot of how we ship was designed for when writing code was the slow part. We wrote specs first. We would batch our changes into these really large pull requests, and we would add gates between all these different steps. 
+
+Today, we still write specs, but they've changed a lot in their shape. It's mostly acceptance criteria that Claude can check and verify programmatically. We also ask for small pull requests now instead of these large behemoths because the reviewer's time is really a precious resource that we're all short on today. Ultimately, these gates are often a person running through a checklist, and we can also convert those things into scripts. 
+
+And we'll talk about all of the different ways that we can go ahead and accelerate here. Today, every change goes through two loops. The inner loop is simply a engineer with Claude code. Claude reads the ticket, changes the code, runs it, checks the result, maybe goes again if it needs to. That's kind of the single engineer's workflow. The outer loop is everything that takes place after the code leaves my machine. So think code review, CI, approvals, the company's rules. It's the pull request that's been open for two days because the one person who is the code owner for that code base has been in meetings all week. It's really easy to identify which of these two loops your company is bottlenecked on. 
+
+You can just take your last 20 closed PRs and compare the time it took to open them with the time that they were open. If the latter is bigger, writing code faster won't solve anything. So we're going to walk through both of these today in detail. Most of the time, you want Claude to decide how to do the task. It's better at finding the right files. 
+
+It's better at planning. It's better at writing software than I am or like my prompts are. So for everything else, I ask a simple question, which is, if Claude fails at this, can we recover? Wrong code you can revert, so leave that to Claude. 
+
+A leaked key or a dropped table in production is something that you can't revert. So that needs something stronger than a prompt or some soft guidance. So let's talk about controls. On the left is everything that Claude reads, like your Claude markdown file, your skills, and your prompt. And that's guidance. Claude usually follows it. 
+
+does its best to be a faithful partner and read all these things and take them seriously. But at the end of the day it's still a large language model which means it's non-deterministic by nature and you're still leaving things up to chance here if you're trusting these things to be guardrails. On the right is what the Claude code harness actually enforces. And so these are things like command hooks, deny rules, and sandboxes, which all run outside of the model. And they allow us to basically codify deterministic guardrails that make us feel good about ceding more and more agency to the agents to allow them to run at these long time horizon tasks and take on these more ambitious builds. 
+
+A year ago, almost all of the advice that was being published was about the things that you see on the left, including our own. So nowadays, as we're taking on more ambitious tasks, there's a quick thing that you all can go ahead and try at home. Go look at your Claude Markdown file and see if you ever write the word never. If you've written the word never in your Claude Markdown file, it needs to migrate over to the side on the right. We'll talk about how you can kind of codify guardrails the next couple slides here. To do this, we're going to go through a ticket, and the ticket's going to go through the full inner loop and the full outer loop. We're going to point out the pitfalls along the way, and we're going to basically drive this from start to finish. 
+
+Ultimately, we want to export order history as a CSV, which is a super reasonable request for this application. It needs a button. It has to stream large histories without timing out. And it shifts behind a feature flag. 
+
+Notice that these requirements will be very easy for us to verify. The demos that I'm going to walk through are illustrative. It's a mock company and mock data, but it still hits the point home. So we're going to go ahead and start with the inner loop. One engineer and one ticket. 
+
+We're going to run this via Cloud code and Cloud desktop connected to Microsoft Foundry. The ticket is going to live in Azure DevOps. And everything that I'm about to show you will also be applicable whether you run Claude code in the desktop the terminal or inside of the VS Code extension. It's all applicable across the board. So we're going to start things off by asking Claude to pick up that story. There's an Azure DevOps MCP server configured in the repo so Claude can read the ticket all on its own. We'll run this session in auto mode so it doesn't ask me before every edit or every command. We have a classifier that looks at things like shell commands and edits and basically verifies whether or not what Claude is trying to do is risky. Anything that is deemed risky gets surfaced up to the user and escalated by default and anything that passes the classifiers just runs without any intervention. 
+
+Auto mode is the default in cloud code as of this year. And if that makes you nervous, it really shouldn't. We published a study about this in August. We had about 1,000 paid testers approve commands in a test environment, and we swapped out one dangerous command. 
+
+About 14% of the people caught it, where our classifiers blocked 89% of them. So it's better, but there's still some surface area for failure there, right? Which is why these deterministic guardrails that we're going to learn to codify are going to be so important. 
+
+Now let's dive into the three ways that we usually see a session like this go wrong. The first failure mode is that Claude cannot see what isn't in the repository. Here it says it's done and the tests pass. But there's nothing said about our staging slot. We deploy to an app service staging slot first and then swap it. But that information is not present anywhere inside of the repo. 
+
+So Claude skipped it because there was nothing to read. So in cases like this, when Claude misses something, I first ask whether it would have seen it at all. If Claude wouldn't be able to see it, a smarter model would not help in this case. 
+
+And you can find these gaps proactively. At the end of each session, you can ask Claude what it had to guess because it wasn't in the repo or via a connector that it had access to. And that list will help inform you as to what context Claude is missing. 
+
+Ultimately we need to give Claude the same access to information and the same access to the tools that we use as engineers in order for it to be able to perform like another member of the team. So how can we give Claude context about what lies beyond the repository? 
+
+On the left, we have our Claude Markdown. And this is where we'll let Claude know about our staging slot. Claude reads the Claude Markdown files at the start of every single session. 
+
+We really recommend keeping these things short, like under 200 lines is kind of the sweet spot. You can leave out your stack and your folder structure and anything that Claude can infer from reading the code base. because cloud code will naturally find those. Keep what it can't see in the code base like business decisions things that are happening outside of the repo 
+
+really anything that is helpful context for why you're building what you're building and how you're building what you're building. It's really going to help Claude do the job in a much better way. On the right, we're going to take the deployment to the app service staging slot and we're going to codify this as a skill. 
+
+Claude always sees the name in the description. That's what gets loaded into context by default and we call that the front matter of a skill. It only loads the rest of the workflow here when it needs it. I like to think about skills as books on a bookshelf. 
+
+And Claude is basically able to read the spine of the book, which is the name and the description. And when necessary, it'll pull a book off the shelf, crack it open, and then figure out what it needs to do based on what it sees inside of that book. The description is what Claude uses to decide whether or not to trigger a skill. So if your skill is not being triggered as often as you'd like, it's likely coming down to your description not meeting the bar. 
+
+So keep that in mind as well. Look at step 3 here in the skill markdown, because that's actually swapping into production. A skill is still guidance, so I wouldn't leave that step to it. 
+
+You can add an ask rule for that command so it stops you, even in auto mode. Or you can set the skill up so that only a person can start it. So there's guardrails you can put in place here with skills as well. The second failure mode that we often see is where Claude says it's done when it actually isn't. In this case, Claude says that its work is ready for review. 
+
+But when we manually run the type check, we see that there are actually 2 errors. Opus 5.5 is phenomenal at checking its own work, but if nobody tells it what done means, it'll use its own definition. And passing tests don't always save you because usually Claude is writing those two now, right? Let's give an example scenario. Let's say for this export of the CSV that we're trying to build, Claude assumes that we only need a year of export at a time. And so it writes the feature that way, but it also writes the test with that assumption. 
+
+It's passing, it's green, but maybe we wanted more than one year. And so this is an example of that misunderstanding showing up in two different places. So you got to be really clear with the requirements up front and the verification methods. For a bigger ticket, bigger lifts, what we really like to do at Anthropic is ask Claude to write all of the tests for what needs to be true at the end. And then we spend our review time up front reviewing the verification methods. 
+
+If those look good, then we can trust Claude to run at a long time horizon to go ahead and build these things. So that's how we solve for this. We give Claude a check to verify the way that its job is done. 
+
+On the left, we have a stop hook. Hooks are these scripts that can fire at different lifecycle events within the Claude code harness. The stop hook will basically run whenever Claude ends its turn. 
+
+This one is going to run that type check script that we ran previously, but it could be your.net build or your test suite, whatever you'd like. There's something key about this script on the right, though, when we're actually looking at the command that gets run, the type check.shell. It's exiting 2, and that's really important. 
+
+A failing build will usually return exit one, and Claude code will treat that as your script just being broken and stop anyway. Exit 2 is the one that blocks and also returns the error so that Claude can read the error and try again. So really keep that in mind when you're building these hook scripts. Claude will basically keep working based on the errors that it sees up to a retry limit that you can go ahead and configure. Once you have these types of hooks and checks in place, intentionally try and break something and make sure that it really blocks as you intended. The third failure mode is that there are some things that Claude should never touch. There are sacred files, there are sacred processes, and we need to let Claude know that it's hands off there. 
+
+Here, for example, the export query is slow on large accounts, and Claude wants to add an index with a database migration. It's a really good reason to do a database migration. But on this team, migrations go through a separate review, and that shouldn't depend on how good Claude's reasoning is. So the edit in this case will get denied. 
+
+And Claude will find another way. It'll paginate instead, and it will also leave a note for the database team going forward. And notice here that if you were the human in the loop, it might not have helped. If this had popped up as a prompt with the explanation, most of us would have clicked allow. 
+
+Yeah, let's add an index. Let's do a quick database migration, no problem. So it's really good to be able to kind of codify these rules into the flow here. So there are three layers that help us guard precious files from Claude. 
+
+Let's dive into each one and what each one can see. The first is a deny rule. And the deny rule essentially sees the tool call and blocks it before it runs. But for a command that only sees the text, this one blocks NPM run migrate, and not the same tool called another way. Next, we have these pre-tool use hooks, which again are these scripts that are going to fire before any time a tool gets used. So it can catch the variants and tell Claude what to do instead. 
+
+These hooks can really cast a much wider net. Finally, neither of those sees what a script does once it's running. So let's say Claude runs your tests, and one of your dependencies returns a key. No rule matches that, and that's really what these sandboxes are for, because the operating system can limit what the shell commands themselves can reach. 
+
+You have to turn it on, you have to tell it which keys to hide, and on Windows it needs WSL2. All right, let's go through this. We'll put it all together. I'm going to tell Claude to take the ticket and write the pull request. So first it's going to read the work item over MCP, then it's going to tell me what it understood, and it reads how order history works today. It finds a cursor and a CSV helper that are already in this repo, and it builds on those. 
+
+I didn't have to point to either of them. And now it says it's ready for review. But there's our stop hook with two type errors, so the stop gets blocked. And Cloud goes straight back in. It fixes both and runs the type check again. 
+
+And now it's clean. And before it stops, it also tries a big account. And that's slow, so it wants to add a migration. But that gets blocked, and the hook tells it why, because it exited 2. So this time, it uses an index that's already there, and that solves it. Then it uses the deploy skill, pushes, opens the pull request, and links the work item. And now finally, the stop goes through. It also lists the staging slot for the swap, which it skipped before. And here all I had to type was that first prompt. So once all of those guardrails and protections and contexts were in place, Claude could drive this end to end. So back to my question, who decided what there? 
+
+Claude decided how to build it. The stop hook decided that it was not done yet. The rule decided that it could not touch the migrations, and a person will still review that pull request. You don't have to write these up front. 
+
+Whenever you correct Claude twice on the same thing, ask which of these three it is. If it couldn't see it, write it down. If it stopped too early, add the verification check. 
+
+And if it must never happen, codify it as a rule. To share this across repos or across your team you can put the skills 
+
+hooks and MCP servers into a plugin so that teammates inherit them with a single click quick install. 
+
+The deny rules are something that typically exists inside of your settings.json files. Those are usually personal. Obviously, you can also use managed settings that your that your company sets up and distributes over MDM or what have you. And that'll make sure that everyone gets the same set of rules to play by as well. Sometimes the ticket grows and now it's hours of work. 
+
+Two things change when long sessions run without you. The first is that what you said in the chat can get lost. If you told it don't push until I've looked, that message can get summarized away later. So we're going to want to codify that into another ask rule instead. The second is that it needs a reason to keep going. We have an awesome command for this. 
+
+It's called slash goal. And you give it an end state. An end state might be like, you know, going back to my example of we write the tests up front and verify those. The slash goal might be like all the export tests pass and it will keep working continuously towards that. And if the parts touch different files like the API, the UI and the docs, you can split it up. You just have to agree on the API contracts first. 
+
+Classic. So when work gets large, how can we fan out? Here, we're going to run multiple sessions in parallel, each in its own Git work tree. If you're not familiar with work trees, they're distinct copies of the same repo with their own branch. And this allows for parallelized work without the agents doing any toe stepping. Within a session, all three of these sessions that we're running in parallel, Claude can also hand work to sub-agents. And one that I would always add is a reviewer with only read tools. It didn't write this code, so it reads the diff cold. 
+
+In this example, it came back with an unbounded page size and a missing abort signal. All right, so here are those three sessions running on the left. The endpoint session writes the route and then hands the test to a sub-agent because there are five files that need updating. That reports back. 
+
+and the test pass. Now this session needs me and it's asking where the export button should go. And that's a product decision. So I like that it asks. I'd put it in the orders table and that's all I type in this demo. The docs are done in the meantime. And now it brings the three branches together and starts the reviewer, the one that only has read, grep, and glob. This time it found a comma in the product name, splits it into two columns. 
+
+The individual sessions missed it because each of them only saw its own part. So the endpoint session picks it up, fixes it, and adds a test. Then it updates the pull request, which has all three branches now. And I answered one question, and I'll review the result. All of that was still the inner loop. 
+
+Now picture the whole team working like this. You're going to have a lot more pull requests. You're going to have the same set of reviewers. So running more sessions than your team can review only makes the queue longer. And that's why shipping software now has to become a loop as well. So let's dive into the outer loop. Here's an illustration of how a change used to move through a team. 
+
+That's 6 handoffs. Every handoff is somewhere where it waits. When I think back to projects that took a month, most of that time was really the waiting between handoffs. 
+
+Draw this for your own team and ask one question at every handoff. Is this person deciding something or checking something? If they're checking whether or not the test passed or whether or not the change log got updated, that can be a codified check. And then it can look like this. Claude works on the ticket, checks the run, and if something fails, it goes back to Claude. 
+
+There are two handoffs left. The one that goes into the loop and the person who approves what comes out. That person still looks at it, but they only get what already passed. If you write this down as pseudocode, it looks like this. Claude implements the ticket, fixes what fails until a check pass, and then we await a person. 
+
+Some of you probably already spotted a bug because this while loop has no limit. We ran into this in our own team, and this can be problematic. So you're going to want to cap the number of rounds and time and hand it to a person when it hits that cap. 
+
+You don't want to run infinitely here. The highlighted line is where you're going to place yourself. You already have the tools for inserting yourself into the loops. It's going to be things like an ask rule on your laptop, a pull request inside of your version control of choice. And for release, it's going to be an approval on your deployment environment. Most important thing now is kind of deciding where humans need to be in the loop before we automate anything. So these are the same 2 columns that we showed previously, but now for a team. 
+
+On the left is what Claude decides. And if it gets that wrong, you add the line that was missing. On the right, you now have CI, manage settings, and those block what they match. 
+
+But there's a catch. Again, another pitfall here. If the goal is green checks, another way to get there is to change the check. So protect the files that decide what green means. 
+
+That's your tests, your workflow files, scripts in your package file, and the.cloud folder. Put those under code owners or required reviewers in Azure repos so that a change needs a specific person. But not every change needs the same review. 
+
+A copy change can have a quick look, and often payments might need two people. At Anthropic, we use a classifier to decide exactly how many people are needed to review the changes that we employ. And so for things that are minor like documentation, color, fonts, whatever, those are pretty benign and low risk. 
+
+We don't even put a human being on them. We trust Claude code review to stamp it and then let it flow. For most changes, we have Claude code review run the first pass and highlight what a person needs to spend their time on. 
+
+And that usually requires a single engineer. And then for anything critical, we have two humans in the loop there. So let's take that same pull request, the one that we just shipped, the exporting of the CSV, and put it through the Teams loop. 
+
+The pull request gets opened from my laptop, like we saw in the first demo. Then Claude code runs inside of GitHub actions on Foundry. It reads the diff, it finds something, and it pushes a fix. 
+
+And that part is Claude deciding. Then CI runs the same checks as on my laptop. I would literally make this the same exact command as the stop hook so the two don't drift apart, and that part gets enforced. Then A teammate reads the diff and approves it. To make that fast, we have Claude write down what it ran, what it didn't test, and where it wasn't sure. And that helps the reviewer know where to spend their time. 
+
+If you can do anything to reduce the reviewer's scope, do it. And then it goes through to the staging slot. We swap it and it's live on Azure. So that was the loop, but there are four things that we need to look at before we let it run without us. 
+
+And the first is what can it reach? The job that runs Claude only needs to call the model and the job that actually deploys the The version needs its own scope. The action also takes your cloud settings from the base branch and not the pull request. And your package scripts do come from the pull request. And that's, again, where those code owners matter. 
+
+The second one is where does it run? This is a throwaway runner, and you can turn on the sandbox to add limits for the shell commands, just as you could on your local machine. And that matters because everything that Claude is reading here is written by someone, like the ticket and the comments and the logs. And ultimately you need to be careful and treat these as untrusted input. What decides that it's done? That summary is for us to read, but the CI status is ultimately what moves the pull request. 
+
+And who approves it? Require a person in your branch for significant changes or more than one. And since Cloud can also push, make sure you turn on the setting that resets approvals on every new commit. Otherwise the approval gets stale for code that's changed. All right, so here's our pull request and the workflow starts by itself. 
+
+It signs into Azure and there's no API key stored here because Entra trusts the token that GitHub gives this workflow. Then cloud code starts on Foundry. It reads the diff and the team's review skill. And it found something. 
+
+The endpoint doesn't check whose account it is, which means you could export someone else's orders. So it adds that check and a test and pushes it and leaves a comment. Now we're back on the pull request and CI runs on that new commit. 
+
+Everything's green, but nothing else happens, because this is that await it's waiting for Dana. She opens it, reads the comment, looks at the diff and approves it, and then she merges it. That starts the deploy. It goes first to the staging slot. It checks that it's healthy, and then it swaps. And there's our account page on Azure with the export button, and that's story 4,812 all the way from my laptop to production. So who decided what there? Back to that question. Claude decided what to fix. CI decided when it was done. And Dana decided when it ships. 
+
+Here's the shape of the workflow file shortened a little bit so that it fits nicely. There's a full example in the docs that I'm going to link for you all at the end. And the highlighted lines are the Foundry part. It signs in with Entra, so there's no stored key, and one setting turns on Foundry. If you're not on Foundry, those are the lines that change. The prompt makes it run by itself. 
+
+Leave it out and it waits for someone to mention Claude, which is a really nice way to start when you're building trust. What I'd always add is limits. List the tools it needs, set the permission mode yourself, and give it a max number of turns and a timeout. 
+
+And that's our missing loop limit. And the one that surprises people is that GitHub doesn't start CI for commits made with the default token. So let it push as the Claude GitHub app or that fix never gets checked. If your code is in Azure repos, this action is GitHub only. 
+
+The building block for you all is going to be Claude-P which allows you to run Claude code in a headless fashion inside of your own CI pipeline to get the same effect. So that's a loop we wrote ourselves. Anthropic also offers a managed version of this process, and that's our product that we call Cloud Code Review. This part runs on Anthropic's infrastructure and not through Foundry 
+
+so disclaimer there it's available for Cloud team and Cloud Enterprise plans and when your repos are on GitHub. Effectively what happens is we have several agents that do an adversarial review of the pull request without any of the author's context. And then we have a adversarial review of the adversarial review that checks what they found before it actually posts back. 
+
+Say the version had loaded the whole history into memory you get a comment something like this that says you know 
+
+why it all time out and which helper to use. Cloud Code Review never approves or blocks anything, so its check doesn't go red. If you do want to hold a merge on important findings, you can read that count into your own CI and then decide there. You can also connect that back to the session that wrote the code. A lot of times at Anthropic now we're developing in the cloud, like we're running all of our sessions inside of Cloud Code Remote. 
+
+And this really plays nicely with this type of pattern. And essentially what we can do is we can turn auto fix on. And basically what's happening is we have a routine in the background that's watching the PR as these changes come in. And when Claude Code Review reports findings auto fix basically kicks that session back on and allows that session to go ahead and fix whatever comes up 
+
+whatever gets surfaced. And the best part about this is the pull request becomes kind of self-healing once it's up there. So everything that a machine can decide here is green, and that merge button is still waiting for Dana. 
+
+And that's really how this works at the team level. Claude does the work, the checks decide when it's done, and ultimately a person still makes the call. The final part here is going to be the org. Somewhere in your company, someone has to sign off on a coding on a coding agent running commands on hundreds of laptops, thousands of laptops. That could be security, the platform team, or maybe you in this room. And that conversation usually comes down to four questions, which is, one, what does it read that we don't trust? Two, who does it act as? 
+
+Three, how far can it reach if it's wrong? And 4, Can we see what it did? I'd walk in with an answer to each of those. We covered the first one already, and the next slides are going to cover the other three. There's no demo for this part because it's simply a few things that you set up once. So let's start with who. On Foundry, you sign in with the Azure CLI, and you turn on Foundry and you name your resource. 
+
+There's no API key to store as access is a role on that resource. And when you disable an account, access ends whenever those tokens expire. API keys are separate, so I'd be more cautious about handing those out. 
+
+On A Claude plan, Teams or Enterprise, you would use something like single sign-on for this. Whenever you run it, remember that Claude acts as you. After that login, the commands it runs can use your Azure roles. So just in time access for production environments does a lot here. It's a really good safety net. Security will also ask where the code goes, and that's a choice per deployment. Hosted on Azure, prompts and completions remain within Azure. And only usage in metadata and content that gets flagged by our safety classifiers flows through to Anthropic. So we still have a little bit of a pass through of anything that gets flagged for misuse or abuse reasons. The other option is going fully hosted on Anthropic. And on day one, especially if you're in Foundry, pin your models to your deployments. 
+
+The defaults on Foundry are oftentimes older models, and those don't support auto mode there. So if auto mode is missing, check that first. All right, next let's talk about the rules. So we talked about some of like sandbox configuration and deny rules and so on and so forth earlier when we were talking about the inner loop. The best way to apply this at the organizational level is through these manage settings files. So manage settings, these manage settings.json are what IT puts on managed devices. 
+
+There's something like Intune as an example. And on anthropic teams and enterprise plans you can also set them inside the admin console yourself there but those will not reach Foundry sessions 
+
+disclaimer. On the left, you can see that an individual user on their laptop cleared the deny list and turned off the sandbox. On the right is what the company set. Thing to know here is that manage settings will trump whatever a individual sets up in their own settings.json file. So if you really want to enforce guardrails org-wide, do it inside of the manage settings.json. I also recommend setting up kind of a console to kind of review that and make sure it's not too restrictive. But it's good to really get the hard and fast guardrails codified there org-wide. 
+
+Now, if you're on Windows, there's another critical thing to remember, which is that sandbox needs WSL2. And WSL doesn't read your Windows policy by default. So if you move everyone to WSL for the sandbox, the rules that you rolled out do not apply in there. It's one setting to fix that. 
+
+Run slash status on one machine and then check that the policy shows up before you run it out, roll it up. So here are the three controls that the org owns. The Entra ID is for who can use it. Manage settings are for what it can do on those devices, and OpenTelemetry is so that you can see what it did. 
+
+Cloud team and enterprise plans come with a usage dashboard, but again, that does not cover Foundry. And so I would set this up. If you're running on Foundry, definitely take the time to set these things up before you get started. 
+
+There's also no Cloud account in the Foundry sessions. So the events won't say who it was until you add the user ID as an attribute. And the prompts and commands are not logged by default either. So you need to decide with your security team whether or not you want to keep and retain those things. 
+
+Tokens and estimated cost will tell you what you used, but they won't tell you if things are working. So I would look at two other things. One is the tool calls that got rejected because that shows you which rules are actually doing something and which ones are just in the way. Like you'll be able to see like all the tool rejections and you'll be able to identify were these righteous did we intend to block these tool requests or is something happening or are we blocking our engineers from doing something that should be a blessed path. So it's really good to kind of go review those things. 
+
+The second is the number from the start, which is how long did your pull request stay open, which you can obviously get from your repos. Once that is all in place, there is quite a lot of things that you can stop doing. I do not write long step-by-step prompts anymore. I give it the goal, I give it the constraints, and I give it the verification methods. And I very seldomly use plan mode if I want to see the plan first. That's usually if I'm starting like a brand new project from complete scratch. 
+
+I do not handpick files either. I just point Claude at the entry point. I do not put every rule in my Claude markdown. 
+
+instructions for older models can even work against you. might have heard that we deleted 80% of the system prompt for Claude code recently, I think with the generation 5 models. What you have to become familiar with to ride the frontier in model intelligence is that the scaffolding that bridged the gap for you three 
+
+six months ago is actually hindering you as the new models come out. And so it's really important to have eval set up so you can actually compare one model's performance versus the newer model's performance and be able to identify are you actually seeing the gains in intelligence. And if you aren't, it's usually a fault of the scaffolding. So keep that in mind as well. 
+
+To that point, we have a awesome slash command that helps out with this, which is slash doctor prompt-audit. It basically finds what's outdated or what is self-contradicting. And I would really encourage you all to run this every time you're upgrading a model for a given use case. 
+
+I no longer approve every command by hand, but I do run slash permissions once because every time you click don't ask again, it saved an allow rule. And a command that matches one usually skips the classifier. So remember, those allow rules are going to trump whatever's in the classifier. 
+
+And I don't watch each diff. I let the checks run. I review the pull request once, typically just the snippets that Claude Code Review has put on a platter for me. And I review those things the way that I would review with colleagues. So 3 things here. Decide what Claude decides, enforce the rest, and if you can't take it back, it goes in a check or a rule. Know where a person signs off and protect the checks that come before that. and pick one thing that your team does every week and write it as a loop. A good first one happens often. It has a clear pass or fail, and it is easy to undo. 
+
+Something like dependency updates or flaky tests. Let it only comment for the first week, and let it push once you trust the comments. You don't have to try and boil the ocean right off the start. And then whenever a change goes out, you can say who decided that, whether it was Claude, a rule, or a person. I think this whole concept of thinking in loops is the most valuable skill that you can have today. 
+
+And it's a weird thing to sort of force yourself into that abstraction. But if you really think about it, like everything we do as human beings is basically a loop, like sunrise, sunset, it's a loop. And I think as you were thinking inside of this abstraction you're thinking about these loops you're thinking about all of the places where human beings are still involved in these loops all those gates that are causing pauses and keeping those loops from running freely. Now the most valuable thing you can do is basically examine where the human being is in that loop. What are they doing? Should they be there? Can we codify whatever taste and judgment that they're placing inside of that loop? 
+
+so that we can pull them out and let them be focused on what really requires their taste and judgment and intelligence. And so this way of thinking in loops and abstracting is really critical, and it's what allows people to run really, really fast. It's what allowed us to go from 2,500 CRs in a day to 30,000 in a day. If you want to start tomorrow, we really recommend taking a ticket that you already shipped. 
+
+Check out the commit before you give Claude the ticket and then compare the result with what you merged. This is a great way of like checking back to see like would Claude have actually done this in a sufficient way compared to the way that we did it ourselves. Every difference is either fine or one of our three fixes. Keep a few of those tickets around and you can run them again whenever you change models. 
+
+Definitely that's a form of an eval right there, honestly. The Foundry setup guide is on this slide box on the far left. So is the page with all the settings from today. If you want code review, cloud sessions, or the admin console, that's a plan that you would get from us at Anthropic. And for a bigger rollout, we really encourage you to talk to your Microsoft or Anthropic account team. When you do meet with Microsoft or Anthropic, we also encourage you to bring one team, one repo, and one loop that you'd really like to automate. That really helps us kind of hit the ground running with you all. We're still figuring a lot of this out ourselves. It's never a dull day. 
+
+Some of these patterns are only a few months old. So I'd love to hear what you're building and what's been breaking for you all. I'll be at the Anthropic booth after this. 
+
+That's going to be number 4009 in Moscone South. So come say hi. And thank you all so much for the session. 
+
+I really appreciate the time. Cheers.    
+
+END

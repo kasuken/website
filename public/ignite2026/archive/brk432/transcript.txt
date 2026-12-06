@@ -1,0 +1,175 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK432
+
+All right. Good evening or good afternoon, everyone. Welcome to our session on running AI workloads efficiently on Azure General Compute. 
+
+My name is Stephanie Lemon. I'm a group product manager for the Azure Compute Virtual Machines. And I'll be joined today by Max Zuritsky and Vadim Filonovsky, who will be introducing themselves when they come up to the stage. So today we'll explore how Azure supports the growing range of AI workloads. We'll begin with an overview of where general purpose compute fits across AI applications and then we'll look at Azure innovations including virtual machines processors 
+
+networking and security. The goal is to help you understand how these capabilities improve the performance and efficiency of a complete AI system. Next, we'll highlight specific workload categories and show some demonstrations of recent Azure innovations. We'll then hear from Vadim on how OpenAI uses Azure general purpose compute as part of its broader infrastructure, providing A practical example at significant scale. And finally, we'll bring all these ideas together with a concise framework to help you get started on selecting the right VMs for your workload. So AI workloads fall into 3 broad categories with different infrastructure requirements. At a high level, training relies on GPUs or purpose-built accelerators, high memory bandwidth, and fast interconnects. 
+
+Inference requirements vary by model size, concurrency, and latency. Large models typically need accelerators, while smaller models and many supporting tasks can run well on CPUs. Agentic systems include orchestration, data retrieval, API calls, and code execution, creating highly concurrent demands and application services. Highly concurrent demands across compute, storage, and networking. General purpose VMs play an important role across these workflows, supporting pre-processing, retrieval, orchestration, and application services. So today, we'll focus on where CPU-based VMs deliver the cost and performance required and how to select the right VM based on the workload. 
+
+So AI performance is a system-level outcome determined by how effectively compute, memory, storage, networking, and software work together. That's why Azure is innovating across every layer of the stack. We're expanding silicon choices with Azure Cobalt and the latest CPUs and GPUs from our partners. We're improving system architecture through new offerings with higher memory and Azure Boost, which offloads infrastructure processing and increases IO bandwidth. At the fabric and data layers, we're improving networking and storage to help AI applications access and move data faster, especially as workloads become more distributed. And we're advancing operations, including placement, scaling, and observability to improve efficiency at scale. The goal is better end-to-end performance and cost efficiency. 
+
+Let's start with where to begin. When selecting infrastructure, start with the likely workload bottleneck and then validate performance through testing. Training and large model inference primarily rely on accelerators, but general purpose VMs play an important role in four other areas. For small model and batch inference, CPUs can offer better cost efficiency, especially with smaller models or when demand varies. As throughput grows, accelerators become more attractive. 
+
+Retrieval augmented generation, also known as RAG, improves a language model's responses by gathering relevant information from a broad range of sources before generating an answer. With RAG, there's a lot happening outside the model, from ingesting and retrieving data to filtering and re-ranking. General compute VMs are well suited to these types of tasks. With agentic AI, agents call tools, access databases, and execute code, creating bursty demands across the infrastructure. And AI services like APIs and application logic are also a great fit for general purpose VMs. And finally, confidential computing is a consideration across all of these workloads, providing hardware-backed protection for sensitive data while in use. This week we announced the general availability of Cobalt 200 VMs, expanding our ARM-based portfolio. 
+
+Cobalt 200 delivers up to 50% more CPU performance than its predecessor, has larger caches, and built-in offload capabilities. Azure Boost further accelerates the storage and networking. The new VM series address different AI workload requirements. The DPLSV7 works well for scale-out microservices and tool execution. DPSv7 is great for agent orchestration and RAG services. 
+
+EPSv7 is best for embeddings, retrieval, and caching with up to 1 tebibyte of memory. For workloads such as large RAG and vector databases requiring more memory, we've introduced a new VM family called MPSv4, which has up to 1.3 tebibytes of memory. And finally, we're introducing a new storage optimized VM series called LPSV5, which is great for data pre-processing and indexing with up to 23 terabytes of local NVMe storage. So together, these VMs provide more options for you to optimize price performance across your AI pipelines. 
+
+Let's take a look at why Cobalt 200 is well-suited to the scale-out execution layer of agentic AI. This is where agents create isolated sandboxes, retrieve data, execute code, and invoke tools. In Microsoft agent developer compute benchmarks, Cobalt 200 delivered significant improvements over Cobalt 100. We've seen up to 22% faster sandbox creation which reduces the startup latency 
+
+over 25% greater sandbox density and over 55% faster tool execution which improves the performance within the sandboxes. So with more useful work per core, Cobalt 200 can support greater agent concurrency, potentially reducing the cost per agent as workloads scale. Next, this week we announced the general availability of EBSV6 and EBDSV6 with sizes up to 96 vCPUs. These VMs are particularly valuable for AI workloads that depend on fast access to remote storage. This includes vector databases and RAG, databases supporting agentic AI, and data-intensive applications like feature stores and data warehouses. When remote storage IO is your primary bottleneck, these VMs are strong options. Next, for AI workloads that need to move and process large data sets, fast local storage can be the key performance constraint. To relieve this constraint, LASV5 provides up to 30.7 terabytes of local storage and 9.6 million read IOPS, making it a strong fit for indexing, retrieval caching, and data processing. LAOSV5 takes this further, with up to 138 terabytes and 20.7 million read IOPS, supporting larger data staging and caching workloads. 
+
+So choose LASB5 for balanced compute and high local storage or LAOSB5 when maximum local storage capacity and performance matter most. Both of these VM series are generally available today. And the last one I'll touch on is new families in our VM portfolio, designed for highly concurrent AI workloads. Built on the latest 6th gen EPYC processors, the DHASV8 and EHASV8 VMs scale up to 480 vCPUs, enabling more agents, tool workers, and pipeline processes to run simultaneously. The DH-ASV8 offers 4 gigabytes per BCPU, while EH-ASV8 doubles that. 
+
+The largest memory capacity is up to 3.8 tebibytes. At the largest sizes, they deliver up to twice the remote storage IOPS and network bandwidth of the previous generation. These will be well suited for agent orchestration, sandbox fleets, RAG, and data pre-processing. And these VMs are available now in preview. 
+
+You can use the QR code here to access the blog announcement, which also has the link to sign up. And now I'll turn it over to Max, who will continue with more innovations. So before we go into a little more and more announcements and some cool demos, First of all, hello to my team, which is doing the watch party. 
+
+So you guys just see me. But we'll go into the next steps of what we are doing. So one thing I kind of wanted to show, this is how a normal Azure blade looks like. There is a lot of custom silicon that we build ourselves and sort of our secret sauce that is involved in making sure that What we deliver is actually best in the industry. 
+
+Well, we are not supposed to say best in the industry. One of the leading performances in the industry, including security and resolution. So there are a few things I'm just going to highlight. I think you actually saw it and heard it in the keynote that Satya was doing. 
+
+One was about the HSM or integrated HSM. Basically, we want to store the keys in the hardware to make sure that nobody has access to it, including ourselves. And so that's what guarantees security of this hardware. 
+
+The other thing is what we call Caliptra, which is a post-quantum cryptography model that allows us to protect ourselves against quantum attacks. Because most of the current keys, as you know, can be decrypted by quantum computer within six hours. And so us introducing this to every server blade is super important. The few things you see with the VMs when we talk about the VMs as agents is Azure Boost SSD 
+
+which is a local NVME drives that we provide and Azure Boost which we will talk a little more about. But generally the one thing I always tell customers 
+
+they're like well why you can do stuff Nitro cannot do 
+
+Amazon doesn't do or Google doesn't do it because we invest in all this and we invest billions of dollars in these components. These components are Azure especially, we don't sell them, by the way. 
+
+Some people try to sell them on eBay. It's not us. And so we'll go forward. By the way, the other thing I'll just say because of this week, this is an air-cooled server. It's not liquid-cooled. 
+
+So whatever you saw in the expo floor, that would not survive it. You know, the liquid that was coming through. Anyway, so this is what Azure Boost looks like. We're not going to talk about where we get components. It's engineered and designed by Azure. Our Azure hardware engineering team, we work with multiple vendors, so best in class components. But generally speaking, this is what helps us to isolate what we do. and the performance improvements we drive in the platform from what the customers see or run in their virtualization processes. So effectively think about this as nitro accelerators everything coming together and making it the best performance possible and the best security possible from the platform perspective. 
+
+And so I don't just want to talk about it. I can just show numbers. Today what we do is we have 400 gigabit per second network throughput, which we showcase in V7 VMs. We also have up to 400K connections per second. A hint, I'm going to show a demo that does way more than this. We are not still releasing it as VMs. that we'll wait for the VM SKU team to actually get there. 
+
+But I'll show you what we can do. I will also show some of the improvements on the storage side. And the other things that I really want to highlight, we have a lot of conversations with customers about security and how do we preserve the platform. This is hardware isolated. 
+
+It's certified by FIPS. It's certified by NIST. And it creates a or suppose a protocol we call which allows us to make sure this is also a trusted device. So it's really important from our perspective. 100% of SKUs we ship to production, including AI SKUs, including Vera Rubin, including Maya, including anything else you can think about, is coming with Azure Boosted. So the service picture you saw, has Azure Boost inside, even for HPC SKUs. And we're already around 50% fleet from Azure perspective. Basically, Azure Boost is the fleet. Most of the customers get Azure Boost experiences for free. 
+
+We're not charging. The pricing is on VM SKU sizes only. The one other topic I want to highlight is security. Frankly, what we see today in the current market AI is driving lots of customers to move data to the cloud. And they're also very concerned about who's going to get the access to this data, what the model can do. 
+
+Can somebody steal it? Do we have operator access? That's a conversation we have every time we talk to customers. And so today I would say Everybody knows how to secure data in transit. 
+
+That's no brainer. Just do VNet encryption, do HBE storage encryption. Not a problem. But the whole purpose of how to secure data in use, if the agent is accessing your data, how do you make sure nobody's sneaking in something and doing something about it? This is what confidential computing is focusing on. And so the data governance, the stations that what you run is actually what you're supposed to run, it's all part of the confidential computing stuff you're doing. If beforehand we would talk about confidential computing as sort of an exception something that the payment providers would require today it became like a top of conversation with every customer we have 
+
+because all of them go and say well here's my data 
+
+how do I protect it? And that becomes a topic. And so today we release more confidential compute workloads. So we just announced next generation for AMD Turing Gen 7 preview. 
+
+So that's coming with even better experiences and performance than the previous generation, which is Genoa. And we also announced Intel TDX, which we are very excited. It's a huge jump from previous generations of Intel, which is SGX. It's something that supports live migration for the first time in forever. 
+
+Nobody really supports continuous live migration until TDX and us. And so That we feel becomes and makes it much, much, much easier for customers to use confidentiality in the future. Because as somebody said in one of the sessions, for a confidential VM to be a good VM, first it needs to be a good VM. And so the VM that supports operations, that's what we are working on. Now I'm going to show a demo which my team is very proud of because this is something you call Azure Boost Confidential Device. Effectively what you've done is we integrated confidential VMs with Azure Boost and made sure it's a trust technique something that we can actually do in production and the customers don't feel that there is any latency. 
+
+And so let me do the demo and see if it works. Today, customers must choose between confidentiality or network performance. Thanks to new innovations in Azure Boost, now they don't. In this industry first demonstration, we're showcasing Azure Boost Confidential Device, a breakthrough in performance for confidential computing. 
+
+First, let's attest the host establish the IDE channel, and now attest the guest. This is critical for customers to ensure that they have cryptographic proof via attestation. Next, let's start the network test. Here you can see we've achieved network performance parity between confidential and standard VMs with up to 400 gigabits per second of throughput. Next, let's look at latency. Here you can see a three-system setup, first with ABCD, in the middle without ABCD, and the third, a standard VM. Here you can see we've achieved latency parity. Yeah, this is pretty cool. 
+
+It's almost magic. Lots of work between many, many different hardware providers and software engineering to make these things happen. This will be coming up in the next generation of confidential VMs, not yet, but this is something coming soon. Today? 
+
+Not yet. Okay, here is a short list of things we released in confidential computing or announced during Ignite. It has, as I said, confidential VMs for Turing. 
+
+It has a confidential container or what we call Cata CC support. We are very proud to have a first demo with NVIDIA on how to create a confidential AI with Vera Rubin. That's something that also came up in the keynote. 
+
+And moreover, what we heard from customers, IS is not enough. We actually need additional services, including data services and backup and etc. And so it's coming up as well in the confidential expansion. 
+
+Now we talked about some of the workloads Stephanie did and so I'm going to do a couple of demos that exemplify what we can do with this workloads using the accelerations that we have today. So if you look at the application services and tool execution the one thing we see from customers that unlike previous generations where we were generally over provisions and undersubscribed for most workloads many most of them would not use the full network most of them will not use the full storage 
+
+and majority of them would just basically run idly for a while. With agentic, that doesn't happen anymore. Congestion becomes a thing. And so what we see is customers really driving us to the point where we're like, we actually need to innovate to support it. 
+
+And so what we've done is we basically focused on making sure that each one of the SKUs we provide is optimized for the type of applications. So for example, if you use Cobalt, you get a certain type of application support and Cobalt 200 is a great situation to look at. But also networking throughput is also a point for us to address. And so what we have is a demo of Network Optia's VMs, which are still in preview, going to JA soon, but look what we can do. 
+
+AI agents and customer workloads are becoming more IO intensive and demand. We are evolving Azure's infrastructure to meet those demands. At that scale, we need to manage millions of flows and high connection churns as connections constantly open and close. 
+
+With Azure Boost, we've introduced a way to handle SDN connection setup and dedicated hardware rather than on the host CPU. That's our rule offload engine or ROV. To demonstrate the difference, we've configured 12 client VMs across several hosts, all open in connection to a single server at a time. With ROV disabled, connection setup runs on the host CPU while seeing a baseline of around 57,000 new connections per second on that server. Now, let's take that exact same workload to a server with ROE enabled. 
+
+The clients are unchanged, but watch what happens as traffic and connection build up on the server. With all 12 clients generating traffic, we're now seeing over 1,000,000 new connections per second. handled by a single ROV-enabled server. So this higher connection per second rate isn't coming from adding more client machines. It's coming from handling connection setup more efficiently in hardware, giving those applications more room to grow and scale as connections demand. increase. So we've jumped from 57,000 to over 1,000,000 connections a second, about 18 times the rate in this test. 
+
+This one is really cool. The one we are super proud of because generally if you want to get to that type of number of 1,000,000 connections, you need to buy a very expensive appliance. normally coming from a specialized vendor, like, well, I'm not going to mention the vendors. And so we are doing this with a single Azure Boost Card, a single server. So effectively, this is groundbreaking. 
+
+We are not releasing yet the 1 million. It's something we'll do later than the one we're releasing is 400K. But you could see the capability here. And that's what we're doing. The workload too, so we talked about RAG. In RAG, you want to enrich your AI agents with your enterprise data. But you want to do it in a way where it's fragmented and you can introduce the chunks and you enrich it and then you can answer the inferences, calls and et cetera. 
+
+Now, the first thing to note is that, of course, start with D series or DSV 7. That's a series that are optimized for just a proper pipeline. But they don't have too much memory and they also don't have a local disk. And so if you want to go deeper and you want to do something memory heavy, E series is your friend. 
+
+And if you get to compute heavy transformation, F series is your friend. But the other thing is you can do it on the node, but usually this workload requires multiple VMs collaborating. And so for example, we'll get to this in a second. For example, we'll get to a place where we'll describe how such workload works. And so the one thing we're going to announce 
+
+and we are super proud of because I think that we have the first industry provider announcing this capability publicly which is the ability to use guest RDMA between VMs. So we allow customers to effectively bypass all of the TCP stack on the node and use guest RDMA to create connectivity between multiple VMs. This is creating a situation where the latency and CPU usage is drastically improving for the customers. And so we had multiple partners helping us to advertise that. I think some of them are actually in the room. 
+
+I think still guys have been helping a lot. OpenAI have been working with this as well. And so effectively we see this as a future of the VM to VM communication in Azure. And it's something we've been investing significantly in. It's A publicly preview. 
+
+You can go to the public preview URL or use a QR code. So feel free to try it today. I think we're still going to take a couple of months until we finally jade because we want to get more feedback. But I'll show you how this magic effectively looks like. So in this demo, you have 3 VMs. One VM says a GPU worker A. 
+
+The other one is GPU worker B. And the VMs are using shared TV cache pool to communicate. So effectively that creates a situation where you actually need a very fast VM to VM communications that is not blocked on the normal TCP AP protocol issues. 
+
+And so here's a demo that, you know, once again, thanks to my team for generating. In this demo, we're going to show how using guest RDMA improves time to 1st token. I'll start first with the baseline using NFS over TCP. On the left are two GPU workers, VM2 on the top and VM3 below. Both have already mounted the shared KV cache pool from VM1 and are running a VLLM model server. 
+
+The 2 windows on the right will show the experiment results. In each trial, we send a fresh 28,000 token prompt to VM2. VM2 runs the full prefill on its GPU and saves the KV cache to the shared pool on VM1. Then we send the same prompt to VM3. VM3 has never seen it, but instead of recomputing, it pulls the cache data from the pool and we measure its time to 1st token. 
+
+We're running this 10 times. Across the 10 trials on TCP, we'll see the median time to first token is 1075 milliseconds. Moving the cache data uses around 6 CPU cores at about 10.1 gigabytes per second. Now we're going to remount the same pool over NFS, this time over RDMA. Using RDMA, we see faster inference with the median time to first token dropping to 757 milliseconds, which is around 42% faster than TCP. We also see lower CPU overhead. RDMA uses about 91% less CPU than TCP, which is roughly half a core instead of 6. And we're going to see higher throughput. 
+
+RDMA reaches up to 15.1 gigabytes per second, which is 1.5 times more than TCP. Thank you. So as you could see, that's pretty dramatic improvement from CPU usage perspective, 95% improvement. So effectively that creates a communication that is way faster and way less CPU extensives than you normally see in your applications. And that's the future. 
+
+So more of this thing is going to keep coming. This is how we enable AI to run on Azure and run efficiently. And next, we're going to move to Vadim to walk us through how OpenAI is using our platform. Thank you, Max. Thank you, Max. Stephanie. 
+
+My name is Vadim Filanovsky. I work on ChatGPT infra at OpenAI. And on this slide, my work is represented by this tangled mass of services in the middle. 
+
+But jokes aside when you talk to the model either through voice or type in the prompt and when you get the response back it's very easy to think that you're talking to the model directly. In fact, there is a lot of moving parts before your request even reaches the model. So, and all these moving parts, they run mostly on Azure general compute. 
+
+Let's walk through an example. When I was preparing for this presentation, I asked ChatGPT to help me with my slides. I asked it to prepare a slide, a closing slide, to give a few examples of Azure General Compute and how we use it. I also asked ChatGPT to tap into our previous conversations when I was preparing for this I ask it to pull the published VM specs, tie it all together in a single slide. 
+
+And also, because I'm lazy and I cannot be bothered with typing and ChatGPT supports voice, I actually spoke to it instead of typing. So let's walk through this request and see all the moving parts. First, Let's start with the voice path. The voice, when you speak, your client sends small packets of audio. These packets go to the regional voice relay. Voice relay, the job of voice relay is to take each packet. 
+
+For the first packet, we have to establish the route to the transceiver. For next packets, in the same voice session, we need to find the transceiver and forward it to it. So the voice relay is optimized for the sheer packet throughput. Each packet incurs a small CPU work, but the throughput is what pushes us towards F. Also keep in mind that for voice processing, we use memory buffer, so CPU becomes the bottleneck. Stephanie mentioned that it was one of the first steps when you're choosing VMs for your workload. When we were working on voice relay, we figured that in order to be able to utilize the compute, we need to move with F because compute is the bottleneck here. Next, The voice relay passes it to transceiver, passes a packet. 
+
+The job of transceiver is to hold this bidirectional WebRTC session. Transceiver also assembles the larger chunks of audio, reorders packets, all these things. Transceiver runs on general purpose compute, either D or E. Then transceiver passes it to the voice model. And voice model runs inference and passes the audio back and it follows back to your client. 
+
+But wait a minute, that's not all, because voice model cannot use tools. So when voice model needs to use tools or need to do something beyond just responding to you, it offloads the request to the conversation server. Conversation service. Conversation service also runs on general purpose compute D or E. Let's follow it. Conversation service orchestrates the whole turn sequence. 
+
+So here based on my request after it went through the voice path after the voice model offloaded it to conversation server There is several turns between the model and the conversation service. In each turn, the model uses a different tool and updates the context. So the model can issue a few parallel tool calls, but here for simplicity, it's all sequential. To process my request 
+
+we need first we need to search our chat history then we need to do the web search to pull the VM specs 
+
+Lastly we need to assemble it all and create the PowerPoint slide. And then we pass the answer back to the voice relay and it goes back to you through the voice model. 
+
+Let's go through it step by step. Chat search. So for chat search, we use our in-house database, Rockset. It's A real-time analytical database. 
+
+So when you talk to ChatGPT, all your conversations, except for your private conversations, of course, they're being ingested and indexed by the rock set in near real time. So we use object storage as the main storage for the data and index. We use shared index cache that runs on L series as a hot index shard. We can also pull some commonly accessed fields from the object storage. Now, for the index cache, it's very important for us to have more storage and faster storage. 
+
+That is why L instances are the best choice here. And lastly, query workers. Workers run the queries, assemble the result, and they pull the data from the index cache. And when there is a cache miss or when we need fields that are not in the cache, the shared index cache service would pull it from the storage. The advantage of this three-tier architecture is that we can scale each tier individually. If we have larger query volume, we can scale workers that run again on your workhorse DNE instance. If we have larger data sets and we need larger caches, then we would scale our index cache and add more storage to it on L instances. 
+
+Next step, search. So obviously, before we even search, there is a separate service that crawls and index the web. So that is separate. We also have a fleet of specialized high performance compute workers for keeping the search index. This is a very large data structure. It needs A, more memory, and B, higher bandwidth memory. 
+
+There's a lot of tricks there. But when we do the search, when we assemble the results, the result aggregator, we were able to pull it out of those specialized workers into general purpose compute. Again, the benefit for that is that we can leave more room in our precious specialized compute for indexing, for crawling, for searching the index and ranking. 
+
+The result aggregator can leave on the instance. We're balancing our workloads and we're tapping more into general compute. This workload is more suited for general compute. Lastly, we got our search. We searched our conversations. We searched the web. We pulled the specs. 
+
+Now we need to assemble it all. Now the model writes some Python. It needs to execute it somewhere. And it executes it on our CAS container compute as a service platform. So these are, we call it containers, but they're more like micro VMs. 
+
+They have much better isolation. We run them on E mostly because we need more memory for that, but we can also run them on D so we can balance based on our demand and supply. So the model submits the Python, the context, have all our examples and VM specs. We can run tools, we can run command line utilities, we can run Jupyter kernel on it, and the model has the offline tools to prepare the slides. 
+
+So it exports the slides, and shares the file link. And that is how the final answer gets to you. And that's the slide that ChatGPT gave me based on my initial request. It summarizes the instance types that were used. 
+
+So it's very meta. I asked ChatGPT to give me a slide about instance types and it used the instance types to give me the slide. So here it is. 
+
+In ChatGPT land a model is certainly the star of the show but all the work that makes the model smarter that makes it more useful for you 
+
+actually happens outside of the model and most of it happens on general purpose compute. Thank you. 
+
+I'll pass it back to Stephanie. Thank you. Thank you, Vadim. That was really interesting, and thank you for partnering with us. All right, so I'll just close with a simple practical guide to help you get started in choosing the right Azure VM for CPU-based AI workloads. So again, reminder, as Vadim also mentioned, starting with what's limiting your performance is a good place to start. So if your workload is relatively balanced, the D series is where I would recommend beginning. If you're more in doing compute intensive, like small model inference or pre-processing, any latency sensitive workloads, try the F series. For workloads that need more memory, like caching and retrieval, look at the E series. 
+
+or if you have a need for a really large memory footprint, the M series. And if storage is your bottleneck, consider the L series for fast local storage or the EBSV6 for high performance remote storage. And if you're network bound, the network optimized VMs that Max showed a demo for, they are a good fit for gateways and distributed services or any networking sensitive workloads. And lastly, where confidential computing is required, we have the options in both the general purpose and the memory intensive workloads. So it's good to remember that a single AI pipeline may have different bottlenecks at different stages, and those bottlenecks can change as you scale. So you don't always need the biggest VM or the one with the highest specifications. And once you've chosen a VM that addresses the workload bottleneck 
+
+it's best to benchmark on the throughput latency utilization 
+
+and cost of useful work per unit and then right size. And that's how you'll get the best balance of performance and cost for your AI workloads. So with that, I just want to leave you with some resources. There's plenty of information available on the web. And so there's some links here if you would like to refer to them afterwards. And there's a second page as well. 
+
+So it covers many different types of information around the virtual machines and other technologies and innovations that Azure has. And if you can take a moment, we'd love to hear from you on how this session works. And if you can scan the QR code, you'll get a quick survey. And we appreciate you coming to our talk this afternoon. If you have any questions, you're welcome to come up to the front afterwards. And Max and Vadim and I will be happy to answer any questions. So thank you for coming. 
+
+Have a great rest of your day.    
+
+END

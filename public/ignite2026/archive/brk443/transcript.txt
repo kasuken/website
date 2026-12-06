@@ -1,0 +1,231 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK443
+
+Hi everyone. 
+
+Thank you so much for coming here on a Friday, which I hear is the second last session of Ignite. I think there's just one more session after this. So I'm going to talk to you about how do you build trusted AI at hyperscale with confidential computing. I'm Vikas Bhatia and I lead overall Azure compute security, including confidential computing. 
+
+And with me, sitting in the front row, is Sai Deep Titali. He will join me in a few seconds from OpenAI. So let's get started. So let's set a little bit of context. One, we know that AI is obviously becoming very capable. And the assets that it touches are becoming more and more sensitive. So how do we deal with sensitivity of data. It's great to use AI on public information, but it really becomes useful when you're using it for information that is more private, tax records, health records. 
+
+So let's get started. So we used to ask AI to debug our code. Now we ask it to debug our lives. 
+
+I know people who spend hours and hours talking to ChatGPT. And before sharing something personal, we need to ask, who can see it? Is it really protected? Do you have end-to-end assurance that the data that you share with these highly capable models is private because you definitely need it to be private. So what that takes us to is it takes us from a privacy promise to a boundary that we want to verify. And that's where confidential computing sort of comes in. So when we say sensitive data, these are just three verticals that I've put up on the screen. Whether it's sovereign workloads or public sector workloads or financial services or healthcare, these are regulated industries which deal with sensitive data. And let's say you're dealing with citizen records or proprietary financial models or patient data. 
+
+You need to ask who needs to be excluded from this data so that there's no visibility on this. So contrast computing is something that supports these sort of designs that I will spend some time walking through. And in general, we know that AI adoption is rising. These are just some stats that we see. 
+
+These surveys are different populations. These are adoption snapshots rather than a sector rating, if you may. But it's clear that the use of AI, whether it's a public sector, education, healthcare, finance, insurance, name it, right? AI is getting used with sensitive data. Now, AI also expands sort of the confidentiality boundary. 
+
+So if you look on the left, that's the application era, right? The traditional pre-AI era, if you may, pre-agentic era, where your application was dealing with some private data and that was your boundary, right? That was your base, that was your trusted computing base that you needed to protect. 
+
+And now when you're in this agentic mode, That expands your boundary. Agents are creating other agents. Agents are dealing with sensitive keys. Agents are dealing with sensitive data not just the models and IP 
+
+whether that's sensitive content the prompts that you deal with it the APIs that it accesses you're delegating access to these agents. It's magical when it works, right? It's amazing what's possible today. 
+
+I was just chatting with Sai before this. It's incredible how much we can do with the capabilities that are provided now. It's a magical time to be in technology. But in some ways, the sensitive IP that it touches, that needs to be protected. And How do you protect the data, the models, the execution together? 
+
+Do you have full end-to-end protection? So this is probably the most important slide of the entire presentation, and it has two takeaways, and I'm going to talk about that. So first, as an industry, we have solved encrypting data at rest, encrypting data in transit. It's no longer somebody comes to my laptop, pulls out the disk, and they can access my data. No, because I have BitLocker or some sort of encryption at rest. Similarly in the cloud, nobody can walk into an SSD, pull it out, and get access to the data. 
+
+We fixed that as an industry. Even when you're sending data over the wire, right? Like initially we used to do HTTP, then we did HTTPS, and then eventually if you went to website, it just defaulted to HTTPS, right? We use TLS sort of everywhere now. But when the data is actually being operated on, when it is in use, when it's sitting in memory, when it's in the server, right? There's code that you write that is going to pull that data from storage That code and data is going to be sitting in memory. 
+
+That has not been really solved at scale, has not been protected at scale. And that's sort of what confidential computing tries to do. Confidential computing protects that data when it is in use in a TEE. A TEE stands for a trusted execution environment. It's an industry term. And A TEE means that when you're using a TEE, you have assurance of data and code integrity as well as data confidentiality. 
+
+So here in this picture, you see there's a TEE. That TEE could be a virtual machine, a container, essentially whatever your TCB is, your touched computing base. And confidential computing protects that data when it's in memory, when it is in use, with a root of trust that's built in hardware, a cryptographic verifiable root of trust. So I mentioned there were two important takeaways. The first takeaway is confidential computing protects data when it is in use. The second important takeaway 
+
+which is probably the more important one is now that we have confidential computing available you now have end-to-end protection of your data from the time it's created until it is destroyed with a key that you own. So now you have true end-to-end data protection. You have data protection at rest and transit. This has already been done. and confidential computing introduces data and use protection, enabling true end-to-end data protection. 
+
+So what does the TE actually do? The stack that you see here is common in any sort of virtualized environment. You have a host operating system, you have a hypervisor, There's an operating system that you might bring, right? But what this diagram is trying to tell you is what you end up trusting in a confidential computing environment is just the code that you bring and the data that you bring. 
+
+You're not trusting anything else. You're not trusting the hypervisor. You're not trusting the host operating system. 
+
+You're not trusting the control plane. You just trust what you bring and you verify that trust through attestation. So there are foundations of confidential computing that we like to talk about. 
+
+And that's what's on the left. These are key pillars that confidential computing is built on from a principled perspective. A, you have a hardware root of trust. It's, there are many camps on this, but generally the belief is that a root of trust in hardware is more secure than a software root of trust, right? So a hardware-based root of trust, which is now, say an Intel or an AMD or an NVIDIA root of trust, that is something that is outside the cloud provider's boundary. 
+
+The second important piece is, and I'm going to come on this again and again and again. This is attestation, remote attestation. You don't trust the cloud for its security posture. You verify it. 
+
+You attest it. And below it is trusted launch. This is now default in Azure. It protects you against rootkits and bootkits. It's VTPM based. You get attestation with it. You also have capabilities that we've worked with our partners in Intel, AMD, Nvidia, ARM64, which gives you memory encryption and integrity as well. And now these are standard in every chip sort of moving forward, right? Like this is just there in the chips. Every future generation is going to have it. And the other most important thing is your secure key management, right? 
+
+Like it always comes down to the keys. Who holds the keys? I'll talk about that a little bit more, but we have built a confidential key management system as well, along with a confidential remote attestation service. So let's dig into that a little bit. So trust and verify. You know, protection is stronger when you can verify the environment that you're running in. So the sequence is generally you want to get the evidence first and you release the sensitive assets second. 
+
+So here's an example, right? This is a standard virtual machine, confidential virtual machine, whether it's AMD, SEV, SNP or Intel TDX. The virtual machine is where you run your code, where you bring your data. And the way confidential computing has evolved is today is just a lift and shift. 
+
+You don't have to change your code. So if you were running, say, a container, you just run it on a confidential container. If you're running a virtual machine, in Azure, we have these DA, EA VM sizes or DE. I should remember these VM sizes. I did not create the names for them, but generally what you do is you choose a virtual machine which is a non-confidential virtual machine. 
+
+The same name with a C is available. So you could just choose that virtual machine and deploy to that. It's as simple as that. 
+
+That's sort of what we've tried to do to make it lift and shift. So here, again, that picture that I showed you earlier is your virtual machine, your confidential virtual machine is where your application runs. There is a hardware trust boundary in the middle that puts the hypervisor the host operating system 
+
+the drivers the smart NIC everything that is the control plane that runs your virtual machines. 
+
+You're isolating that out of your trust boundary. And the only thing that you are trusting is the CPU hardware or the GPU hardware that you're running on. That's your attestable root of trust. And as an application, when we bring up your confidential virtual machine set, we will verify that it is a confidential virtual machine. 
+
+It's passing the policies, We are doing the checks. We are doing the checks against the key management system. We are testing it ourselves. But you as an application owner also have this optional step where you can do in-guest attestation. So your application can attest that is the environment set up the way I want to? 
+
+Are the latest security patches deployed? Is the TCB version the latest, the clustered computing based version the latest? Is the SVN, the secure version number, the latest? 
+
+And are the ports closed? Whatever you want to verify. You can now verify that. And only after that, you decrypt your keys and then you start executing. That's an optional step for you. 
+
+So I keep coming back to this. I mentioned this earlier. I'm going to keep coming back to attestation because it's a fundamental concept of confidential computing. you verify before you do anything. It gives you that flexibility and that assurance that the environment is set up exactly the way you expect it to be. 
+
+So here's a simple flow. I mentioned TEE before, trusted execution environment, data and code integrity, data confidentiality. So your TEE here is your virtual machine, your container, anything that you run, your code, your data. 
+
+The first thing that you do is you send the evidence to an attestation service. We have a Microsoft Azure attestation service. It's free to use. 
+
+You can use a third-party one if you want to. but you get sort of the signed attestation result. And you provide that to the secret manager, and that is Manage HSM or Azure Key Vault Premium. Manage HSM is a key management system that we created from the ground up built in confidential enclaves. So when you present that signed token to that secret manager and the secret manager will then release the secrets if that policy passes check and only then is the key securely delivered to your TEE and only after you verify is that key decrypted. So now let's look at the life cycle of a key. 
+
+When your key exists, when it's created, it's sitting in that hardware security module, the HSM. It's encrypted there. It stays encrypted there. 
+
+That's what HSMs are for. When it passes through a secret manager, it stays protected there because it's sitting in a confidential environment. And once your attestation policy passes, it gets released into a TEE that you can then verify and then start decrypting. This is a fundamental sort of concept. 
+
+where you are verifying A measured state that you anticipate the environment to be set up for you. And then you release the keys or your secrets by policy. So one of the other things that we've been working on is we are starting to see confidential computing being leveraged for real workloads. We've talked about publicly how we, at Microsoft, we have the saying that some of you must have heard. 
+
+It's called eating your own dog food or drinking your own champagne. So as part of SFI or Secure Future Initiative, we've talked about how we are running Entra ID or AAD or our identity system 100% in confidential computing. It's in every region around the world, in Azure, in every availability zone. This is probably the most mission-critical service that we have at Microsoft. 
+
+If that goes down, there's going to be issues. But as we've been working with our first-party services that we are moving our TCB trusted computing base and HVT high value target services our own services into confidential computing 
+
+over a period of time as and when the readiness applies. And we've been working with our customers as well. And we realized, okay, say a confidential container, it needs to be a container first. 
+
+It shouldn't change anything. A VM, a confidential VM needs to be a good VM in addition to being a confidential VM. So there are lessons that we've learned in how to do this. And then one of my slides at the end talks about sort of how we made progress on this. But there are two advancements, 2 innovations that we've done that we are extremely proud about. So the first one I'm going to talk about is confidential live migration. 
+
+Now let's step back a bit. One of the key value props of confidential computing is you are running on a system that is patched, right? There will always be vulnerabilities. 
+
+Security is never 100%. So when there are vulnerabilities found we work with our hardware partners 
+
+we get the patch we deploy it So you can attest that my system is actually protected against the newest vulnerabilities. But the problem is that if there is an unpatched node and unpatched server 
+
+like over here for example we are talking about Azure TDX our work that we've done with Intel 
+
+that's an unpatched node. So if I deploy a patch to it, I have to install it and I have to reboot. That reboot takes time. 
+
+It takes your environment down. And one of the things that we know that the cloud never reboots, right? The cloud cannot reboot. But then when we bring it back up, there was downtime for you, right? So that is something that we know that we needed to solve with live migration. So we can, if when we install a patch, you shouldn't see impact to your workload. 
+
+So as an example here, there's an unpatched node. We have a node that's already patched. So all we do is move it to a patch node and you don't see sort of disruption in your service. 
+
+There's a video that I hope is going to see sound. In this demonstration, we show confidential live migration. We have two servers. 
+
+The left is the source and the right is the destination. Up top, I've already peed into the CVM running on the source and we're running a basic script that's printing hello and the time. On the destination machine, we're showing attestation and key exchange occurring. 
+
+Here you can see the live migration is progressing. Key exchange is complete and the handoff is occurring. The system has now moved the CVM from source to destination. 
+
+And we can see here the time continues to print with just a short blackout time. So this is an industry first confidential live migration that we've done with our partners in Intel. Support for AMD will be coming soon. 
+
+I have a request for you, all right? The next room is my manager. So the next demo, I want to hear some noise, right? So like, yeah, right? So this was confidential live migration, right? It is extremely hard engineering work. We are thankful to our partners in Intel to work with us through this. The next one I'm going to talk about is Azure Boost confidential device. How many of you are familiar with Azure Boost? 
+
+Show of hands, a few. So just to give you a little bit of primer on Azure Boost is, right? So when you're running that picture I showed you, there's a host, there's a hypervisor, right? And it's sitting on the server. But the host and the hypervisor are also taking CPU cycles and resources from the server. 
+
+That's not ideal. We want that to be taken off the server. So we built this purpose-built FPGA card we call it Azure Boost and all the processing that exists 
+
+the control plane that we run the host hypervisor moves to that Azure Boost card. And your workload gets direct connection to the devices or the networking, et cetera, so on. Some of the things that we've done, innovations in Boost has been you get 400 gigs networking, 20 gigs IOPS, it's fast, let's just say that. It's probably more numbers that I can throw in there, but it's incredible. But now when it comes to confidential that doesn't quite work because in a confidential environment 
+
+we have to do bounce buffering so that the host and the hypervisor doesn't get access to your IO. And that bounce buffering adds more CPU cycles that you need to pay for. Your TCO increases. So one of the innovations that we've done is we call ABCD Azure Boost Confidential Device where the confidential VM or the container directly now talks to our boost device to get you as high as 400 gigs networking. So there'll be a video and then remember what I said. Today, customers must choose between confidentiality or network performance. Oops. 
+
+Maybe I'll go here and click it. Today, customers must choose between confidentiality or network performance. Thanks to new innovations in Azure Boost, now they don't. In this industry-first demonstration, we're showcasing Azure Boost confidential device, a breakthrough in performance for confidential computing. 
+
+First, let's attest the host, establish the IDE channel, and now attest the guest. This is critical for customers to ensure that they have cryptographic proof via attestation. Next, let's start the network test. Here you can see we've achieved network performance parity between confidential and standard VMs with up to 400 gigabits per second of throughput. Next, let's look at latency. Here you can see a three system setup, first with ABCD, in the middle without ABCD, and the third, a standard VM. Here you can see we've achieved latency parity. Thank you. 
+
+I hope you heard it. Okay, so AI, right? Why is confidentiality important for AI? So far, I've just told you, okay, what is confidential computing? You know, a confidential VM first needs to be a good VM, you know, the parity discussions. But AI, as I spoke earlier, right, with agents, that dramatically changes our trust boundary. But even when you're dealing with sort of AI, there are three categories, if you may, of high level buckets that need to be protected, that's sensitive data, right? Like one obviously is the model weights. 
+
+Model weights are super critical because the model providers spend a ton of effort in building their models. They want to make sure that that doesn't get leaked. It's essentially the most critical part of their models that does the influencing on the real data. The second, as a consumer or as a user or customer, you're sending sensitive prompts to these models. 
+
+You definitely don't want anybody else to get access to that. And especially in an enterprise scenario, with RAG, retrieval auto generation. You're sending critical enterprise data, critical data, Word documents, Excel, your structured, unstructured data. And that you know 
+
+you want to make sure that you're protecting the model weights you're protecting your IP you're protecting the prompts and You want to make sure that anything that the inference runs on stays protected 
+
+right? And you're still using at rest and in-use encryption and confidential computing is that third bucket that enables that end-to-end protection. So why confidential AI? 
+
+Why do you need it, right? You keep control, you release keys only when you verify the environment. You're closing that in-use gap that we've been talking about. You're choosing your trust boundary, whether that's a VM, whether that's a container, whether that's bare metal. 
+
+I'll talk about bare metal in a second. And also you're building for scale, right? Like one of the most critical parts why confidential computing is resonating right now is because the delta between confidential and non-confidential is starting to reduce and almost negligible at this point. 
+
+It has to be done at real world scale. So one of the things that we've been doing with our partners in NVIDIA has been how do we scale AI on VR Rubin or the VR72 chips, right? So Azure was the first cloud provider to release confidential computing on the Hopper 100, H100 chips. That was great, but it was a single GPU. 
+
+A single GPU is great for small and medium-sized models, but these large language models need to fit across multiple GPUs. So we need that trust boundary to extend beyond a single GPU, and that's sort of what Vita Rubin helps us do. So again, the same principles apply, right? 
+
+Nothing changes. You're protecting your GPU data. You're attesting before releasing keys. and you're encrypting any data that's going between the CPU-GPU and the GPU-GPU links, right? So the wire is also encrypted. 
+
+This is a you know I suppose a modular diagram but it kind of helps you understand 
+
+like going back to the part of you know the locks tells you the blue lock or the white lock here tells you what you are trusting and what you don't need to trust. So what we are going to enable with NVIDIA is sort of these four pillars. First is confidential bare metal that I'm going to show a demo of. And then we're going to extend it to confidential virtual machines, confidential containers. We've been working with the Kata community, open source community, the CNCF community. 
+
+In fact, at Ignite, we just announced a preview of Carda Coco in the CPU. We extend that to GPUs as well. And we are also working with Foundry, right, Azure Foundry, to bring confidentiality to Azure Foundry. 
+
+So let's see a demo. Remember. Today we're demonstrating NVIDIA VR72 confidential bare metal platform attestation and a 397 billion parameter AI workload running across 4 Rubin GPUs on a single compute node. 
+
+This is our VR72 host running Ubuntu 2604 on 64-bit ARM. First, we collect attestation evidence from the CPU and all four GPUs. Let's inspect it. The platform token records platform firmware measurements, the tenant token records the host kernel measurements, and each GPU reports firmware and configuration measurements. All evidence is signed and routed to a trusted NVIDIA root certificate. This evidence describes the entire tenant trusted computing base. In production, evidence is sent to an attestation service. For this demo, a minimal local verifier checks signatures, challenges, and the binding between platform and tenant tokens. It also compares GPU measurements against NVIDIA's known good values and checks that the GPUs are in confidential bare metal mode. Now we load QUIN 3.5, a 397 billion parameter model, using VLLMM. A tensor parallel size of four distributes the model across all four local Rubin GPUs. 
+
+The health endpoint returns HTTP 200 and the model endpoint lists QUIN 3.5. The service is ready for inference. NVIDIA SMI shows 4 Tensor Parallel workers, TPO through TP3, with one worker on each GPU and their memory usage. Finally, we send an inference request. The generated response appears in the content field, showing the model is answering requests across all four GPUs. Almost 400 billion parameters on 4 Rubin GPUs. This is AI at scale. With trust you can verify. Thank you. 
+
+When I get my raise, I'll come to you guys. But I did want to take a second to thank our NVIDIA partners. This is incredibly hard engineering, incredibly hard design cycles back and forth. Super thankful to our partners in NVIDIA to make this possible. So now let me call Sai up on stage. Sai has been my partner in crime at OpenAI. Sai, do you want to introduce yourself? Hi, everyone. Thank you for having me here, Vikas. 
+
+I'm Sai. I lead a bunch of privacy work at OpenAI, including OpenAI Private Intelligence, which we'll go into a little bit more detail. I also lead teams that share privacy features and products across the board in all our surfaces from enterprise to consumers. So Sai, you and I, as I mentioned, have been talking about confidence computing for a while. And we'll come back to that. But first, what I want to ask you is at Dev Day, OpenAI Dev Day in September, OpenAI introduced private intelligence. 
+
+What brought that about? So we've been shipping a bunch of privacy features this year. And as we start shipping more and more products, we are realizing that the demand for privacy is only increasing. We have come to a point where we have realized that there is an insatiable appetite for having more privacy when it comes to sensitive data, AI workloads. And we've decided to consolidate a bunch of these into a cohesive product offering, and we're calling that private intelligence. So to take a step back, We are often surprised by how quickly AI has diffused in the industry. 
+
+I don't know of any company which doesn't use LLM-based tools for coding for example and most companies use LLM-based tools for knowledge work R&D and a bunch of other functions within them. A key driver for this level of adoption is privacy. 
+
+A lot of services that provide a lot of providers that provide AI services offer something called ZDR which is 0 data retention which is we as a provider at OpenAI do not retain customers' data who are eligible for ZDR. This means that companies can have a lot stronger assurance of how their data is getting used and how their data is getting processed. 
+
+And that's a big reason for why adoption has taken over in such a wide way. But at the same time as the adoption is increasing, the model capabilities are also increasing. We've seen with Astra world-class models 
+
+which are able to do math and science which are comparable to some of the top human mathematicians and scientists often exceeding them and often solving unsolved problems that we could not have solved before. And with the rise of capabilities, there is a strong concern about rise of misuse of these capabilities. One thing that people, customers are especially worried about is misalignment. We want to make sure that when you ask your agents to do something, they understand your intent and they take that across and do what you want. And we have seen instances where agents have overreached and have gone above and beyond what they're asked to do. The challenge with ZDR is it's very hard to provide strong safety and security guarantees if you don't retain any data. So if you are only ever seeing one prompt and one response at a time, it's very difficult to know what was the original intent of the user. What is the agent doing? 
+
+Is it actually matching what the original intent is? So We want to improve the safety and security of customer data. But at the same time, we want to maintain these very strong privacy guarantees. And our solution there is called private safety processing. 
+
+It's based on these four principles. The first one is data is never retained by OpenAI. Data is always retained at customer storage. They bring their own buckets and then data is stored there. And the data that's stored is generally selected data of prompts and responses that we can track over time to make sure that there's no safety issues when it comes to AI processing. 
+
+Then this is where some of the primitives that Vikas spoke about come into play. The data is encrypted, doubly encrypted, with one key that the customer brings and another key that's only released to an attested confidential environment. This ensures that, one, it's running in an isolated environment, and two, all the workload that's running in that environment are also attested. And this guarantees that it's only running the approved safety workloads and the data is not accessible to even open AI employees. It's not accessible for model training or anything else. 
+
+And finally the software that's running confidentially checks for any kind of violations checks for the intent and what the agents are doing and flags any potential challenges and potential things that need to be reviewed. 
+
+So here, I just want to confirm, right? So the assurance that OpenAI is trying to give its customers is what? So the assurance is that customer data tokens are never visible to OpenAI employees. So customer data is not accessible to OpenAI employees. 
+
+Customer data is only used for this specific safety review and it's not used for model training or anything else. And I think just to kind of build on this, right, like A, OpenAI is doing the work to isolate itself from the customer data. And because it's leveraging confidential computing, us as the cloud provider is also isolated. So this is sort of the model that we hear quite a lot from our customers, whether they're in sovereign regulated industries. This is really what the customers are telling us now. 
+
+That's exactly right. That isolation is critical for our use cases and our customers here. And finally, so what happens if something gets flagged? Remember, the key property of the system is OpenAI never has access to any tokens. So all it would see is that there's a flag on specific prompts or response. We never see the prompts, never see the responses. 
+
+We just get metadata about the flag. And it's up to the companies to investigate and understand what may have, what's going on and resolve that issue. Great, thank you. 
+
+And as we have been so we announced this private safety processing a few months ago and we've been talking to a bunch of customers about this and the reception has been uniformly like positive enthusiastic. People understand why this is useful and people understand the strong privacy guarantees that they're getting with this. As we've been going through these conversations, A lot of customers have been talking about us going beyond ZDR. 
+
+So ZDR just talks about retention. Customers want the same isolation that we are providing for safety for all of their AI use cases. And that is what we are introducing as private inference. We just released this in alpha mode And here it's the same level of protections, but expanded to all of the AI usage. So your prompts and your responses stay encrypted. They're only released to an attested service that's running the right version of the hardware, right version of the software. 
+
+The key is only available to the attested service and your client and no middle layers in between have access to it. So that guarantees the OpenAI being out of the trust zone for you guys. And finally, because of the hardware level isolations that we get, we can provide strong guarantees even against people who are like administrating their devices themselves. And finally, you get an encrypted response that you decrypt. So this whole chain end to end stays protected, and you have very strong guarantees about the fact that it's running in isolation. So let's tie this back to one of my earlier slides is like if the prompts that I'm sending say I'm sending my tax records as an end consumer if you may 
+
+my data is isolated whether it is during the inference sort of process. Correct. 
+
+During processing, it's isolated. It's isolated from both people who are administrating the machine and also from OpenAI as a service provider. The double level of isolation gives you extremely strong privacy guarantees. Yeah, and I think the other important piece also is that I'd love for you to address is how do you manage the keys? How do you attest it? Right? Like maybe you can talk to that a bit. Yeah, like so that's where a bunch of the confidential primitives that you spoke about, Vikas, really come into play. Right? 
+
+The first step is at the station. So the clients before sending any data for any request 
+
+first make sure that the service that's going to process that request is running on the right confidential environment with the right hardware settings and the right software that's running there. Everything is measured by the hardware TPM and sent to the client. The client verifies these measurements before doing any connection. Once it verifies the measurements, the client and the TE, the test execution enclaves, exchange your key. And that key exchange process is similar to how your end-to-end messaging work, right? So the messaging provider, the info provider doesn't have access to the keys. 
+
+The same way the OpenAI as a service provider doesn't have access to the key. It's just between the client and the TEs. And once the key exchange happens in the session, every prompt is encrypted with that and every response comes back encrypted with that. And the same I would also assume applies to any data. Correct. So private safety processing is one example where we store data and the keys are tied to the attestation measurement. 
+
+So the keys are only released to the right workload that has the right kind of measurements. That makes sense. Awesome. So this is like digging really deep into the rabbit hole that we've been doing. 
+
+This has been incredible. And as I was mentioning, this is just the beginning of our journey to provide strong privacy guarantees. We're in alpha. 
+
+And if anybody's interested, please e-mail me. I'm happy to talk and sign you guys up. Awesome. 
+
+Thank you so much. So I do want to thank Sai and the team, overall team that you have there. Nothing pushes us more than a very sophisticated customer with extremely sensitive data. And we have gone through many architectural reviews, many design reviews to make sure that the rabbit hole is deep on this one. So thank you. Thank you to you and your team. So let me just wrap it up quickly. 
+
+We're almost at time. So I did want to throw this eye chart on the screen. For those of you who have been following confidential computing, this used to be very sparse. And then 
+
+in fact it's good that it's an eye chart now because we have done work across the infrastructure providers whether that's with our partners at AMD with Intel with NVIDIA We will have support for Cobalt soon 
+
+the ARM64 work. And it's not just the work that we do on the VMs and the infrastructure. It's also the services around it. Some of the things that we did not talk about a lot is something like Azure Integrated HSM, that is included in every node that Azure ships now. It's an on-device key cache, accelerated key cache, FIPS 140-3, where all your crypto operations are happening on that key cache. 
+
+There's just one thing that just jumped out at me over here. But then we enable this for containers with Kubernetes, if you want to run your own, if you want to use AKS, if you want to use Carta Coco, support for that. The community on that is really strong. And then beyond that, we also know that customers use our first party services in Azure. 
+
+So you want to run SQL in a confidential VM, you want to use Azure Postgres. One of our most popular services, for example, is confidential AVD or Azure Virtual Desktop. Some customers want to make sure that there is no way to access that virtual desktop session that's happening. So the way to think about it, I hope we reach a point where this text becomes even smaller. I know that we are doing a bunch of work at Microsoft to go enable our services. This is sort of invasive surgery into compute. 
+
+So a lot of good work has kind of gone into it. So I want to kind of wrap this up. You can bring your sensitive work to AI with confidence whether that's medical records 
+
+tax records sensitive prompts you stay in control you own the keys you verify everything. We make sure that the cloud environment is patched with the latest security patches that are available. And you leverage data and use along with existing encryption. 
+
+These are not either or. And you scale sort of with intent, right? These are now becoming to a point where the delta between confidential and non-confidential is coming down. In fact, if you, sorry, I don't have this on the slide, but aka.ms slash ACC blog. We had a bunch of blogs go out at Ignite and two of them are around our performance numbers. 
+
+So that's also something that you can look at. So the last slide, thank you very much. Thank you to Sai for being here. 
+
+Don't just trust us, verify it. Thank you.    
+
+END

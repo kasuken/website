@@ -1,0 +1,13 @@
+## Short Summary
+
+Microsoft Ignite session BRK489 explores how Microsoft and its partner ecosystem address digital sovereignty as a strategic risk-management priority across public, private, and partner-managed environments. The session highlights key announcements including the public preview of the Sovereign Control Panel, Data Guardian, production touch ledger, and Azure Local expansions with SQL Server, DocumentDB, and Foundry Local. Through real-world customer examples and a panel of partners from TCS, Legora, and Proximus, speakers demonstrate how partners can build durable practices, attain digital sovereignty specializations, and access Frontier Accelerate funding.
+
+## Key Takeaways
+
+- Sovereign Control Panel (Public Preview): Launched at Ignite in the Azure portal, it provides a unified view and actionable insights into an organization's sovereignty posture across data residency, encryption, business continuity, and policy compliance.
+- Business Continuity and Migration Controls: The Sovereign Control Panel assesses resource readiness for transitioning from Azure public cloud to Azure Local private cloud, identifying non-ready resources and recommending architecture patterns such as alternative messaging services.
+- Microsoft Operations Transparency: Data Guardian and the production touch ledger provide qualifying EU and EFTA customers with enhanced oversight and immutable records of when Microsoft engineers enter their environment.
+- Expanded Azure Local & AI Stack: Microsoft broadened private cloud and edge capabilities by bringing SQL Server on Azure Local, DocumentDB (private preview), Foundry Local for local AI models, and GitHub Enterprise local into local environments.
+- Digital Sovereignty Specialization & Frontier Accelerate Funding: Partners who attain the Digital Sovereignty Specialization (requiring an Azure, Modern Work, and Security specialization) can access Frontier Accelerate project funding for customer engagements up to $500K in first-year ACR.
+- Value-Chain Segmentation & Real-World ISV/GSI Adoption: System integrators like Tata Consultancy Services (TCS) apply a Minimum Viable Enterprise (MVE) concept to segment enterprise value chains by sovereignty seal levels, while ISVs like Legora leverage Azure OpenAI for regional data processing and contractual zero-training guarantees.
+- Trusted Local Operator Value: Local hosters and operators like Proximus combine Microsoft's cloud innovation platform with regional expertise to deliver data, technology, and operational sovereignty, ensuring organizations can innovate without building isolated silos.

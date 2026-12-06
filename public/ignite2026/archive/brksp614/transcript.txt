@@ -1,0 +1,149 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRKSP614
+
+All right. Hello, everyone. 
+
+Good morning. You are attending the AMD Instinct on Azure, more models, more agents, more choice. Really appreciate you all being here. I'm happy to be here myself. I'm joined on the stage by Sai Chaitanya. He is the Principal PM Director at Azure AI. 
+
+My name is Ryan Baxter. I am a Senior Director of Bus Dev at AMD on the GPU side. Let's get after it. demand for AI continues to accelerate. Obviously, up and to the right exponential curve, we're seeing something on the order of about a 95x increase in tokens per month. That's 40 quadrillion inference tokens a month. 
+
+And it's basically being fueled by itself. The more useful AI becomes, the more people want to use AI. And it becomes a positive feedback loop that basically feeds itself. And so hence the exponential acceleration in the trend here. So essentially, the more useful it becomes, the more AI compute is needed, and therefore the more hardware is required to support it. 
+
+Double-clicking into the details, obviously we keep track of the two forces, you know, training and inference. We all know the training is scaling roughly 5x per year on a linear trajectory. This is, for all intents and purposes, continued to expect to continue to scale for the foreseeable future. Models get larger, more interesting, hardware follows to be able to support the large models that people are wanting to run. What's perhaps more interesting is what's happening on the inference side, which is roughly 60% of all compute in AI today. 
+
+And what's interesting about it is sometime back in February Agentic requests actually surpassed human traffic for the first time and is now on pace to essentially grow at about 14x year to date and probably accelerate from there. So essentially what we're looking at is humans make the request once possibly twice Agents make the requests multiple times 
+
+once twice 8 times 12 times until they get the answer they're looking for. So that's sort of the underlying market dynamics we're talking about. I'm going to hand it over to Sai, who's going to talk a little bit about the use of AMD inside Azure. 
+
+Thanks, Ryan. So let's start with where we are with AI. So today, as Ryan talks about, the AI demand is really, really growing fast. So we have about 120,000 customers on Foundry building AI and agentic applications. 300 of these customers are consuming a trillion tokens in 26. 
+
+So I want that number to actually sit for a moment. A trillion tokens for a single customer in a single year. And we're just getting started. So that's a huge number. Foundry is becoming the central place where our enterprise customers build applications. So there are 50 million agents registered on Foundry. So what does all of these numbers really telling us? 
+
+There are two things that I take away. One, Enterprise AI is moving from pilots to production. That's the first takeaway. 
+
+It's not kind of kicking the tires anymore. People are building real agentic applications and scaling those applications. The second takeaway is what Ryan just introduced. The application moved from chatbots to agentic AI. Agentic AI is very different in its shape in terms of how it stresses the infrastructure. Agentic AI is running perpetually in most cases. It's constantly finding new information. It's reasoning very heavily. 
+
+And once it reasons, it either asks for your permission or if you've delegated permissions, it's going to act. So the way agentic AI stresses the application is very different from the way chatbots stress the infrastructure. So how is Azure preparing? Azure is expanding its fleet at the faster scale that we humanly can. So we built like 88 new data centers this year and the pace is only going to accelerate. So while we have this transition from pilot to prod and to agentic AI, let's look at these workloads in a little more detail. 
+
+So training is obviously the leading indicator, right? It's basically where you try to build more and more intelligent models. But training is really done by like our frontier AI labs. But a lot of our enterprise customers take that base model and then kind of tune it to their scenario, to their use case with their data. 
+
+So that's where pre-training, fine-tuning, RL come in. And each of these applications stress the infrastructure very, very differently. Like training requires thousands, if not hundreds of thousands of GPUs in one location. Or they must be in very close proximity and connected with the high bandwidth WAN. 
+
+Chatbot-based inference is now moved to heavy reasoning and agents. Most of our customers either consume this in the form of SaaS, like the different co-pilots, but a lot of our enterprise customers are actually going to go build agents on Foundry. And that's what these numbers tell us. So agents and even your own enterprise applications tapping into a model endpoint is really the scenario that we see. And in addition to all of this training and inference, There's also a lot of data pre-processing that's needed to kind of do this fine-tuning, which is a very CPU-heavy workload. And the key thing to take away really here is these four different workloads have different needs, and all of those needs cannot be met by a single piece of silicon. And that's why Azure has a variety of products, both our first-party silicon products and AMD's products. And they're all super well integrated into the Azure stack. So now let's take a look at the Azure stack a little more closely. Azure is innovating at every layer of the stack starting from the data center all the way to the highest level which is either a SAS-based usage 
+
+which is Copilot or the platform or the model as a service usage. At the data center level, it's all about building capacity at the fastest pace we can and doing it in the most energy efficient way and a kind of planet friendly way. So Fairwater data centers, which we originally started for like 1 customer, OpenAI, is really where all of that innovation sits. It combines massive capacity. 
+
+It combines leading technologies like facility cooling and high bandwidth WAN, like WAN that connects all of our data centers at telecom speeds, provider speeds. On top of this data center is where our hardware innovation sits. Our hardware innovation spans across compute, storage, network, and most importantly, the AI compute. And in that area, you see a variety of products, both like our first-party silicon, AMD, and other partners. 
+
+Now, we'll talk about the AMD journey later in a bit, but we really started with MI200X, moved to 300, and are now really working on 455. Now while we go build all of this hardware innovation and data center innovation, from a customer perspective, what they really see is a compute instance. And that compute instance was a virtual machine for a long time. It's moving towards bare metal instances. 
+
+And that's really where is the entry point for our frontier AI labs. So they either consume VMs or bare metal instances. But as I mentioned earlier, we moved from deploying thousands to hundreds of thousands of GPUs and even VM instances. So what that really means is you need a higher level abstraction. So that's where cluster management comes in. We have an internal first party cluster management stack but all of our external customers really use Kubernetes 
+
+and in this case Azure Kubernetes Service to manage this fleets of infrastructure. On top of Kubernetes is the model as a service layer, or the platform service layer, and that's where Foundry comes in. We'll talk about Foundry a little more in detail in a bit, but the key thing to take away is Foundry is becoming the primary consumption model for all of our enterprise customers. 
+
+You go into Foundry, you're able to deploy a model. Once you have quota, you're able to deploy a model in less than 30 minutes. So we did a study where a customer is able to deploy like a full application or a model on MR300X in Foundry in less than 30 minutes. There's A variety of consumption models within Foundry. You can kind of have your own dedicated compute. where you reserve a bunch of instances, you pay as you go, or you basically pay for some provision throughput. So there's a variety of consumption models but the key thing to take away is it's the primary model for our enterprise customers is extremely fast 
+
+probably gives you the best economics and we'll look at that in a bit. We touched upon IaaS and model as a service a bit. 
+
+Let's look at it in a little more detail. The VM consumption model used to be what we did for the last 10 years. It's a model where Azure managed the hypervisor and below. But as a customer you manage the guest operating system 
+
+the drivers the version of ROCM and all of the configuration that goes forward like the model and the frameworks in there. What that really translates to in the AI world is a lot of new expertise to be built. And these models are changing extremely fast. 
+
+So not necessarily the core thing that your business is trying to look at. The bare metal instance is more for customers who want to have a much tighter control on the underlying compute. They want real-time telemetry. They want real understanding of hardware failures. And in some cases, they also want to control versions of firmware. 
+
+So that's really where the BMI product is being built. But the IaaS consumption model is what we see today and we think is going to be true in the future is primarily for our frontier AI labs. The model as a service consumption model is where we really think our enterprise customers are going to go. So now that we've looked at the Azure stack and the product, which is either VM or a bare metal instance, let's look at what actually powers that. So the core of all of this is the AI supercomputing cluster. So the AI supercomputing cluster is composed, it combines the innovation in the data center layer, in the hardware layer, and the IAS software layer. So the core building blocks really here is the compute rack. We're looking at this in the context of 455 and Helios, but the core building block is really an AI compute rack. 
+
+It's a GPU rack. It combines the CPUs that are needed to keep the GPU busy. It combines network racks. And the cooling technology can be either a facility cooled data center or you have like cooling racks that keep the high density GPU racks going. But in addition to these three building blocks, like the core engine of all of this is definitely the GPU rack. But in addition to that, to build an entire super computing cluster, you need a lot of innovation in the networking layer. 
+
+And why is that important? The GPU racks are obviously very dense in terms of compute and memory, which translates to quite expensive hardware. And what that really means is we want to keep those GPUs busy all the time, working all the time for you. 
+
+Only when we can do that, we can kind of reduce the total cost of infrastructure. And the way to do that is by building a network that enables a GPU to talk to another GPU within the cluster and make sure that the network is not the bottleneck. And doing this at small scale is kind of easy, but we need to do this at thousands or even 10s of thousands of GPUs in a single cluster. So while what the customer really sees is a compute instance, what powers it behind is an AI supercomputing cluster. So there's two tiers of networking, there's a back-end tier 0 and a back-end tier one. 
+
+They serve different purposes. And the overall goal is obviously building a large supercomputing cluster. And together, the tier 0 and tier 1 enable that. And the last thing I'd say is historically we've built these networks on InfiniBand, but we're trying to move to more open Ethernet technologies as we go do that. So having looked at the Azure stack and a supercomputing cluster, let's now look at our AMD journey. So AMD and Microsoft have been working on building supercomputing clusters in Azure for over three years. It all started with MI250X in 22, where we built a few clusters primarily for internal Microsoft usage. The goal was to see can we build supercomputing clusters inside of Azure. on the AMD stack. 
+
+That's really, that was the goal. So once we did that, we moved to the next big step. MI300X was, Azure was the first cloud to deploy MI300X and was also the first cloud to do it at massive scale. So what we did here was to run the frontier applications of that time on this infrastructure. It was the first time frontier applications were run on non-Nvidia hardware. 
+
+It was the first time in the industry. So we did that. And what we were able to really do there was to leverage MI300X's competitive advantage in high memory, HBM3 at that time. It had about 30% more memory. And what that enabled is us is to deliver like frontier, like best in class performance for the models at that specific point of time. So once we did that with VMs and these open source models like GPT, sorry, GPT 3.5, the next step in the journey was to kind of take MI300X and integrate it with Foundry. As part of that, With the help of AMD, we're able to bring a lot of these open source models, the leading open source models, onto Foundry on MI300x. We'll look at a story of how AT&T uses infrastructure to deliver, like to build a model that's custom and even serve it at scale. The next step in this journey is 455. We're right now working with the AMD team very 
+
+very closely co-engineering that stack for Azure's data centers and Azure's infrastructure to go build what we would say is the leading platform of that generation. It's targeted and optimized for frontier model inference. I think the thing to take away from this is the AMD journey on Azure is We are the third generation spanning 4 years. 
+
+And it's not infrastructure that's bolted on. It's infrastructure that's completely integrated into the Azure stack that you looked at. So for a customer deploying an instance, you're kind of getting the same experience and features as any other compute product you would have on Azure. Now, from an enterprise perspective, what's really, really interesting is Foundry. So let's kind of look at Foundry in a little more detail, Foundry and MI3x in a little more detail. As an enterprise, what you're really, really interested is not, what the business really cares about is building agentic or AI applications. really, really fast with the best economics. 
+
+Like that is what really people do care about. It's not about machines. It's not about frameworks. 
+
+It's not about models. It's about building applications with the best economics. And Foundry enables you to do that. So we did have a recent study where an external entity was able to deploy a leading model on, or a bunch of leading models onto Foundry and MI300X in less than 30 minutes. 
+
+That's a very serious thing to take into consideration. It's really what enables your business, what your business really needs. So it's about, and not only are you kind of tied to one model, there's a variety of models. All of the leading models like GPT-OSS, like Gemma are kind of optimized already for you by AMD and Microsoft together. The second thing I want you all to take away is MI300X, which is available today on Foundry, has this HBM advantage. 
+
+And why does that matter? The HBM advantage means you're able to kind of fit larger models into smaller infrastructure. fewer number of GPUs and fewer number of VMs, which translates to lower TCO for your application. So that's really what matters. So from an experience perspective, I touched upon it a few times. 
+
+It's a very, very simple experience. It's all about getting quota, picking a model, deploying a template, and you should be going. Now, There are people who have actually done this and at scale. AT&T was able to go fine-tune its $2.00 model. AT&T, this team in AT&T actually has experience building and serving models. 
+
+Like to give you context, the Hotel 1.0 was downloaded millions of times. So it's really a used model and this team has experience doing this. And what they were able to do with Foundry and MI300X was to go use a small number of GPUs to fine-tune their model in a few days, and then they kind of got it going to serving. And the key thing to take away here is they were able to use a variety of models. 
+
+Like they used Gemma for coding. They used OSS for reasoning. So they were able to use the right model for the right scenario. And they were able to use open source models with the best infrastructure in the least time. So that pattern is something that's actually very, very important and is usable for all of enterprise teams. 
+
+So I'll pass it back to Ryan. Thanks, I appreciate it. At Indy, we believe customers should have a choice in how they build and deploy AI. 
+
+Hello? Okay. It's basically what we built our corporate philosophy on all along is we want customers to have choice. And the choice on the screen you're showing foundry AMD instincts on MI300X, what Sai just talked about. Obviously, the VM version of this in the form of V5. And then soon to come, the NDMI 455X V7. Looking ahead, we will bring the latest AMD Helios architecture to Azure, as Sai had said, in the form of that V7. And essentially what we're offering is the ability for customers to essentially consume or choose their consumption model that best fits their workload 
+
+as Sai very very well explained. So zooming in a bit on MI300, we talked about the memory a bit, but I also want to focus on the compute. For FP16 and FP8 respectively, we're seeing roughly 1.3 and 2.6 petaflops. This is up to 1.32 times the best alternative reference solution. So very, very capable compute machine. 
+
+We talked about the memory. Larger models fit inside the larger memory footprint. It offers you to run longer context. 
+
+192 gigabytes is what the MI300X features. It's roughly up to 2.4x the capacity of the alternative solution. And finally, bandwidth. 
+
+Bandwidth is important because you need to move information into and out of memory. This is faster access to model data. It features about 5.3 terabytes per second or up to 1.6x the bandwidth of the competing solution. 
+
+Why does all this matter? We're doing this very, very cost effectively. Not only is it very interesting from a performance and compute perspective 
+
+but more memory basically means that you're able to use fewer GPUs to do what you need to do from a modeling perspective. And so more bandwidth basically means that you're getting the answer faster and you're doing this all with very, very favorable economics. So let's zoom in and look at exactly what a memory footprint or why a memory footprint matters. So 192 gigabytes, as I said, you can run models that simply other GPUs can't, or at least can't without having additional GPU instances involved. 
+
+So take DeepSeek R1. It's A 671 billion parameter model. On MI300x, we can run a single instance across 8 GPUs. For competing solutions, that same model needs up to 19 GPUs. 
+
+So those aren't free, right? They come as incremental costs. So we're able to run on MI300X leading edge models, fewer GPUs, fewer instances, lower cost, and most importantly, perhaps, less complexity. 
+
+You don't want something to, you know, in the middle of your run to fail. And so making sure that you're, you know, making sure that you're doing things most efficiently with the least amount of hardware possible is the goal here. So that's really the memory advantage we're offering for MI300X. 
+
+Now, whoops. There we go. So we worked with friends at a Signal 65. And what they did was measured deployment speed, agent capacity, and cost. As Sai had previously mentioned, we're looking at a couple of different categories. And Signal65 actually saw that we were able to provide live endpoints 14 to 24 minutes 
+
+again less than that 30-minute time frame for GPTOSS GLM 
+
+and Gemma and 46 to 59 minutes for some of the more complex models DeepSeek at 1 million context length. And so we did all of this with no customer service serving stack tuning required whatsoever. So diving deep into actual real world applications coding assistance 
+
+if you had a $10.000 budget you were able to essentially drive about 112.000 agent sessions per that 10.000 budget for coding assistance on GPTOSS 120B as a proxy. That's roughly 9 cents GPU cost per session. Another highly used utility is a long context agents. 
+
+Deepseek V4.1 Flash is a proxy. You're able to do that roughly 12 cents GPU cost per session. By the way, that runs 128 concurrent agents across 4 GPUs. It would take many, many more GPUs to do that with alternative technology. 
+
+Document analysis, another area that is heavily used in AI. About 16 cents per GPU cost per session, about 1,316 output tokens per second, 96 agents running across 4 GPUs. And finally, knowledge assistance, Gemma 431B parameter as the proxy, roughly 43 cents GPU cost per session. Again, all of this wrapped up in very, very favorable economics, very capable machines running today on Azure. And by the way, as I mentioned before, a lot of enterprise customers are picking and choosing aspects of the infrastructure to run various aspects of what they want to do. And so the instance really drives a very good economic model and a very good servicing model for those particular enterprise customers. Okay, and moving into what's next. 
+
+This is a snapshot of MI455 speeds and feeds. I like speeds and feeds, all engineers do. So 432 gigabytes of memory. 
+
+That's HBM4 capacity. That's industry-leading capacity. Roughly 40 petaflops of FP4 AI compute versus the competing solution there, 288 and 35 petaflops. We're basically seeing roughly 1.5x the memory. We all talked about how important that memory is. 
+
+at roughly 1.15x the compute for the reference solution. Couple that as Sai had described the value of the networking piece of this 1.2x the scale up bandwidth and 1.5x the scale out bandwidth makes basically the solution #1 in compute 
+
+#1 in memory and #1 in networking. This will soon be available as the V7 instance at Azure. What does that mean from a performance perspective? 
+
+This is actually fresh data, I think as of over the last 48 hours or so. We're seeing on the order of about 24,000 tokens per second per GPU making this leadership performance in the industry versus the reference solution. We're pretty proud of this. We're doing all of this performance with up to 30% more tokens per dollar. So industry-leading performance, industry-leading economics, all coming to Azure and Azure Data Center soon. Again, the open philosophy that we subscribe to as a company really carries into the software aspect, the software stack that we're using to support these instances. The performance you just saw is basically built on the foundation of open software. 
+
+ROCM is AMD's open source GPU software platform. As the ecosystem grows, we invest in ROCM. So it's kind of a nice little one-stop shop so that you're able to use ROCM and be able to use all of the 3 million plus models on Hugging Face running out-of-the-box directly on AMD within a very 
+
+very short amount of time. The top 10 open source projects, all natively supported. The models you use, the frameworks you rely on, all basically natively supported by AMD. So there is no software stack to configure. 
+
+We don't subscribe to any sort of lock-in. It's essentially the ecosystem will grow as it will. We invest in a single spot, which is Rockum. And we enable all of this functionality to the broader ecosystem over time. 
+
+Okay, I'm going to turn it back over to Sai to finish this off. Thank you. And we're building the NDV7 455 instance in Azure. The Helios rack is the central or the engine that drives this entire solution but we're combining that with other Microsoft innovation at the data center layer and the networking layer. And this application, this infrastructure is really targeted at frontier model inference. So as inference and agentic AI complexity and scale grows over the next few years, we expect this platform to kind of lead these applications. Now, I won't really focus on the details of how the stack is and all the things that we're doing. 
+
+What really matters is these three things. 455 has leadership in the memory and the scale-up bandwidth within the rack. This is something Ryan touched upon. 
+
+earlier. The HBM and the 20% advantage in scale up bandwidth is really the most important thing that the frontier models like post GPT-6 need from a performance standpoint. And that's basically, and only when you're able to do that, you're able to drive larger and larger models on fewer number of GPUs. So that's the first and foremost important thing I want to kind of really touch upon. The second thing is the fact that this is an open standard stack. All aspects of it 
+
+starting from the rack starting from going to the scale-up switching and like the scale-out switching which is built on Ethernet and the way you program and manage these devices via Rockham they're all built on open standards. which really enables the ecosystem to go innovate on top of the stack. 
+
+So that's something that I want really to touch upon. So 455 is already in the labs. Helios is already in the Microsoft labs. It's up and running. Thanks to all of the partnerships with the AMD team that enable this. 
+
+It's co-engineered. So while building this for more than Microsoft, we're definitely co-engineering this to Microsoft's specific needs. And the performance numbers that Ryan just shared about are very, very exciting. So we have a team that's trying to go replicate these numbers and It's really an exciting thing for us to go do, so we're totally on it. So I'd like to wrap with three things. Agentic AI is really changing the shape and needs of the infrastructure. We need a variety of offerings to do that and Azure is designed to do that and it's partnering deeply with AMD both on the Instinct family and the Epic family to enable these agentic AI applications. 
+
+From an enterprise perspective, Foundry and the consumption model on 3 index is the fastest and the most cost efficient way to manage this infrastructure. And we're not done. We're kind of just getting started with Helios. Thank you.    
+
+END
