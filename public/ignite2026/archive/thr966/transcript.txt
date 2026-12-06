@@ -1,0 +1,127 @@
+Microsoft IgniteNovember 17-20, 2026Session: THR966
+
+All right, ladies and gentlemen, thank you for joining us this afternoon. If you would please make your way forward so we can fill in the space and allow more space for folks to come in. It is a pleasure to have Venetius here to talk to us about VM Supat, the Kubernetes translation guide for IT and Ops admins. Venetius, take it away. All right. 
+
+Can you folks hear me? Great. Thank you so much for being here. If you wanted to take a break from AI, this is the session to be. All right? Great. Thanks folks again for being here. 
+
+My name is Vinicius. I'm a cloud advocate at Microsoft and today we're going to talk about Kubernetes. However, we're going to talk about Kubernetes if you don't know what Kubernetes is. So my goal is that you leave the session with some knowledge on how Kubernetes work and then you are going to continue your journey learning how Kubernetes work after this. is a 25-minute session. There's no way that you are going to get out of this session an expert in Kubernetes. 
+
+It took me years. My goal in building content for Microsoft is to actually make sure that you don't go through the process that I went through when I was learning Kubernetes. Sounds good? All right. So I'm going to move to my machine here. The first thing I'm going to do actually is I'm going to create something that you guys are going to participate. 
+
+So I ask to have your phone ready. As a person in operations, anytime I'm working with a new workload, with a new application, I like to establish a baseline. So this is my application here on the left-hand side. It essentially, when I click join the rush, This browser sends packages to my backend, which happens to be a Kubernetes cluster that has containers running on it. So you can see that I'm sending packages. The latency here is shown in this information. 
+
+We also have down here the load. So you can see that in some cases, it is having a spike. And then I have one pod, meaning one container in the back end that is serving the traffic for the user that has the website open. 
+
+Does that make sense? Nothing different from a VM, right? However, what we're going to do now is we are going to have you participate in this process. So I'm going to explain very briefly 
+
+I don't want you to actually understand right now everything that is happening in the background but on the right hand side I have a configuration that says whenever the performance of the CPU for that container exceeds 60% we are going to start scale to new containers to serve the load. Down here, you can see the new containers coming in. All right. 
+
+So I'm going to go ahead and launch these two. You can see up here that right now I'm using 17% of the processing for the CPU for my container. All right, so I'm going to refresh this. 
+
+I'm going to go down here. This is the QR code that you can all access in order to do the same thing that I just did. And I'm going to go ahead and click join the rush. So as you folks join we're going to start seeing this response time increase meaning the latency from this browser to reach the back end is increasing because we have more people. So you are all joining, you are clicking that button. 
+
+You might get an error saying that it's an HTTP, not HTTPS. Just click continue. You're going to be on this website. I'm just making it simpler to actually go and deploy this demo here. 
+
+All right, so we went from under 100 to over 1100 and 1300. So you can see the spike here, right? So far we met one pod. Notice here that we have an increase in the CPU. So hopefully And very quickly, if you continue to run, don't click again, click once and then let it run. 
+
+We're going to see a spike. It's already there, actually. It should get you 60%. Oh, there you go. So now we have 322% request, but we don't have that to support all the traffic from you folks coming in. and trying to access the page as well and send packages, right? So what's happening is in the background, Kubernetes is spinning up new pods. Look at the response time. 
+
+It went down immediately. So by the time that you entered the game and started to send packages, Kubernetes noticed a spike in utilization, created new pods, and then serve the traffic for the new users. Can you do that with a VM? Technically you can, but it's definitely not that quick and not as easy as I'm going to show you now. All right, so do I have everybody with me? That's pretty cool, right? All right, let's get into it. So how many of you are developers? 
+
+In the audience. All right. I'm so sorry for you. Everybody else, operations? All right. Great. 
+
+That's my audience. There you go. So one of the things today that the industry is driving to is this process where we want to build new versions of applications and new features and new capabilities constantly. So maybe every month, Every week, every day, we have new versions of applications coming in to support your business. So you have developers working in the background trying to ship new features. With VMs, we can have that, but we don't have a proper approach or a practice to get that completed in a safer and structured way. That's what DevOps is. DevOps is not a technology. It's a set of practices that are going to help you deploy new software constantly with safeguards and in the proper way. 
+
+So that's what we are trying to accomplish. We are trying to help the business accomplish new versions of applications and deployments. But to adopt DevOps, we need a consistent way to deploy those workloads. Right? The reason why I asked how many developers we have here is how many of you have seen this from your developer? 
+
+It works on my machine. Why are you saying it's breaking in production? I tested. It works. 
+
+It works on the developer machine, but then you go to check the developer machine and that's what it looks like. Right? It has every single dependency that we could possibly imagine maybe even multiple versions of that dependency, right? So I said no AI, but I have a lot of AI generated slob here, right? All right, so the first thing we're going to change with VMs, we are essentially deploying the VM. We have the operating system deployed and then we configure the application, right? 
+
+With containers the first thing that we change is that instead of going and deploying and configuring that compute unit as it goes we have what we call a container image which is a preconfigured package that has the operating system 
+
+the dependencies the application and has the application configured for you. So when you spin up a container, that application is not only running, but it's running the right way. So regardless if you're running in the developer machine or in production, it's always running the same way. 
+
+So what I want to show you is how we accomplish that. And this, you're probably familiar with Visual Studio Code, right? What I'm showing you here is what we call a Docker file. I don't want you to pay attention to the details of the Docker file. What I want you to understand is when you deploy a virtual machine, you go to the virtual machine and you follow a set of steps, right? You've deployed the operating system, you configure the operating system, you deploy the application or the prereqs for the application, you configure all of those. You deploy the application, you configure the application, right? What we are doing here is just that. Your Docker file is essentially a set of steps to get your application configured end to end. 
+
+All right? So because we have a version approach to get a container image deployed. Now I can build new container images based on this structure and then I can store that container image in a centralized repository that anyone can go and download from. This is the other thing about containers in Kubernetes. They use a lot of fancy words. 
+
+Have you heard about pulling and pushing? container images is nothing more than upload and download. That's pretty much it. So I can upload my container image from my developer environment to a repository centralized and then download in the server running in production, right? So if I look at my Azure environment here, this is a Azure container registry. 
+
+I have a repository. and I have images inside of this repository. And what I wanted to notice here is that I have a versioned approach. So every time I change my Docker file or that I change the version of the application, I can have a new version of that image stored in my repository. 
+
+All right, so That's about your container, right? So now we have an approach to get the compute unit deployed, and I can version that because I have this structure on how the container image is created. Now, if we go to production, there are two technologies that if you've been in IT for a while, you are probably familiar with. 
+
+failover clustering and network load balancing. You are most likely familiar with this technology, right? Failover clustering, if you have an application that is stateful, you can have it running on a node. 
+
+If it fails, go to the next node and it continues to run. Load balancing for high traffic, you can direct traffic to multiple compute units that are in the backend to support the traffic of that application. Now, the thing no one told you about Kubernetes is that Kubernetes is essentially a resource scheduler that implements failover clustering and network load balancing. Now, it does a lot more than that, but in its very basic form, Kubernetes is only doing failover clustering and network load balancing. That's pretty much it. All right. 
+
+So if you see a quote like this in italic and it looks very beautiful, it's because someone very intelligent came up with it. Right? All right. So in a development environment, we are talking about a very simple application, right? It might have multiple services that support the application. 
+
+We used to work with tiers. Now we work with services. You might have microservices. So you have a number of containers supporting specific parts of your application. 
+
+But that's one application. When you go to a production environment, you might have multiple apps. Those multiple apps will have multiple tiers, multiple services. So you need a way to manage the scheduling of these containers. 
+
+And you need to make sure that if a node on the bottom there fails, it fails over to something else. And as the traffic comes into the application, we are also directing to the right containers, right? So with VMs, one of the things that we talked about is the problem that we have with managing multiple VMs is drift. Now, of course, we have desired state configuration and those kind of things to manage the configuration of the VM. But the VM was not created to actually operate like that. This is a way for you to go to the VM and rechange the configuration based in the configuration that you want, right? 
+
+But most likely if you have multiple VMs supporting your environment you are going to have to make sure that all VMs are configured in the right way to support that particular service for your application. So when it comes to Kubernetes in addition to understanding that Kubernetes is failover clustering and network load balancing I want you to understand that it changes the approach on how we deploy the workloads. We don't go to the environment access that environment and change the configuration of the container. 
+
+If you need to change something, you need to change the desired state that you want to have deployed to your environment. So in Kubernetes and containers, so I showed you the Docker file to create the container image. Now what we're going to do is we are going to tell Kubernetes what is the state of the workload that I want running. 
+
+So I'm going to do that through a specification. And in the case of Kubernetes, we use YAML in order to specify what you want deployed. So if I go look at my environment here, I have, for example, a front and YAML specification for for the application. So this is the front end. 
+
+I have the back end, which is the worker. Again, I don't want you to pay attention to every detail of this YAML specification. As you keep learning about Kubernetes, you learn what they do. The point here is I am specifying how do I want this deployed. So what I have here is I have a deployment. I have how many replicas I want for this deployment. 
+
+I have what is the node that it should run, the image that I'm going to use. So remember that I published my image to that container registry. This is where I say this is the registry to download its image that goes to this deployment to. So when this goes to the node, the node checks the address here, goes to that repository, and downloads the image to run for this deployment. If you're being in IT, you're going to see some things that you are familiar with. Like for example, how are we accessing this deployment? 
+
+What are the environment variables that the application that was created by the developer needs in order to run? How much memory, how much CPU we can use from the node where this container is running from? So there's a lot of settings here that you should be familiar with. This is just a new way for you to go and deploy that. 
+
+So now I have this running. This one. I also have the same for my worker, which is pretty much the same. I have the image that I'm going to use. I have how much memory and CPU it's going to use. And I have a bunch of other configurations here. So When it comes to scale, I showed the deployment, right? So the deployment that I just showed is nothing more than specifying what is the compute unit that you want running and how do you want to scale that, right? So the thing that deployment is going to abstract for you is the end result container that you have running in your environment and how many containers you have there. And the other thing that deployments do is if you need to update these pods 
+
+instead of simply deleting everything and bringing up again it can help you do a rollover of the new version of the application. So it takes these pods, adds a new one, and then it starts deleting the previous one. 
+
+Adds a new one, starts deleting the previous one. and it rolls over for the new version of the application. If you have an issue, you can roll back. So deployments abstract the compute unit for the environment that you have. On top of deployments, one of the things that you don't want to do is you don't want to direct the traffic to the pods, to the containers that you have in your environment. Because if that container goes down, the connection is lost, right? 
+
+So what we have here is you have a service. And a service is a virtual IP address that goes in front of the compute unit that you have behind, in this case, containers. So you can scale the containers up and down, and the service is always there, directing traffic to wherever your traffic needs to go. Does that make sense to you folks? Remember that I talked about failover clustering and network load balancing? For how long have we been dealing with that? 
+
+For a very long time, right? That's exactly what we're doing here. The only difference is instead of going and configuring everything manually we have files we have scripts 
+
+if you will inside of a YAML specification that tell you what you want to deploy. If we want to look at the the YAML specification for the service. This is what it looks like. You can see here it says this is a service of the type load balancer. It goes to this application in the front end. 
+
+It directs the traffic HTTP in the port 80. This should not be news to you. The only difference is how you go and deploy this. Now the other thing that I have for that particular deployment is I have what we call as a horizontal pod autoscaler. And the horizontal pod autoscaler or HPA is essentially saying, what do you want to measure in order to scale to more pods? And in this case, All I'm doing is I'm saying through a YAML specification that if the utilization of the CPU goes over 60%, I want you to scale from one pod to 50 pods. Make sense? Again, everything is set up as a YAML specification because you are setting how you want, how you desire the environment to be for that particular application. Make sense? 
+
+All right. So because we are now managing our compute environment with containers and we are scaling that back and forth we have new pods coming in new pods going out 
+
+or old pods going out. We have new versions of the application. So containers were created to provide this agility, right? So instead of having that VM that has been running for years, Now we have containers that are going to live for weeks. 
+
+They might live for months. And there's nothing wrong with a container that lives for a year. But most likely, if you're running containers, it's because you have the need to deploy new versions of the application. So we are constantly changing your environment. So that changes the way we manage as well. So with VMs, we are managing at scale. 
+
+We are managing long-lived workloads. We have centralized information about every single VM. We see, we join VMs to the domain, right? Because we want to make sure that whatever runs inside of that VM, we have an inventory and we know exactly what's happening to that VM. 
+
+With containers, we don't do that. We manage at scale. We manage the environment based on what you want to have and you monitor for deviations of that desired state, right? So the tools that I want you to look for as you go home and continue this journey of learning about Kubernetes 
+
+if you are running inside of AKS log analytics and container insights are the two tools that you are probably going to look into. This is where you get your logs, your events, you can see about your cluster, you can see about your environment, your applications. But this is pretty much something that you should be familiar with if you manage the infrastructure in Azure. So it's essentially logs, events, inventory, and you can use also for troubleshooting purposes. The other two tools that I want you to look into are Prometheus and Grafana. These are open source tools that are available. They can be used outside of Kubernetes, but they are primarily used for Kubernetes environments. 
+
+Prometheus is your metrics and time series data. So essentially what you can do is you can have information and metrics all the way from the bottom of your cluster so the infrastructure of your cluster all the way up to the application. Your developers can configure the application to actually send data to Prometheus so you can see all the information from the infrastructure of your cluster all the way to the app in the same centralized database. Now, the way you access that information is not very friendly. 
+
+So Grafana is the other open source tool where you can go and create better dashboards to see the data that is stored in Prometheus. So these are the two tools that I wanted to go back and look into. The other thing that is going to change a lot when you manage containers is the security aspect. So containers, they introduce one of the issues here, that is the supply chain. So when I say supply chain, let me go back to that Docker file. 
+
+So you see up here that I start my Docker file with a from statement. I'm downloading something from Microsoft, right? It could be from somewhere else. It could be from a Docker Hub. It could be from other repositories of container images that have something already in place that you can start from so you don't have to start from scratch. And that's very common in the Kubernetes and containers world. 
+
+You will start from an image that already exists that someone created. Now, do you trust that someone? Do you trust the binaries that were downloaded to your server? You don't know. So that change in the supply chain, now you are adding code to your environment that your developers did not develop. 
+
+How do you trust that? So there are mechanisms inside of Kubernetes to make sure that whatever you are downloading, it was approved by you as the operations team managing that environment. So you secure the supply chain, securing the image that you have. There are tools to make sure that when you publish something to a centralized repository 
+
+whatever is coming down to the node is exactly what is signed and the node can validate if that image was actually what you signed and approved to run inside of your environment. But then, When we continue going down the ladder here, it's something that you are familiar with. Should you secure your Hyper-V and VMware nodes? Of course. Well, the same for your Kubernetes cluster nodes, right? So should you secure the operating system that runs inside of your environment? 
+
+Yes, that's the same for containers. So all that knowledge that you have around security, it applies here. Just be aware that now you are introducing a new supply chain that you did not have previously. So I wanted to finish this going back to what I talked about at the very beginning. 
+
+What are we solving for? Everything that I just showed will allow you to do one thing. Deploy workloads inside of your environment in a safer manner based on DevOps practices. You can be talking about platform engineering, DevOps practices, it doesn't matter. At the end of the day, what we want to have is we want to have infrastructure as code to deploy whatever we are going to deploy for our workloads. And the goal here is to have multiple deployments inside of your environment deployed in a safer manner. Does that mean we are replacing VMs? No. If you don't have the need for everything that I just talked about 
+
+if you don't need to scale if you don't need to deploy software constantly if you don't have a development team why are you going to look into Kubernetes? Keep using VMs for those workloads that make sense to use VMs. 
+
+Use Kubernetes, learn about it, understand how it works so you can have that approach for the workloads that make sense. So with that, shout out to the AI skill navigators. Make sure you are accessing. We have the expo there in the back as well. Make sure you're checking all the content that is being published here. By the way, one of the new contents that we just published is a 36 video long series on how Kubernetes works. for IT admins. I will leave it here for a minute. Well, not a minute because I'm over already. So look for this playlist. This has nothing to do with the session. 
+
+It's just to create an emotional connection between us so I get a better evaluation. Thank you so much, folks. Thank you.    
+
+END

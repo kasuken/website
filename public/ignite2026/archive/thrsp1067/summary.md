@@ -1,0 +1,12 @@
+## Short Summary
+
+In Microsoft Ignite 2026 session THRSP1067, speakers Stephanie Donahue and Erin Eubank outline how organizations can scale AI beyond isolated proofs-of-concept to become 'frontier firms.' The session presents three critical shifts: moving from ad-hoc use cases to measurable business outcomes, establishing governed execution through security frameworks and Microsoft tooling, and transitioning from individual projects to a repeatable operating model. Practical customer examples include automating software renewal quotes to save $500K annually and increasing customer meetings by 64%.
+
+## Key Takeaways
+
+- Three Core Shifts for Enterprise AI Scale: Organizations must transition from isolated AI pilots to enterprise-wide impact by focusing on measurable business value, governed execution, and repeatable operating models.
+- Value-Driven Outcomes vs. Task Replacement: Rather than measuring mere hours saved or automating simple tasks like document generation, teams must focus on business KPIs—demonstrated by Soft Choice saving $500K annually and increasing customer meetings by 64% through automated, highly accurate software renewal quotes.
+- The Five-Gate Security Framework: Secure agent execution requires passing through five distinct architectural gates—Identity (Microsoft Entra and Entra Agent ID with conditional access), Gateway, Content Safety (prompt shielding and behavioral detection), Runtime (Microsoft Foundry and Key Vault), and Data (Microsoft Purview), supported by continuous telemetry via Sentinel.
+- WWT Advanced Technology Center (ATC) Lab Validation: WWT utilized its lab environment to successfully pilot Agent 365 for a large U.S. healthcare company and performed rigorous red teaming (running ~800 attack scenarios) for a major oil and gas company to ensure secure runtime and configuration governance.
+- The WWT 'Armor' Framework: To simplify compliance, WWT introduced Armor, a framework organized across 7 key domains (addressing risk ownership, secure AI operations, and identity security) that uses Socratic questioning to help organizations identify gaps and build repeatable guardrails.
+- Resolving Departmental Silos and Overlaps: As departments independently build overlapping agents (such as separate pre-sales agents from marketing, sales, and engineering), organizations must implement top-down governance, clear ownership, and systematic prioritization criteria to eliminate redundant spending and ensure consistent production readiness.

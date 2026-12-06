@@ -1,0 +1,89 @@
+Microsoft IgniteNovember 17-20, 2026Session: THRSP1088
+
+I think I'm good to go. 
+
+Well, this is kind of just like my family events growing up as a kid, not many people showing up for it. So this was supposed to be on the trade show floor, but after talking with Gwen, she said that I should plow through and keep doing this session. So here I am. Dwayne Lessner from Nutanix in technical marketing from outage to online. Now, lots of different reasons to have an outage, but I think this day and age, the most common reason that we're going to have outages is because of ourselves. In November, last November, Microsoft had about roughly 100 patches. This November had over 1000, and that is the world we're living in with agents. you're going to probably do something trying to respond to an event and then that will probably cause the outage. 
+
+If anything that we learned from last week multiple times, that's probably what's going to happen. So what is Nutanix Cloud Clusters? It is our Nutanix software stack in Azure on bare metal. It's A co-developed service. So Nutanix, a platform for virtual machines, containers. 
+
+What makes us different, one of the reasons is that we have security built in. three hours, you can have a Department of Defense level set up in your organization through our automated security STIGs. And so we have really formed around virtualization and a storage problem. We expanded out. Why that's important in the terms of Azure as you're moving your workloads from on-prem or a private data center on 10C to on Azure your applications are going to get high availability meaning they can reboot without refactoring. and then all of the storage and Dr. 
+
+capabilities. We have flow virtual networking, which allows us to provide stretched layer 2 services, which we're going to demo today. So you can easily move workloads and maintain those IP addresses. Uniquely for NC2, it's deployed into your own account. So you own the entire account. And with that, you can decide to modernize to other Azure services. You want to maybe use the Nutanix database service, great. You don't want to, you want to use Azure SQL, great. 
+
+We don't care. You'll have full networking capability to do that. So a lot of flexibility in the overall solution. 
+
+Now, as far as Nutanix Dr. goes with Azure, we have a lot of different options. We're focused on async, so typical one hour Dr. 
+
+We have near sync, so it could be 20 seconds. We have this new thing called MST. MST, multi-cloud snapshot technology, allows us to take Nutanix snapshots and send them to object storage. For this discussion, we're talking about BLOB storage. So a customer could have no Microsoft footprint, no Nutanix footprint in Azure, but they could send snapshots to BLOB. 
+
+When the big security event happens, because I still think it's a high percentage of customers that don't even have a Dr. plan, they can spin up an NC2 cluster and then restore that workload directly from BLOB storage onto a Nutanix cloud cluster. How can they do that quickly? Well, part of the magic of MST is this instant restore feature that we have. So as your workloads are hitting BLOB storage 
+
+when you need to do the restore we can take only about 15 to 20% of the actual working VM get it loaded onto a Nutanix cluster and then from there as it's running its workloads and writing it's going to go directly on the fast NVMe all-flash storage and the rest of the reads will come from Blob. So you can take something very cost effective and get to work quickly regardless of not having a lot of spend in the cloud. So really and we see this in two kind of two tiers because you can use it with have a pilot light cluster with Nutanix for very important workloads that you can restore quickly and then tier it with MST for the rest of your workloads. 
+
+Now, this is painful staring at it. I realize if you're in the crowd, but there's only three things that we want to get off of this slide. The right side of the screen are more Microsoft-related things around networking, which we really don't care about. We need for a total deploy A Nutanix cluster. We need one VNet for bare metal. Another VNet for our management. These subnets are delegated for bare metal and management. They are native Azure IPs. And then the third thing for the workloads or virtual machines or containers running on Nutanix, we have this flow gateway. They are native Azure virtual machines. It is responsible for all north and southbound communication. 
+
+It is not responsible for the replication. That goes to right directly to the bare metal. So you don't have to worry about sizing. You can have up to four flow gateways, which means you can have up to 64 gigabits per second. And I don't think we've had any customers really hit that yet. So breaking that ugly diagram down into a little more bite-sized approach We have the Azure underlay where our bare metal which means our hypervisor and our storage controllers. And then we have the Nutanix overlay, which is our flow virtual networking. 
+
+95% of all Nutanix customers use NONAT. They have their setup in Azure and they want to have it fully routable. That fully routable piece happens with the help of the flow gateway. And our management layer is the Prism Central. So with NAT, we still have customers doing NAT. NAT is the easiest path because on that flow gateway, we take native Azure IPs. If you go the NAT path, we will assign your virtual machines on Nutanix a NAT, which just means it gets a native Azure IP. And then routing is super easy inside of Azure. 
+
+That's the easiest case. With no NAT going outbound is actually pretty easy but when you want to do NAT there's an ERP in Prism Central external routable prefix that gets advertised to BGPVMs that we deploy that talk to the Azure route server 
+
+and then Bob's your uncle everything is routable and away you go. There are cheaper options as well for customers that don't want to use an Azure route server, but we can talk about that later. Now going inbound with NAT, it follows this path. The flow gateway on the external NIC has that Azure address. 
+
+It hits it, carries it through. The next one gets a little bit more line friendly as We from a no NAT perspective it goes to our transit VPC through the flow gateway but the Nutanix hypervisor has this thing called a redirect chassis. 
+
+As a normal user, do you care? Do you need to know? No, but that's the path it's taking. It'll pick a host that it's on and then send it down to the virtual machine. Networking is the hardest part of NC2. With a good plan or someone that knows Azure, then it's pretty simple. 
+
+I guess it's really just more time consuming. So you can kind of pick the path that you want to do. But now the outage to online, we have some knowledge of what networking is happening. It's time to do the actual failover with NC2. 
+
+So this is inside of Prism Central. We're on our on-prem cluster. Now what we want to do is we have part of the deployment process in NC2 on Azure. It also deploys its own Prism Central cluster. So we want to connect availability zones. So when we go to administration, and then connect availability zone. 
+
+This essentially we're putting in the IP address of the Prism Central that's deployed in Azure and it'll start syncing protection policies 
+
+recovery plans and also security policies. So your virtual machines can have the same security policy as the original location to wherever it moves. We'll hit connect. So once it's deemed reachable and connected, that information will start. So back in Prism Central, we now want to go to connectivity. So now we need to set up the layer 2 stretch. So we have a VTAP on-prem, a VTAP in the cloud, which is just an endpoint for a VXLAN tunnel so we can have a communication. So we go create gateway. Local, this is happening on the on-prem side. 
+
+We give it a name. We have our cluster on-prem where it's going to be deployed. Hit next. VTAP is selected. This IP address is coming from a routable pool on your on-prem network. 
+
+The VXLAN number can leave with the defaults, hit create. So now we have this Phoenix local. We're going to do the same process now on the Azure NC2 side. So we see some BGP gateways that's showing up from our original deployment. So it's the same easy peasy steps. It's a little different in this next step when it gets to here this floating IPs. 
+
+These floating IPs are coming from the flow gateway, which has access to 50 Azure virtual machines. So that will create the outside connection for the tunnel to happen. We hit create. So now that we have a Phoenix local and this Phoenix Azure, we can go and create the subnet extension. I am not network genius by any stretch, but I've been managed to faking it for enough times with this software. So we have our two environments connecting overlay networks. 
+
+It could have been a VLAN on the on-prem side, so you don't need to have flow virtual networking to do this. Just on the one side, we have our two VPCs, Nutanix test drive. We see that we have the same networking stack on both sides. The gateways themselves need their own private IPs in the ranges that we're stretching across. 
+
+So this 10.38, 137.197 and 196. And then we hit save. And this really, the only thing that you're not seeing here is the actual VPN or direct connect. 
+
+Like if you have that, you're in a great spot to set this up yourself. So it's connected. Now if we go to our virtual machines that we want to send across the wire. 
+
+Oh, yeah. So I guess the next step, sorry. One thing that doesn't happen automatically but it's included in Prism Central is setting up disaster recovery. So the protection policies and recovery plans are all built into the software stack. We just have to enable it. 
+
+Prism Central gets deployed in a highly available configuration, so it's going to add some memory for the additional use of the software. Now you can tell by the unique naming of these virtual machines that we can handle financial software, or I just named it that way. So anyway, 2 applications, FinServ App 1 and App 2. These are what we're going to protect. What we really care about are these last IPs, 200, 201, God bless you if you can remember all the IP address. But we want to make, as we Dr. this to Azure, we want to make sure that these IPs don't change. So now we have our protection policy, which is just a fancy way of saying how fast I want to send snapshots to the other side. 
+
+So it gives us a nice little policy overview. If we hit update on our policy we see that our original availability zone or where yeah the primary location 
+
+the cluster that it's sitting on and then where we want to go this test drive Azure W2. We hit next. Here we get to pick the actual recovery time objective. So if we hit the edit button. So here you can see that we can change it to whatever really kind of meets our fancy. What you'll notice here though, you can use a step schedule. So 24 hourly, 7 daily, one weekly. This does a really good job of saving space on your system. You can just do a linear your schedule, but rolled up schedule is pretty good for space savings. So hit save. 
+
+Now if we hit next, on the actual what we're saving, we see that we have a category selected. So you can pick individual VMs, but this Dr. colon Azure is the category that could be associated to our protection policy. 
+
+We could also use a security policy as well. So if we hit view, we see our two financial service VMs protected. And we'll hit update. 
+
+So now we have a protection policy. It's replicating into Azure. Now we have a recovery plan. The recovery plan, kick this off. 
+
+Sorry. Restore to cloud. We can see that we've had some test runs here already, but we'll hit update. Give it a name, the recovery location. When you run a recovery plan, it's always at the destination side. You're going to kick it off, which would make sense if you're having a Dr. event, you probably can't get to the original side. 
+
+So hit next. So here, we just have, this is really simple. It's just one stage. 
+
+You can add in timer events, like if you want to insert a delay. You can run your own scripts. You can have up to 20 different stages. So I think a typical customer, stage one would be infrastructure. Stage 2 would be the next wave of applications. You can have multiple recovery plans as well. So you can It can meet a variety of customer needs. And then on the next stage, the network mapping, when you're doing a layer 2 stretch, this has been updated. 
+
+There used to be a button for it, but now it doesn't matter. The L2 is created. We have the same networking on both sides. You'll notice the static mapping. This is unique to our hypervisor. 
+
+Using the HVIPAM, it will set static IPs. They're essentially DHCP, but They'll never change as long as the VM is around. So this can actually make automation pretty easy to do. So I'll hit save here. Now that we have a recovery plan, we want to go to our Prism Central in Azure to run it. So this is our test drive W2. Recovery plans. 
+
+Restore to cloud. Now we're going to run a planned failover. A planned failover is, you can almost think of it as a migration. It's going to shut down the source virtual machine take one more snapshot 
+
+and then fail it over versus an unplanned would just be taking whatever snapshots are available on the destination side. So we'll hit failover. 
+
+It tells us to type in failover. And then it'll kick off the recovery plan. So the recovery plan is going. We can see the virtual machine starting to fire off. If we go over here. These are basically just Linux VMs, but everything's moved over. Now if we go and see the actual virtual machines running in Azure, dot 200 and 201, and that is really as simple as it gets. We are now running in Azure and we get to keep our jobs for another day. 
+
+That's it, really. Thank you.    
+
+END

@@ -1,0 +1,99 @@
+Microsoft IgniteNovember 17-20, 2026Session: THR989
+
+So let's start talking about the main topic for today that is the question about no more ETL, and that is a question mark. And one thing that I would love to bring to the screen is exactly what I was facing when I was building this demo. You know, that was a Power BI report connecting via direct lake to a semantic model via replication into a fabric mirroring space. And what I faced was exactly this question. I started the process of checking my report in Power BI where I have 42 rows and suddenly after the mirroring came back, I got a response of only 9 rows after I was refreshing the report. So the question was no more ETL, But we are going to be trying to answer that question around mirroring and what's happened when I establish the connection between the back end of mirroring between different sources. 
+
+So that being said, my name is Gaston Cruz. I'm senior director in Slalom. I am playing the role of PSL leader in the Microsoft space. I've been Microsoft MVP in the DNA space for almost 10 years at this point. 
+
+And I love community engagements. I love to deliver sessions. So feel free to get open questions at the end. 
+
+I'm going to be taking two or three questions, but after the session, I'm going to be around. So if you have any further questions, I'm going to be open for that as well. So let's start the process in terms of mirroring and what mirroring is doing. Mirroring is extracting data and loading pipelines, and then we are enabling near real-time intelligence with one lake in fabric. And there's a still real engineering self behind the scenes that happens in the semantic model itself. That is, why we need to shape all the business logic. 
+
+So if you are going back and say, hey, I was in this talk with Gaston and you stand up right now and go, this is a slide that you need to get from here. Because what I'm saying here is You have the extraction, in this screen in the left. Then you have the enable of data coming into one lake in fabric. But then in the right, you are seeing the semantic model. And that's where we start the answering the question of I have extraction, the E, I got the L, that is the load of the data. 
+
+I am missing the T and the transformation. And the transformation should happen still. So even with mirroring, you're going to need the transformation layer in top of that. 
+
+Understanding the business logic, understanding the business process, and be able to operate in a semantic model that allow you to push that into a Power BI report. So that being said, let's start the process of first of all understanding what are the implications of the mirroring itself. And that is first of all, there's 0 capacity units that you are consuming with mirroring. So if you are thinking about implementing mirroring, you are not going to be charged in any consumption layer. And in the storage question about that, you're going to be getting 1 TB of free mirroring data. So if you're bringing data from any data source into fabric, if let's say you are in a fabric 64 capacity, you are going to have up to 64 terabytes of data for free that you can bring as of mirroring enabling in this picture. So that is really important to understand. The other thing that I would love to really focus is the implication of, with the fabric mirroring, you're not going to get connectors to make that happen. 
+
+So you're not going to build any connector. There's multiple native connectors that allow you to go and say, this is my data source, I would love to mirror this directly in the fabric space. And then you're going to be seeing, some of the hiccups of the mirroring that is, I'm still paying for querying my data. So Power BI is still there, you know, for the reporting implications and you still have compute against Power BI to the semantic model itself. 
+
+The other big topic here is 3 lanes of mirroring, available. First of all is the database mirroring, where you are bringing the data from Azure SQL or Cosmos DB or Snowflake into the mirroring in one lake. So you're moving the data or you're replicating the data from the source into the OneLake layer. The second option is metadata mirroring, where you are not moving the data. You are connecting to the systems and bring the data. That's the case of Azure Databricks catalog, Unity catalog. There's an option to do that with Snowflake as well, where you are going in and say, hey, this is my data warehouse in Snowflake. I save the data as iceberg and land the data right away in OneLake. 
+
+You are not moving the data. It's shortcutting the data. And then what I'm going to show in a live demo right now is open mirroring. 
+
+Open mirroring allows you to connect to any app and build the writing process and build the landing zone from the source system into the OneLake framework. But after that, what I should be doing after I land the data via mirroring in Fabric, why I should be doing that? because you are going to be doing maybe Spark notebooks transformations as a real engineer process. You might be leveraging a lakehouse or a data warehouse where you have a SQL endpoint where you can keep querying the data creating views 
+
+for example and then you can build a semantic model on top of that and From the semantic model you can expose that in a Power BI report of course. For the ones that are showing in here and they don't touch too much Fabric and they say, hey, why Power BI? 
+
+Why Fabric? Power BI is part of the family. Power BI is part of the Fabric family. The simplified process here is When you get fabric, you get one single service overall in the Azure stream and you're going to see in the Azure services the fabric capacity. The fabric capacity allow you to bring all the data together into one single simplified, unified data platform. 
+
+The second bucket is this one is understanding and this is a really kind of a conversation that I have with clients today that is check in the list and of course this is changing really fast but changing the list 
+
+which features are CA and you can push that into a production environment and which ones are preview 
+
+because I don't consider that we should be pushing anything in public preview into a production environment. So keep checking on this because at this point, if I say, hey, database metadata, SharePoint list is in preview, If I go back and check the book of news from this week, I need to go and put CA because now it's CA. So when I was preparing the demo, that was public review. So every time the recommendation is keep checking what is the latest in terms of features, try that, and then when you consider, okay, this is CA and I build some POCs around this, I can push that in the production environment. But you can see all the options there for Miri. 
+
+You can see that Azure SQL Database, Cosmos DB, BigQuery, Snowflake is all CA. Even Databricks Unity Catalog or Snowflake Metadata is something that you consider in CA right now. What is pending? 
+
+MySQL, Dreamio are some public preview at this point today. The other topic is in every single migration you consider the template, how I can bring up a template where I can consider different options and ways in how I should be double down my migrations into the mirroring space. And that is, for example, one line is CRM and the back end of that CRM is, let's say, Azure SQL database. And what I recommend here is start with the lane, understand which type of mirroring I'm going to be leveraging. What is the status today? 
+
+Is shader available? Is public preview? A quick check on how it's going to be working for my use case, my scenario. What is going to be the wave in terms of is this a mirror of the data? Is considered metadata mirroring or is that open mirroring? 
+
+And then who is going to be the owner of this migration? And consider the rollback options always, And in this case, I bring up CRM, I bring a SaaS app, and I bring up mainframe file extraction manually as an example of different options. And You can see that in the last line, I put the effort and say, hey, there's no path of mirroring on this one because I am doing manual extractions. I'm landing the data from a system and I stay on a pipeline process instead of trying mirroring on that option. So I'm not forcing mirroring for all the use cases. mirroring makes sense in some of the cases, not all of them. I'm going to show in the live demo how you can approach this in a live option with open mirroring. 
+
+So I'm going to switch here to my other screen. And This is the report. So this is my Power BI report. And then in the Power BI report, you can see that I have 42 lines over there. And this report is connected right away from the report is connecting via direct lake connection into a semantic model. And the semantic model is the one reading the data from the fabric mirroring. 
+
+So what I'm saying here is if you see here the option of the lake house, This is what I am bringing as the orders in a lake house, but before that I have, of course, my semantic model. It's really important to understand that this line, these blue lines, are the directly connection between the Power BI report and the semantic model. So I don't need any refresh behind the scenes. 
+
+Why I'm bringing all these topics? First of all, because it's important to understand all the artifacts that we are implying here. The front end that was the Power BI report, right to the business stakeholders, then the semantic model, and then the feed of the semantic model that is the lakehouse. 
+
+But at the end of the day, the most important thing is happening here. And this is how I am configuring the mirroring. So this is the most important thing in terms of how I configure the fabric mirroring itself. And in this case, I am working with an open mirroring where I am uploading files that I was extracting from a legacy systems, all CSV files that I extract from the system. And I am doing the connection. In this case, it's a manual process, but this is going to be an autonomous process connecting to the source systems. In this case, what I'm doing is, if you check my monitoring replication over here, those are the 42 lines that I see in my Power BI reports. 
+
+that I bring with a very first ingestion on the process. What I'm going to be doing right now is I'm going to be stopping the replication here. And then after I confirm this one, I'm going to be stopping the replication and I'm going to be uploading files into the system. So what I'm doing here is after I stop and that's the system stopping the replication, I'm going to be uploading and this is really important to understand, it's not an append, it's a whole zero load of the data. So going back to my first question about the ETL or no more ETL, I was showing before that if I upload only the incremental, only the 9 rows, that's only that I see in the replication. I'm going to see in the report only 9 files. So what I'm going to be doing here is I'm going to be uploading the files, going to my download files here. 
+
+I'm going to be uploading all the files here. same table name. And then after this, after loading the data, I'm going to update the replication. And of course, the goal here is to see that when I upload this file and I start the replication again, what is going to happen is This is going further on that line on the end to end of the solution. That means that when I bring the data here, what's going to happen is after the overall replication, and I'm going to upload the file again here, and I'm going to see the 51 rows coming to this place. And actually the most important thing over here is after I upload all of this 
+
+and this is kind of going further on that line it's going to be loading the 51 rows and after the 51 rows are hitting the mirroring space 
+
+the semantic model is automatically refreshing the data and the same is going to happen in the Power BI report. So I'm gonna go here and showing you that this is running right now You can check that the expo rows now is 51 rows and after the replication is working and mirroring the data 
+
+I am not doing anything at all in the semantic model and I am not doing anything at all in the lake house or even in the report. And the report here is just a matter of refresh the visuals and this is the next step on the process to understand that I manually hit the refresh visuals but I never refresh the semantic model. And this is a directly connection to the semantic model. So what I'm saying with this is every replication that I have from the source systems into the mirroring space 
+
+that is refreshing the lakehouse is refreshing the semantic model and is refreshing automatically the Power BA report. 
+
+What I'm trying to go in terms of a conclusion here is the mirroring capacity is finding the right replication plan, but at the same time, finding the right configuration across all the artifacts of the fabric family. Because it's all connected. It's not only, hey, this team is doing the mirroring. It is all the communication between all the team members. Because sometimes what's happening in real life is you have a data engineer team working only in the mirror of course 
+
+with a lot of connection with the security framework behind the scenes and the role level security implications as well. But then you have pretty sure that you have another team working on the semantic model and even in the lake house and of course in the Power BA report. And you need all the communication between all the different team members to understand that this is an end-to-end solution. where they need to understand how I'm going to be refreshing this data over here what is the implication of the configuration 
+
+the semantic model and how I can hit automatically the refresh of the direct lake connection in Power BI. Going back to our deck here, And of course, building this demo, I learned. I learned about the process. 
+
+I learned about my fails. And the first fail was exactly this, the silence. The silence where nobody was telling me, hey, you land a new CSV file from your source system. You were expecting 51 rows and you're getting 9. 
+
+rows. And I was expecting 51 because I was all the time thinking, okay, Billing is going to be doing an incremental refresh for me and I'm going from 42 files, 9 more, 51. And instead of that, I upload the CSV file and I only see 9 rows overall. 
+
+So in real life what you need to consider building your POC is I manually did the stop replication start replication again and I understand the whole process of for the zero load or the first load 
+
+I need the whole CSV file with all my rules to show up there. The second learn from me was why I was bringing back to the Power BI report, and I only see 42 rows instead of 51. And that was exactly for that purpose because I never refreshed the visuals of the Power BI reports. And then the last one was the one day, the one day replication. So I only have one day default retention and there is a configuration that I can change anytime. 
+
+So those are three main lessons learned. And then one of the last milestone is how I can consider retire my pipeline and substitute my pipeline with mirroring. So the lesson there was, hey, let's configure mirroring. Let's do a parallel track between mirroring and pipeline, both together running. 
+
+Then let's see the row counts, understanding that I'm doing the right thing in that point. Then we point the goal layer into the new semantic model from the mirror table. Then we can disable the pipeline. We are not deleting the pipeline. 
+
+So parallel run, disable the pipeline, go into the mirroring, and then be sure that we have a rollback window, that we can go back to the pipeline if something fails. So that is kind of the process that we should be tackling down. And this is the slide that everybody is expecting in terms of, hey, what is the plan? 
+
+How I can follow that plan? So this is kind of the template of that plan. to build a mirroring process. Getting the source, getting delay, getting the status of the mirroring, do a quick check, you know, check the waves, check the ownership, and plan the rollback if something fails. So that is pretty much the big picture over here. 
+
+So lesson learned, no more ETL. The EL is going to be there and the transformation is our job. So the transformation is going to be there for the data engineers process to understand all the business logic. So that was all about this session. I appreciate everyone that joined me today. And if you have any questions, we have like 2 minutes for a couple of questions. I'm going to be around after this. So I appreciate the time everybody to join today. 
+
+Thank you, Gaston. Thank you for the round of applause. We do have a couple minutes. So if anyone would like to ask a question, let me know and I'll come and give you the mic. All right. 
+
+yeah, go for it. I have a question on the refresh visuals. You did that manually, would that ever refresh on its own or do you always have to do that manually? Okay, yeah, the question was more about the manual process of refresh the Power BI report. 
+
+You don't need any manual process like I did. It's just a configuration in the reporting layer. It's just a settings in the configuration that is going to refresh automatically for you. Yep. What's the performance impact on the source systems when you're doing the mirroring? 
+
+Oh, that's a good question. Actually, we were talking with a client a couple of days ago talking about the latency. What is the latency when I mirror data from a source system? 
+
+That is something that depends, of course, consultant answer, of course, but that depends on the source system. For example, Azure SQL is milliseconds of latency. But one thing that I would love for everyone here to do is build the new Fabric apps. The new Fabric apps allow you to build something that is a monitoring framework that you can launch in your own tenant to do the monitoring of the latency across all the sources. So you can build that today. 
+
+So you can check all the latencies by any source systems, Snowflake, Cosmos DB, Azure SQL, or any other source. Gaston has kindly offered himself for more questions over here on the side after he gets his laptop ready. So if you have more questions, feel free to come up to him directly. Thanks everyone for joining.    
+
+END

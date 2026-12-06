@@ -1,0 +1,13 @@
+## Short Summary
+
+In Microsoft Ignite 2026 session THRSP1107, leaders from Commvault and Lucidity presented how Commvault reduced its Azure managed disk storage costs by 40% and improved utilization to nearly 90% across 3 petabytes of data. They demonstrated Lucidity’s AI Actions Engine and Disk Autoscaler, which solve native cloud limitations by enabling seamless capacity expansion and shrinkage, as well as disk type conversions without downtime or performance impact. The session emphasized that true FinOps success requires deep, contextual insights paired with automated execution and strict enterprise guardrails rather than superficial dashboard recommendations.
+
+## Key Takeaways
+
+- Lucidity AI Actions Engine & Disk Autoscaler Launch: Lucidity introduced its AI Actions Engine and flagship Disk Autoscaler at Azure Ignite, moving beyond shallow FinOps bill analysis to deliver deep, VM- and application-level insights with automated execution and automatic rollback capabilities.
+- Commvault's Multi-Workload Scale: Commvault manages 3 petabytes of data across thousands of VMs and tens of thousands of disks on Azure and AWS, balancing persistent index servers that require high resilience and striping with ephemeral backup processing nodes that require high throughput.
+- Eliminating Azure Storage Shrinkage Downtime: Historically, Commvault over-provisioned storage because shrinking Azure disks manually required 4 hours of VM downtime; Lucidity's disk pooling architecture enables dynamic capacity expansion and shrinkage with zero downtime or performance loss.
+- Seamless Premium SSD V1 to V2 Migration: Lucidity allowed Commvault to transition storage pools from Azure Premium SSD V1 (where capacity and performance grow linearly) to Premium SSD V2 (allowing independent scaling of capacity, IOPS, and throughput) without disruptive manual migrations.
+- Quantifiable Business and Operational ROI: Over a two-year engagement, Commvault achieved $2 million in net savings, reduced storage costs by 40% on Lucidity-managed disks, boosted overall disk utilization from 60% to nearly 90%, and cut SRE capacity-related incidents by 50%.
+- Disk Pooling Architecture Mechanism: Lucidity bypasses native cloud limitations by creating a virtual disk pool of varying sizes, enabling the system to add new disks in seconds and safely migrate/remove data across disks without application disruption.
+- Enterprise Governance and Least-Privilege Guardrails: The platform respects rigorous enterprise governance—such as Azure deny policies, zero-trust security, and least-privilege principles—ensuring changes operate safely outside the critical path to build organizational trust.

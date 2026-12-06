@@ -1,0 +1,12 @@
+## Short Summary
+
+In session THRSP1133 at Microsoft Ignite 2026, Red Hat speakers Mark and Aaron demonstrated how organizations can build a secure platform for containers, VMs, and AI by combining Project Lightwell, Ansible orchestration, and Red Hat Enterprise Linux (RHEL). The session highlighted the general availability of RHEL-based GitHub runners and showcased an automated end-to-end vulnerability remediation pipeline where GitHub Dependabot alerts trigger RHEL-powered test runners and Lightwell-pinned package updates without forcing disruptive major application upgrades.
+
+## Key Takeaways
+
+- Project Lightwell Backing & Offerings: Backed by a $5 billion IBM and Red Hat investment, Project Lightwell provides upstream vulnerability remediation for third-party open-source libraries (currently Java and Python, with .NET and JavaScript coming) via two models: Lightwell Network (self-service CI/CD integration) and Lightwell Clearinghouse (white-glove custom remediation, signing, and TAM support).
+- Version Pinning for Legacy Applications: Lightwell enables organizations running mission-critical legacy apps on VMs or containers to securely patch vulnerabilities (such as in SQL parse) by pinning older package versions (e.g., version 0.55) instead of performing risky, resource-intensive major application upgrades.
+- General Availability of RHEL GitHub Runners: Red Hat announced the General Availability of RHEL-based GitHub managed ephemeral runners (hosted via Azure image galleries with direct share), eliminating environment drift by letting developers test workflows directly on production RHEL environments.
+- Automated End-to-End Orchestration: The session demonstrated a two-minute automated pipeline where GitHub Dependabot alerts trigger Ansible webhooks to orchestrate verification, testing, and merging via ephemeral RHEL runners before automatically deploying fixes to production containers and RHEL 10.2 VMs.
+- Upstream vs. Downstream Vulnerability Separation: Red Hat clarified that standard platform-level vulnerabilities continue to be managed downstream via traditional OS updates, whereas Project Lightwell specifically targets third-party upstream libraries.
+- Customizable Ephemeral Runners: Enterprises can either use standard GitHub-managed RHEL runners or build custom runner images pre-configured with specific tooling (such as the GitHub CLI) while retaining ephemeral infrastructure management.

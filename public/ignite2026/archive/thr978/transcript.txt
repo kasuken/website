@@ -1,0 +1,185 @@
+Microsoft IgniteNovember 17-20, 2026Session: THR978
+
+So you've all heard of MCP. That's great. Well done. Who's actually done stuff with MCP rather than just hearing about it? Good. 
+
+Who's run into problems with MCP? Yes. Brilliant. Anybody who tells you technology is perfect, doesn't exist. Let's not talk about last week. I was very happy that Satya spent 90 seconds on it. 
+
+If he didn't, he would have been slammed. So we're going to be talking about doing this at the enterprise level, because much as you start building systems, that's not when you put into production. That's not when you start taking it up to, say, a multinational or global level. Now originally I was going to do lots of demos and then they told me I've only got 25 minutes which was a bit of a relief because I was trying to work out how to show you one AI attacking another AI. 
+
+streaming matrix code was probably my best bet. But ultimately, when we start thinking about things, we're not thinking about development, we're thinking about production. When we think about production, we're not thinking about a minimum viable product. We are talking about what it needs to happen in the very large scale. Because you could be a very small company doing stuff with AI, with MCPs, with whatever technology, it's great. What happens if you're a very large company? Or what happens if, say, you've got a product or a service and a celebrity is interviewed on television and goes, I got this stuff? And people go, and you suddenly get 100,000 people trying to access your products or services, or 10 million people. 
+
+Or in the case of the World Cup, 100 million people. What happens if you have AI system? Everybody has to use AI, right? 
+
+Who here has been told, forget about AI? You all have to use it. We have to use it. 
+
+We have to think about what's needed because there are bad actors out there. We're going to ignore for the moment what happens if you don't do it correctly by mistake. What we are focusing on here is the bad threats for it. Now, we've got some wonderful stats up there, right? You can read them as well as I can, but it's really, really important to think about What happens after you build something and you deploy it? 
+
+Fire and forget does not exist, never really existed, to be honest, at least in my experience, but it's about going through it. So we need to think about what happens if you scale it. If you've got one system connecting into it, works. What happens if you've got 1000 systems connecting into it across multiple VNets, VLANs, different Azure regions, other hyperscalers as well? 
+
+You could be running GCP. You could be running AWS, right? MCP is not just for Microsoft, it's an open standard. 
+
+What happens when you start scaling it? How do you need to do it? How do you ensure that it just talks to the right thing? It doesn't talk to just the right thing, and you leave it broadly open, right? I always used to tell everybody when I joined a company, just give me sysadmin privileges. I can get everything done. 
+
+It's all good. I've been there, done that. I've got the scars. You can trust me. Obviously nowadays we work from the concept of least privilege. So we need to think about how do we isolate what we need. And of course, trust. How do you know that what is connecting into it is actually what is supposed to be connecting into it and it goes. Now, earlier this year there was a little bit of a change when it came to MCP. 
+
+What happened? last year, you had to connect, you had to run handshakes. When you ran a handshake and it gave you that little authentication 
+
+little bit once it was there it just assumed that everything was fine 
+
+everything was good right? Somebody knocks on the door and they say 
+
+hi I've come here to talk to you about something or sell your product you go you look really trustworthy come into my house and they have access to everything. That's how MCP was at the start. It's always great, right? 
+
+2020 hindsight. Why did we develop something in that way when we shouldn't have done so? Then earlier this year, they said, actually, we need to harden this because guess what? There were problems, right? Problems happen in technology. So we needed to turn around and go 
+
+actually we need to ensure that every return path that happens the outbound and the inbound is fully authenticated and we know who is talking to our system or which system is talking to our system for it rather than just go 
+
+hey let's just integrate and everything works for it. This was really important. Each request now is self-describing. 
+
+Things like the protocol version, client capabilities, the travel routes it's taking, all security for it. You need to ensure that this is there. And I'm describing This is where the utopia goes. I come from a delivery background. I know I have the scars. I'm not going to talk about them now. 
+
+I'm not going to show you the physical scars. Definitely not. But this is where you need to be. If you're not there now this isn't that you suddenly go back at the end of the week and tell your bosses I went to Ignite and they were talking about this and we need to stop all production systems. 
+
+Work on how you get to the best place. This is a journey and it will keep evolving because the only constant in technology is change. So what does it look like? Well, you've got your agents you need to bring in there. They're going to call a gateway, possibly a load balancer. Again, we're thinking about scalability, right? If anybody, by the way, has anybody actually read the root cause analysis that Microsoft has published publicly for the incident last week? 
+
+Anybody? Okay. In a very brief note apart from the bugs that it talks about and problems it says that as soon as servers came back online 
+
+they were overloaded and they went immediately offline again which is why it was self-propagating which is why we have load balancers. Don't do direct system. 
+
+You don't want point to point. You want system in the middle to balance it out for it. So we have every request. Because every request is self-contained, we can use that round robin capability for it. and it can root, it can authorize, and it can rate limit. Then it goes and it sends it to the lovely places it want to 
+
+which MCP server we're going to assume for the moment that all these MCP servers are identical that it's not a question of which MCP server it needs to choose. We're going to try and keep it simple for it. goes, it gets the data, and then it comes back. Now, what does it look like in practice? 
+
+Well, we've got that wonderful bit at the bottom. How do we go ahead and handle this? We need to ensure Just because the request has gone out from our system doesn't necessarily mean the request coming back in can just be automatically trusted. We need to verify all of it. is very very important to do so because there are malicious actors out there 
+
+whether they're corporations or they're nation states and they will actively go and try and connect in and find loopholes and find bugs and see what they can do. They get paid for it. Corporate espionage, all those wonderful sorts of things. So instead of sessions, we need to be explicit, right? I tell people and when I talk about general AI with people Microsoft 365 Copilot and the rest 
+
+I say think of it as having an intern or a seven-year-old child. Don't just give it two sentences and expect them to actually think through it. Tell them exactly. Don't say, would you like to do this? 
+
+If it's a treat, they'll say yes. If it's anything else, my kids, they'll say no. I say, you are going to. You need to be prescriptive. You need to be absolutely explicit. It apparently works for my children. 
+
+They say, daddy, go away, bring us back presents. Go away again, bring us back. I'm not sure the love-hate relationship there, but not this session for it. So ensure that we have this excuse me, round robin as it goes, from the agent or from the model that we're using, out to whichever instance. Again, this is about having a pattern in place to ensure that it goes properly for it. Ensure that we're binding everything. Agent identities, right? Entra ID, agent identities, and entra ID. Who's aware of these? 
+
+Hands up. Well done. If you're not aware of what a Microsoft Entra agent idea is, you need to go look at it if you're doing anything with AI. Agent 365 runs off that as one of the discovery methods. And then you look at how can you start scaling it out for it, right? Because if you're stateless, it scales beautifully, but multi-tenancy starts to hurt. 
+
+Who has multiple tenants that they deal with for themselves or for customers? Yes. Are you feeling the pain of having to handle authentication across tenant? 
+
+See, I've got somebody laughing there. He knows exactly what I'm talking about. Thank you. 
+
+I've never met that man before in my life. I want to be really sure. So even though you're going cross-tenant even within the same client you need to ensure that you have all that security all that authentication the outbound and the return. Never assume. 
+
+There was a film called The Guru. I'm not going to quote it. It's got a great quote around the word assume for it. So you see how it goes. You use gateways, make sure everything is authenticated into the gateway, however you're going to use it. 
+
+Does it need to go across tenants, stay in the same tenant? You control how that all goes with it. but it's the security and governance around it that's really, really important. And it's not just about I'm going to talk about this in a moment 
+
+a couple of moments at least it's not just about blocking stuff it's about denying and reporting. Because it's all very well to say, look, something's come in and it doesn't have the right authentication and the right header and the right protocol for it. But if you're not reporting on that, you don't know who's trying to attack you. 
+
+and what data possibly they want to get. You want to get payloads. You want to report on those payloads. From A governance perspective and a risk perspective, it's important not to just drop all of that and say, well, if they can't connect, everything is great. What you want to do ideally is say, if they can't connect, I need to work out where they're trying to connect from. Is it a threat that I need to be aware of? 
+
+Do I need to report this through other channels? This is really important. Because everybody thinks of the happy path, everything is working. Nobody wants to think that other people are trying to get their data or connecting to their systems right. Yes. When you put your governance hat on, you get very, very wary of anybody. You come to conferences like this and you talk to people and you think, are they trying to get my stuff and my secrets and my data? Yeah. Then they go home afterwards and sit in a very very quiet room 
+
+dark room and they think all those people I had to talk to I just don't trust anything for it. So This is really important when we start to think of it. Now, again, this pattern is for multiple tenants. 
+
+If you're only in one tenant, consider yourself blessed. Try and avoid going into multiple tenants if you can. Sometimes clients don't listen to our best practice when we say have one tenant. Things like data boundaries, data residency, all the rest of that sort of stuff does play into consideration. But I try and avoid multiple tenants as much as possible. So tighten everything up. Again, assume everybody is going out there to get you. 
+
+Hi, there are some seats at the front. Yes, thank you. Good stuff. So ensure you've got your discovery service, right? 
+
+You're throwing the right errors. You're logging everything. sure when something does come through, you've identified where it's from and it's authenticated, then you're going to keep track on it. 
+
+We're in San Francisco. I think I'm okay to say that you go into any of the retail shops on the high street or any of the roads, security is watching you as you walk around. They may choose to follow you to see what you're doing. 
+
+It doesn't matter how you're dressed. They may ask you questions. You want to be doing that in a cyber equivalent, the digital equivalent. See where it's going, what is this connecting into. 
+
+Just because it got through the front door, maybe it's got something more malicious planned. So check where it's going. Verify the issuer should probably be mostly common sense, right? 
+
+Has it come from the place it says it's coming from? Right, security certificates, all the rest of these, ensure that they're all valid. You're not trusting anything which has expired dates, which doesn't resolve, which drops off the face of the earth. When you validate it, don't just again automatically let it go through. And don't act as an intermediary whereby you say 
+
+well you came into my system and I trust you so I'm going to pass you through with my authentication to a different system. 
+
+No, Each step of the way, it's like those movies where you have like 9 different doors, one slides up, down, you know, key cards and the rest of it. You need to ensure that People are looking at me and thinking, this is going to be so cumbersome if I haven't done this already. Yes, but this is best practice. And it's really important, again, we're thinking enterprise scale, hundreds of thousands of users, millions of requests A day. One bad request slips through, data breach, financial penalties, reputational penalties, It's always easier to spend a bit more time and effort up front. And if you need to convince people of the budget get compliance and risk people in the room and go 
+
+we want to do this but the project won't let us spend the additional bit of time to ensure that we're more secure. What do you say to it? Right, offload that risk compliance say, no, you have to do it. 
+
+We're not going to let you go live. Use them as a threat to other people. Very important. And then once it's in, ensure that you're not giving unlimited access. It's not like going to tell you get the master key card and you can just go into any room whenever you want. Expire it. 
+
+If it's coming into your system, it doesn't mean it should be able to come in tomorrow or next week or next month. This is an unlimited access. Obviously up to you is to decide how you want to enforce that as you need. But think about that for it. Now you're probably looking and going, hold on a moment, we're talking about connectivity. 
+
+There's this great thing called the internet. We need to connect, right? Yes. We need the internet, we need networks. But whilst identity, I'm getting tongue-tied, I apologize. 
+
+Whilst identity is 1 boundary, network itself is the other. Ensure that it's not publicly accessible for it. Going to be talking about some of the things you can use, but things like Azure Front Door, right? 
+
+Virtual networks. Keep it as closed off to public access as possible because you will restrict the people who can connect in. You don't need to deal with all the crap that comes through. That's an official technical phrase in the UK. So please, If you want to complain about it, I'm happy to take afterwards for it. But Azure Front Door, great product. It blips occasionally. 
+
+I think we all know this. Every technology blips occasionally. But use things like that to ensure publicly accessible is a big no unless it's absolutely required. And if it is required, get someone's signature from higher up, not your own, who will take responsibility for it if something goes wrong. cover yourself for it. Now, prompt injections. Who's ever tried to use prompt injections? Who's ever gone on to like ChatGPT and thrown stuff at it and said, oh, it says no, says it can't do that, right? Let's try a different way to do it, right? Yeah, I've done it. 
+
+I freely admit that I read team at times for it. MCP is more powerful for prompt injections because it's not just about a human thinking and typing. It does this at scale for it. 
+
+It's a model. It can push through 100,000 different prompts in the time it takes you to make a cup of tea or coffee or less. So think about the right way of doing this because also with an MCP, it's not just the prompt. 
+
+It could contain full instructions as you hit the MCP itself. So if you tweak that prompt just slightly, you could open up the possibility for it. So you need to think about how that goes and start locking it down. Assume they're going to be problems. If you assume they're going to be problems and you start with a 0 trust in anything, it's a good mindset to have in terms of security. 
+
+If you don't have that already, Come and talk to me afterwards and I'll show you what you need to do. It involves quiet rooms and assuming everybody is out there to attack you and black helicopters flying overhead. Sounds silly. There is a mindset to it. 
+
+I'm being a bit extreme, possibly. So how do you limit the damage? First thing, work on how you're going to detect things that are coming in that shouldn't necessarily be there. Things like Azure AI contact safety prompt shields. very important and forced at the API management gateway level. Those are not perfect. I have run in using absolutely fine prompts. 
+
+I was doing one for my son who's going to turn 10 in a month or so. And I wanted to actually get information and generate using general Microsoft AI about knights in the 15th century. And it wouldn't do that because of the concept of swords. It ran into safety filters. I threw that over to Microsoft and I said, the concept of King Arthur, the Knights of the Round Table, this is an internationally known thing. AI should allow me to be able to generate a picture of that or of a ninja, because that's good. Limit what you can do with it, least privileged scope, cut it down if it needs it, then give it, else do not give it at all. Work out how you're going to ensure that it's got its own little space and it doesn't step outside that. That's very, very important. And also throttle. Ensure that it cannot hammer the back end if it is through the gate. You want throttling controls, and then when you have throttling controls, you want reporting on that to see what may have gone rogue. Because it could come in and say, I'm very friendly, and 5 minutes later it starts issuing lots of different commands that aren't so friendly for it. Ask a human. We design systems. 
+
+We're not quite to the point of AI designing AI and other stuff for it. Who knows when that will come, if that will come, but Ensure that you escalate if possible. Again, from your monitoring, you want to say, Mr. Compliance person, Mr. IT person, something is throwing lots of commands against my system. 
+
+Can you come and take a look and see what they are? We might have a problem. Better to alert than not alert. For governance, have an inventory of everything that you've got and everything that's coming into it. Do not allow shadow IT. 
+
+We all know it exists. I am responsible sometimes for shadow IT myself because central IT won't give me what I actually need because they're two years behind. Try and limit it as much as possible. Because if you don't know that there's an MCP server and it's not discoverable with an entry ID agent ID you've got something potentially exposed because you don't know what data it's exposed to for it. And when you have something that's malicious, ensure that you flag it and you get it looked at and you block immediately. 
+
+Because other systems, which could be perfectly healthy, could become compromised themselves. So you need to ensure if something you know if you're expecting something to call you 
+
+say 100 times a minute and it's been doing that for some weeks and months and then suddenly you're getting 100.000 times a minute block it immediately then go investigate and work out what the problem is. Never assume anything is fine. 
+
+I'm standing still because I know if I move around too much, I'm actually going to probably fall off the stage in the back. Because I know myself, I'm assuming that it's going to be a risk problem. Now we get back to the whole risk and compliance and governance. 
+
+You want to see the exact group from when it hits your exterior of your external boundary everywhere through inside and back out. And you're going to want to capture all the calls that it makes, every prompt that it's given, and every piece of data that's returned. We are not going to talk about the cost of storage for all of this data, right? 
+
+You need to think about what's an appropriate time to keep the data for But this is really important to keep in mind, to have. Because your audit trail will be the thing that saves you when something goes rogue somewhere. Right? Who's ever encountered anything rogue in a system when something has gone wrong? Right? Really? Okay. 
+
+All those with your hands not up, I know you're probably lying, but I won't call you out publicly. We know that things go wrong. Somebody's applied. I've brought down production systems by being given a wrong URL for something when I've deployed to it and suddenly it goes, oh shit. And I'm like, oops, yes. That was fun. 
+
+I have no hair left on the top of my head mostly because of that. And my kids, I can't decide which one has affected it more. Now, Microsoft Ignite. So we're going to talk about Microsoft technology, right? I am very aware that there are others, there are in fact some wonderful Microsoft partners here and other solutions for it which can help. We're going to focus on Microsoft for the purpose of this else they will never let me attend this again, leaving a site speak. So host your MCP clients, you can host it in Azure. 
+
+There are lots of different steps to this, so we're going to try and get through this quickly. Azure Front Door, with WAF, keep it in there as your public entry point. That's your first level of control for it, right? API management that's going in there for it. Obviously, ensure everything has a Microsoft Entra ID. 
+
+That's the identity, right? If you don't have identity coming in and validation tokens with expiry and traceability, it should not be going anywhere for it. And then let's add on API management. 
+
+Yes, this is going to get complex for the person I saw looking at this and thinking, oh God, we're only three tiles in and it's not so much so far. So API management, you can host or front the MCP server. You can have it in place. 
+
+Rate limits, header base routing, different products, different versions. You could have different versions of an MCP server. Same MCP server, but you're allowing one place to connect in for new capabilities and the other places are not yet on there. Work out how you're going to route it. Don't just open up and say, well, you can connect in so everybody gets access to it. No, we don't do that. Work on your content safety. Now, this could be a variety of different things that are there, but using things like, as I said earlier, Azure AI content safety prompt shields. Who is prompting, whether it's internal users or external users or systems? You could have an internal malicious actor. 
+
+We don't like to think about that. It is a reality that happens for it. Right? Then how do we handle all the other bits and pieces? 
+
+Right? Well, we can use compute, so stateless MCP pools using container apps and environments or Azure functions with private access. Yes, I keep stressing privacy. It's important. Key Vault. We store secrets. We ensure they're done. Right, data stores? You can only reach them to be able to get the information for security. Ideally, you should be using private endpoints. And then, obviously, as I said, do not allow it to be externally exposed. Private networks, VNets, private links, private DNS. 
+
+outbound traffic through Azure Firewall observability Azure Application Insights Azure Monitor 
+
+Azure Log Analytics telemetry key call 
+
+whatever you're going to use for it. Again, I know there are lots of third-party solutions as well. Keep your governance team in the loop because this is really, really important. 
+
+Azure API Center as the single inventory of approved servers, which means those shadow servers will stand out immediately. This is again, it's a reference pattern. This is at scale. 
+
+I like the guy who keeps grinning in the middle. You with the moustache, right? Yes. Right. I'm sure he has lots of stories to tell, right? Go buy him beers afterwards or something. 
+
+This guy looks like he's got the scars. So a couple of lessons from real deployment. I have about 80 seconds left. So I'm going to try and be quick, right? When you have something happen, identify it at speed. Do not be sluggish. Very, very important. 
+
+The more tech stuff you've got, especially legacy tech and multiple tenants, you've got tech sprawl. You need to control that. And be aware that just because a tool that comes in looks good, there could be something malicious hidden inside it. So you need to be careful. 
+
+So Feel free to take a picture of this. I'm not going to talk through this, but essentially this is a checklist. This is high level. 
+
+Each of these will be its own white paper, its own document, its own set of protocols. Now I said at the beginning that I wasn't really able to work out how to show an AI fighting an AI, right? But I do have Fido, who's sitting very comfortably over here. 
+
+That's the dog, right? My company uses this in a variety of different ways. For security in autonomous patrolling, it connects through MCP servers. Now, it looks lovely, it can do tricks for it, but it's also a computer. You can access to it, you could do something nasty for it. 
+
+And it has real world consequences as well. So you need to ensure that you've got controls, not just about systems, that can interact physically with systems, right? If you're patrolling a nuclear plant for security, that can bump into controls. Somebody takes control of it because you haven't controlled your MCP, they could have a problem. So you need to really ensure that. 
+
+But he is very lovable. So with that, thank you so much for your time. Apologies for running about 80 seconds over. Please do give session feedback. Enjoy the rest of Ignite sessions and the hub. Thank you so much. 
+
+Thank you, Eva, for that amazing session.    
+
+END

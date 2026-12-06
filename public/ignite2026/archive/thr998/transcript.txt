@@ -1,0 +1,147 @@
+Microsoft IgniteNovember 17-20, 2026Session: THR998
+
+Afternoon, everybody. Thanks for coming. 
+
+I realize I'm against free snacks and beer over the road. So thank you for your time. So in case you didn't know, I'm talking about an EUC migration case study onto Windows 365. 
+
+Clicker works. There we go. So what you'll learn today in four quarters. So why we decided to change from what we had, how we did it in six months, what surprises along the way. So gotchas, lessons learned, what we left out, why, and we now need to tidy up. Happy to answer questions if I have time. 
+
+I should have some time at the end as well, or you can grab me elsewhere if you do have any questions about this. presentation does have some AI generated imagery. I'll just like to disclose that for some reason. I bought myself a nice fancy graphics card so I feel obligated to use it. And any views and opinions in this are my own and not of those employer. 
+
+There's a few Easter eggs in here as well for some of my colleagues in the audience that you may find So a quick hands up from the audience. Who uses Windows 365 Cloud PCs today? Fantastic. Yes, you do. Well done. 
+
+If not, are you planning to? Yeah, a couple. Excellent. And if you're planning to, are you looking to replace a different EUC product with Windows 365? 
+
+No. Two. Brilliant. Right. Okay. So now I know I'm talking to you. Right. 
+
+What do we do and why? So this is the kind of the project on a page. So around about 12,000 users to migrate. Platform is used by about 90 different third party organizations and partners. About 400 applications. And we had a fixed deadline of June. 
+
+this year to do it. The idea was that we didn't really want the user experience to change. So the only change from the users was moving from the Citrix Workspace app to the Windows app. Everything else about the user experience should be the same. We didn't want to have to embark on big training courses or anything like that. It had to be pretty seamless. So that was a built-in requirement. 
+
+So where did we come from? So what did we have before we started? So endpoints, mostly supplier devices and managed laptops, mostly running Windows, a few Macs out there. 
+
+The bit in the red in the middle is the kind of the bit that we were looking to replace. So again, workspace app for the client access. The gateway service, Citrix gateway service for the connectivity piece. DAS brokering, so that's the VDI brokering layer. MCS provisionings, MCS is machine creation services in Citrix land. That provisions all of the compute in Azure. 
+
+Power management and auto scaling, so that does the cost optimization. WEM, workspace environment management for doing performance optimization and settings. And then director, which was the monitoring solution for service line monitoring, right? In terms of workloads, we had about 9,000 AVD multi-session and about 3,000 Windows 365 cloud PCs. 
+
+So again, about 12,000 users altogether. Again, split into two main platforms. So the multi-session environment, that was hybrid joined to Active Directory, hosted in Azure using GPOs for settings and management. We had a Jenkins CI/CD pipeline to build those gold images, again using Packer. 
+
+About 5 gold images. across the business and user profiles managed with NetApp Filer in Azure and FS Logics. So pretty kind of standard architecture for multi-session. And then on the Windows 365 side, again, Windows 11 single session, Intune managed, Entra joined, and Azure network connected for the Windows 365 stuff. Connectivity across the bottom, We had a mixture of MPLS. So we have some users out in India. They have to be connected over MPLS to comply with some Indian telco regulations out there. So that's a private link into Azure tenant via ExpressRoute. And obviously we also use ExpressRoute to go from the VDIs to internal applications as well. 
+
+Azure Firewall to do the boundary control. Broadcom Cloud web gateway for internet access and DLP, and I say ANC, Azure Network Connection for the Cloud PC connectivity. So that's kind of where we started. This is what it looked like. 
+
+You're not going to get all this diagram but the point is there's a lot of components there a lot of moving pieces 
+
+and you'll see what it looked like at the end later on right? So Why change now? So a number of aspects. 
+
+One is commercial pressure, right? You've seen some of the tactics that the private equity companies use. So long renewals, price hikes, the all you can eat kind of licenses. So we knew we had going to have some cost pressures around that. So the business was very keen, like saying, do we still need what we have? 
+
+Can we look at alternatives? Operational resilience. So we have had incidents where being a multi-vendor setup we've had Microsoft we've had Citrix we've had Broadcom on major incidents calls and everybody's saying 
+
+well it's not our stuff that's broken. You know, our stuff is fine, our stuff is fine. As the customer, our stuff is broken, right? 
+
+It's got to be somebody. There's a lot of finger pointing. So a big ambition to reduce the number of vendors that we deal with and to improve the operational resilience. And again, strategic simplification, right? So you saw from that diagram a lot of components, a lot of moving parts, different PaaS services, SaaS services, different components, different networking. 
+
+Can we make this any simpler to improve the reliability, right? So we did it kind of in traditional project phases as you would do. So a bit of discovery work at the start. What do we have? Can we map out our personas? 
+
+Produce a design based on what do we want to build? What do we want to replace it with? Go into a pilot, migrate the users and then decommission the old stuff, right? So traditional kind of project methodology. 
+
+I really forgot some water at the start. What are options, right? So what can we do? What can we replace the Citrix stuff with, right? And we looked at a number of alternatives, right? 
+
+So we can do AVD native. So we've already used AVD with Citrix. We can just remove the Citrix, right? 
+
+And do AVD native. Some challenges with that, it's fairly basic to do it at large scale. You generally need to add on some kind of management to do more advanced cost optimization, image management, right sizing, that kind of stuff. So then you go like the AVD plus something like Nerdio, which kind of fills the gap that you might have missed out with Citrix. Again, but then it's another vendor. 
+
+And can you get me a water, James? Thank you very much. It's very kind of yourself. But again, it's another vendor. It's an additional cost, right? 
+
+And that's something we wanted to avoid. Do we go all in on Windows 365? We already used it. 
+
+We're already very happy with it. Obviously, some cost challenges in terms of moving away from AVD, which is very cost optimized for a multi-session environment. to Windows 365, which is a single session environment. So that presents some cost challenges around there. 
+
+Or do we do something else, right? There are other vendors, omnices, parallels, you name it, right? So those were kind of the options on the table. 
+
+What do we pick? Right, well, no guesses, as the title of the session. We opted for a single vendor solution. So all in with Microsoft, sort of 1 vendor to deal with. And then it's just a case of negotiating the best deal in terms of getting optimized pricing, right? 
+
+It also means that there's one throat to choke if things go wrong. And things do go wrong, right? So it kind of makes sense to have one thing. Interestingly, I asked the prompt here, create me a picture of me strangling the Microsoft guy. 
+
+He just refused to do it. So that's why you got me looking a bit angry instead. Who guardrails? 
+
+Didn't like the violence that I was inciting in the slide. So how do we do it and how do we do it in six months, right? One thing we created a dedicated application test team. So their sole responsibility was to triage the applications test them on the new platform find out who owned the application if it broke 
+
+find someone to fix it. And they tracked all of the application testing progress. That worked really well. We did early pilots for the main stakeholders. So around about 3/4 of our users came from probably 5 big suppliers. So early engagement from those guys, get them on the platform very early. do the connectivity testing 
+
+spot any performance get them testing their key applications and get them on the platform as early as possible to give us a chance to resolve any issues. 
+
+Get some help, right? I mean, people have done this before. There are consulting services organizations that will help. So we engage the organization who actually help us run our BAU platform and they obviously had good knowledge of the environment and they were able to obviously backfill that resource complement it with their project teams and their consulting services side to then get enough resource to then help us deliver it in the tight deadlines that we had. 
+
+And that really helped us. Confidence with the platform. So we are already using Windows 365. So there's a very high confidence in the business that it was a good platform. 
+
+It was performant. We've had no major issues with it. And again, that really helps sell the solution to the business. Like, well, we've already got 3,000 developers using this. 
+
+They're all really happy with the performance. So let's get everybody else along for the journey as well. And I think that really helps sell it to the business that it was already established platform in the organization. 
+
+This click is terrible. Surprises and mistakes. So as any project, things don't always go smoothly. So a few things did kind of catch us by surprise. One thing is RDP isn't just RDP. I don't know if you know anything about RDP. 
+
+There's different flavors. It's not necessarily the RDP that you get if you're already paying onto a server. The RDP in Windows 365 has different flavours. 
+
+So you've got short path, you've got short path for, you've got the turn service, you've got short path for private networking. There's a fixed port version if you're doing private networking. And because we're using MPLS, we had to use that private networking version. And that is, I guess, RDP version one. The one that goes out and uses a dynamic port over the internet is kind of version 2 and actually works much better. So that did cause a few surprises when moving from a previous protocol, which was Citrix HCX. And it's understanding how these behave 
+
+how to configure them how to restrict the usage so that our offshore users who needed that network connectivity could only connect over the MPLS. They weren't allowed to connect over the internet because that would break the Indian telco regulations. So again, that created a little bit of complexity on how we do that, but we achieved it in the end. Telephony is hard. It's harder. So we have about 2,000 call center users. 
+
+in South Africa and India. Generally work fine on the previous platform over HDX. Put them on RDP, huge lag of the audio on calls, right? And this is problematic, right? Because our call centers are customer facing. 
+
+So they deal with people in distress who need help. And anytime you're dealing with an end user customer, that's a reputational thing, right? And people, if people can't contact you when they need you, that's a brand reputational failure, right? So it was really important that we get this right. So the way we solve this and the reason this happened is RDP doesn't have a synchronization between the audio and video streams in the protocol whereas Citrix HDX does. 
+
+So the two are always aligned. RDP drifts over time, which doesn't really matter if you're doing the occasional audio application. If you're doing real-time voice from a call center, ain't going to fly, right? 
+
+So the way we got around it, we used the MMR, multimedia redirection plugin. So we took audio completely outside of the protocol. So it went via its own path, and then we didn't then suffer from the audio sync issues. So telephony was harder than we thought, and it was probably the biggest risk that we found in the migration. 
+
+Something else which kind of caught us by surprise. So single sign-on and Kerberos. So the way users used to work, they logged into the Workspace app using their entry credentials. They launched their session, and then they logged into their session using their entry credentials, right? We moved to the Windows app 
+
+so users logged into the Windows app using the same entry credentials but then we single sign them on to their Windows 365 Cloud PC. So better user experience, one less user ID and password to type, right? 
+
+However when an application connects to a legacy system or some legacy domain in the previous platform there was cache credentials that it could fall back to. With single sign-on, you don't have any cache credentials, right? 
+
+Because you've logged on with a ticket and you're 100% reliant on Kerberos then. So you can access any kind of legacy domain resource or on-premises resource, right? So we did found that there were some applications that used to work and no longer worked. And then we had to obviously go down the Kerberos and making sure that we've got line of sight to all the domain controllers or all different domains that you need to get Kerberos tickets from to get this kind of stuff to work whereas before it would just fall back to using cash credentials. So no cash credentials when doing single sign-on. And then if you've turned on single sign-on 
+
+it's a registry key but it just means you don't need to sign on again to your session which is quite a nice user experience. Do we deliver it in six months? Hands up if you think we did. 
+
+These people in the middle can't answer because they know. Of course we did, yes, that's why I'm here talking about it, right? It was one of the very few IT projects that deliver on time and budget. Having that kind of immovable deadline does really kind of focus minds, right? This is a kind of actual rundown chart of the old environment of the kind of the last two months of the project. And I think we actually finished a few weeks early as well. So we had a bit of buffer time at the end and we didn't need it in the end. So I think we did really, really well. 
+
+So what we left out and why, again, you can't ball the ocean. So we had to make some concessions in terms of a limited time span. So at the moment, we've given everybody an enterprise license for Cloud PC. When we first started using Cloud PC two or three years ago, some of the license options didn't exist, so we went to enterprise. It's probably overkill for our use case. We do have a lot of occasional users, which means that the overall platform is probably more expensive than it needs to be. So now we're looking at reallocating some licenses to the flex model and the pool model to optimize costs. But again, now we have the time to do that. 
+
+It's probably the right time to do it. At the moment, everything's ANC connected, right? So we're pinned into Azure. As much as I love our cloud guys, it does create some challenges around managing firewall rules, NSG rules, and things like that. I would quite like to detach ourselves from Azure. It also means that we won't be pinned to UK South anymore, because that's where our landing zone is. It means that we can deploy cloud PCs maybe closer to some of where our users are 
+
+so maybe in India or South Africa they'll get a much lower latency to their Cloud PC if there's no actual requirement for it to be in the UK right? So the moment we drag everybody back to the UK because that's where our landing zone is attached to, right? And that should so moving to the Microsoft hosted network hopefully reducing cost as well so we don't have to pay all the egress charges from Azure either. It's included in the cost of the cloud PC. And we kind of have two Windows 365 builds, right? So remember I said we have about 3,000 devices already. They're kind of on a legacy build, if you like. When we built the 9,000 new ones, we used the same standards we've used for our physical PCs for Windows 11. So we kind of have a little bit of a dual standards going on. So over time, we want to consolidate that so everything's got the same configuration in Intune. 
+
+and they all look identical. But again, that's a kind of a BAU as PCs recycle over time. We'll try and mop that up, right? So you remember the diagram from earlier? 
+
+This is what it was like. So this is kind of what it looks like now. Remove the big chunk of complexity from that. And obviously the Citrix has gone and the Windows 365 SAS is in the middle. And now we just have the sort of Cloud PC parts. On-prem is kind of bottom left and then the users are top left, right? 
+
+So much, much simpler environment, fewer moving parts, got rid of all the bits that needed all the kind of feeding and watering. And now a lot of that is now Microsoft's problem to deal with, right? So kind of three lessons learned, I guess. One, better fun discovery. Because of the time constraints, we didn't have a lot of time to do that much discovery. 
+
+And again with these projects if you don't really know what you have or how it's used that does inject a risk into your projects because then you get more surprises further down. So again, doing a bigger discovery exercise would have been better. We could do better persona mappings, better license allocation, and there would have been fewer unknowns, if you like. So test journeys, not components. Again, this is kind of going back to the telephony thing where we did a lot of standalone application testing. 
+
+We didn't really kind of test end-to-end user journeys where you've got users using a suite of applications or using them together. That might have spotted some of the Kerberos issues or some of the telephony issues. So again, testing the entire user journey process. 
+
+I've got things like macros. We had some issues around 32-bit, 64-bit support. Did we provision images from the marketplace that had 64-bit office in it? But we had some users who needed a 32-bit office in it. So then you kind of then provisioning different configurations for different users. 
+
+Starts to get very complicated very quickly, right? Demand and evidence from suppliers. We were dealing with, as you saw, about 90-odd different suppliers. So you can tell them, you know, we're making this change. 
+
+Here's a document that has all the connectivity requirements for the service. please go away and configure your networks, your proxies, or your proxy bypass rules as per the Microsoft standards. We summarized it for everybody. 
+
+Everyone came back saying, yeah, we've done all that. Of course, soon as you start getting users on the platform and things aren't performing as you'd expect, you then go back and have to check. Have you actually, you know, you can start to see traffic coming out, coming in via Z scaler IPs. And it's like, well, Why is traffic coming in via a proxy server? You should be bypassing that and going direct. So again, I think demanding the evidence from the suppliers to say, show me where you configured it, show me your bypass rules would be really beneficial. Because we had to do a lot of looping back and helping them troubleshoot with stuff. And that added a lot of risk. If you're doing this today, you do have some other options. 
+
+We didn't at the time. There is a Windows 365 migration API available now. So if you're on personal desktops in Azure, there is an API that will kind of take you through that migration flow onto the Windows 365 service. And there's a fair number of third parties also who consume that. So people like Nodeo, for example, they have a migration service in their product. So you can literally install Nodeo. It will suck in your existing environment and spit out all the recommendations us to put these users on AVD put those users on Windows 365 and it will even help you migrate using a wizard. 
+
+So very powerful stuff. And things like people like Citrix, right, they've introduced more flexible licensing since, right? So you might actually find that you can actually stay with your existing vendor. And you know, it's not the all you can eat license that it was when we started this process over a year ago, right? So They're all more flexible options to bill. 
+
+And I have 3 minutes left, so bang on time. I have some time for any questions. Yes, sir. I don't know if there's a mic flying around somewhere for questions. Thank you, Neil, for a great presentation. And thank you all for joining us. If any of you have questions, please raise your hands. 
+
+I would pass the mic on to you. Hey, I was hoping you could dive a little bit into what you saw with the cost. So when we're buying physical endpoints in our environment 
+
+we kind of divide that cost across five years to measure its affordability versus something like this. So how did you see your costs go up or down when you switched over to 365 and went all in on it? And with license changes, did you see how, in the time that you've done this, how much have you seen the license cost increase per device during that time? I think we have got very good relationship with Microsoft, being an existing customer. Obviously, we consume a lot of Microsoft stuff. So we set them the challenge to like, if you want us to onboard everyone, make the pricing make sense for us because we want to use your stuff. And the idea was it shouldn't cost anymore, right? So we're removing a chunk of cost by not having the other vendor in the picture. Obviously, the per device cost for Windows 365 is more, but we kind of balanced it out so that actually the finances did stack up in the end. 
+
+And a lot of our users don't actually have a device, so we don't need to worry about the device cost either. Any other questions? If not, thank you very much. Enjoy the rest of your evening. That's my LinkedIn, by the way, if you want to scan it and connect.    
+
+END

@@ -1,0 +1,13 @@
+## Short Summary
+
+In session THRSP1100 at Microsoft Ignite 2026, Ben Bernstein from Huntress examined the evolution of Phishing-as-a-Service (PaaS) and adversary-in-the-middle (AiTM) attacks targeting Microsoft 365 environments. He walked through a real-world incident analysis of "Night Office," a newly discovered phishing platform that was visibly "vibe-coded" (AI-generated), detailing how it bypasses MFA, steals session tokens, and establishes backdoor persistence via rogue device registration. Finally, he outlined practical defense strategies, including Primary Refresh Token (PRT) binding, hybrid identity containment, and 24/7 threat detection.
+
+## Key Takeaways
+
+- Emergence of "Vibe-Coded" Threat Toolkits: Huntress incident data on "Night Office" revealed how AI-generated or "vibe-coded" adversary infrastructure features distinct AI artifacts like em dashes, descriptive source code comments, and broken anti-bot checks, significantly lowering the barrier to entry for cybercriminals.
+- Multi-Stage AiTM Attack Chain: The demonstrated attack sequence leveraged urgent fake DocuSign e-signature lures, redirected through legitimate-looking URLs (monday.com leading to a compromised Joomla site) to trick victims into entering Microsoft 365 credentials during adversary-in-the-middle relays.
+- Rogue Device Registration as Persistence: Attackers bypass standard session token expiration by registering unauthorized devices (identified via Python user agents) directly into Microsoft Entra ID as a robust backdoor persistence mechanism.
+- Primary Refresh Token (PRT) Binding: Organizations utilizing Microsoft 365 can effectively mitigate session token theft and replay attacks by enforcing PRT binding, which ties authentication session tokens strictly to the trusted hardware device.
+- Hybrid Environment Synchronization Challenges: Containing identity compromises requires coordination across both cloud-native Entra ID and on-premises Active Directory to prevent AD sync writebacks from automatically unlocking disabled or isolated accounts.
+- Advanced URL and Message Forensics: Because zero-hour purge solutions can strip malicious phishing emails directly from mailboxes, defenders must look to message traces, quarantine logs, and destination URL verification (rather than relying solely on hover checks over trusted domains) during forensic investigations.
+- Comprehensive 24/7 Identity Threat Detection (ITDR): Effective defense against modern AI-enabled phishing demands continuous 24/7 SOC monitoring, automated session revocation, rogue device identification, and targeted security awareness training linked to user click telemetry.

@@ -1,0 +1,111 @@
+Microsoft IgniteNovember 17-20, 2026Session: THRSP1064
+
+Hey everybody, thank you for joining us today. So I'm Lior Shai here with Ion, and we have Roy Hassan, who's a senior director of product for OneLake at Microsoft. And today we're going to be talking to you about building the data layer for enterprise AI. We're going to talk about how Ion and Microsoft has partnered to be able to bring organizations the capability to actually ask the type of business questions that are critical to them to agents and be able to actually get useful and accurate answers. And so what we're going to be looking at today is, let's say I'm a retail company or some type of business that's dealing with fulfilling customer orders. 
+
+How do I ask a question like, which customers have had late deliveries this month and how much revenue has it impacted? That's something that's really, really challenging to do in an enterprise because I might have my customer data in Postgres on Azure. I might have some in Azure SQL, some in PaaS and some in VMs. I might have shipment events that are in Blob storage that are coming from distribution centers from IoT. And maybe I have data like a return system that's sitting in AWS or in another cloud. And so We can normally see how just being able to ask a question like this, being able to serve a useful answer, is going to require a lot of coordination and getting a lot of things right. And so what we're going to need to figure out today is how do we get from data that's distributed across maybe geographic regions different services different types of data sources and how do we get it into a form where we're able to answer questions with it. 
+
+That's 1/2 of the equation. But the other half of the equation is, even if we had all of our data unified in one single place, how does an agent know what to do with it? And this is a really, really common issue that we're seeing as we're trying to bring more and more agentic use cases into production. And so we're also going to talk about building that context layer. So building an ontology, that actually enables agents to answer questions with your data. And this is something that I think that has been really really exciting because we're able to leverage the partnership between Eon with the way that we make data accessible and OneLake and Fabric with the way that we enable enterprise customers to use that data. Yes, so Roy, please. 
+
+All right, I guess it's my turn now. So everything that Leo was talking about, if you look at the beginning of the flow there, everything starts with unifying your data. One of the things that Microsoft OneLake is really designed to do is unifying your data across platforms. 
+
+It's not just Microsoft, but you're actually able to connect the data across data platforms, whether it's Snowflake or Databricks, other solutions, as well as cloud providers, whether your data sets in AWS or in Google. So the unification story is really, really critical because you've got to start with data. When we look at Microsoft OneLake, it's actually built out of multiple type of components. The first one is the discovery and the governance. So we have a catalog built into the product that makes it easy for us to take the data that's been unified and actually surface it both for engines to query it as well as users to understand what data exists 
+
+how to use it and how to best govern and audit that data. It's enterprise grade. It's enterprise ready. So you are able to use your security restrictions. You have fine-grained access controls. We have lifecycle policies. 
+
+It's a really solid solution for the enterprise grade. The unified aspect of it really boils down to Catalog federation. So allow you to connect catalog to catalog. 
+
+We're using Apache Iceberg REST APIs to connect between one lake and other compatible catalogs. So you don't have to create individual connections. You create one and then we bring all the data in. 
+
+But there's also the way to do it via shortcuts. And shortcuts is a feature that allows you to connect between data storages. So we have a connection for SharePoint, for example. 
+
+is there, you can bring it in. We have a connection to AWS S3. If your data is there, you can bring it in. 
+
+Lots more along the same lines. The open access platform that I was talking about, kind of the 4th component there, is a really critical component of OneLake. And this allows us to provide you a storage platform that's open and interoperable. 
+
+So yes, you can use the Fabric engine on top of this data, but you're also able to bring your own compute, your own engine, and use it because we're storing the data in open table formats and providing you open APIs that you can access. And then the last one is really around how do we make the data ready for AI? Indexing it, creating additional context, allowing you to export this relevant information without building data pipelines. 
+
+Everything is built in. And something that Leo will show you later on is actually how the Eon platform leverages the data inside of OneLake to extract relevant information that can then be populated up into the catalog and be used for governance and security and even agents. So when you kind of take a step back and you look at the unification aspect of this, one of the key components which is really critical in the Eon use case is the ability to do catalog federation. 
+
+So we use Apache Iceberg REST APIs, which is a standard set of APIs that the industry has settled on. And we're able to actually connect to cloud providers as well as data platforms. In this particular example that you see on the screen here, we're connecting the OneLake catalog with the AWS Glue data catalog as well as the Google Lakehouse catalog. 
+
+So if you have Eon running on any of those clouds they basically back up the data from your databases they store it in open Apache Iceberg format and then simply connecting these catalog exposes that data from another cloud provider into OneLake. 
+
+And the beauty here is that this is all zero copy. We don't move data, we don't replicate data, the data stays where you actually create it. Only when you go to query it inside of the Microsoft ecosystem, that's when we actually move only the relevant bits. 
+
+We don't move everything. Just if your query need a specific file or set of files, we move that over. You have the ability to cache it locally if you wanted to for better performance and cost. 
+
+Or you can choose not to cache it and just pull it in whenever you need to do it again. So this is a really, really simple but really great architecture where you can bring your enterprise data, form your enterprise databases backed up by Eon in wherever place it lives, connect it into OneLake and be able to use it. So once you've unified the data, the next step is how do we make it more useful for agents? It's not enough to just point the agent to the raw data. I think we learned that over the keynote and many of the sessions this week is that you really need to give it more context. You don't want the agent to just guess. 
+
+You want to give them some guidance and help it. One way to do that very quickly is using the semantic models in Power BI. So Power BI is already a native part of Fabric, and it's very easy to start by clicking your data and saying create a new semantic model, which creates a model that builds the relationship between your data sets. This table is related to this table by this key. 
+
+Here is some additional information about the relationship between them. But we want to take it to the next level. The next level is ontologies. How do we build business context on top of this technical relationship between the tables? We want to build business abstractions that sit on top. Like what is a transaction? What is a user? 
+
+What is a supply chain task? Those are business concepts that aren't necessarily defined inside of a semantic model. So we need ontologies. Fabric IQ ontologies is a way for you to encode that information. And you'll see later in the demo that Lior will have is we actually have inside of Fabric an agent that allows you to point to the data and say, build me an ontology. 
+
+And it goes out understands the data try to infer based on the description of the table the column names descriptions of the columns the data inside of it try to figure out what is the best relationship and how to further annotate that ontology so it becomes useful. So once you have the data, you have the ontology and semantic models, now your agents, whether it's in Copilot, Fabric Data Agent, maybe your own custom agent you build with Copilot Studio, they become extremely smart. And now we're able to answer the question that you were posing in the beginning of the session. And this is really where you kind of go from the agent is kind of guessing and maybe give you the same answer twice in a row to always being right and always giving you the same answer over and over again. And that's really, really critical when you're trying to make AI successful in your company. So a couple of things very quickly on this. So unified semantic models inside of Fabric makes it really easy for you to take that whole package 
+
+the relationships the information the metrics 
+
+the measures all of those things and package it in one place that you can then take that and push it up to the ontology layer so you can learn from that so you don't have to duplicate effort. Many of our customers already do this today. We have 30 million plus semantic models already built inside of Fabric. So it's a very quick starting point. If you already do it today for Power BI, just bring it into ontology and you're already winning. The second thing is, as I said before, is this ontology agent that quickly derives information from your data and semantic models and build the ontology so that your agent can actually hit the ground running very, very quickly. And you don't have to do custom manual work that will take a long time. So with that said, I'm going to hand it to Yulio. Yeah, thank you, Roy. 
+
+I think we've seen a lot. I think it's really exciting for me because we worked together. I think last year we kind of presented on the start of our partnership and integration between Eon and Fabric. 
+
+And to see all of these releases that have happened with OneLake and Fabric, it's been really amazing. Because if you think about it, With all the increase in adoption of AI, we've seen this concept of how do I get a good enough context to solve problems with agents. And until now, it's been a situation where, if you guys remember, it used to be if you needed to get something done with the computer, you needed to have that whiz kid to be able to set everything up properly. And we're in that kind of era now where the only way to really do things well and accurately with agentic systems is if you have somebody that can sit there and kind of hack together all the context and everything like that. And this is bringing us into an era where we can do it in a reproducible way. We can roll it out at scale in organizations thanks to these tools and these features that Roy and the OneLake team have developed. So if we think about what we're doing then at Eon, we're creating solutions that are helping serve as the autonomous data foundation. What we mean by that is we've spent the last couple of years serving some of the largest cloud customers in the world with data protection solutions. And the way that Eon does data protection, we enable customers to actually go and query their cloud backups. 
+
+Their backups are are stored in a way where they're available to be leveraged in Apache Iceberg format. On top of that, when we actually go and ingest those backups, we're performing classification on them. And so the actual context layer is being built as the data is being ingested. 
+
+It's not being built in a separate process. And the way that looks in practice is things like ransomware and malware detection, things like data classification. If there's PII or PHI in a database or an object storage. But if we're going to simplify that, the way that looks is it means that an agent or an agentic workflow that's leveraging data that's been ingested by Eon has the context it needs. And we'll see what that means in the OneLake context as well. 
+
+So Leo, just to double down on this, because this is something really cool that I have to repeat it. I think that the piece that Eon provides is the ability to take data inside of databases to use the backups that you're already doing today for safety purposes and actually store that in Iceberg tables. And then you can query that. So I think that's pretty awesome because I've been working with so many customers, just building data pipelines and CDC pipelines and have to manage these things. You're telling me that I can just take the backups that I'm already doing, that my company's already spending a lot of money on and I can then query that? 
+
+That's pretty awesome. I really love that. I think on top of that is all these other things is pretty neat. Yeah, and the idea there is that you're able to get that value without needing to make a separate copy of the data. 
+
+And that's something that is going to, we'll see come through here a couple more times. And one last word, if we think about what we've been doing recently, we've announced Eon Yukon, which is essentially the engine that powers our actual backup and data protection ingestion. We're making available for other sources. 
+
+So like Kafka, Event Hubs, different types of event streaming CDC from databases or even picking up large scale from Blob storage or other object stores. And what we're going to see now is how Eon can help take that data foundation and expose it to the Fabric ecosystem to all these features of OneLake and Power BI. So if we think about that, right, again, when we look at Eon, it's talking about while we're ingesting data at scale, we want to be able to discover that context and then write it right to that single catalog so it's usable by agents. And we're going to see what that means. And just so we understand, it's every time we're talking about backing up a database or capturing an event stream, we want to recognize what entities are present there. 
+
+We want to infer what relationships there are between the data, even if they're not explicit defined there. And then we want to be able to integrate with the tools. So we'll see this. If we think about OneLake, there's security roles in OneLake. So security roles are basically how you can govern how data is being accessed within the lake. In Eon, as we're ingesting data, we're telling you, is there sensitive data, whether it's one of the built-in classifiers or a custom classifier. So using this integration, you can have a constantly updated, right, security layer on top of your data lake that you don't need to do any administrative overhead, right, in order to keep maintained. And this is completely automated. 
+
+I don't have to do anything or set any rules, build any pipelines. You just look at the data, you figure out what's sensitive, what isn't, and just label that. Exactly. And then push upstream to like, you know, one lake security, we can define 5 grain access controls. on top of the data. So that's pretty cool. 
+
+Thank you. Yeah, keeping the agents honest. And so we're going to look at, actually, we'll see an example of this. But in this demo just like we started out the conversation 
+
+we're saying you know how can we go and leverage the tools that we have at our disposal right 
+
+Ion and Microsoft together to answer this question right to let an agent an agentic workflow answer this question. So let's take a look at that. So first thing for taking a look at Eon, this is where, right, the Eon console, where our backups, where our ingested data land. So these could be across different Azure resources, VMs, Azure SQL paths, things like that, and even other clouds. We see our data classes, we see our app classification, storage sizes, et cetera. And so just something to understand, if we think about an Eon snapshot, it's not like a regular snapshot that can just be recovered. 
+
+This is an example of a SQL database. I can actually go and write a query for any point in time for which I have a snapshot and then run it. So just to keep in mind, this leverages Kusto and BLOB storage under the hood. 
+
+But I don't need to restore just in here, I can actually go, like we said before, and expose either using Apache Iceberg format or Delta Lake and integrate with Fabric. So what we see here is our zero ETL integrations. And so this is where it's taking data that's sitting in Eon, which can be in Blob storage or any object storage provider, and actually expose it as a OneLake shortcut, like Roy was showing us before. And so if you see this, means we do not need to copy any data in order to get the actual functionality we're talking about. And so if we look at our OneLake security integration, that's where we take Eon data classification, right, that happens as we ingest data, and we're able to actually create security roles within OneLake in order to do it. 
+
+So if we look, we're able to do things like customize the Iceberg partitioning, we can customize sorting and compaction, or we could just leave defaults and let the zero-ETL process handle it on its own. And of course, also customize how we want to integrate Eon's data classification with OneLake security roles. And so if we go over to OneLake, what we can take a look at here is again, like we're describing, the shortcut functionality lets us actually go and look at the data without moving anything over. So on demand, we're able to securely interact with the data. 
+
+This is from Azure SQL, right? We have our shipment data. But as we said, our returns data is coming from AWS. 
+
+So this is leveraging the shortcut integration with S3. And what I can do now is I can actually leverage the ontology agent here in order to build a map of the data. So this is something where I can do this without needing to do any kind of custom work by leveraging these integrations. And then I can build on top of it rules. So if we think about what we're interested for this demo, late shipment, which is a rule that says if there's something that doesn't meet, it's delivered at target, then we want to know about it. So now I can go into the OneLake data agent and I can do text to SQL and ask that question that we talked about, right? 
+
+Which customers had late deliveries in October 26th and how did it impact our revenue? And then I'm able to actually get an answer that's taking into account all of the systems, even though these systems might not have even known anything about each other, right, to start. Different clouds, different data sources entirely. And I can do it securely and in a governed way. 
+
+Because when the agent goes and asks, give me the e-mail addresses, it can't get them because anything that had PII discovered and flagged has that security role established. And then finally, I can also go and leverage anomalies in the data or other events to create other hooks and other event-based workflows within Fabric. So hopefully this is kind of giving you a lot of the capability that we talk about when we say we can take data from any source right that's in the cloud and we can basically say let's bring it all into one unified lake and allow all these features that the OneLake team have built to be able to work on top of that unified data layer. So Leo, I gotta stop you. 
+
+I think the demo was pretty awesome. But if I was to kind of repeat what I saw and hopefully 
+
+I'm not the only one who need to see this but the thing I love the most is that you just took a SQL server right 
+
+running on Azure you did a standard backup and then that was an Iceberg table. And you just opened it up in Fabric you saw it you queried it but then also you were able to take the classification 
+
+which was really cool like there was some PII data in it and that automatically created a OneLake security policy that when an agent or a user selected some data there it just blocked them. Say, hey, this PII, you can't touch that. So that's pretty cool. 
+
+That usually takes a lot of effort, from what I've seen with customers, to just understand this, build different pipelines to extract this information, and build some automation to map those policies to security rules. And you just did that. You just did that completely automatic. So I think that's really, really awesome. I love this. is great. Well, thank you, Ryan. And again, I think that's one of those things where we think about trying to do something like this. 
+
+It can be scary, right? Because you say, okay, I'm about to go and expose a bunch of my critical data to some tool and then let an agent run over it. Well, what if I don't know if there's sensitive data? 
+
+What if I don't know if there's financial information or some type of IP or competitive intel? Using data classification as part of the ingestion process and being able to have that integrated, it enables you to get that coverage. where maybe there was no way to implement that? It's in the flow, which is great. 
+
+It's not a secondary thing. Like, oh, data landed, and somebody needs to go do some work. Like, it's in the flow. 
+
+So once the data lands, it's secure right away. So that's pretty awesome. There's a lot of effort. Well, that's what we got for you today. And really would love, if anybody has any questions or would like to learn more, we're going to be here a little bit after the session. And we'd also love for you to stop by our booth. And I think anybody that attended, we'll have some nice treats for you over there. But have a look at our partnership page to understand a little bit about the Eon and OneLake architecture. 
+
+And of course, check out Fabric IQ and Ontology. But thank you everybody very much. This has been great.    
+
+END

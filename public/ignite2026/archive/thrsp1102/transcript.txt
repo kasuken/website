@@ -1,0 +1,153 @@
+Microsoft IgniteNovember 17-20, 2026Session: THRSP1102
+
+Good morning, everyone. 
+
+You can hear me okay? Good. Thanks for being here, especially after yesterday. 
+
+It's a little bit drier today, so hopefully we'll have a great session this morning. So my name is Wade Callison. I'm the chief strategy officer at files.com. And look, we welcome you guys here. So joining me today, we've got two esteemed guests. It's going to be a great talk. You guys are really going to enjoy this. 
+
+So first we've got Sean Debnath. Sean is SVP at Town Bank and he'll go through his credentials. And we got Max Polakowski as well, AVP. And so these two gentlemen agreed to come up and speak today. And really this is going to be less about files.com and really a lot about what they've done as a bank with AI. And so what we'll do is we'll be able to dig into that today. 
+
+Depending on how time goes, we're going to have either at the booth or here afterwards off the side of the stage. So feel free to come up, ask some questions, and we can have a good dialogue and discussion, okay? So let me start with you, Sean. 
+
+Give me a little bit of your background, who you are, let everyone know. Yeah, I'm Sean Debneth. I'm the Director of Enterprise Architecture. Been with the bank since 2011. So I've held various roles at the bank from data analytics 
+
+identity and access management cloud architect application developer and most recently enterprise architecture. Great. Max. 
+
+I'm Max Polakowski. I'm a senior application developer on our team and kind of try to lead what we're doing there. So kind of handle a wide breadth of things, but. Awesome. 
+
+Good. All right, let's dig in here. So Sean, why don't you tell us a little bit about Town Bank? 
+
+I'm sure everyone doesn't know who Town Bank is. Why don't you give us some background? Yeah, Town Bank started in a garage in 1999, and now we're about $22 billion in total assets. We have over 80 branches. 
+
+bank branches that span across Virginia, North Carolina, and South Carolina. And then over the past, and since 2014, sorry, 2024, we've acquired three banks and we actually have a fourth that we just announced scheduled for next year. Awesome. And in addition to commercial and retail banking, we also do mortgage insurance, benefits, wealth management. So really big footprint you guys got and congrats on the acquisition. 
+
+Thank you. Let's talk about a lot of your file, a bank runs on file transfers. I know a disproportionate amount runs on files.com. Talk to us a little bit about those file transfers, why they're so important to the bank. Yeah, I mean, most of them run on files.com. 
+
+We have a few that don't and those are really specific scenarios where we have very specific tight time constraints. where we need to actually partner with the vendor and our core banking provider. But in those scenarios, those actually take months to onboard. And so when we bring things in-house and run things through files.com, it takes us hours instead of months, sometimes even minutes. Love that. Okay, cool. 
+
+All right, let's talk about the scale. So your deployment's a large deployment across all of your customers as well. So let's talk about the scale of what you guys are using here. Yeah, as you can see here, we have over 200 root folders. We leverage a lot of syncs. That sync feature in Files.com is one of our favorite ones so that we don't have to write our own jobs to monitor remote file stores or local file stores. The built-in synchronization feature just handles that for us. 
+
+We have almost 70 automations to automate the encryption and the decryption process of all of our files. And then we do a lot of remote mounts with obviously SFTP, Blob Storage, Amazon S3. And then we also have a pretty big SIEM integration. 
+
+Security is very important to us. And we want to make sure that we're protecting not only our data, but our members' data. And so everything that happens in files.com comes back into our scene so our SOC can monitor everything appropriately. Awesome. 
+
+So let's go back. So you were part of the decision team that went from what you had in the past to making a decision to make the change. Walk us through that journey because I know a lot of people are have a lot of legacy on-prem systems that they're trying to consider what to do with. 
+
+Yeah, something that we realized early on was that we didn't want to be a commodity. We wanted to be a true, IT wanted to be a true partner to the business. And that meant reducing administrative overhead, shedding a lot of fat off, and our cloud hyperscalers and our SaaS platforms really enabled us to do that. And so when it came down to assessing our file movement practice, we used to run things, we used to run our own SFTP service. We did a lot of file orchestration with PowerShell scripts. That's a lot of administrative overhead. And then also the SFTP platform that we used at the time, the company had a pretty big supply chain attack. 
+
+And so while our particular product was not affected, we didn't really want that risk. We didn't want the risk of having all that stuff run on premise that could be so easily compromised. And so that's where we started to look at cloud technologies and more cloud-focused managed file transfer providers. And then Azure also helped out a lot with that too. Yeah, great. I read an article this week from a guy talking about architecture teams and he said 
+
+architects rarely and developers rarely get promoted for retiring old systems. They get promoted for putting new systems in. And I think that we need to change that. 
+
+I think that we need to celebrate those people who are retiring these old systems because they do add brittleness to environments and they add exposure that you don't need especially in today's cyber attacks. All right, good. 
+
+So this is Hopefully not too hard to see, but this looks very similar to your deployment. So talk us through a little bit about how you're architected here. Yeah, so when we were looking for a new managed file transfer provider, we wanted to go cloud first. And we looked at probably two of the biggest players that everybody knows here, files.com, and we looked at what was available within Azure and AWS. And so one thing that was very important to us was most of the big players still required some sort of on-premise infrastructure to bridge the gap between the SaaS platform and on-premise. And so what was nice about files.com is you're pretty SaaS first, but you didn't require any agents or any gateways to run on-premise. 
+
+We could mount our Azure storage accounts directly in files.com. So when our members actually send us files. They're not even being temporarily stored in files.com. 
+
+They're going you're just exposing the SFTP interface and they go straight into our Azure storage accounts where our orchestration tools can take over and then transfer them where they need to go. Yeah, that pattern on streaming is big within a lot of industries, especially with regulated data. You don't want to have to have another copy of a file sitting out there even for a few minutes, right? So be able to stream that straight through to your Azure. Absolutely. And then we already mentioned that all the acquisitions that we have here. And so every bank that we acquire, they always have some different infrastructure. And so files.com really enables us to easily connect and mount the storage from these other cloud providers. 
+
+Love that. All right. So here's what we're going to do now. So we had told you guys this was going to be about connect agents into this type of architecture. So what I'm going to do is I'm going to turn it over to Max now, and we're going to walk through his implementation of this. And at the end, there's going to be a QR code that will give you the markdown file that you can drop into your LLM to do some of these things as well. But Max, why don't you take us through sort of what you built here? 
+
+Yeah, I'd love to. You're going to use the keyboard right now. Yes, so we stood up our own MCP server for files.com that we have hosted in Azure API management. Our developers use the GitHub Copilot app, but it really doesn't matter what you're using, of course. 
+
+You could use Copilot, Codex, Claude, whatever tool you want to. And files.com already gives you a lot of different ways to connect to it. Of course, there's an API. They actually have their own hosted MCP server if you wanted to connect directly to that. There's a CLI and SDKs, all of which you can have your agent just use that CLI if you want to. But the reason why we wanted to put our own gateway in front of it is because that's just what a bank needs. We need that kind of security and that traceability. And we wanted to kind of expose the tools that we wanted to use. And especially for this demo that you're going to see, we really wanted to keep it read only as like an investigation only. We do maybe at some point want to broaden that so it could help us create some of our onboarding processes. But how it kind of works right now is it authenticates with OAuth tokens that are delegated and short-lived. 
+
+So nobody's saving a secret. And you get all that traceability of the user that's actually doing these calls. And everything is then going through API management as well. 
+
+So we get kind of two layers of traceability. So we can see all the tool calls that are hitting the MCP server. And then we also see what that MCP server is calling in our API management instance that eventually hits the files.com back end. So everything is kind of tied together. And here's something, this is just a short setup of how it kind of looks in the GitHub Copilot app. I mean, all these tools end up looking the same after a couple weeks when one releases a feature. So here specifically, you would go into that customization tab You would just click add and you would configure your MCP server. 
+
+You just drop in the URL that you have in API management. For us, like I said, we wanted that delegated token experience. So you drop in your client ID. So we spun up an app registration that exposes a scope. 
+
+So when that call happens, The user's credentials also inherit that scope. And again, it's that delegated token, which is extremely important. So no one's pasting any API keys, right? 
+
+There's no leakage here. The experience truly is you click sign in, it pops up the browser, you sign in with your account, and then that's it. And that connection is going to stay alive as long as you're your authorization stays alive. So if that isn't what you need you could absolutely do it kind of the old school way and just have a subscription key in there and hit it and it's a lot less overhead 
+
+but just did not fit our case. So unfortunately, this happens, right? Someone says, and we get these emails, of someone says a file didn't arrive. 
+
+And what does that look like? So traditionally, and I'll tell a brief story about how we had to work through this process. We had a really tight window that we got the files and they had to be dropped off in the destination system. So we were running this sync at like a kind of a crazy pace. The files were larger. 
+
+They also all needed to be dropped off at the same time to be ingested at the same time. So that was another tough requirement. And to make it even harder, it was at like 4 in the morning that this was happening. So that's the last thing anyone wants to receive is that alert phone call that like, hey, this thing didn't work. And yeah, so it was a really tough one. Some things ended up happening. Our lead in files.com, Donna, when we saw this issue happening, she was able to bring me in. And honestly, within about 10 minutes, I was able to kind of understand the problem. And after the course of that day, I felt like an expert in files.com. 
+
+And I can't really think of another application that I could actually say that about, where you feel so comfortable so quickly. And going through that process, we reached out to files.com. They were just so great about jumping in immediately, trying to figure out the problem. They even pushed an update relatively quickly. And I'm really happy to report that I haven't woken up at 4 A.m. 
+
+in a while. So that's pretty nice. And what we're hoping to show here and what this agent is gonna help us do is cut down that investigation time. And of course when you wake up at 4 in the morning 
+
+I can hardly remember my password let alone a complicated potentially complicated flow of what needs to happen. So we're really hoping that this is going to help us. And a lot of these file transfers power critical processes. Like these feed our digital banking platform that our members expect to be using as soon as they wake up. 
+
+A lot of these are used for positive pay and check fraud. So it's critical that these files arrive on time. Yeah. And so what I'm about to show here is just a couple of these different demos. 
+
+I'm going to ask you some questions like, hey, did anything go wrong today? Kind of a half remembered name of a file that I think needed to be somewhere. And then we're going to show off kind of how to generate a report where you don't have to rely on chatting back and forth or opening up a chat and doing that. And that's kind of in that automations feature in any tooling that you're using. And these are not live demos. 
+
+You don't want to see me type. And I think presentation 101 is don't do a live demo from what I've been told. So what you can see here, though, is I start with a question like, hey, did anything go wrong in files.com today? And you can see Copilot is hitting our MCP server. You can see the tools that it's churning through right now. It's looking at different automations. 
+
+It's looking at their runs. It's looking through the logs. It's looking through folders. And in about 30 seconds or so, it kind of figures out what went wrong. And right here, you can see that it points at a likely cause. The automation was just set up wrong. 
+
+The template destination path is incorrect. And it tells me that files.com has scheduled an automatic retry in an hour. So this is awesome information for me to know. The developer that worked on this told me that it was done. 
+
+I trusted. They said, hey, I'm going to go work on something else. Clearly, it's not done. So I'm going to ping them on the side and we'll let them fix that. And maybe we'll come back to that later and see if that's going to work. So this next one's important. 
+
+So we're still kind of here in the same chat. And I'm asking about a different automation. I don't really remember the name of this, but I do know that like, hey, we're receiving files from car dealer. And I know it's supposed to happen, but you can see that it told me that, okay, hey, the automation ran, it moved this loan payments file. It told me where it went and where it came from and where it went and what happened in that automation, which was just adding a timestamp to the name. So it was a move, there was no failures, and here's what's going on. And then I'm going to ask a follow-up question to it, which is, how big is that file? 
+
+And you just want to see, maybe it's not what you're expecting. I mean, that absolutely happens sometimes where maybe the file goes through, but it's not of the size. And you guys have a great feature in there that you can do expectations to figure out, does it hit exactly what it sounds like, what we expected, right? And then you can get notifications and alerts off that. And you can see here, this is just a test file. 
+
+So I reported that it was 277 bytes. Clearly not a legit file, but nice to know if it actually fit in with what we wanted. So this is good. My developer just pinged me from that last slide. And he said, hey, I fixed that issue with the PNC automation from earlier. 
+
+Can you test it? So I'm going to ask that agent to check on that transaction file again just to see because last time he told me it was done and it wasn't. So we're just going to double check. And it does tell me that, hey, it was fixed. The automation is working. 
+
+It ran with no failures. But this is the important part. There's still a file stuck in there. So that is not something that I would have picked up on. Maybe just by looking at the UI or seeing that like, hey, things are working correctly. So this gave me just an extra layer of information that is just helpful to know if a file is stuck or I need to go in there and clean something up. So this is, we're going to kind of show here too, setting up an automation. So what this could be useful for is Before you maybe leave the office for that day, you want to make sure that everything ran correctly, right? You want to be done with work, but you just want to cross your T's, dot your I's, and make sure everything's okay. So setting up something like this can be really helpful. 
+
+I think on the flip side not necessarily at the end of the day but in the morning before the business wakes up 
+
+before anything happens you can get an idea of how did those file transfers happen in the morning. And that way, you're proactive instead of reactive, which we all want to be in IT. So here is kind of how the automation, like the report that came out of that once it ran. And again, you can do this in any tool. 
+
+It does not have to be GitHub Copilot. You can do this anywhere. I mean even with an MCP server you could be connecting that directly into any of your agents that could pop up in Teams or anything like that to make it even easier. But what's nice about this is it told us everything that went wrong. It even exposed some failures that was happening with the tooling on the MCP server itself. 
+
+So things that you can look into. I think this would be helpful. You could give this to a business owner, a developer, or just a general manager that doesn't have the time to dig into every application that's going on. they can get a great report right there, exactly what they wanted, and then continue to chat back and forth with it with additional questions. So I think this is a huge benefit and you can see how much time this has cut down and how I didn't have to have a deep depth of knowledge in files.com to figure out what's going on. I just had to have that wide breadth of knowledge of like, these are the things that I am expecting to happen and to see that actually come up. 
+
+So this is something that I'm sure every team has to deal with, which is an on-call rotation. We do this. And it's especially, it's a good thing because there's about seven or eight of us on the team, so we take a week at a time. But I only get to do on-call every two months, which again is a good thing. But My skills lack, I kind of forget the things that I saw two months ago, right? 
+
+Those are all very hard things. So this has definitely made it a lot easier to kind of troubleshoot that, because again, I don't need to remember everything. I can just ask the agent. So I think that's important. You get a lot of real knowledge and change out of that. And then some of our typical onboarding, and Sean, you touched on this earlier about how quickly we can onboard people for files.com. We're doing all these acquisitions, and you really need something stood up. And sometimes in a bank, technology isn't the first focus of things, and it's sometimes an afterthought, unfortunately. So the business will ask, hey, can you stand this thing up? 
+
+And giving a three-month long timeline isn't necessarily acceptable or what you want to tell somebody. So files.com has really helped us. We get that request in on Monday and we could have it live by Friday through multiple environments tested. And typically what that looks like, and Shani, like you touched on this earlier, is like a member is dropping a file in files.com. 
+
+There's a synchron automation that's moving it, some kind of encryption or decryption. it's being dropped off in an Azure BLOB, which then we have our own orchestration layer that can handle that stuff. So think about like a logic app with a BLOB trigger. 
+
+You can just queue that stuff up and do whatever processing that you need to do and then move it somewhere else where files.com is going to pick that thing back up. So it really integrates seamlessly with our Azure stack and gives us the flexibility that we need. Cool. Yeah. 
+
+Do you want to talk about this? Yeah. So, Sean, I know that as an architect, all of that is great. 
+
+Agents running rampant you can't have as a bank. Like, tell us a little bit how you secure that. Yeah, I mean, identity comes first. Everything needs to have an identity from humans to agents. And we're Entra is our IDP, and that really enables us to give everything from an agent to a service principal or to an automated process to a human. 
+
+Everything has an identity. And files.com also plays nicely with that to enable us to integrate everything together. And then permissions, that's a big thing. 
+
+I know you all have an MCP server, but as a bank, we have a certain risk appetite. So even though you all have full capabilities there, we want a little more control. And so we bring everything back down into our own API gateway so we can provide more granular permissions and we can log everything more appropriately as well. Everything feeds into our SIEM. 
+
+We get logs directly from files.com. We get logs from Entra ID. And we get logs from API management. So we get logs from every part of the integration stack. 
+
+so that we can correlate everything together and run a lot of telemetry around that. Awesome. All right, Max, one of the things we talked about was a lot of the platforms that you guys use talk about customization versus configuration. And I know that customization is one of these things. Sounds great until you have a monolithic system that's been customized to death. 
+
+So talk on that in just a second. Again, that's always like the sales pitch. You can do whatever you want in this platform. And that might be great, but eventually it ends up looking completely different from any other instance. And then it's really hard to work with the vendor because your instance is so customized. And then the other issue there is you almost need a dedicated developer or multiple developers to help maintain that platform. And that's I mean, the name of the game is maintenance, right? It's all easy to stand something up and to do something, but then who's going to maintain that? 
+
+How much is that really going to cost? And that sits on top of the software that you're already buying anyways. So I look at some of the applications that we use, and I guess I want to touch on this too, is files.com, you can do your own customization. Like as you saw, we are able to hook in to their API and do whatever we need to. The MCP, using our logic apps to orchestrate things that we want to do maybe internally that's maybe not fleshed out in files.com as of now. Although your V2 automations are really awesome. 
+
+I know that just kind of dropped recently. we need to rethink our strategy there. But I think one of the issues too is how modern and sleek files.com feels and looks. It feels like a modern application where I look at some of the applications that we use and man, it looks like it's straight out of the 90s. 
+
+I mean, that's an awesome playlist on Spotify, but not an application that I want to be working in day to day. Yeah, and UI design actually has a lot of impact on how well you can actually use it, how well you can actually navigate through the interface. So it's not just the way it looks, it's actually how you interact with it. 
+
+So that makes a big difference. Awesome, guys. All right, let's get to the takeaways. So this is one of the things I promised you some takeaways here, and then there's a QR code on the next slide. Definitely bring your own AI. So a lot of products offer AI but if you bring your own AI 
+
+as long as they are API first have good documentation and good logging you should be able to bring your own AI and have the same sort of controls that the Town Bank guys did. Putting your own gateway in front was another takeaway. 
+
+So your security can see everything that's going on. You can control that. You can mediate that as well. And then look, let the agents run wild. Let them run and find the evidence for you in places that you didn't think to look. And then let your humans make that last decision on taking action. Throughout files, we use AI a lot internally and we never let the AI take the final action. 
+
+We always have a human do that so that we have that discernment. We make troubleshooting say for everyone on the rotation. We talked about that a bit. 
+
+And then making it maintainable and extensible. So Here's the build guide. Take a picture of this QR code. 
+
+It's a document, like I said, it's got the markdown file that the Town Bank guys use. Genericized, nothing proprietary, but use that and we are available either here at the side of the stage or over at booth 5326R. Guys, Max, Sean, thank you so much for being here today. Really appreciate it. Great conversation. Thank you. Thanks everyone. What a great session. Thank you so much, Wade, Sean, and Max. Team, if you're planning to stick around, we're going to start another session in about 10 minutes. Please work with your badge scanning staff to get your badge scanned. 
+
+Thank you so much again for the great session. Thank you.    
+
+END

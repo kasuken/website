@@ -1,0 +1,13 @@
+## Short Summary
+
+At Microsoft Ignite 2026 session THRSP1114, Ryan Specialty and Genpact demonstrated 'Inspect AI', a multimodal AI agentic solution built on Azure AI Foundry to automate and transform commercial property inspections. The system processes unstructured inspection packets (photos, documents, forms, and notes) using specialized agents—including smart extraction, rule-based simple checks, complex analysis, and advanced vision agents—while keeping humans in the approval loop. By automating document and photo analysis, the solution reduced processing time from over 2 hours (136 minutes) to under an hour per inspection across 600,000 annual inspections.
+
+## Key Takeaways
+
+- Ryan Specialty processes approximately 600,000 property inspections annually, with each inspection traditionally taking the better part of two hours (136 minutes) due to navigating hundreds of pages of unstructured data.
+- The solution, built with Genpact and deployed on Microsoft Azure, utilizes a 'maker-checker' framework where AI agents act as makers and human experts act as checkers, ensuring all findings are reviewed and approved before reaching underwriters.
+- The modular agentic pipeline includes an extraction agent (smart extraction of relevant pages), a simple checks agent (rule-based validation like roof age and square footage), a complex analysis agent (evaluating operations like tattoo shops), and a specialized vision agent that analyzes photographs to uncover hidden risks (such as a backwards lock on a pool gate or construction materials in a vacant building).
+- The backend architecture is end-to-end Microsoft: user authentication via Entra ID, Azure Front Door WAF, Azure Web App, Azure Container Apps (ACA) for running agents, Azure Service Bus, Azure Blobs, Azure SQL, and Azure AI Foundry for model management.
+- Azure AI Foundry was chosen for its fast time-to-market (allowing seamless model switching without schema changes), out-of-the-box cost control, security, governance, and business continuity resilience (allowing an immediate failover to OpenAI without code changes if needed).
+- The system leverages Anthropic models (such as Haiku for straightforward tasks and Sonnet for higher cognition or complex judgmental work, sometimes routing through a multi-pass approach) and optimizes token costs by passing sliced, highly specific questions rather than full documents.
+- Beyond operational efficiency (reducing processing time to under an hour and handling thousands of data points and 31 risk types), the structured inspection data unlocks advanced process intelligence, enabling actuaries to move toward predictive analytics and develop new products for higher-risk locations.

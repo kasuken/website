@@ -1,0 +1,12 @@
+## Short Summary
+
+In this Microsoft Ignite 2026 session, executives from ASUS and Intel examine how the rise of autonomous AI agents necessitates hardware-rooted endpoint security where trust travels with the device. They demonstrate how integrating Intel vPro silicon telemetry, Intel Threat Detection Technology, and ASUS Expert Guardian firmware hardens devices against advanced ransomware, physical tampering, and unbootable states. Furthermore, the session highlights proactive readiness for post-quantum cryptography (PQC) through hardware roots of trust designed to withstand future threats years before the next refresh cycle.
+
+## Key Takeaways
+
+- Three-Identity Security Model for AI Agents: With AI agents actively reading emails, opening files, and executing APIs with high permissions and low supervision, the endpoint introduces a third identity alongside the user and device, requiring trust policies to travel directly with the hardware.
+- Intel Threat Detection Technology (TDT) & Silicon AI Analytics: Powered by Intel Core Ultra Series 3 GPUs and NPUs, TDT analyzes CPU performance counters and memory access patterns below the OS layer to detect mutating ransomware from silicon sensors alone, catching 93% of top ransomware in SE Labs testing and boosting EDR efficacy by 24%.
+- Out-of-Band Cloud Management via Microsoft Intune: Intel vPro Fleet Services integrates with Microsoft Intune to enable out-of-band management and remote disaster recovery, allowing IT administrators to diagnose and repair unbootable or powered-down devices directly through cloud consoles.
+- ASUS Expert Guardian & NIST SP 800-193 Firmware Protection: ASUS commercial PCs feature a physically isolated Security Processor Unit (SPU) and Intel Boot Guard to verify firmware images before any Windows code runs, automatically falling back to an immutable dual-ROM backup if tampering occurs.
+- Multi-Layered Incident & Physical Defense Scenarios: Features practical safeguards including dynamic agent token revocation during ransomware events, physical intrusion sensors that log chassis cover removal even while powered off, and UEFI-level media sanitization complying with NIST 880-88 standards.
+- Hardware-Level Post-Quantum Cryptography (PQC) Readiness: Because boot ROMs and hardware roots of trust cannot be patched after manufacturing, Intel and ASUS are already embedding PQC algorithms (such as ML-DSA on Expertbook Ultra/A7 and Intel's SLH-DSA contributions) to meet CNSA 2.0 standards ahead of 2030.

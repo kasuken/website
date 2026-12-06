@@ -1,0 +1,101 @@
+Microsoft IgniteNovember 17-20, 2026Session: THR985
+
+All right. 
+
+Good morning, everyone. Thank you so much for being here, and I hope you enjoyed the Ignite so far. This presentation is more around 2 areas. One is your data, and the other area is the agent and the governance area. I am a senior Azure consultant and a Microsoft MVP on Azure and Foundry. I work on data and AI platform on Azure as well as AI. And for today we have one question, one architecture on Azure and two live demos. 
+
+A quick note, these are my own view and Contoso is a fictional company and all of the data is AI generated and synthetic. So imagine you are running a retailer and your sales and customer data are in Snowflake and your forecasting and supply chain data are in Databricks Azure Databricks. Your regional manager asks one simple question. 
+
+How did our holiday promotion do last week and why? Neither platform can answer that question alone. The sales are in one place, the forecast and the late deliveries are in another. Our retailer is Contoto, a fictional company, and manager is Eva. 
+
+And Eva runs the West. Later you will see Eva ask this exact question. The usual answer is copy the data between the system once for analytics 
+
+once for BI another for MLOps and yet another for your agent 
+
+right? Every copy is a pipeline to run, a bill to pay, and one more access policy to keep in sync. So which copy does your agent trust? 
+
+Your agent is only as trustworthy as the weakest copy it can reach. I'm going to show you a different architecture. Keep the data in open format on Azure. Let each platform bring its own compute and let agent works close to the data. Azure gives you 3 layers. At the bottom, as you can see, the data foundation, it's Azure data lake storage. One copy in Apache Iceberg format. On the side, identity and security, you have Microsoft Entra. on top the AI control plane, Microsoft Foundry and API Management. 
+
+They will and govern the agents, internal and external. In between we have Snowflake, we have Azure Databricks and Fabric also bring its own compute. Snowflake and Databricks also bring their own agents. 
+
+Two parts are in preview, the Genie MCP server as well as the AI gateway for MCP tools. In one line, store once, govern once, compute anywhere, and agent includes. First, the data foundation. 
+
+And this is the first decision that we want to make. One copy in one open format and one writer for each data product. Snowflake writes its own product as an iceberg table in data lake storage with horizon catalog. Azure Databricks writes its own as a unity catalog tables. Readers never write storage roles make sure each engine writes only to its own container. And I'll show you in the demo where we have multiple containers on the ADLS and Databricks has write access to only Unity catalog tables and the same for Snowflake. 
+
+Reader never write. As I mentioned, the storage will make sure of this. And there is no fail safe here. So turn on the soft delete and keep back up. 
+
+There are two traps here that I'd like to share. First, use the DFS endpoint, not the BLOB endpoint in your storage account. Because otherwise, If you mix them, the other engine cannot use the table. And in case of data breaks, it falls back to query federation and it means double compute. Second, create a table with compatible serialization policy. You cannot change it later. 
+
+Decision #2. Bring your own compute. Path one, as you can see, Snowflake reads its own tables on its own warehouse. Path 2, Azure Databricks reads the same files through catalog federation. It gets the metadata from Snowflake as a first step, then reads the file itself. 
+
+Path 3 is a trap. If Databricks cannot use the iceberg metadata, it falls back to JDBC through a Snowflake warehouse, which I mentioned earlier. Now both engine will bill you and this happens on the first time when I ran my, prepared my demo. There was an issue with one of the grant statement and As a result, it was kind of like a double compute. You will see that in the demo as well. Now the security trap, Snowflake enforces raw access and masking when a Snowflake compute reads the data. When Databricks reads the same file directly, those policies are not documented to apply. 
+
+Why? Because obviously those are on the Snowflake side, and the query, when it gets to the storage account, there is no policy. In my test 
+
+they never did and my sales table has a raw access policy by region and Databricks still read all 1.5 million records in the storage account. Each engine enforces only its own policy. So catalog federation moves metadata, not policy. 
+
+Keep that in mind. So design for it, give user a governed view. Never give your user table view. Just a table. 
+
+Always go with the view. And define the policy once as a code and enforce the policy in both platforms. or all platform. Depends on your use case. In this example, we have a Snowflake and Databricks, so we will enforce it in two places. Now, the first demo, here is what you will see. One sales table stored once in the data lake storage. Snowflake query it on its own warehouse and Azure Databricks run the same query on its own Snowflake. 
+
+So let me bring that to the screen. So here, as you can see, this is the storage account. And on my storage account, just quickly bring this a little bit lower. 
+
+All right. So this is my resource group. As you can see in the resource group I have a foundry resource I have API management I have a storage account 
+
+I have my data breaks as well as the access connector. So let's go to the storage account. First, we go to the containers. As you can see, there are different containers. And here, that's where you define the policy for access for a Snowflake, for example. A Snowflake commercial data. Snowflake has write access. 
+
+Databricks only has read access. And here, if I go to the gold layer, and this table, this is an iceberg table, as you can see. There is a metadata. There is a data folder. And if I go to the metadata here, we should see the columns, attribute, everything. 
+
+Go here. You see the DFS endpoint as well name of the attribute, sales date, et cetera. And if you go to the data, you see it's a parquet. So that's our iceberg data for this table. Now let's query this table from Snowflake. As you can see, I have The from is commercial fax sales. And if I run this query from Snowflake, you see there are different regions, central, east, south, and west. And for each we have the numbers. 
+
+Let's just remember the central is 9928. So I'm going to run the same query. from my Databricks workspace. And if I run it again, hopefully the cluster is ready. We get the same result here. 
+
+And at this stage Databricks send the first query to Snowflake to get the metadata and then send the query to the storage account. And as you can see here, we have the same results, central 99, 28 and the rest of them. 
+
+Now, if I go to Snowflake query history. So this is the query. Just see, that's the first query that Databricks send it to Snowflake to get the metadata. And as you can see here, there is no warehouse size, there is no bytes scan, and that's why I have the user for Databricks. And if I show you here in the Databricks site, We will see the same result here. This is my query and query history. 
+
+Everything is here. So this is the first part of the demo. Let's go back to the presentation here, the screen here. So next layer is identity and security. And decision three is intra is the one thing every engine agrees on. 
+
+For people, we use intra sign-on for both platforms. And intra groups on Azure, maps to role on the Snowflake and Unity catalog groups. One catch in Databricks, adding a group to workspace no longer gives it any right. 
+
+So my user got 403 error until I gave the group consumer access. Just something to keep that in mind. For workload, Snowflake uses its own intra app with a storage account role and Databricks use a managed identity. For network, planned private connectivity for each engine before you turn on the storage account firewall. 
+
+Otherwise, you lose access to the data. Now, agents add the data and decision 4. So one agent per data product and behind its own MCP server, right? 
+
+And this is kind of a pattern. In Snowflake, we have commercial and loyalty as a Cortex agent. The Snowflake MCP server is on GA. In Azure Databricks, demand forecast and supply chain, we have them as a genie agent. Those MCP servers are in public preview. 
+
+Why per product? Because each agent sees only its own data. And the orchestrator gets a few clear tools, and each product gets its own quota and kill switch. Core data like store and product has no agent, and each agent joins it with SQL basically. So let the database join the data, not the AI model. What sits behind the MCP server, a Cortex agent or SQL? 
+
+And this slide is kind of important because it defines a very useful and practical pattern. On design A, you see the semantic view with the SQL tools is 2 times faster and uses fewer Foundry token. And you can see in pin it's a SQL, SQL statement. On design B, Cortex agent was about six times cheaper in the Snowflake credit. And when I ask why the West region missed its target, B named the supply problem 20 times out of 20. And design A never did. 
+
+It just made-up a reason. My default would be pattern B. Keep A for exact number or on a separate read-only Server, basically. The last layer is the AI control plane. Decision 5 is govern the agents from Foundry. Ava asked the orchestrator a Foundry agent with its own intra-agent ID. Every MCP call goes through the AI gateway in API management. So we have quota, IP filtering and locks. 
+
+One trap here, Foundry use the URL on the project connection, not on the tools. So point the connection at the gateway or your calls goes around it. All 4 agents are registered in control plane with traces and block button with OAuth identity pass through. and Databricks checks the policy for Ava, not for the service account. And Foundry governs the agent, basically. Platform governs the data and Intra connects both together. 
+
+Foundry sees the call but not the agent's reasoning unless the agent sends the open telemetry. So demo #2, it has two parts. Part A, where Kara asks to design the same question. So we ask the same question and compare the result from design A and design B. Part B is Eva and Ben. One is West manager. One is East manager. 
+
+ask the question about their target and if they miss their target and why. And then if time permits, I'll show the kill switch. So here, By the way, all of the material will be shared in the GitHub repository, all of the code step by step. This was a lot of work. So as you can imagine, here, this is our first user. 
+
+Cora is the HQ commercial from commercial. And Let me just copy and paste the question. Okay, come back here. So as you can see, this is our orchestrator A. And if I ask the question here, this is our orchestrator B. I ask the same question here. so you see the answer is here. 
+
+Each region, central, US, South and West. And here, as you can see, it took 22 seconds. And this is number of token in design A. And if I go to B, This is the time and the token. 
+
+Now if I click on the trace, so you can see the first call went to MCP tools list. And this is the commercial agent analyst basically. And then on design If I go to the trace, you see the trace, SQL semantic view, and SQL run. 
+
+Due to lack of time, I skipped the second part of the second demo, but I'll upload the demo video in the GitHub repository. So let me just Go back to the presentation. Okay, so what does it cost? 
+
+You get 3 bills. You get Azure for storage, for networking, for foundry tokens, and API management. On the Snowflake side, you pay for rights, maintenance, warehouse, and Cortex agent. On the Databricks side, you pay for Databricks unit, obviously, as well as SQL Warehouse and Jenny. 
+
+Here are 10 things you can do when you are back at work next week. I will read the first three and pause if you want to take a screenshot. The first one, as I mentioned, one writer for data product. 
+
+Everyone else reads, and this is the key. Number 2, iceberg on data lake storage with DFS endpoint. Number 3, soft delete and backup. 
+
+There is no fail safe on your own storage account. I pause here if you want to take a screenshot and and go to the last slide. So everything is behind this QR code. The data generator, because there are a lot of data here, both on Snowflake side and Databricks side. The setup scripts there are a lot of scripts and PowerShell that you need to put in place to integrate your Snowflake with Azure storage account 
+
+as well as the access collector in the data breaks with storage account. Everything is in this repository. And with that, please also rate the session. 
+
+It helps me to keep going. Hopefully I bring the next level of this presentation in the next conference with presentation layer outside the foundry on the 365 side. And with that, thank you all for coming. 
+
+And I will be on the back for next half an hour in case you have any questions. Thank you so much.    
+
+END

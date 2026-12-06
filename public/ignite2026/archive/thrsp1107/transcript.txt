@@ -1,0 +1,135 @@
+Microsoft IgniteNovember 17-20, 2026Session: THRSP1107
+
+Okay. All right, guys. We'll get started. I'm Vatsal. 
+
+I'm joined by Karunakar. And today we'll talk about how Commvault cut their managed disk spends by 40%. As a way of introduction, I'm Vatsal. I'm the co-founder of Lucidity. I started my career at Azure and I've been spending the last few years at Lucidity solving some very interesting problems. in storage and FinOps. Karnakar over here heads the SAS operations at Commvault. And among his many responsibilities, he owns the Azure estate and is responsible for the production SLAs. 
+
+He has been a true champion for us and has been a decision maker in our engagement with Commvault so far. And I'm very excited to be able to present this with you guys. Now let's talk about storage. We feel that's the hardest way to automate. 
+
+And why I say that is because the growth in data is uneven, often very unpredictable, and it's continuous. It's very hard for us to stop that and be able to optimize things. Next, performance and capacity are often interrelated. So oftentimes Organizations have to over provision capacity because they want to keep performance going. 
+
+And that's not always good, right? Every change, every change touches a live system. It has impact on the OS, the application layer, the security, and which makes these changes very hard. 
+
+The changes are often static, which means you can't really go back to the previous state if you were to make a change. All of this combines leads to a very interesting problem. Optimizations and storage are very hard, and that's one of the reasons we're taking this session focused on storage today. Now, another thing that we've realized is that finding savings is actually not the hardest problem. Delivering them is. And what we've realized is that while most FinOps tools would give you a nice view of how much you can save, you end up saving a fraction of that. 
+
+Our studies show that at best, 25% of the savings that are identified actually make it to the bill. While on the other hand, with Lucidity, we've managed to deliver up to about 87% of the savings identified. And this is across 50 plus enterprise customers that we've engaged with in the last few years. Why that happens is that the recommendations are actually often not deep enough. They scratch the surface, they look at the bill, offer a few shallow insights, and that's good. 
+
+There's nothing wrong with that. But what we realized is that the real big impactful insights live deep within the ecosystem. We have to look within the VM, within the resources, within the application, and then be able to identify how can it better be optimized. 
+
+The recommendations actually lack context. So for reference, one of our customers came in and say, hey, it's great that you guys are giving us VM recommendations for right sizing. But you know what? We have some VMs running SAP HANA. And while my FinOp tool is actually giving me suggestion to downsize this, I can't do that. 
+
+HANA does not allow you to go below a certain recommendation. And when we look deeper, we realize that because of this noise, they ended up not implementing the other insights that were actually correct. And that happens all the time. Every organization is different, their nuances are different, challenges are different, and they need to be treated differently as well. 
+
+And finally, All of this adds up. There is a lack of trust, there is a friction, and there is just too much back and forth in implementing an insight. All of this leads to one problem. 
+
+The changes are often not worth it. You don't want to spend your precious developer or DevOps cycles saving a few $100, right? And that is the problem that we are trying to solve with our AI actions engine. For reference, we're launching this at Azure Ignite and we've done the launch a couple of days back and we are very excited about it. 
+
+What we do is that we actually go very deep. We are not just surfacing the insights on your bill. We are going at a VM level, application level and being able to surface a lot of deep insights, which honestly is very hard to find at an enterprise scale. 
+
+All the recommendations are actually very contextual. So you're able to get very deep context on what your criticality is what your application is what your environment is 
+
+how often do you use it your policies for example. Another customer comes to us and says, hey, I have a Azure deny policy that won't allow me to go to a certain SKU. 
+
+Would you be recommending that to us? We said, And the system is actually able to assimilate this information, customize and personalize this, and be able to present to the user. And we don't just stop there. 
+
+The real problem and the real pain has been actions all along. And that is where the focus of the AI action engine is. We just don't stop at insights. We give you enough information so that you can trust, trust enough to be able to act on it. There are multiple ways for you to act on the platform. You take your pick and we ensure that the changes are done safely. We monitor things after the fact and if anything goes wrong, we are there to automatically roll back and bring you back to the previous day. Now, the actions engine has multiple different modules, multiple insights, but the focus of today's discussion is going to be disk autoscaler. Disk Autoscaler has been our flagship module for quite some time. 
+
+We've done a lot of good work here. And it solves a very interesting problem. Those of you who may have tried to do this tried to reduce the capacity you would have realized that there is actually no known way to shrink a drive without a downtime. 
+
+It's just not possible until now. And that's where Disk Autoscaler comes in. We are able to expand and shrink capacity without any impact to performance and any downtime. And the product is actually built for enterprises from day one. 
+
+There's lots of guardrails. We ensure that there is a zero trust policy. We have least privileges prepared. And we've ensured that it lives outside the critical path while still being governed by the organization's policies. 
+
+And that brings me to a great segue. Commvault is the best example of software clearing the bar on the production estate. And I would like to invite Karunakar to help explain how complex the estate at Commvault is what challenges they faced and how Lucidity was able to help them with that. 
+
+Thank you, Vatsal. What is Commvault SaaS? Commvault SaaS is a data protection and cyber resilience platform that helps organizations to backup recover and secure data across cloud 
+
+on-premises as well as hybrid environments. In our SaaS environment, typically we use Azure Blob Storage for backup data. Whereas we use a lot of SSD disk for for a kind of ephemeral data for managing indexes 
+
+managing metadata all those things are managed through our SSD disk and not through our BLOB storage. And we have different types of workloads in our SAS platform. Some of them are backing up the actual data, processing the backup. 
+
+Some of them are managing indexes. Some of them are managing the metadata. All of these things have different storage profiles, okay? And each one of them requires different types of capacity and different IOPS and performance. And we do scale both vertically and horizontally for our capacity needs as well as compute needs across Red Hat, Windows and Amazon Linux. This mix of workloads right like where you have different types of nodes which requires different storage profiles 
+
+different operating systems making this work and managing the capacity at scale where you can auto scale up and down is not an easy task. It's pretty complex. 
+
+Okay, so our environment, right? we have thousands of VMs and 10s of thousands of disks. So this run on Azure we run on AWS 
+
+and we have like I said we have different work profiles of different profile storage profiles like for example 
+
+index nodes are persistent. They need high resilience. They need to keep growing. 
+
+What do we do? We do striping. Whereas the backup processing nodes requires, like it's ephemeral, the data goes up and down and we need the throughput so we can meet our SLEs. These competing needs make managing capacity too complex. If we do go aggressively and optimize for storage, We risk the SLAs, missing the SLAs or performance or backup starts failing. How do we improve utilization while still reducing the cost and keep the performance availability and resilience? 
+
+That's a problem we have. Before going into the solution, let's see how we manage before Lucidity came into the picture. How was the storage planned? 
+
+How was it managed before Lucidity came through our manual and runbooks? OK, so like I said, adding disk is not a simple task for us, right? It requires SRE time, so what we did is... we over provision right at the beginning. So what you see in the shaded area is the over provisioning. 
+
+What is the solid area is the actual capacity used. So what did we do, right? Like since disk addition brings our SLAs down because there is a downtime involved whenever you are adding this, we over provision. We paid for all a lot of this overprovision shaded area. And whenever we hit capacity, it's a manual growth. 
+
+What happens, right? An SRE is involved. They need to make sure an alert is triggered. They need to go back and like first like add the infrastructure and then add it to the operating system. This is a pretty complex manual process which takes downtime and it affects our SLAs. So we always used to over provision, right? Like you see the step one, when you do the manual grow, we again over provision. 
+
+And we keep on growing. But what happens at some point, we may scale horizontally and we may want to bring the capacity down. And shrinking is not an easy task in Azure. Azure doesn't tell, okay, I can shrink my data. 
+
+You have to copy the data. There are a lot of manual steps involved. It requires around 4 hours of downtime for a VM for us to shrink data. So what happened as a result of this? 
+
+We kept on growing. Even when we scaled horizontally, there was no opportunity for us to scale down the disk. in a particular VM. 
+
+So why did it happen, right? There are three specific constraints in Azure. Like I already said, Azure doesn't give an ability to tell, okay, I can shrink my disk because I'm not using enough capacity. 
+
+Probably I'm using only 50%. If you give a one-click thing, tell, okay, shrink capacity, it doesn't do that. Okay. So, what happens? We keep on growing. OK, the second thing is when we started the SaaS journey, Azure didn't have what is called Azure Premium SSD V2. What Premium SSD V2 does, it allows you to independently scale capacity, performance, and throughput, whereas with V1, the... your size and performance grow linearly. 
+
+That means if I want an IOPS of like 6000 IOPS or like whatever it is I need to go and provision A1 TB disk even though I am using only probably 100 gigabytes of data. So that's the second problem. 
+
+And then later what happened? Azure introduced V2, great. What happens? Can I convert from V1 to V2 automatically? Azure did not give the capability to tell convert your V1 disk to V2. So what happened was it's a migration process. 
+
+I want to convert from V1 to V2. There's a huge downtime and it's a pretty complex process. You have to do a copy and write and you have to take your VM software probably hours and even days. So those are the three main constraints we had on why our data kept on growing our provision capacity kept on growing but whereas the actual capacity used was pretty low. So we were using around 60% before we introduced lucidity. 
+
+So what did we do? So when we got lucidity, the first thing is we need to understand What is our storage profiles for different workloads? Like I said, index servers have a different storage profile. They are persistent data. They need to be resilient. 
+
+They need to be striped. Whereas something like data which is processing the backup, it's ephemeral data. You stage your backup data, you process it, you store it in your block storage. and then you don't need that capacity anymore. So there's a different kind of storage profiles and how they act. 
+
+So what we first did is we went and, sorry. Yeah, so the first thing is we went VM by VM, saw what the storage profile is, did a like capacity planning. And then we told, okay, these are the things which we can probably use, not move to V2 because we can use V1 and still shrink the disk. These are the things which we want to move to V2 and these are the things which we want to just leave it as it is. Like for example, the index server is already 85%. Just leave it as it is. So once we decided what to do, We started using Lucidity to do the auto-scaling, whatever like Vatsal was talking about. 
+
+So again, how does Lucidity work? Like again, what you see the solid graph line is the actual capacity which is used. And what you see the some step line is like the what Lucidity did to manage our So initially they saw like, oh, you are over-provisioned, let's shrink it. Then as our demand started growing, they started auto-scaling. And then at some point we did probably a horizontal scaling, whatever it is. So we moved some of our data from one VM to another VM. Now this capacity reduced. So previously, without lucidity, it stops right there. 
+
+For us, we can't do anything. But with lucidity, what we are doing is now shrinking. So with the net effect of it is, like we improved our capacity from around 50% utilization to around 80% utilization. And it had a huge impact on our cost. We had around 56% reduction in our cost. On that particular disk OK 
+
+overall like we had around 20 to 30% reduction overall on how much disk we provision so then the next problem was 
+
+OK we are going to move to V2. How are we going to do these things again? V2 had some constraints, like, for example... You can't use V2 for worst disks. 
+
+V2 was not available in every region. So there are a lot of problems. So what we need to understand is first do that analysis. And that's where also Lucidity came into play and tell, OK, these are the disks which we can move to V2. These are the disks which are like storage pools which can stay in V1. So we left whatever we need. to be in V1 to be in V1, and then we use Lidity to move a set of this from V1 to V2. That itself reduced our provision capacity and our cost. 
+
+One is V2 is cheaper, and we can adjust like the size and throughput and IOPS independently. So, we reduced the size, increased the IOPS, and Lucidity came here and did that migration for us. OK, so what did we do after that? Once they moved this to V2 
+
+then they reapplied the policy understanding what that workload performance needs are adjusted the throughput and IOPS to what was needed. 
+
+So what is the net of it, right? The net of it is so far, like we have been using Lucidity for a little more than two years. Our net savings have been $2 million and our storage costs were reduced for 40% for this that were managed by Lucidity. So today we are managing around 3 petabytes of data through Lucidity. The net of it is like those 3 petabytes or utilization went from 60% to almost 90%. On top of that, right, the biggest problem for us is cost savings is one big thing. 
+
+It takes SRE time, right? Every time we need to go and add this disk, it takes SRE time. So we reduced our number of alerts or whatever we call incidents by almost 50% because this was a huge part of our operational process. So our SRE has now more time to look into other aspects of the platform, how to keep it healthy. 
+
+In summary like what Lucidity helped us to not only reduce our cost but it also gave us some time back for our engineers so they can work and make sure the service is more available 
+
+focusing on other things. But back to you. Thank you so much, Karunakar. I think so far Karunakar has been able to share what the problems at Commvault were and how Lucidity managed. And now you guys may be wondering, how did we do it? You cannot cannot reduce the size of the drive without incurring any downtime. And even if you somehow manage to do that, Arishore just doesn't allow you to reduce the size of a disk. 
+
+Let me share the secret sauce with you guys. What we do is actually something pretty simple. We create a pool of disks, and this pool of disks has disks of different sizes. 
+
+Create a virtual disk on top of it, and that's where all the drives sit on. Now, creating this pool of disks actually allows us a little bit more flexibility than you normally would. When the disk utilization increases a certain threshold, we are able to actually add capacity, which means add a new disk to the pool at will. This process takes a few seconds and we are able to increase the capacity without any impact whatsoever. And here comes the interesting part. when we have to reduce the capacity, we can actually remove a disk from this pool. 
+
+Now our algorithm is able to identify when to do that is able to move the data across without any impact on the running system or to the performance 
+
+and is able to safely take out capacity from the pool. Now, this is how we go ahead and expand and we shrink. And by virtue of this, disk pooling architecture, we are also able to change disk types without any disruption. All we have to do is we have to add disks of premium v2 and take away disks of the old disk type. All of this happens completely seamlessly, no downtime, no impact to performance. And here's the best part. You can actually move your existing workloads without any disruption as well. 
+
+We've come up with a way through which our running workload without any impact can transfer itself to the lucidity disk autoscaler. Now, I would like to highlight the governance policies again. Every change that we made ran under Commvault's governance policies. We've built a lot of controls at enterprises feel safe and comfortable making these change in production environment. All of these changes are reliable and makes the product very predictable. And that is when enterprises build enough trust to be able to use our system. I would like to conclude the session with a few learnings that we took away as an organization from Commvault. 
+
+Number one is to look inside the resource. There are lots of shallow insights out there, and they are impactful, but the real impact lies deep within. You have to look inside the resource, look inside the VM, and be able to surface deep insights. Second, savings only count when they're delivered. Otherwise, they are just numbers sitting on a dashboard, and they don't make their way to the bill. And finally, We let the customer set their rules. 
+
+Every organization is different. Enterprises have lots of responsibility to ensure that the system keeps on running. So we have to allow customers to set their own rules, set their own guardrails, and let the platform work within those limitations. And that has led us to build the AI actions engine. The AI actions engine is able to recommend very deep insights. It is able to contextualize the information, making it easy for the customers to consume that. 
+
+It has built-in governance policies. And finally, and most importantly, it has an execution layer which allows you to take these actions safely and securely. Our engine then goes ahead and verifies the actions that are there and shows that everything is running everything is smooth 
+
+and you do realize the value of the platform. That's our time guys. If you have any questions, Karunakar and I will be here after the session. Please feel free to drop by our Lucidity booth at booth number 5338. Thank you so much. Thank you to the Lucidity and Commvault team. Thank you guys. 
+
+Please reach out to these folks.    
+
+END

@@ -1,0 +1,13 @@
+## Short Summary
+
+In Microsoft Ignite 2026 session THRSP1141, KnowBe4 explores how layering behavioral AI, threat intelligence, and user coaching on top of Microsoft 365 addresses zero-payload threats and outbound data leaks. The session highlights KnowBe4's evolution from security awareness training into digital workforce security—protecting both humans and autonomous agents across email, calendar events, and Microsoft Teams. It also showcases KnowBe4's recognition as an inaugural ICES Vendor Ecosystem partner and its #1 ranking across all uplift metrics in Microsoft's email security benchmark report.
+
+## Key Takeaways
+
+- Inaugural ICES Partner & #1 Benchmark Ranking: KnowBe4 was selected as an inaugural partner in Microsoft's ICS Vendor Ecosystem and ranked #1 across every reported uplift metric in Microsoft's quarterly email security benchmark report.
+- The '1% That Gets Through' Math: Even with a 99% catch rate from primary gateways, organizations (such as a 250-user company receiving 6.5 million inbound emails annually) still face over 1,300 malicious messages in user inboxes, necessitating layered defense-in-depth strategies.
+- Multi-Channel Conversational Threats: Attackers are engaging in 'conversational hopping' by starting in email and pivoting to calendar events, Microsoft Teams messages, and deepfake audio, requiring unified cross-channel protection rather than isolated email security.
+- Digital Workforce Security & Agent Protection: As autonomous agents join the workforce alongside humans, attackers target them with specialist prompt injection and jailbreaking (social engineering for agents); KnowBe4 leverages its 1.5-billion-signal behavioral database to govern agents and shadow AI.
+- Comprehensive Product Suite (Defend, Fishyard, Prevent): KnowBe4 provides *Defend* for inbound email and Teams protection, *Fishyard* for automated AI triage and global community remediation (where one user report instantly protects 70,000+ other customer environments), and *Prevent* for outbound data loss prevention.
+- Point-of-Risk Real-Time Coaching vs. Silent Blocks: Unlike gateway-based outbound blocks that never educate users, KnowBe4's Prevent provides real-time Outlook add-on coaching at the exact moment of risk, proven to drastically reduce risky user click rates over 90-day and 1-year coaching periods.
+- Deep Microsoft 365 Private API Integration: Through the ICS Vendor Ecosystem, KnowBe4 integrates via private APIs to push threat telemetry directly back into Microsoft, allowing security teams to manage quarantines and threat hunting natively inside the M365 experience.

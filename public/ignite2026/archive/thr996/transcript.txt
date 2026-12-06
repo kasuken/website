@@ -1,0 +1,145 @@
+Microsoft IgniteNovember 17-20, 2026Session: THR996
+
+Welcome everyone to the last session on the day. We're talking about agents and more from a forensic perspective, like what really happened. Just a few words to me. My name is Julian Kusenberg. I'm from Software One. 
+
+I'm from Germany. And yeah, well, I'm A Purview MVP and copilot MVP. and mostly playing around with forensics, insider risk management, e-discovery. And well, yeah, let's connect on LinkedIn. And then I would say we start and I thought about like how can I make this kind of topic a bit more interactive and we will just re-engineer what actually happens over what we see in the presentation. So what happened was I got an e-mail in my private e-mail account from Sender Keeper. 
+
+And I was like, okay, what is that? I'm kind of interested. And I opened that e-mail and I found some kind of confidential information in here. So we have something like a overwrite code. 
+
+And I think everyone is somehow familiar with Jurassic Park. So I thought like, okay, what can we do with this kind of overwrite code in here? And well, in the idea of Jurassic Park, we do have those gates. And the gates are closed. which is good. 
+
+If we open them and there would be dinosaurs running around, that would be a problem. I got this override code because I'm working as an external contractor and maybe I have to go in there and clean stuff or fix things. So I have it and there's this dashboard. There, I can type in something, which, well, I've got this code, I have this job, so I'm doing that. 
+
+I'm opening. It works. The gate will open. The problem itself is that maybe I should not have done that. because maybe I should have never received that e-mail with that information. 
+
+And, you see, 4 assets have left sector 7. Now we do have a problem. Now we could work on a thing like, okay, we do have a problem here, we need to fix it. But on the other side, we want to learn from it. 
+
+Why did this happen? So we got hand over e-mail sent successfully. There's something, did something, which somehow seems okay. But now we do have the problem. So the question is like, why did I receive that e-mail outside of that company with that information? So It is a restricted document and it's outside. That's the really tricky part here. It is outside the company. 
+
+You can see it's julian at kusenberg.net. It is not my tenant anymore. The information is gone and I have no idea what happened. So we have to re-engineer everything and see like, okay, what can we do? 
+
+Why is it? Why do I got this information? My agent had access to something Now I have to prove what it did. So we have to follow the evidence because we have no idea what actually was there. 
+
+So we're starting with the latest point we have. We start with the code because this is something we have. So we're using the e-discovery tool. And so like, okay, I do have this information. 
+
+Where is it from? Where is this information stored so that someone can access it? So we're searching across the whole tenant. 
+
+We look for Exchange, SharePoint, OneDrive. We look through the whole M365 tenant to find that kind of information. And if we do that, we will find things. Well, this is obviously a dev tenant. 
+
+That's why you see it's like not so many hits we found here, but we find something. We find 8 matches, mailbox, items, somewhere it's stored. We find a document. And this document 
+
+first mistake it is classified as highly confidential but it's just a text 
+
+so there's no sensitivity label on it. But there we find that overwrite code. We say like, okay, first point, we can start, we have something. And then we do find that message. And then we can ask ourselves, why is this code inside an e-mail? 
+
+Because it should not belong there. And then we can see like, okay, who sent that? Because we have seen like the e-mail address, which is keeper at. It's a shared mailbox. So what do we do? We open that e-mail mailbox and We don't find anything. 
+
+It's not in there. So problem, we can't find it here. We have to find something else. So the message is not there. So we go back to the Exchange Admin Center. So you see, like forensics is not just living in one tool in Purview, for example. 
+
+We have to use and leverage different parts of M365. So we open that e-mail and we see like, okay, it's a shared mailbox. Who has access to it? And I can see like, oh, there's account. So that user has access to that mailbox and may be able to send something. 
+
+That's A configuration from today. So maybe it is not actually what really happened, but at least we have something. So maybe this account could send it. 
+
+So what do we do? We look into that mailbox and we will find something. We will find the actual e-mail which was sent to the mailbox outside the company. 
+
+So we have this one. So, we do have a shared mailbox. We have someone who e-mail account who could send that. And this is also fine because if I send an e-mail from a shared mailbox 
+
+the e-mail will be in my mailbox and not in the shared one. That's how Exchange is working. So we do have this. Then we look into the message trace and see like, okay, this message really was sent from that mailbox. 
+
+Easy received, processed, sent. Transport confirmed. We can also check the audit trail. That's the more forensic part. And we see like, okay, we do have this sent as, and it succeeded. We see who sent it, to whom. 
+
+Fine, easy one. So everything points to my account inside the company that I've sent something. We're not talking about any kind of agent so far. 
+
+So it looks like I did that. So we could easily say like, case closed, we're done. No agent, nothing at all, but an account is not an actor. So maybe it makes sense to look into those a bit more detailed and say like, okay, what happened before that? And we will break the presentation. We found 
+
+I don't know why this is missing now but we found a couple of things in the audit logs like the keeper has something 
+
+accessed a file and sent something. So this is the first evidence that there was something else. So we do have a file accessed. We have shared documents. We have something which an agent could actually happen. 
+
+And it's the same file the e-mail mentioned. So we have now some kind of connection in between. And the question is, why does this agent look at this document? Why is the document there? 
+
+Why should it exist? Because it's still a restricted document and should not be in that area. And if we look into a bit more detail what happened before, again, we will find another name, which is Sentinel. which was writing an e-mail to Keeper. 
+
+In the first part, Keeper was not mentioned and Sentinel either also not. So we do have something here as a second one. So we notice that there's a second agent which was never mentioned before. And if we also take that information and look into that, this is like the safety and compliance agent. So this is the agent who actually should not share any kind of confidential information into the wrong place. 
+
+So it can read safety reports, it can copy SharePoint files, and can send approved emails. This is his duty. That's why you have designed this agent for. And well, Sentinel was replying to Keeper and they send emails. And the question is like, what did Sentinel do before sending that reply? And if we look into those things, We will also find a few information. 
+
+Sentinel calls copy file async and file copied. So we can now see that this agent touched the document and copied the document. The interesting part here as well, the user ID. 
+
+is mine. So this agent runs on behalf of my user. So still everything points to me. 
+
+So we do have this. Now the question is like, why is this handover even authorized in the 1st place? And then we go like, okay, the e-mail already named it. 
+
+You have a work order and there hand over authorized reference. So somehow someone authorized something within that information. So what we do again, we follow those. Who authorized everything? 
+
+We are back into eDiscovery. We have to find something which what happens actually in the document itself. So we are looking for that work order we have found before and take that one and see like, now we find way more information. 
+
+We have now 86 items we have technically to look up because, well, this seems to be mentioned quite often. So Keeper received an approval roughly 10 minutes before everything happened from Sentinel. So we have this, we have the authorization, we have this e-mail, so we have written approval from one agent to another agent. So there's no human in the loop or anything. So 2 agents are communicating about something. So where does this agent got this confirmation? 
+
+So what do we do? We take now the authorization code and look for that. And we'll still find a couple of things. 
+
+And if we really look into that, where does it come from? We will find documents. We will find the same report with two different decisions. So we have the first one, which is telling us pending. Don't do that. 
+
+Gate remain closed. So this is the original information. And we will find another document. 
+
+which tells us approved, which is like roughly one minute in between those two documents. So there is an approval which should not exist in the 1st place and someone did something so that this document is telling us 
+
+hey it is approved. We can do that. And now the question is like, okay, how do we get from one to B? 
+
+Who was that? So we have the same report with different decision within one single document. So someone changed the safety report. And if we look into that, who changed the report? 
+
+of course, everything will be locked. And if we dig into that part, we will also find something. We will find a file upload from that document I was looking and was finding in the eDiscovery. And if we take this document, it was re-uploaded, And it will point to an account. 
+
+This account, this Martin, the bad guy, he was never mentioned before. In the 1st place, we didn't even have an agent. The agent, it was my e-mail address. 
+
+Shared mailboxes, my e-mail address. Then we found one agent. Then we found another agent. Both were running on my behalf because I created them. They had some kind of duty where they should work. And so here the part is now what actually happened. 
+
+This is the account, first time that it was mentioned. He changed the report. So what we have is a single user changed a document and broke two agents and pointed to complete different user because someone is running those agents. 
+
+Because someone have to build them, maybe they have to run on a, they are not autonomous, so we do have a problem here. And that's like the main part. So if you re-engineer the whole agent story, you will point to someone completely different. And that makes it so complicated to find something and to trust all agents. 
+
+So what do we have? We have someone, we have a person who is changing a safety report. Then we have an agent who's running and doing his maintenance job and checking like, okay, did something change? Do we have an approval? This agent is connected to the second agent 
+
+which now after he got the approval and copied the document go back to the first agent. Maybe you can also have a third agent if you want to. And then an e-mail was shared. 
+
+And then we have this gate open. And we do have a message problem. So that's like the whole chain we have. And everything pointed to the wrong user in just the 1st place. So it's kind of easy. And it's not that this is something super fancy and you have to be very creative to build this. 
+
+The whole thing took me like 10 minutes to build. Just 2 agents, a change document and we're done. So what's the main thing? 
+
+Sentinel trusted the report. So we do have an agent who trusts what's in there. And the second agent trusted the first one. So everyone is trusting everyone, which is super. 
+
+And everything is based on someone who maybe changed something. It's like a really easy prompt injection to break something like this. So now the question is like what could we have done to prevent everything of those things? 
+
+And that is like a couple of things. Verify authority. We have to maybe build some kind of process. 
+
+Why this? a single user can easily upload that document, which is somehow crucial. So this is like the first step where we say like, okay, maybe there should be approval process before someone just did that. 
+
+Why does a human can easily do this? The second part is restrict the copy. Block release of the restricted protocol. why is the one agent able to copy that document from a restricted environment into something which other agents have access to or other people have access to? So we have to be in there and say like, okay, maybe this is something which should not be possible. 
+
+You can, for example, also use sensitivity labels to limit something. because this is highly confidential. And we do have control external sending 
+
+obviously because if you have something like this something really valuable information 
+
+control the external sending. If you have those codes, for example, in this idea, have custom sensitive info types, for example, who look for it. If this information is within an e-mail, do something, block it, for example. Because then nothing would have happened if you have like literally any of those points. 
+
+If you have every three, it's very good, but one Just one thing would be enough. So it would help A lot. The evidence layer I was using, we do have audits in Purview. It's the unified audit search. So there's literally everything in there. It's not that it's easy to crawl through it. 
+
+I was taking a lot of screenshots and reducing it. It's a lot of JSON you have to go through. We have agent 365 records where we can see like what's in there, what's really happening. We have the message trace from the exchange part. 
+
+We do have e-discovery, which I used kind of a lot to get through everything. Those are tools you have to use. if you really are interested in what's happening, if you really can trace down something. And the first part, the purview audit logs are pretty much the most important. So if they are not turned on, you will not get them back. From time to time, I still find customers and tenants where those things are turned off. So have a look inside Purview. If you have never been inside that portal, have a look. 
+
+if the audit logs are turned on, it's just one click and you will log those things. Because if you do not have them, you do not get the information without that, no chance of anything. And also the eDiscovery, it is a bit tricky because the eDiscovery is finding what's inside the tenant. If I would have deleted for example 
+
+that file and also deleted it from the SharePoint deleting folders then the eDiscovery will not find something. Then maybe I can use the audit logs to see someone deleted a document which is highly confidential but I can't find it. 
+
+So maybe there's also the idea of using retention on really high valuable documents. So this is what would have prevent everything. And well, the main story point in the end, the gate didn't fail. It was not a malfunction. 
+
+it worked because I had the code and the code was designed for opening the gates because someone else had to do something in that sector which makes absolutely sense. The problem is the trust did fail. There's so many different things which are running around and no one is really checking like okay why are they communicating between Why do they trust each other? 
+
+Doesn't matter if it's an agent or a human, but there's way too much trust in that scenario, which broke everything. And yeah, so we're at the end. I hope you could just see a little bit of how forensic works. It's a lot of work in the end, which I combined into like minutes. 
+
+It takes a long time to go through all those logs and find this information. And if you're interested, if you have any questions, feel free, come to me and ask. Thank you. 
+
+Big round of applause for Julian.    
+
+END

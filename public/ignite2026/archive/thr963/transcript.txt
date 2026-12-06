@@ -1,0 +1,119 @@
+Microsoft IgniteNovember 17-20, 2026Session: THR963
+
+We're getting started. All right. So welcome everyone from One Automation to Many. My name is Alejandro Menocal. I'm a senior service delivery engineer on GitHub Professional Services. And my name is Kelly Dualeu. I'm an engineer at Microsoft Research working with GitHub Next and GitHub building GitHub Agentic Workflows. The slides are not showing. 
+
+Slides aren't showing. There you go. So our first quote is, don't add more agents. Build authentic processes that you trust. Agents can write all the code that you want. 
+
+And we all know at this point that, right? The hard part is actually trusting what the agents build, right? What he can touch and who actually signs off to it. And so today what we'll do is we'll look at common patterns about how we can build those processes that we can trust. and then scale them out across thousands of repos. The first journey will be sort of like 2 factories in mindset, right? 
+
+The first is the team factory. You take a process from your team in maybe 1 repo or a couple of handful of repos, and then people and agents run it and basically they trust that process. But then how do we take that process and then scale it out to our entire enterprise? Just adding more agents obviously doesn't work. We want the humans to stay in charge, right, and build that process that we want to trust. So Peli, where would a team start? Well, let's start by talking about processes. 
+
+And we're gonna talk about a very famous one the pull request where a developer creates code and then wants to do a handoff to another developer who's going to accept the code. 
+
+It's a very famous one we used all day long. In GitHub, when you do a pull request, there's a draft mode. And a draft mode tells that you're not ready to share your code. 
+
+But when you click on ready for review, you're sending the intent that it's ready for someone to look at it. We use this event to run more agents. These agents are built into GitHub. 
+
+They could be Code Review or Dependabot or Secret Scanning. But also they could be your own agents that are checking your own problems, your own code quality, your own test metrics, or maybe your compliance. These agents come in the process. They generate pull request review comments. Then we have an agent which we call sous chef who takes all this feedback and makes fixes to the pull request automatically. Now when the sous chef is done, the reviewers come back and they review again. 
+
+And you've got a loop. When this loop ends up and everybody agrees, the code is passed on to the developer. And the developer gets a chance to finish the flow. This is an example of an existing process that we've augmented with agents. We call those human agent processes. But let's think about new processes that we can do with agents. When you write software, you will acquire technical debt. 
+
+You will get slop. coming into your code base, whether you want or not and how hard you fight to get it out, it's coming. We have developed a pattern where every day an agent goes and looks for bad code, for technical debt and tries to get it out. 
+
+It will look for duplicate code, for example, which is a clear example of problem. It finds duplicate code, It refactors it, adds test, and it creates a small targeted surgical delightful pull request for the developer to go and merge. The next day, the agent is going to go and find another code duplicate that was added, that was there for a long time. 
+
+We call those daily code improvers. This is a new type of process. that we could not do before we had agents. This is the kind of process that makes your factory self-healing and self-correcting. 
+
+Those types of processes need to be built on some fabric, which we have built with GitHub Workflows. So this is how we're improving our software development lifecycle. And our goal here is to not just turn intent into code, but actually engineer the processes that you trust. So agents are like power tools, right? 
+
+And they are something that helps us on an everyday and they can propose change. They're building code for us, right? But our goal as humans and as developers is to define that goal, those boundaries, the review and who owns that end result. And so where should we apply this? We start by applying this to universal patterns, right? 
+
+And where we are comfortable first. So these are all universal patterns that probably all of you have on your day-to-day whether it is updating documentation while we talk about duplicate code modernization or security. But what happens? 
+
+I've probably worked for one of your customers or maybe with one of you or maybe someone in your industry. And you're always like, hey, Alejandro, documentation and modernization is nice, but how can I make it for my enterprise, right? I want to customize this for my enterprise because you all want it to be specific to your enterprise, right? 
+
+And so how do we make it customized? This is where GitHub Agentic Workflows comes in. So how does GitHub Agentic Workflows work? First, we start with intent and guardrails. This is all built in natural language and you write what good looks like. 
+
+This is a typical markdown file for those that know markdown. And then we run it on a platform that we already trust, like GitHub Actions. And these agents run on a controlled and trusted environment in a sandbox, basically. 
+
+You want to talk a little bit more about security, Pelly? Safety is essential. It's paramount. It's foundational in agentic workflows. Everything starts from that. When we think about agents, we first think that we've lost them. 
+
+They are adversarial. And then we build all the security around this assumption. When you're running agentic workflows, you will get safety by design. 
+
+You will get defense in depth and guardrails. It starts with filtering untrusted inputs. When you read a web page, when you read an issue, it may contain adversarial code. We then run the agent in a sandbox using containers or micro VMs. We remove all the secrets from the agent. The agent can't leak your secrets if it doesn't see your secrets. We also make sure it only sees read-only tokens. 
+
+This is all part of a defense in depth to lower the blast radius when things go bad. Every write that the agent does is guardrailed and audited. The agent lives in a read-only world tells it what he wants to do 
+
+like let's say I want to create an issue We will review this using deterministic tools but also using agetic threat detection. 
+
+And only when this mutation of the world has gone through all these steps do we apply the right. This is a mental model that you can teach your developer they can understand and trust. And this is what creates innovation, because you don't have innovation without safety. So we'll take a look at a demo first on what does this look like. So we grab a little bit of that duplicate code detections. This is just pseudocode, but what we have here is the schedule, right? 
+
+When it runs. And as we've mentioned, it runs daily, what it can read, so what the agent has access to. And then the safe output is where it can write. But these are jobs that are happening in different, these are actions that are happening in different jobs, right? And then you have what it does. This is where the intent comes in when writing agentic workflows and what you want the agent to actually do. This is where the guardrail comes in and the intent comes in when it comes to agentic workflows. 
+
+Then this runs on a trusted GitHub actions, right? So you get all the benefits, the artifacts, the logs and observability that you already have. We can see here on this example how the agent has his own job. Then we do a threat detection and then the safe output is where we actually do the writes. So no agent at no point has any write access because like Pelly said, at the moment that a token is in the agent, that token is compromised. 
+
+Here's the example of what that PR looked like. And we can see here that we actually removed lines of code instead of adding lines of code. We have where that duplicate code agent was detected and how many lines of code and in what functions we actually built this. we actually found those duplicate code detection. 
+
+So this is the hard part, right? This worked for our team, but how do we value and make it useful across the company, right? We have common patterns, like we mentioned, documentation, testing, and different contexts. But then we need, as enterprises, that central oversight of knowing what runs, where it runs, and then most importantly, costs, right? 
+
+And how do we control it? And that's why we have what we're calling Central Agentic Ops, or. So it's called CAO, so CEO, but we commonly call CAO. And it is a research prototype today. This is a work we're doing from an observation where when we work with enterprise 
+
+Enterprise have team level problems but also they have enterprise level problem where things like security and modernization and documentation are things that you want to apply globally and centrally across your entire company. We are building Cal to deal with this problem to be able to build campaigns of agents that not only are going to use campaigns 
+
+we're going to use them at cost. And there's going to be your own campaigns. And this is all built on top of agentic workflows. So essentially, Cow is taking a very simple idea. Imagine you have one repo and one of your agent is a dispatcher, he's an orchestrator. 
+
+He's the mastermind of your campaign. That agent is going to decide which repo you're going to do, let's say, security work. And you get to pick 10 repos and assign 10 agents to work on security problems. 
+
+And you have 1,000 of them, right? Now, this mastermind, this orchestrator, dispatches agents. And these agents are, of course, agentic workflows. So now you're running 10 actions in that repo. And each of these actions is going to go and look and achieve your goal, whether it's security, whether it's modernization, whether it's documentation. 
+
+You define that goal. You define the worker. The worker will create issues or pull requests or comments or labels. You define what the worker does through the safe outputs. Because at the end of the day, all these workers are authentic workflows. And all these workers are also building on the security foundation that we provide with authentic workflows. 
+
+So now you have a dispatcher. You have a dispatcher and it allocates works and it works on a lot of repos. Now the game here is that there is too much work for your budget usually. So we will work to optimize your factory, to optimize your cow. When you're running these campaigns, these campaigns are beaming home through a telemetry. 
+
+We're mining that data. We're optimizing the agents to burn less tokens. We're optimizing the agent to provide more operational value, to provide a better outcome. 
+
+At the end of the day, outcome is what you want and you want to reduce cost. All these considerations are taking into account when we're working on COW to allow you from a single prompt to define a campaign that will run across hundreds of thousands of repos. Like Peli said, COW is also built on top of Agentic Workforce, right? So you'll see here something very similar to what we've shown, which is in this case is the duplicate code campaign. And we have a schedule, right? 
+
+When do we want this campaign to run? Maybe hourly? We have our awareness. So what MCP servers do we want to target? Basically targeting also our central authentic ops to kind of know that awareness right and the optimization so that it reads itself to make sure that we're optimizing the workflows in future runs. We once again have the guardrails of safe outputs, right? What is this campaign allowed to dispatch? 
+
+And once again, we have the goal. What is the goal of this campaign written in natural language? Now, Pally will show you a little bit of demo of what this looks like. And this is a research prototype, so the UX is not final. The idea is that when you look at your factory at a global scale for your enterprise, You're talking 1000, 50, 100,000 repos. The regular UX doesn't work. You want to know whether it's working, whether it's working well, whether it's creating value for you. 
+
+How much does it cost? Where do you need to do an intervention to optimize your factory? This is the kind of consideration we are thinking and building into this product. 
+
+Obviously we will have integration into Azure Monitor so that all this information is pumped into the fabric and it can use all the tools that have been talked about today in the building. So on this slide, you can see that we have various metrics, including graders and the factory health and what is going on. It's really an idea that if you don't want to overwhelm the operator, but also you want to know where to intervene and optimize your factory. 
+
+If you look at some of the other examples we have, cost is always a problem. And you want to know what, for example, what campaigns and what agents are burning tokens. If you know that, you can, for example, do a daily code improver, a daily agent improver. Every day, pick the highest burner agent in your factory. and run an agentic optimization on it to determine why it is so hungry in tokens, why it is burning money. 
+
+Maybe it is misconfigured. Maybe it's using a model that's too big. Maybe it's lacking some MCP that would make it more efficient. Every day, you improve your factory, make it more efficient so that you can run more agents across the entire enterprise. So these are kind of the example of dashboard. And again, this is still a research prototype. So we think about costs, but also we think about updates. As we deploy these agentic workflows, we want to maintain them. We're also baking in updates and upgrades for your fleet of agents so that They stay up to date. The agentic world is fast moving. The CICD world used to be a slow world, but agents and innovation in the world of agents is fast. We have new models dropping every month, and they are tied to a build of their agentic CLI. 
+
+You need to go and upgrade that stuff constantly. This is also something we're baking in into Agentic Ops which is the operational part of running agents in an enterprise at scale and maintaining these tools who are constantly evolving. So yeah, that's basically the great thing about Cow, right, that you can monitor and oversight this at an enterprise level. So just to close out, right, we're going back to where we started in don't add more agents, build agentic processes you trust. So how do you start that? Start with one team 
+
+pick one team pick one process that you trust then build it with agentic workflows see how it runs 
+
+monitor optimize see how well it's doing. And then you take it, you bring in the centralized agentic, central agentic ops cow, right, to scale it through your enterprise once you're done. And then the last thing, but also observe and optimize your agents, right? Make sure that we're maximizing your value which is something that cow actually brings in which is you know how do you 
+
+what's the value that you're getting out of this? And then we loop it back into how do we optimize this after every run. Like Pelly said, if there's one that is token hungry, or maybe one that is failing a lot, why is it failing? 
+
+Why is it consuming many tokens? And you grab that input and self-optimize it. So we leave you with a couple of how to start building authentic workflows is generally available. So you can scan that QR code. You can also see the repo where Pally and team are working. 
+
+There's a lot of good examples there on how to build. And then Cow, which is a research prototype, you can deploy this locally within GitHub pages and start looking at how this looks like for your enterprise. With that, have any questions? I don't know, are we allowed to questions. 
+
+You have a microphone. Thank you. My team uses Azure DevOps. Is that, I mean, everything I see at this conference is GitHub, GitHub, GitHub. 
+
+So where does ADO lie in all of this? Sure. We have a connector to able to leverage issues from ADO and trigger actions. 
+
+So that's one way, depending on how you integrate it. If you're doing ADO and also doing source and pipelines in ADO, we have a research prototype called ADO-AW, which is in the GitHub Next organization. And it is the cousin of agentic workflows. It is the same security model The same idea of a markdown file with guardrails in the front matter and an intent and the same underlying security posture and construct 
+
+but specifically built for pipelines. It is not, so it is available at open source, but it's not generally available as a product right now. So the agents are running on the workflow compute. Have you guys looked at Azure Container App sandboxes for offloading the agents is running to that? So we are leveraging the compute that is natural to actions. And in fact, we are running on NVX, which is the micro VM technology that also powers Azure. 
+
+So we also have the same level of security there. But we already have our Azure Actions is already a platform that we can leverage. In addition, though, for enterprise customers that are more aware of the cloud, I would say, with cloud, you can also bring your self-hosted runners. And so you can run it on your own compute as well. 
+
+which is one of the benefits, right? Because it's already worked, it's run, it's using the actions framework, so it can run, basically, it's a swap of the VM or the runner. Any other questions from the audience? One more. So the agentic workflows live inside each individual repo. And then Cal is the orchestrator and that's where the campaigns run. So in the context of Cal, all the agentic workflows live in the Cal repo. And we dispatch them centrally and we run them from that central repo. So you don't actually have to deploy anything. Everything lives in a single repo that's owned by your DevOps team with the important tokens that allow you to do that. 
+
+But it is very centralized because we've heard that maintaining an entire fleet across the entire company project workflow was not something that it was very hard. So we went back and said, okay, can we do this centrally and have one team handle this? Yeah. 
+
+Are there any other questions? We have a few minutes left. Perfect. If not, then thank you all very much. 
+
+Thank you for coming.    
+
+END

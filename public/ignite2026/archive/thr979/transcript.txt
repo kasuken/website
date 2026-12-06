@@ -1,0 +1,147 @@
+Microsoft IgniteNovember 17-20, 2026Session: THR979
+
+All right, everyone, our last session now is ready to start. 
+
+I have Tony Paul here. We are going to start off with follow the tokens, finding the real cost of your Foundry AI models. Thank you, everyone, for joining. Give it up. Thank you. So good afternoon, everyone. 
+
+I hope you had a great first day. Thanks for joining me in this session here. Today it's about finding the cost of your tokens, of your models you're using in Foundry. I want to show you some tools and some optimizations, how you can optimize the cost of your models here. 
+
+My name is Tony Pole. I'm an IT consultant and I want to show you this with a couple of live demos here. So let's start. The session here is about cost. So when you have a foundry model, you usually have some input, like a prompt or so, and that is sent to the model. And the model processes the data and you get some output. 
+
+And most users are happy to use AI in their own applications. but they always wonder how much does it cost to use this model or this agent in here. So it's often from a cost factor like cost center or department or so that users want to know how much did it cost that I used that agent. 
+
+And this is what we want to find out here. So the cost is an important factor and I have 4 sections here where we can see, okay, how is the cost measured? How are the model prices? 
+
+How do I get them? How can I see what a request costs and how can I put that information into a storage or so? And the last part is for the administrators who want to know how much does a resource cost 
+
+which Azure Billing gives us at some point but it doesn't give us detailed information. It just gives us the cost of the resource group or the project in Foundry, but not about how much one explicit model cost. And this is what we are going to see here. So let's start with the cost measurement, the first part here. 
+
+So how is it processed? Well, we know the LLM. It's working in that with some steps. We have an input, we have a prompt that is tokenized, so a tokenizer splits it up, what we put in. 
+
+Then it's vectorized, the embeddings, and it's transformed with calculations, and we get an output back. So from a cost perspective we can see that we can control the input and we are built for the output which means the output is usually much more expensive than the input we put in because this includes all the calculations that are done within the model. So there is actually one part, one step where we really can influence how much a processing costs. So tokens are IDs. So for example, if a simple sentence like I love cats, The tokenizer puts this into IDs. And this means usually a model like GPT-5 or so has a dictionary of about, let's say, 50 to 100,000 words. 
+
+And I would be index 40 in that dictionary. Love would be 850 and so on. If you want to get a rough estimation how much tokens a prompt is producing, we can have a look here. So let's go to the tokenizer. Let's increase this a little bit and put in some text. So I'm typing some prompt in here and we see, okay, this is how much tokens this input would cost. Talking about cost, we see the prices of the model later, but it's always depending on the model that is more or less processing this information here. So we see in this case that we have 15 tokens and 33 characters and we see that more or less every word here is 1 token but of course there can be more tokens used per word depending on the word size. So let's go back to our information here. 
+
+So a rule of thumb if we want to get an information how much tokens have been used in my prompt 100 tokens are roughly 75 words in English language which means if you put that in a formula 
+
+you can simply multiply the number of words you have with the factor of 1.3 to get a rough estimation. How much token does this prompt, this input cost? Okay, so let's come to the model selection cost considerations here. So billing is per token. We know that the more tokens we use, the more we are built. And the input is in reality the input prompt plus the model producers eventually can use cached tokens and we can use, or let's say also the output counts against our billing. 
+
+So we have a formula for that later as well. Also the context window you put into your LLM is measured in tokens which means Some models have usually 100.000 tokens as limit but of course more modern models have something like up to 1.000.000 or 1.1 million token windows. This means the number of input you can send to the model that processes it. Like for example, a Claude model has a context window of 200,000 or more. Whatever model you're using, the tokenizer is always the same, depending. 
+
+They differ, of course, in size and capacity and so on. And we have also have guards and filter, especially in Foundry, we can apply to a model, and it's also calculating the token streams. And there's one factor I want to point out here, which is prompt caching. Prompt caching is important to save costs. 
+
+We come to the optimizations a little bit later. So how can we get the prices for a model? When we say, okay, we send some data to a model here. Well, there are two ways to do that. So first of all, there's the retail price list, which means the consumer price list if you don't have an enterprise agreement or if you don't work with a cloud solution provider. If you are a cloud solution provider, you want to get the costs for your customers, you can ask this API here. So let me show you what you get here. 
+
+So in this case, I'm using a simple PowerShell script. It's called get prices. And this just asks for parameters. So I'm interested in the costs of a data center in West US where the model is deployed. I'm interested in the cost in USD and please output the information as a CSV or JSON file. 
+
+So let's run this here. to see what we produce here. So we create a URI here. So if I go here, you can see it here. This is more or less the API I'm calling here to say, give me the prices in US dollars for all foundry models in West US2. The only thing we need to take care of here is that this model cost can use paging, so depending on the number or depending on the request here, so simply continue here. 
+
+Is the next page link existing? If yes, then please also take the data from the next page here. So that's built in here. 
+
+We see that the URI, the next page link here is empty and just continue and write that information into new object here. I call it results here. Say, okay, I'm interested in a price list with this information from that API. here and simply continue and we see that we get an output here where we see that MAI models cost a specific price here. To see that a little bit better because the output doesn't show the price here, I created these two files here. Let's look at the prices JSON here and let's search for MAI model for example. you will see that every model here is existing multiple times in the API which means for example the MAI models code 11 flash and then you can see these words here 
+
+CD input and input. So if you send something to that model, that is the price you pay for the input prompt. And what's the price here? Well, for 1,000,000 of tokens in that region with that model, this costs 2 cents. Good enough to know, but if you look here, we also have the input, and this is cached tokens. Cached tokens are built into the model that says, okay, well, I already have got information from the previous prompt or from some other information. Let's use the cached tokens. 
+
+which is much, much cheaper. You can see the price here is this 2 cents for 1 million of tokens. And if you look at the cash tokens, the retail price is 1/10 of that. So it makes really sense to use cashed tokens if possible. So you can see that here. And then of course we have the output price. 
+
+And let's look at this one here. So you see the output price is much more expensive compared to the input models because this includes all the calculations that are required to get an output. So the output is always something that is much more expensive because everything here produces, every calculation produces cost here. So we have actually 3 information at least we need to taking consideration when calculating the costs here. If I'm looking for, let's say, Claude here in that API, you see it's not found. 
+
+Why is that? Well, let's go back here to my presentation. Microsoft includes all the service that are sold from Microsoft Foundry in this retail API. But if you're using other model vendors like Entropic, for example, they often do their own billing. which means in that case we see that cloud consumption units, CCUs, are converted into costs in the Azure marketplace. However, you need to look it up yourself if you're using these models here. 
+
+But the good message here is all the offers in the Azure marketplace are Microsoft Azure consumption commitment eligible which means if you have an enterprise agreement and you spend a specific amount of money in Azure for example this of course is also considered here. 
+
+So if you're interested in costs for cloud consumption units, there are links in here are included and also the price list, for example. So it always depends on the models you are using. So let's continue here. Microsoft also has AI credits and AI credits, we have two flavors here. We have the Microsoft 365 ecosystem. We have the Copilot credits and we have have the GitHub AI credits. So they are converted from token usage automatically and the price for one Copilot credit currently retail price is 1 cent for one credit and for GitHub AI credits it's the same price currently. So why is this important? 
+
+If you have developers in your organization they often use GitHub Copilot for developing their applications. So when we look at the prices here, you can see how it's in that price list. So for example, if a developer is using Cloud Opus 5.5, for example, we see the context window size is 1.1 million, which is a large window. But we see that the cost for this, the input cost is 400 credits, GitHub credits, and the output is 2000 for 1,000,000 tokens. So eventually it's also an option to look at other cheaper models here to say hey dear developers 
+
+ClaudsonNet is good enough in this version for example and this is for example half of the price. So it's always interesting to look at that as well. So what can I tell my developers to get the cost of my requests of my Foundry models? Well, We have an API for that, which means that processes the data the agent shall model or the agent gets. So when we look in here, for example, I have a demo agent here with my project services AI. So I'm calling that endpoint to run this agent. 
+
+And I have a body and a chat and I ask just for the weather. So let's go to my foundry model here. and say this is my chat agent and I put in a prompt here. So I hope you can read it here. 
+
+So how is the weather in San Francisco and what should I wear? Just need to press enter here. You can see this is currently processed and it will give me an output. So when I look at the foundry model, once this output is generated, actually we know how the weather is. 
+
+It will be rainy tomorrow. So wouldn't need to ask the AI for that. However, we get back some information from the agent. 
+
+And here in the playground I was going to look at the YAML information that gives me more information about my startup prompts what version of the agent has been used 
+
+and so on. But it doesn't give me any cost. But if you do it from a development side, let's do the same thing here in PowerShell. a simple script for that. Let's run the agent here. And I'm just removing this here. 
+
+And I simply start this PowerShell script in the same way as I did before. So this is exactly what you saw on the slides here. That's my endpoint. 
+
+That's my agent name. This is my prompt here. I'm sending that information to my agent. And have a breakpoint in here. 
+
+So let's press the correct function key here. I'm creating a conversation here and I simply continue to say I'm interested to get information from that agent. You will see that in this case I get more information to make this a little bit better visible once we get an output here. I also store the information in a file that's called response JSON here. So you can see umbrella is recommended, for example, but this is just a message, the output we got. 
+
+But what else do we get here? So when I look at the response variable, you can see I also get information about the usage here, this one here. So every request you send to a model usually gives you the usage in tokens for this specific request. So to make this a little bit better, let's check it here. We have, when I search for usage, this is what we see here. We see there has been many, there has been something like 1,500 input tokens for this house in San Francisco. 
+
+There are no cash tokens because this was my first send, my initial send to the model here. And then you can see the output tokens here. And each of them has a different price. 
+
+So we need to calculate what is the price for the input tokens plus the price for the cash tokens plus the price for the output tokens. And it also gives you the total tokens. And some, depending on your agent, we also have a section that's called tools here. If the agent is using a tool, that's also included in that request. 
+
+So you can get information. this agent has been using a chat agent toolbox, for example. And then you can get that usage data here as well. 
+
+So let's go back here. So this is what we saw here. One information here is most of the major LLMs return that usage data. 
+
+but it's not universally standardized which means do not assume that when you build that cost logic into your application that it all looks the same that you get all the information from the model itself. It always depends on the model what's returned here. 
+
+However this would be a good approach to say whenever an application is sending out a request please developer collect the information from the tokens save it to a database or show it somewhere in the applications that the users see how much tokens or how much cost they produced. So this is what our customers are always asking us. 
+
+They say, hey, I'm afraid to use that agent because I don't know how much cost it produces. So it's always good to be as transparent as possible here. Okay, so this is more or less the formula to say, okay, we subtract the cash tokens from the input tokens. 
+
+because they have an extra price. We add the price for the cash tokens plus the output tokens plus the tool usage if the agent is using a tool. This gives us the token cost and most of the costs are in a million tokens. 
+
+Also you can, it depends on how your price looks like. Okay, with that, just a simple sample. My request, for example, was 650.85 tokens. 
+
+Price with GPT-5 in South Central Plus, for example, is $1.25. So this produces a cost of nothing more or less, plus the cached input. So we see that the cached input was a lot here. So obviously, it could use a cached information from that model. And this gives us the cost for this request. And the interesting part here is that we see when we're using cached input, it gives us much, much better costs. We see it's almost 1 cent compared to about 3 cents for this request because cache tokens have been used. So this gives us some recommendation here. So cache tokens, how does it work? 
+
+How can you control it from your side? you can put in stable content 1st and with the next prompt ask for data you already got back. That would be a very easy approach. So we can say we have a rack model here, for example, say summarize this and in the next request we say find the risks. Then the output will eventually be cached well and produces much less costs. 
+
+I've added a link here to get more information about prompt caching. The second optimization I have in here, a Foundry toolbox. This is what I used in my agent here. It's especially useful when you have multiple tools in your agent because the Foundry toolbox reduces the amount of requests or token product usage because the toolbox more or less finds gives the orchestrated information 
+
+well I'm using this tool just read the definition for this tool 
+
+because that also is cached internally. So it's always a good idea to use Foundry Toolbox. This gives us some optimizations here. So first of all, exploit prompt caching as much as possible. 
+
+So for example, a model like GPT 5.6 can also use prompt caching and cache breakpoints. So from a developer perspective, you can use this here when you're sending your request. Use the foundry toolbox if possible. Shorten your agent instructions if possible, of course. 
+
+Be aggressive with RAG retrieval size. So when you're using RAG and you're using, let's say, AI search or so, you can control the output of the system with a threshold or with semantic ranking or similar. Another tip is to control the output length. So let's say, for example, I put into the prompt information, please answer in less than 150 words. or just use as output this JSON structure. Because we know the output tokens are the expensive ones. 
+
+Keep the tool results small. If you have an API or database query or something behind that it's always good to reduce it just to the relevant data and not put in all the information you get back from your API or database. And of course, one last recommendation here, the latest model isn't always the best model for fulfilling your tasks. 
+
+So in some case, for simple things like I have a PDF, I want to extract information and summarize it, older model like GPT-4 or 5 or so could be good enough. So just try it out to find that. Okay 
+
+so in the best case we can ask the developer please integrate the request information and put that information in some database or so I show it to the user that the user has this transparency. If you look from an administrative perspective, how can you get the cost per model? 
+
+That's also possible. And you can do this with the help of Azure. So the standard Azure billing just gives you the cost per resource, so per Foundry project. It doesn't give you the information if you have 5 models in your Foundry project. 
+
+how much, which model has been consumed. But we have another tool, which is Azure Monitor. So this is a sample request where we say, hey, Azure Monitor, I'm interested in one specific project. Give me the details for that. And if you're using the SDK, you can add parameters for getting the data. And I have a demo for that as well. That's my last demo here. So that's a simple C# application. 
+
+By the way, the samples and the presentation are available on the Ignite GitHub repository. You'll find a link later. So if you want to try this out 
+
+this has currently one environment variable to say okay I'm interested in this tenant and this is my application idea and this is one thing I want to show here. 
+
+We want to run this application every night in an Azure function, for example, to say, give me the cost of the model for the last day or so. So what do we need to do for that? Well, I created an application. You can see here, this application here, it's called Get Foundry Usage. 
+
+And if I look at the API permissions, you can see it doesn't need any permission per se. It's just you can authenticate with this application, and I'm using a certificate or a secret here. But the important part, you need to give permission to the project for this application. This is what I did here. 
+
+So if I go to resource control and role management, you need to give this application monitor reader rights. Once this is done, this application can authenticate and can ask for the data for everything that's in that Foundry project. So these are the requirements and they are in my repository here step by step. There's a read me there as well. Here I'm using this resource here. I'm saying I want to have the data for the past 30 days. And just for the demo, I put in hard-coded prices because, I mean, I say, okay, 1,000 requests cost like less than two cents or so. 
+
+if I run this application, it just consists of this one application here. Just run this. So I'm pressing F5 here so that you see the output here. Now it starts the application. It gets a token. 
+
+We know that. So when we look here, we see in a moment that we got a token. We are authenticated here and it just continue here. 
+
+Now we are asking the Azure Monitor for this specific project here and what we get back is also the information how much tokens have been used in a specific model here. So let's continue. And this is what you see here. 
+
+This is the cost for each model. So we see, okay, for this subscription and this project name here, we have in that time range for 30 days, for example. I hope you can see that here. And when I scroll down here you see that 
+
+for example like GPT-5 has been used to have this many requests and that many input tokens and that many output tokens and I calculate that and say okay this is now cost of $1.07. When you have that information, you can put it into a database. 
+
+I'm using Power BI here, and you can simply ask for how much have I consumed, let's say, in November to GPT 5.1. And you see there have been that many requests. This is the estimated cost. One request is average 30 cents or something like this. So this is what you can do with that data here easily. So with that, I'm coming to an end. My summary here is you can control your inputs, you can optimize your prompts from an agent perspective very easily. Let your developers use the usage data if possible to say, okay, my developers are calculating or extracting the information, the usage data and put it somewhere. 
+
+And as an administrator, you can use Azure Monitor to get information about the cost per model. I hope this was useful to get to deliver some ideas for you. If you are interested in the samples, please download them from here from the Ignite repository. You can also find the QR code here. I hope this was useful and I hope you all took a picture of that. And with that, thanks for your time. Thanks for your attention and have a very nice rest of the conference. Thank you. Give it up for Tony Pole from Outwork. Thank you everyone so much for joining us. It's greatly appreciated. This is the last session in this theater. So if you have any other plans, they're not here, I'm sorry. 
+
+But no one said you have to go home. But thank you again, Tony. I appreciate everyone for joining. 
+
+You have a great evening.    
+
+END

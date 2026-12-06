@@ -1,0 +1,111 @@
+Microsoft IgniteNovember 17-20, 2026Session: THR980
+
+Good morning, everyone. 
+
+I hope you have a good day at sunny California and came here safely. My name is Martina Grom. I'm based in Vienna, Austria, so this kind of explains my accent. 
+
+I sound a little bit like Schwarzenegger. And what I want to talk today about is who owns an agent because we hear a lot that Ignite and everywhere that agents are the new identities in every tenant and agent 365 is quite important and so on. And what I want to show you in the next 25 minutes is a story about an agent who lives in multiple places within your environment and we are talking about the foundry agent. 
+
+So think about that. What we want to clarify today is we have in our scenario, we have the agent who is built in Microsoft Foundry. The agent uses work IQ to retrieve data and get context from the data. 
+
+And also We want to follow the data from Microsoft 365. So it's not an agent which is built in Copilot Studio or in the App Builder. It's actually an agent which is built in Foundry and connects to work IQ data through that. 
+
+The main questions before any agent goes into production in your organizations are those four. Who owns the agent is the first one. Which identity has the agent? 
+
+Then this is incredible. What's the data boundary of the agent and what is the life cycle of the agent? Because that also means, do I still need the agent if no one uses it in the organization as well? And that means Work IQ has our organizational content and we can connect to that safely. That brings us to the first demo and I will show you from a developer perspective how I did set up the agent that we can use then afterwards in Copilot. So this is my playground and I created a demo agent already where I see this is my customer briefing agent. 
+
+I have some instructions here where you see you are the customer. That's a good point. That works. Okay. One second. I can do it from here as well. Again, back again. 
+
+I'm sorry. So what the agent does, I'm here in my foundry playground, as you see here. And what I did, I did set up an agent, a customer briefing agent who connects to WorkerQ. 
+
+So I gave the agent some instructions And also here, I added the agent with WorkerQ MCP. And WorkerQ MCP gives me access to my data, to my e-mail, to my contact, and everything else. So that would raise the question, does WorkerQ, does the agent have access to everything which is available through WorkerQ? 
+
+And no, this connection works with delegated permissions. And this is quite important. So that means the agent only gives you back that data which you have access to. Also, to show you, I did remove web search. So the agent really works only with work IQ data, nothing else. 
+
+He doesn't look at any other sources. And then when we go back to that and we run our first prompt that we say, okay, I'm Martina, I want to have some context data and so on. So prepare me for my next Contoso meeting, use relevant emails, meetings files and so on. So let's try that. And while it runs, what do you think? Will he get me back some data or not? Anything. 
+
+He's probably a little bored right now because it's early in the morning. But what we will get back from the agent here, you see some information. discussions and so on to all the data I have access to. Is that in fact a data leakage? 
+
+No. The other thing is normally when I talk to customers, this is the point where everyone stops. Yay, success. I have an agent. It works. It can go into production. On the other side, if we look at that agent and we look at the agent trace, what you see here under traces is what kind of data the agent did retrieve from that. And while it loads, so the trace lives in Azure. 
+
+So what you will see here, I have here my completed traces, and if we look at one of the traces, we also see here the execution type and so on. And the interesting part, what I want to show you here is on that side, in the trace, you also get the data back, which Martina has access to. And that means the data now lives also in a trace space. 
+
+What can you do to change that or to separate that? Because this could be a potential data leakage if too much people have access to that trace. So that means the first learning would be 
+
+if we simply go back to my demo would be that we have sensitive content rooted into a dedicated table by registering it in App Insights. This is currently still a preview feature But this makes sure that the data which is stored in the trace is not exposed to too many people who probably don't need to have access to that. 
+
+So this is one of the examples. The other example, just jumping back to my demo and stop the trace, is going back to my playground. What about other data? So for instance if I look at data from the point of view that I know we have a Fabricam price list or anything else available I can also look here see my prompt 
+
+what pricing information do I have access to for Fabricam. So going back to that one, that prompt, And what I get back here is also information. I shouldn't get that information, but I still get that. 
+
+Why is that happening? And while that runs, I can explain that. We have a Fabricam project site, and the Fabricam project site is accidentally open to everyone, everyone except external users. What does that mean? Also, Copilot has access to that. Also, WorkerQ has access to that. Also, our agent has access to that site. Still, it's not the data leakage, but think about that. 
+
+data comes into your trace and that data also comes to other people who simply use search in SharePoint Online, for instance. And then our third prompt would be, I know we have an acquisition going on and I want to have that data also in my agent made available. So the next prompt would be, what is my confidential access plan I'm running that. And then you will see after a while what comes back. You see here, he's calling the agent and so on. 
+
+He looks about that and after a while I get back that I do not get any result. So you might wonder in the meantime, does this confidential acquisition plan even exist here? And what I see here is he said, I just put together some briefings, but I didn't find any acquisition plan. 
+
+How does it look like? And now I'm switching perspective. I'm now Adele, and Adele is responsible for the acquisition. And she has that data in her OneDrive. And what you see here from Adele, she has access to that document. And that would mean if she's opening the document or if she uses our briefing agent the agent will come back with that information but only for her because it works with delegated permissions. 
+
+The other thing, what could happen And just let me briefly open the Word document. The Word document is tagged as strictly confidential. And that means if you have a data loss prevention policy in place which does not give you back strictly confidential content not even Adele would get back that information through the agent. So you can prevent it from multiple sites. The other point I wanted to show you, remember I showed you that our agent has access to the fabric and price list. What we see here is we have a nice public website where everyone except external users has access to. 
+
+So when we look at that on the access rights and we look at the site permissions for our agent this is enough to get access through a Foundry agent who is connected through WorkerQ. So that means this could also be a data leakage scenario if you want to say so. So back to the presentation. 
+
+So what would that mean if we look at our objects? The agent has six objects, 6 objects. It's not one identity. 
+
+The identity are on multiple paths. So that means we have four objects in Microsoft Entra. We have the agent identity there we have our agent blueprint there we have our work IQ principle and we have app registration and the secret 
+
+which connects us to work IQ. The Foundry project has two other objects. So first of all, we have the work IQ connection, and then we have the toolbox, which is connecting to that. And that means who should own what and who is responsible for that from a governance perspective. Because think about that, is it enough to just disable the agent? You still have those objects in Entra ID if you disable them. 
+
+So from a life cycle perspective, this might not be enough. Also, We have to look at the responsibilities. And this is also something which is quite important because we have multiple responsibilities. You have a business owner, which is the sponsor. The interesting part is the sponsor is the person from the business perspective who is responsible for the agent 
+
+who says we want to build an agent who connects to worker queue who gives us back briefing data. 
+
+The sponsor is also responsible for the life cycle decision. So we don't need the agent anymore. We need to retire the agent or anything else. The fun part is the sponsor can disable the agent, but they can't enable it again. So this is also something you need to know. Then we have the second role, which comes with every single governance decision. 
+
+Every guest needs a sponsor. Every team needs an owner. Every agent needs an owner. And the technical owner is responsible for the configurations, operations, He lives in Entra, he can disable the agent and he can also re-enable it. And then we have the data owner. The data owner is the person which is responsible for the worker queue data. 
+
+What kind of data is coming into our M365 environment and what kind of access we have there. And then of course you have the platform owner. And that gives us one thing you need to consider. If you are publishing an agent and the agent has no owner, the agent is not ready to be published. 
+
+Because you need the responsibility in your organization. So every agent needs an owner. And then this is just the three jobs, just a little summary. Owner, is the technical admin. Is he required? 
+
+No, he's optional. And also in Agent 365, Agent 365 will highlight agents without owners. The sponsor is the business accountability. He's required when he's created and he will be auto-created. So for instance, If you're creating a foundry agent, you will automatically be the sponsor of that. 
+
+But you can change that afterwards. And then you have the manager in there. One detail, owners can be users, guests, or service principals. So this is kind of the owner role, not groups. So it must be kind of an identity as an owner. 
+
+Also, if we talk about sponsors, sponsors can be users, guests, dynamic membership groups or M365 groups. So those are the sponsor rules. maximum 100 sponsors per agent. So if you have a big agent, you can have 100 sponsors and no more than five groups in those agents. 
+
+And also think about that, which identity is acting. And if we look at our requests, we have one request and we have two identity paths. So first of all, it's our data path. That's the signed in user and the signed in user gives delegated permission to the foundry agent. The foundry agent asks work IQ and you get back the data you have access to. Then on the other side, we have the agent path where we do not need the signed in user first because the agent is always here. We have the foundry agent. 
+
+We have the entry agent identity and we have our Azure resources behind that. So that means as you have seen I've connected the agent only to worker queue but I can also connect it to other data sources. And that means the agent If the agent has an identity and entry ID, that's not the complete answer we can have here. And that means you need to check identity permissions tools. 
+
+This is kind of the outreach we have in all of that. And that means next one is control the data access. So can my agent have access to the data? Should it access to the data? 
+
+Remember, fabric and price list is available and you will see that. And also think about may I use the data here? So that means am I allowed with my agent to use all those agents in that platform? Also, think about that if the data is not appropriate to the agent, you need to kind of secure it. 
+
+Second part, what it found and it shouldn't. So think about that. We have our agent already there. So just going back. to our demo. If the agent is able to find our data like the fabric and price list and so on, the next part would be how to reduce that agent image. And that means I've published my agent to Copilot. So it's available in Copilot and also in Teams. And when I look here to my agent, just get it here. Search. 
+
+It was wrong. I look here. Doesn't want me to load no matter what, so I'm going back. The agent doesn't want to come out when it rains. So if I look here at my agent and I have Ignite Demo 2 what you see with that published agent the agent is available also within Copilot and he's also available within Teams and he will answer the same questions. 
+
+So I've asked him from an Adele perspective, give me the current prices from Fabricam, he will simply answer those questions. I do not even need a copilot license for that if I have the agent published in my environment. And the interesting part here is because just want to show you here. This is not a normal behavior, but just to show you how the approval works. This agent always asks me to give him access to work IQ data. So it always needs an approval. And that means if I click that, here you see the response was sent back to the app and after that I get access to my agent data, to my worker queue data. So this is just to test it, does it get the right access rights and so on. 
+
+And briefly going back to the next part. What you see here is the next part would be because you already saw the agent is published he's available in Teams he's available in Copilot and if you discover the agent probably does not have an identity yet he does not have a sponsor yet 
+
+he doesn't have a manager yet What does that mean from that perspective? And that means, first of all, we deploy and run it, and then we need the control point, and those control points live in Entra, which gives us the next demo. And in that demo, think about that in that way. Our developer told us everything is fine. I've built the agent, which you told me to. We published it. 
+
+Everything goes Right. Your IT admin just don't even know about that agent. And he simply discovers that within Agent 365. And what you see here, from this perspective, I go into Agent 365, switch to all my agents, and I look for Ignite. Then you see the AI within Agent 365 searches for the agents. 
+
+And here you see my agent. So this is the briefing agent, how it shows up from Foundry automatically to Agent 365. So what you see, it's available, it's a Foundry agent and so on. you can disable the agent. So what would happen if I disabled the agent at that point? It's no longer accessible through Copilot or Teams, so the user can't use them. Is it still available in Entra? 
+
+Is it still available in Foundry? Is it still available from the work IQ connection? All of that is true. So disabling alone is not enough if you want to retire an agent. Because what you see here, we have it, we can disable that. So if I'm disabling that, I wouldn't see the agent anymore. 
+
+I'm lucky, I'm a global admin in my tenant, so I can re-enable that. If anyone else, he can't probably enable the agent. What you also can do, and that is also something new, is you can block the agent. And blocking means you have to add an option why the agent is blocked, and that would also mean if the agent is blocked, you can't access the agent anymore. Last part of the demo is how does it look like in Entra? In Entra, again, I have my agent identities. 
+
+And if I look for Ignite, you see here we have a lot more identities. And here's my customer briefing agent. And what you see here is you see the sponsors, the owners, And you also see the entra identities here. And this is what I really like. You see, the agent pretends to have no permissions at all. So this is also something which is quite important there. That means coming back and wrapping up because I have one second left. So small wrap up. Think about four checks if you are going with agent identities. So first of all, every agent needs an owner. 
+
+Check the identity, check the data he has access to, and also the life cycle. And only publish an agent when he's ready to publish. If you have any more questions, I'm happy to answer them and I hope it was interesting. I have another theater session tomorrow in the afternoon where we go a little bit deeper into service principles versus agent principles. Thank you. What a great session. Thank you so much, Martina. And if you are planning to stick around for the next session 
+
+which is about behind the scene for patch management which is going to start in about 10 minutes please work with our staff to scan your batch and the next update will be provided very soon. 
+
+Thank you so much.    
+
+END

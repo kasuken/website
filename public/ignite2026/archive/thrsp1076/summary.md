@@ -1,0 +1,13 @@
+## Short Summary
+
+In session THRSP1076 at Microsoft Ignite 2026, presenters from Concerto introduced their sovereign intelligence platform designed to accelerate enterprise transformation and AI adoption within private enterprise boundaries (VPCs and Azure VNet). The session featured live demonstrations of the platform's multi-layered architecture—including C-Composer (AI assistant), C-Code (coding assistant), Orchestra (governance control plane), and Concerto Migrate—showcasing automated agentic discovery, rapid TCO generation, and zero data egress. Presenters highlighted that the platform eliminates tokenomics costs and compresses multi-year modernization initiatives into months across infrastructure, database, and application layers.
+
+## Key Takeaways
+
+- Dual-Engine Sovereign Architecture: Concerto operates entirely within enterprise perimeters (Azure VNet/VPC) with zero data egress, combining deterministic rules with private inference to maintain authority over enterprise intelligence while avoiding external token costs.
+- Productivity Suite (C-Composer and C-Code): Demonstrated tools include C-Composer (an enterprise AI assistant that builds institutional knowledge without data leakage) and C-Code (a VS Code extension for accelerated AI-assisted coding and local application deployment).
+- Orchestra Governance Control Plane: The Orchestra control pane provides enterprise-wide usage monitoring, sovereignty and data egress metrics, cost savings comparisons against public token-based systems, role-based access control (RBAC), API key management, and customizable safety guardrails.
+- Agentic Cloud Migration (Concerto Migrate): Utilizes Cloud Ignite and Cloud Mock engines alongside agentic workflows to deliver instant business case generation and TCO reports in under 10 minutes, plus comprehensive infrastructure, database, and application discoveries in under 48 hours.
+- Intelligent Workload Mapping: Concerto Migrate features an intelligent model that automatically maps on-premises VMs to optimal Azure services (such as routing file/log servers to Blob storage and monitoring tools to Azure Monitor) rather than performing simple 1:1 VM migrations.
+- Unified Assessment & Wave Planning: The platform performs a three-dimensional assessment across infrastructure, database engines (SQL, Oracle), and custom/Cots applications, automatically creating application dependency maps, criticality scorecards, and data-driven migration wave plans.
+- Key Azure Migration Offerings: Concerto promotes three primary migration pathways optimized with Azure: SQL Server to Azure SQL, VMware to Azure, and Oracle to Azure PostgreSQL, supported by over 80 global partners and 300+ customer engagements across 23 countries.

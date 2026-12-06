@@ -1,0 +1,163 @@
+Microsoft IgniteNovember 17-20, 2026Session: THRSP1133
+
+This afternoon we have Mark and Aaron from Red Hat. So they're going to tell us about how to build a secure platform from containers, VM, and AI. 
+
+Off to you guys. Thank you. Thank you. Thank you, guys. Thanks for coming. 
+
+Everybody's still awake? Desperately trying. Yeah, I see that. So we've got an interesting talk to show you with some demo. We're looking forward to talking. sharing some cool stuff, putting some of our products together, some new combinations, good takeaway things to think about. I've been with Red Hat for 16 years. 
+
+I worked in engineering for my first five years. And the past 11 years, I've been focused on the Red Hat-Microsoft partnership. Aaron, do you want to say a word or two? Yeah. Hi, everyone. 
+
+How are you? I'm Aaron. I have been at Red Hat for about 4 1/2 years. Before that, I was at Microsoft for about 15 years. Look forward to giving you a nice walkthrough of our end-to-end stack today to help you keep your apps running in production and remediate vulnerabilities. 
+
+Why don't you kick us off, Mark? Sounds great. So what we're going to do today is we've got a live demo we want to go through with you. We're going to cover that. We're going to talk about GitHub runners. 
+
+We're actually just GAing it as of today. So it's a project I was personally involved in, working with our buddies across the way here at GitHub. And also we're going to talk about Lightwell Network. 
+
+Aaron, why don't you kick us off and let's talk a little bit more about Lightwell. So before we get started, how many of you are running a mission critical app, maybe a homegrown app in production that you don't have resources to take care of or maybe a developer's gone? Or it's sitting under somebody's desk maybe, and it's a legacy app, but you got to have it up and running, right? 
+
+How many hands? Yeah, everybody, right? How about the vulnerabilities? I mean, everybody is dealing with the pace of AI finding vulnerabilities, but then your backlog is crazy large. And so how do you actually deal with remediating those? Well, This summer, IBM and Red Hat introduced Project Lightwell. Project Lightwell was a $5 billion, 5B as in billion dollar investment between our two companies to essentially bring upstream vulnerability remediation to the market. And so what we're doing is we're actually looking at third-party open source Java 
+
+Python soon JavaScript and.NET libraries remediating those so that you don't have to upgrade to the latest version because that app that you're running in the closet that everybody depends on can't be upgraded right? 
+
+You don't have the resources and you can't take care of that. There's 2 versions of Lightwell. The first version is Network and that's a self-service version that allows you to essentially by an annual subscription and then you have access to each of those different libraries within the repository. And it's a simple configuration. 
+
+You just add a service account, connect to the repository, and then add that into your existing CI/CD pipelines. So you don't have to change anything, which is great. And you keep that current, that version that you're running in production, as we'll show you in just a second. 
+
+For example, let's say that you're on SQL parse 0.55, and you can't bump to the latest version 6. you can actually just pin that version and then keep running that. And we'll run a test and validate it for you. And then we have another offering, which we call Clearinghouse. And that's everything that's in the network. 
+
+But it's also if for example 
+
+let's say that you have a five-year-old package that the vendor went out of business and you need help with that because you don't have the resources we'll take care of that for you. We'll provide the actual remediation of that. We will fix it. We will sign it. 
+
+We will provide it so that only you have access to it. And then we will also provide you with TAM support so that you have actual support for that. Now that's great because you actually, that app that you're running in the closet on a VM is mission critical and that keeps running, right? I think the other thing that I would just touch on here is we're going to continue to evolve this service. 
+
+I mean, it just started this summer. So far we've remediated somewhere in the neighborhood of 600 Java packages. And we're well on our way on the same number for Python. So.NET is coming online soon, as well as JavaScript. So Aaron, it sounds like Clearinghouse is for people that would like kid gloves care, right? 
+
+And extra attention. It is. It's essentially white glove service, right? It's for org. 
+
+organizations who need that extra help, who don't necessarily have the resources anymore. You've identified, let's say that you have a Python requirements.txt file that has 10 packages in it, and each one of them has five vulnerabilities. Well, that's a massive undertaking, right? We're gonna take care of that for you. I think the other thing that's uber important for this is that as long as, in Red Hat tradition, as long as There's an upstream package maintainer, for example, SQL Parse or another. We will push those upstream eventually, right? We're not just going to withhold those, but there still has to be an upstream package maintainer to take care of those. 
+
+So what we're going to do today is we're going to take a big risk. We're going to walk through remediating A real-time app. We have a ticket intake app. It's a simple, it runs in a container and it runs on a VM. We have a single source that actually lives in a repo in GitHub, and that is our actual trusted repository that everything fires from. What actually happens is there's a, it's a ticket end table app. Let me bump over and just show you really quick. And Aaron, this app, this isn't going to be the Ticketmaster replacement, right? 
+
+No, We'll let Ticketmaster be doing what they do. So you can see at the bottom We actually, this is running on a container. It's a Python, and it's got a vulnerability in SQL parse. 
+
+And that version, we can't upgrade. And if we look at the same exact code is running on a REL VM, a REL 10.2.vm, and the same code base will actually get remediated through Lightwell. We will integrate with GitHub Dependabot, which actually triggers the alert. 
+
+GitHub Dependabot will then make a webhook call into Ansible do all the orchestration for us behind the scenes and we will run a rel runner to do all of our testing 
+
+because that's what we run in production. And then we'll actually push that into production, both on the container and the VM, and it'll happen in about 2 minutes. So let's go back and take a quick look at. how this all fits together. I sort of talked about it, but at the end of the day, our code lives in GitHub. GitHub has a capability called Dependabot. You may be familiar with it. 
+
+You just simply turn it on. It will scan your repository for vulnerabilities. If it finds one, it will trigger an alert. What you do with that alert is up to your organization. You can actually have GitHub Dependabot do a rule and actually remediate and do things for you. Or you can use your existing CICD pipelines. And that's what we're actually going to show you today is that Dependabot identified a SQL parse vulnerability but also Microsoft Defender sees that same set of CVEs but Microsoft Defender says 
+
+hey guys you need to upgrade to the latest. Well, we can't do that, right? So let's take a quick look at that. So Aaron, a question here for people who may not be aware. So We've got two VMs running in Azure, and then we've got both Defender finding vulnerabilities there, and then we have Dependabot finding in GitHub. So GitHub is our central source of truth, right, for our source code. It's a great question. 
+
+So in this example, all we've done is we've used the existing very simple two-click configurations for dependable alerts to turn those on. So you can see on the screen that we have 5 CVEs for SQL parse of both high and moderate. And then if we look at Defender for Cloud Security, we see the same CVEs listed, but it's actually saying, hey, version 6 is the latest. 
+
+You need to remediate. Both of those are looking at the source, right, at GitHub. They're not worried about what's in production because our trusted source is what we're going to push to production. So hopefully that answers your question, Mark. 
+
+I think one thing that we could actually do from here is if it was okay to upgrade, we could follow the remediation guidance from Defender, but we obviously know that we can't upgrade. So if we go back over and take a look at what's next as soon as GitHub 
+
+Dependabot identifies that there's a vulnerability it sends a web hook into Ansible and it says hey Ansible 
+
+would you run these two playbooks for me? Which one is verify and remediate. It says, hey, I've subscribed to Lightwell. 
+
+Is this package available? And if it is, then let's pull it in. Let's verify that this all works. And if it does, let's create a PR. And when that PR fires, that PR will kick off a RHEL runner to test it. And then as soon as the tests are complete and it validates, we will be able to then push that into production. We'll merge the PR and push it right into production. So I think one other thing that's uber important here is, you know, we put this together. The idea is this container and VM could be running in different places, right? 
+
+The container could be running on premises and be connected to maybe running, maybe it's running on OpenShift on premises. and the VM is running in Azure, it doesn't matter where these are. As long as Ansible has connectivity into those to be able to orchestrate, you're fine. So I just showed you how to spot the vulnerabilities. I think one thing that's uber important that we just remind you of, you can choose your scanner. Again, this whole orchestration allows you to simply plug into your CICD now. So if you have a scanning tool, like sync or something else, you can use that to find the vulnerability, and it still flows from end to end. So we've actually found the vulnerability. 
+
+We've determined that we can't upgrade. Now we've got to fix it. So what happens is we 
+
+once the webhook fires back from Ansible after the playbooks fire the PR gets created and then we kick off the GitHub runner 
+
+which Mark is going to announce now that we are going... We're pleased to announce we have GA'd GitHub runners. So are people here familiar with runners on GitHub? 
+
+Anybody using them today? So they're very popular with developers. So we had a large financial institution who I won't name, but everybody here will know them very well. They came to us and said, hey, Red Hat, how come your distro is not available as a runner? And so that started our effort from March of last year until leading up till today. So I was personally involved in a project. We're actually using, the way we make the runners available to GitHub is actually using Azure an Azure image gallery with direct share to a subscription that GitHub has. So that's the infrastructure underneath with it. 
+
+So how do runners work? Well, essentially, they're ephemeral VMs. They spin up, they run a task, and then you're done. And it can either be hosted by GitHub or you can self-host them yourselves. The runners that we provide today are under the partner area under GitHub on the images when you deploy them. 
+
+And those are for basically enterprise customers with orgs underneath that. So you can deploy them. The advantage to this and the whole reason for being as a driver is that a lot of developers run and environments run RHEL and production environments but there was no RHEL testing available on GitHub to do that. So we're using other distros, which is oftentimes leading to drift. They might have to do their testing on Ubuntu and then move it over for production purposes. And that was leading to issues and challenges. 
+
+So we're pleased as of today, it's officially GA. We did a tech preview of this back in May time frame, if I'm not mistaken. It's been a great project. I have to say, working with the GitHub team has been fantastic. 
+
+They've been great collaborators to work with. In a nutshell, the way these operate is you create a workflow. The workflow is a YAML file. So you define your YAML file, and it's highly customizable. You customize it to your needs, what you want to run. I've got a very simple example here. 
+
+It's very primitive and simple, but just something gets you off the ground with it. And then you create your runner, and then you run that YAML as a job against it. And then the output, a quote-unquote job, shows up as a steps listing on there. 
+
+Go back. So Mark, why don't you tell us actually what the test is going to do? So the runner kicks off and then what actually happens? Yeah, the runner kicks off and then it's installing to a pin light well build, right, which runs this app test. It's going to go through and it's going to kick off some smoke and smoke testing to go through everything, and then finally send out the results. 
+
+Should we take a look at it? Yeah, absolutely. Let's take a look at it. So behind the scenes, what happened is we just, I just kicked off the demo and it's actually working behind the scenes. And the PR was filed and we're getting the runner to kick off. 
+
+And if we look at what Mark was just saying, so you configure the actual workflow YAML. It's pretty straightforward. It's just depending on whatever steps you want it to do. 
+
+And then the runner actually fires. And it goes through a series of steps. In our case what it's actually doing is it's spinning up an ephemeral RHEL image so that you don't have to manage the infrastructure like a self-hosted as Mark mentioned and you manage that infrastructure. It's spinning up a quick rel10 image that you run in production, and it's saying, hey, I need to run all of these tests. I need to pull the Lightwell package in. 
+
+I need to remediate it. I also need to run some tests to make sure that it's actually fixed and working. I also need to run some additional unit tests that I've added. And then if all of those pass, we're good to go. 
+
+So if we look at a few of these, for example, If we look at our requirements.txt file, we notice that the SQL parse 0.55 is the version that we need to stay on. So we should be able to go back over to look at the actual runner and see what it did. So it looks like it actually ran a test, it passed, It built a container, it smoke tested the container, and we were down to the summary and it did some cleanup. Let's take a look at the summary and see what it actually did. 
+
+So in about 34 seconds, we did an end-to-end test of the container. It switched, it reached out to Lightwell in real time, pulled in the library, remediated it. Then it actually made a few additional tests and past those. But if you notice in the middle of the screen, it changed that version to a new suffix. And that's the guaranteed trusted signed Lightwell version of the package so that you know that it's actually running and it's actually switched over to the Lightwell version versus the original PyPi version. And I think at the end the very most important part of this is had it failed 
+
+it would have rolled back it would have noted something in the PR and nothing would have happened in production obviously. But in this case, we got the verdict coming back to say, yes, everything worked, and now we can merge this PR into production. So let's actually go take a look at that for a second, because that's super important. So since I didn't move fast enough, it actually went ahead and merged the PR. So what happened behind the scenes is the PR got created Mark's runner actually ran and automatically updated this and it said 
+
+hey guys we need to make sure that we're bumping to this new version of Lightwell. And then we could instead of automatically merging this 
+
+we could have a developer or someone who owned the application come out and look at it manually just to do a quick eye test to make sure everything is still working. But in this case, we trust the system because we built the test and we know it's working. And then we see that the actual pull request has been merged and closed, which kicks off the last step. If we look at what happens in the last step remember 
+
+Ansible is actually doing all the orchestration behind the scenes via web hooks between what's essentially happening is a web hook with dependabot alerts and the metadata associated with that and pull requests are going back and forth to Ansible. Ansible is saying, okay, these are the things that I need to address. It runs the playbook, fills in the variables, and then sends a status back to GitHub. And GitHub actually then does its next action, for example, to merge and close the PR request. So there's two playbooks that actually run after the runner completes successfully. 
+
+It's a deploy the container and deploy the VM, and those both get deployed into production. And once they get deployed, you'll see in the corner that the app gets updated to show the latest version and you're good to go. It's as simple as that. And the whole thing runs in about two minutes. 
+
+And I think for me the aha moment when I started doing this was if you're an Ansible customer like this is a matter of a few hours of configuration and you're up and running and it's working 
+
+right? I think the benefits of this simply provide you with if you don't have the resources to address every single vulnerability and you need to make sure that if you have old packages for example 
+
+that are years old or maybe outdated and you can't upgrade to the latest Lightwell can help you solve that. So Mark. Why don't you tell us what we learned today? I want to show a couple more things as you're talking through. Well, I've got a fundamental question. 
+
+If I'm a new Linux user, particularly running RHEL, why do I need Lightwell? Why can't I just do a yum update and have it fixed? So, I mean, a fundamental is you could easily do a pip install on the command line and pull the latest. But that goes back to the fundamental question up front, which is you don't have the bandwidth or the resources or the compliance, right? It could be a combination of all the above that could break your application, right? And so being able to simply go out and pull that signed trusted 
+
+remediated version from Lightwell and nothing else changes just the actual version and the path for which you pull that from that's it right? So at the end of the day, you don't have to do anything additional to retest. In fact, we didn't have to build a new pipeline or a new set of tests for our runner. 
+
+We already had that. All we had to do was tell it to go out to Lightwell to pull it in instead of going to pipeline. That's it, right? So I mean, and the same thing for Java. If you're using Maven, we simply plug into that as well. We'll do the same thing for JavaScript. 
+
+We're also adding additional languages in the future. And again, I think it's uber important that what Mark was sort of alluding to in his question was, Lightwell is focused on third party, right? It's focused on things that are upstream. 
+
+What about downstream, right? that's what, now I'm starting to see the picture here. So we have an upstream communities out there and projects, and we have downstream. So it sounds like if I have something that's built into the OS itself and has a vulnerability, then Red Hat's going to take care of that and make that available. 
+
+But if it's something with outside upstream parties or customized vulnerabilities with other libraries and other components, then that's where Lightwell can help out. Exactly. And I think that's a key distinction because we're going to continue to do everything that you received from Red Hat from the platform level, we're going to continue to do that. We're also adding the third-party packages support upstream that we haven't done in the past, and that's what Lightwell is all about. 
+
+So let's jump back over. So hopefully you found this beneficial. If you have any questions or you want to learn more, we're happy to spend some time afterwards to walk you through, answer any questions. Again, this is meant to essentially allow you to make a few small configuration changes to plug into your existing CI/CD pipelines and keep the application running without any downtime. Any questions? We're happy to have a conversation offline with everybody who would like to talk. But any quick questions? 
+
+folks have. You can see we've put together these components here today to demonstrate how you could interact, how you could use Lightwell, how it works with Ansible, GitHub, all these components. But certainly you could tailor the same constructs to your own environment. You could use your own CI/CD pipeline. 
+
+You can use any components that you want with it. So that's why we put this together. Great point. 
+
+Okay. Thank you. Thank you. 
+
+Oh, we got a question from Mark. The other, so the question is, how do we prioritize what's being, what Lightwell is covering today? Right, so it's evolving. 
+
+So this is still fairly new, right? That's the key with it, right? So in network, we have It's twofold. It is customer requests and higher CVE level, right? Higher CVS score. So I mean, we're trying to do as much as we possibly can, but prioritization comes from customers coming to us. 
+
+For example, the very first customer population that we started with was financial services, right? And we've worked our way down the chain to make sure that we can actually incorporate everybody's asks. We can only do so much, right? There's so many vulnerabilities out there, you can't address them all. But I think the key thing is that we are prioritizing the highest and the most critical and then working our way down the chain, right? And in fact, in the example that we showed, fixing SQL parse fixed 5, right? 
+
+And there may be others that have 25. So it actually helps you know 
+
+depending on what your requirements are for the app it may help to resolve all of your all of your packages in a set of fixes or it may require one gets fixed now and one is being fixed right so that you might have to stagger your deployment a little bit. 
+
+But it's evolving, and we, again, it was a $5 billion investment with I think 20,000, if I recall, engineers, as well as a frontier AI model to do the scanning and help with remediation. So It's all coming together quickly. And we are partnering with all of the industry leaders in addition to Ocrities. I don't know if you've heard about Project Ocrities, but stay afterwards. 
+
+I can talk about that as well. But that's essentially an additional open source set of capabilities with Linux Foundation to make sure that upstream vulnerabilities are taken care of outside of the normal circumstances. I had one other thing I wanted to mention about GitHub really quickly. So one other piece that you can do with GitHub with runners is you can create custom runners. So this is one of the questions I got from financial institutions to say, well, wait, the standard runners don't have the pieces I need in there. 
+
+For instance, I want the GitHub CLI incorporated. What you can do is create your own custom image and save that and you cookie cutter that out for your deployments and scale out. So that's a nice capability. That's what most people are doing today when they need to modify the standard images that we have and make them work for their needs and their environment. That's a good point. 
+
+We didn't cover this but if you are running a self-hosted runner today where you're managing the infrastructure it's one simple line of code 
+
+one simple line in the workflow to actually change it to the managed and it will switch over to spin up an ephemeral image versus you having to maintain that. The advantage of what Mark just announced today is it's GitHub managed. So it is always the latest and greatest 9.x and 10.x. 
+
+So you don't have to worry about keeping it up to date, managing the actual security or any configurations. It's just going to spin up, run your test and spin down. Thank you. Great. Thank you. Any other questions? Come see us. 
+
+We'll be over at the Red Hat booth. Happy to talk if anybody has any questions, wants to talk more. Thank you. Yeah, thank you. Give them a big round of applause, please. Thank you. 
+
+Thank you.    
+
+END
