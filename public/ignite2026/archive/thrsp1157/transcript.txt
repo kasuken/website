@@ -1,0 +1,145 @@
+Microsoft IgniteNovember 17-20, 2026Session: THRSP1157
+
+Thank you. Thank you. All right. Hey, everyone. Thanks so much for coming to my talk here. 
+
+My name is Maya Nealon. I am an applied AI engineer at Anthropic, the company that builds Claude. My role at Anthropic is to help customers build their own products and agents on top of Claude models. Today we'll be talking about how to build production grade agents using Claude and Foundry. 
+
+So can I get a show of hands here? Who has built an agent before? Let's get some participation. All right, we got a lot of agent builders here. Thank you. 
+
+Thank you. I think most of us can agree now that actually spinning up a prototype of your agent locally on your laptop is pretty quick now especially with coding agents like Claude Code. The harder part is actually moving it to production and figuring out what to build it on. 
+
+It's a pretty crowded market out there. We have a couple products from Anthropic. We have some products from Microsoft, as well as other players. And here on the slide, you can see some of the products we'll talk through today. 
+
+The ones in orange are Anthropic-owned, the ones in blue from Microsoft. And really the question here is, how much of your agent do you actually want to build yourself and how much do you want to get off the shelf? Today we'll talk through tips to choose the right deployment for your use case. We'll start where agents are today. We'll talk about what we learned building Cloud Code, Cowork, and Tag. We'll talk about choosing your stack. 
+
+your model, your harness, and your infra. And then finally, we'll finish with some example use cases and personas so you can find the one closest to yours. All right, so let's start where we are and define what is an agent. 
+
+So many of you know this. An agent is a model using tools in a loop to achieve a goal. The model will ask for a tool. The tool will execute. The model will read and interpret the result and then decide what it needs to do next until it determines that the task is done. And so this was the same loop that came out when agents hit the mainstream in 2024. 
+
+But what has changed really is everything around it. And it started with the models here. So there are many ways we measure model capabilities. And one of the ways that I'm going to talk about here is via benchmarks. One of the most popular benchmarks to measure model intelligence is SWI Bench Verified. This is a set of real coding tasks. 
+
+And we can see here that in October 2024, the latest model of the time, Sonnet 3.5, was performing at about 50% on SweetBench verified. And now less than two years later, we've seen our smartest model, Fable, almost saturate the benchmark at over 90%. So what do we get out of a smarter model? Why do we care about that when we're building agents? 
+
+We get a better plan. We get an agent that catches more of its own mistakes and needs less help at every step. But an agent is only good as the tools and the context that it has, right? 
+
+Like if I only have a chat window, it can only see that much. And so in order to capitalize on this increased intelligence with smarter models, we needed to give our agents better tools and environments to operate in. So we can see here in 2024, we gave Claude the ability to call tools the ability to drive your mouse around a screen via computer use. Then in 2025, we gave agents places to work via sandboxes, the ability to run code, a file system, and then we abstracted to skills and to memory. 
+
+And now the same loop we started with is still here. We're still calling tools, but we're just working in a much more complex world. And so because of these developments because of smarter models 
+
+and because of more powerful tools environments context management we got agents that are much more capable and able to tackle more ambitious work. And so let's look at an example here through the way that Claude helps develop future Claude models. 
+
+And this is from our RSI report. Back in the day in 2021 to 2023, we were relying on Claude and then later on we were relying on chatbots to kind of give us advice here. We'd paste code in, we'd get advice out, we'd paste that into our IDE. Then moving forward, we went to coding agents where these were actually writing small features for us. 
+
+Now fast forward to where we are today. We actually have autonomous agents managing fleets of other Clauds where we're developing almost entire products and features. We're continuing to improve this. So future models of Claude, more and more code will continue to be developed by Claude. And so for these types of tasks that need these kinds of long horizon and autonomous work, we need a setup that will support that. And that's what this talk will be about today. 
+
+How do you actually get that setup? And so I want to walk you through a mental framework, kind of how this talk will be broken down. and one that I use with customers every day. So there are three layers that we'll go through today, the model, the harness, and the infra. When you think about choosing a model, there are a couple things here. 
+
+One is actually like, which Claude model do you want to choose? I recommend you choose the best balance of intelligence, price, and latency. And we have a family of models for that, right? 
+
+We have Haiku, Sonnet, Opus, and Fable. But there's also some nuances about actually where to procure your model and where it's hosted that we'll go through as well. Next, as we move up the stack, we want to think about the harness, what you actually equip your agent with. 
+
+And there's kind of two parts here. And I like to use the analogy of a new teammate joining your team. So let's say you actually have a real human coming into your company. 
+
+There's one thing you can give them, right? You can kind of train them on the context of what you do as an employee. You give them access to wikis, to systems, to code. But there's another thing that you'll give them, and especially at a tech company, they need a laptop, right? And you could build that laptop yourself, but you're probably not going to do that, right? 
+
+You're going to take one off the shelf. And so when I think about the harness here, I like to think about the agent harness almost like the laptop. You could build it yourself, but really you could get the loop, permissions, error recovery, context management. all off the shelf and focus on this first part, really what makes your agent your agent work in your products and your systems and your use case. So that's where I'd recommend that you invest. 
+
+Then finally, the infra piece. You can run your agent on your laptop, but probably you want to close your laptop, let it run on the cloud. You'll want multiple instances of your agent running at once. You need to figure out the infra to power that. You'll probably want a sandbox or multiple sandboxes for your agents to work in. 
+
+You'll need to spin those up and harden them. And so we'll want to talk about that as well. And these are important decisions that you'll need to figure out as you actually bring your agents from your laptop and into a production system. And so in short, models are getting better, harnesses are getting better, and as a result, what agents can do that's also getting better. And so you want to build for that exponentially improving future. 
+
+And so at Anthropic, we've been building on this exponential for the last couple of years. And I want to talk through what we've learned building our own products and how that's translated into our different developer services. So we have three main developer services to access our models. We have the messages API, we have the agent SDK, and we have Claude managed agents CMA. 
+
+Here, the orange part is the part of the stack that Anthropic provides. The rest you build and run yourself. And so here, obviously, everything is built on top of Claude models. 
+
+And you can see in each subsequent offering, we've moved up the stack. We've tackled the loop, the harness, and then we also went into production infrastructure with managed agents. And let's go through why by starting with the Messages API. So the Messages API is the most direct, the most bare metal access to our models. You can configure the different tools and capabilities you need with things like the file API or code execution API. 
+
+And in its most basic form, what is it? You can send a request with your tools and then get an answer or a tool call back. And this is where a lot of us started when we were building summarization and chatbot in the early days. 
+
+You can access this on Azure via Claude and Foundry. But what we learned as we took the messages API from this chatbot and summarization into this more agentic feature is that developers building agents still kind of want access to this maximum granularity 
+
+maximum configurability these raw building blocks. to build agents exactly as they want. But they acknowledge as they build these agents, they still need to write the loop, the permissions. They need to figure out sessions, observability, credentials, hosting, sandboxing. 
+
+That's all on them. And so we started to tackle each one of these one by one, starting with this loop piece. And so from building Claude Code, we learned what a good harness needs. And we introduced that to developers via the agent SDK. 
+
+And so this is the harness, the same one that powers Claude code as a library in Python and TypeScript. If you build your agent on it, you get file and code tools to do things like search through a repo or run tests. You get context management, you get sub-agents, you get permissioning out-of-the-box. And so this is a really good fit if you're going to build an agent similar to Claude code 
+
+one that has a human in the loop but you can also configure the permissioning to have it run headless as well. And so again, you could write all of this boilerplate agent loop yourself, or you could get it off the shelf that's optimized for Claude models. So Anthropic will actually maintain and bring this harness forward as we continue to release smarter and smarter models. And so as we started building, like I said, we started building agents that were running for longer. And we started to realize we need a little bit, some different things inside of this harness. And so you can see even in our releases this year, we've introduced Claude Tag. 
+
+We've introduced Claude Duet. These are kind of long running, even personal assistant like agents. And so In our first design, we really started with everything in one container on a set of very similar to the agent SDK. We had a loop, the sandbox and the session all in the same container. But something we realized was if this container fails or if it goes down, an agent hours in the task runs into troubles. 
+
+So we split them into two pieces. We kind of came up with this thing, the brain and the hands. We had the agent loop separate from the sandbox environment. The brain is really access to Claude and the agent orchestration. And the hands is actually the place to execute code and change your files. And so we made sure these could be separate in case one needed to be replaced. And so again, Claude managed agents is that design as a product. Anthropic will run the brain in Anthropic production infra 
+
+and then you can either run the hands the sandbox environment in our cloud or you can also use self-hosted sandboxes in your own Azure subscription. And so splitting the brain and the hands is a pattern that you can use on any stack. And let's understand a little bit more about exactly what this buys you. 
+
+Okay, so I mentioned this recovery piece, right? If the sandbox dies, you can spin up another one. For requests that don't even need code execution or a file system, this is really helpful because you can get a faster response. For safety, this is really valuable because you're actually able to keep credentials outside of this sandbox environment in something here that we've introduced as vaults. With self-hosted sandboxes, your tools can run in your network. And this is good if you want to build agents at scale, if you want multiple sessions in parallel, each with their own sandbox. Lastly, by moving up the stack, we were also able to build off-the-shelf frontier features, like dreaming and like graded outcomes. And so again, this full split in the way that we've done it in Claude Managed Agents is really good if you have tasks that run for a long time. or you want off-the-shelf primitives and frontier features for building any kind of agent. And so we launched Manage Agents this summer, and customers loved it. 
+
+They were like, this is a really awesome harness, but I have one problem. I need this whole thing to run all in my own environment. I have specific data regulatory requirements. 
+
+And we were like, we hear you. So last week we came out with a fully self-hosted version of Cloud Managed Agents. Again, this is in private beta, and it's the same design, but you actually run both pieces now. You run the brain, you actually run this agent loop in your own service, as well as the hands. You have the same kind of self-hosted sandbox on your side. And so again, this is really valuable for teams that want the frontier harness for long-running agents. 
+
+but have specific data regulatory requirements that they need to follow. All right, those are our lessons from our different developer surfaces. Now let's go into what transfers across the three. 
+
+And so we talked about this new hire, right? What makes your agent specific to your product and to your use cases? That's access to your systems and your data using maybe MCPs. And then writing down the way that you want your agent to work in prompts and in skills. And so models will keep changing, harnesses will probably evolve in the future. 
+
+But this is the part that I actually predict that you should invest in, right? This is what makes your agent, your agent optimize for your product and feature. And so this is where I would invest moving forward. All right, we've covered a lot of anthropics developer products. Now let's talk about some of Microsoft's. So here's kind of the full menu of what we'll go through. On the left-hand side, you build more yourself. You have more control, but more to maintain. On the right-hand side, you get more off the shelf. 
+
+You buy more, right? You get to production faster, but perhaps at the cost of maximum flexibility and control. And so again, wherever you land here, your MCP, your skills and your prompts are still yours. And so the question is, how much of this do you actually want to build yourself? 
+
+How much do you need to? And so let's take one layer at a time. starting with the model. And so the question here is, where do you get Claude? 
+
+But really it's kind of two questions. Where are you procuring Claude? And where is the model actually hosted? So if we start on one side, Claude and Foundry, what you get out of this is you get sign in with Entra ID. You get access. 
+
+This goes on your Azure bill and you can burn down your Azure commit for eligible customers. And then you can choose actually where this is hosted. On the piece where it's hosted by Azure, this is an anthropic service on Azure infrastructure. 
+
+There's a US only option for supported models. And this is where we recommend you start for most Foundry workloads. If you need access to specific parts of our messages API like code execution or the files API 
+
+you can still access Claude and Foundry but you'll access it with the model actually hosted on Anthropic infrastructure. Finally, if you want access to products like Claude managed agents hosted by Anthropic, you'll get that directly through first party model access. This is kind of the directly from Anthropic hosted by Anthropic version. 
+
+All right, moving up, talking about your harness. So we went through Agent SDK and we went through Claude Managed Agents. Now let's talk about some of the Microsoft offerings. So we have the Microsoft Agent Framework. This is an open source framework for Microsoft and really good if you're building agent or multi-agent workflows with multiple models at a time. And so this comes in.NET and Python. 
+
+We also have Copilot Studio, and this is Microsoft's low code with loop and hosting built in. Your admin can turn it on in Claude, and a builder will actually pick the model and describe what they want the agent to do in plain language. And then you'll get automatically drafted instructions and recommended connectors and triggers. 
+
+And so how do you choose here? We talked about if you want multi-model, maybe the agent framework is a really good fit. If you want a low-code solution, Copilot Studio is there for you. 
+
+But if you're starting fresh and you want to build on Claude I'd recommend you start with the agent SDK or managed agents especially if your task runs for hours or you want to be set up for the exponential. And so again, if you want total control of every step in your loop, we still have the messages API that you can build both the harness and the infra yourself. 
+
+All right, last part is the infra. So where does your agent live? Where do your tools and code run? 
+
+And again, it depends, right? If you choose a harness like CMA, if you choose a harness like Copilot Studio, that's figured out for you. That's hosted by Microsoft and Anthropic. But if you choose something like Agent SDK or you choose something like Microsoft Agent Framework, you'll need to find a way to host your agent and give it a runtime. And so in the Foundry universe, our recommendation is Foundry hosted agents. 
+
+And so what is that? That's A managed runtime for your agent. You basically take your agent code your agent loop 
+
+either using one of these harnesses or even your own and you put it in this container that Foundry will then run for you. Foundry also gives you security, scaling, and logging. And again, what you get back is an endpoint that your app can call. You get a sandbox one per session, make it isolated, and files can be there if, let's say, a user comes back a couple hours later. Your agent will get identity with its own Entra ID. 
+
+You can decide what it can touch. And then you'll also get observability via Application Insights to see what your agent did. All right, we've talked through the three layers, the model, the harness, and the infra. Now let's look at a couple use cases and what deployment and harness strategy I'd reach for each. Cool. 
+
+So let me paint a couple pictures here. Maybe I have a product team that's building maybe let's say an education app and they have students that want to come back weeks over weeks at a time and they want this agent to get better over time. 
+
+Maybe this is a small team and they want to go to production as fast as possible to see if they have PMF. Here I'd reach for cloud managed agents. Again, Anthropic will run the loop for you. 
+
+get sandboxes, session history. And really what you get here that's valuable is memory built in and off the shelf. So your agent can actually get better the more students use it. And so the trade-off here is that this is in public beta. and you need to get it directly from Anthropic. Cool. Maybe now I'm in an insurance company and I have a problem where I need to work on complex claims for hours at a time and I have specific regulatory requirements. 
+
+Everything needs to run in my company's environment. Here I'd reach for self-hosted cloud managed agents. Again, the brain and the hands, both these pieces will run inside of my network. But I need to do a little bit extra here to spin up servers, upgrades, and a database. And so this is one really good option, especially if you have specific data regulatory requirements. All right, next I could be an engineering team and I want to build an agent in my CI pipeline. 
+
+Maybe a build fails. I want this agent to go ahead and read logs. build and fix what's broken. Here I could reach for the Claude agent SDK, access Claude in Foundry, and use a Foundry agent service hosted agent to actually give it a runtime. And again 
+
+the trade-off here is that this agent is going to be Claude only and you'll have to wire up sessions credentials and monitoring with Foundry's building blocks. And so if you're really not sure at the end of this talk, I'd probably start here. 
+
+I think this is a very, very reasonable place to start. and has some configurability for what you need. All right 
+
+finally if I want to build something that needs multiple models maybe I want a model picker in my application 
+
+I'd reach for Microsoft's agent framework here and then deploy it as a hosted agent inside of the Foundry agent service. And so what's the trade-off here? You get flexibility across multiple models, even some not from Anthropic, right? But this harness if Claude is really going to drive and power your application 
+
+the harness is not optimized for Claude so you might not get the utmost level of performance here. All right, if I want something that is no code or low code, maybe I have an HR team that works heavily in M365, I'd reach here for Copilot Studio. 
+
+An admin can turn it on for you and the person actually building the agent can go ahead, pick Claude and describe their agent and actually get one back very quickly. All right lastly if you really need the most control over every single part of your agent and you are happy building and maintaining the loop as models get better I'd reach for this. 
+
+I'd reach for the message API. I'd build my own harness myself and then I'd go ahead and deploy it probably somewhere on Microsoft's infra. And so again, this is really good if you need maximum configurability. All right so kind of back to where we started here we talked about getting a prototype on your laptop is actually pretty quick but figuring out which one of these mini stacks to build on for production is actually a little bit harder. And so we talked about the three layers here, what kind of framework to use as you're making this decision. We talked about the models, the harness, and the infra. But remember whatever you pick here 
+
+what stays with you is access to your tools via MCP your skills and your prompts and these can translate across any stack that you choose. So thanks so much for coming here today. I really appreciate it. 
+
+And we have many other talks here happening. So thanks so much.    
+
+END

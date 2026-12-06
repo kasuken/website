@@ -1,0 +1,139 @@
+Microsoft IgniteNovember 17-20, 2026Session: THRSP1146
+
+All right, hope everybody's staying dry. All right, good, good. 
+
+Man, not that many people, though. Anybody want to hear about partnerships and software? OK, anything? So let me go ahead and start off with a little bit of information about what we do. It's always fun to chat about why we do this thing. And the real thing that we like to look at is that the amount of data the amount of telemetry data that everybody's got to go process and move through their systems your logs your traces your metrics it keeps going up 
+
+right? So the amount of data is influenced by the amount of AI that you're using. Because now you got all these agents they're creating more logs 
+
+they're spewing logs themselves and they're hitting endpoints and making more logs there more metrics more So what was a 30% CAGR 
+
+cumulative annual rate of growth is suddenly more like 60 probably 50 up there. Luckily, your budget is too, right? So I think I did see Anthropic back there, and I think Anthropic's budget might be up, but everybody else's does not appear to be. So that's the problem. That is what we try to work on at Cribl. And I'm going to talk a little bit about how we do that when we're working with Sentinel as well. because what's the number one place you want to send all that data? 
+
+Well, hard to say what number one is, but dang, Sentinel is way up there, right? On account of, when you're in security, you're trying to prove a negative under a budget. There's that budget word again, damn it. And everybody in security here? Yeah, security? It's been a good month, right? Yeah, this has not been a good month. 
+
+This has been a crap month. So with a month like this, you need more data. There is no answer of, yeah, we're cool. 
+
+Nobody knows. You need more data. All right, so like I said, your telemetry volume keeps on going, up, up, up, up, up, Your AI workloads are a problem. 
+
+Your interaction is a problem. More noisy data. Oh, talking about problems, shape of the data. Okay, so anybody remember ArcSight, CEF, or IBM, Leaf, accents on syslog, right? 
+
+How big can a syslog message get? Not that big. But now, I can pull OpenAI's compliance API, and I can pull an entire chat session, and that thing's got all this other stuff in it. And next thing you know, you're looking at, okay, Claude, ChatGPT, please tell me how you would transcode this copy of Freebird into Bulgarian. And here's a WAV file. You're like, what the hell? What are we doing here, man? So the amount of data coming in is going nuts. And you've got this pipeline that is directing all of your data into Sentinel because you got a compliance need that says put all the data into the SIM so that you can look at it. Well, maybe we can grab that attachment and throw it off. Let's not send the attachment through. 
+
+I don't need a base 64 encoded attachment. Same thing out of your e-mail records and stuff. So slower investigations are what you get when you still have all these attachments on your ChatGPT logs. Makes it more difficult. That noisy data is straining the whole security cycle. 
+
+When you've got a bunch of crap inside the SIM, I'm sorry, you have a bunch of highly valuable content inside the SIM, then what you are looking at is a slower response time. The cycle time to turn an investigation around and find out if the signal, who am I kidding, find out if the 10,000 signals per second are actually valid, is much, much nastier. And so one we like to help out with is get that stuff off the pipeline. Now, obviously there's a compliance need. 
+
+You can't just throw things away, but you can put it somewhere cheap. Stick in BLOB, stick in somebody else, I don't know, elsewhere. So clean up the signal going in. That leads to faster investigations. That leads to a more confident response coming out of the other side. To do this, we have a thing that we call the AI platform for telemetry. 
+
+A few years ago this used to be a nice simple bow tie slide where you had a bunch of sources and then you had a bunch of destinations and then you had a little thing in the middle that would take the sources put them through the thing in the middle 
+
+put them out on the other side nice and clean. That's all still in here. That's that stream level along the bottom. 
+
+There's A variation of it, which is Edge. What Edge does is it sits here and connects on the endpoints, as in laptops. You all remember laptops, right? Laptops are cool. Microsoft makes laptops too. 
+
+I like laptops. I spend a lot of time in the endpoint space at companies like Tanium, Landesk, Big Fix, and laptops are awesome. So Edge can sit on those and pick up your logs and metrics. But you get all that data, you start pulling it up from as close to the source of the data as possible. 
+
+You want to be as close to the source as you possibly can so that you can actually strip off or change or redirect it as soon as possible. So we go moving up that pipeline Now I can start routing it off in different directions. We have obviously your ability to put it into BLOB storage, object storage of whatever type you want. You can send it to data lakes because who here is a CISO or a CIO? 
+
+Any executives? All right, cool. So who here has a CISO or CIO who is asking you, hey, I just signed this awesome deal with this data storage provider. I need you to put everything in there and keep it for seven years. So we need to be able to route stuff over there. And just in case that deal goes S, maybe we need to keep another copy or my personal favorite, mergers and acquisitions. So we have a plan as an organization. We have a plan. 
+
+I love plans. Plans are great. And then tomorrow we go buy another company or two or six or eight. And they don't have the same plan. They don't have the same infrastructure. 
+
+And if it's three dudes and a dog, cool. They just do what you do. But if it's another large multi-million dollar organization with hundreds of thousands of people, it's a little tougher to get them to pivot. So it takes some time. You got a plan again. I have a plan to have a plan. 
+
+I've got six months to get these guys over. Oh God, for six months, we've got two lakes that we need to send to. So Cribble is the thing that helps out when you have multiple places to send data to, multiple reasons to keep data, multiple timelines, multiple formats, multiple schemas. 
+
+Like I said, bow tie. We can take sources from lots of places. We can put them in lots of destinations. And that makes it really awesome when you need to make a great big mess. 
+
+I'm going to scatter my toys all over the floor. We'll help you do that. However, there's more to it than that. 
+
+We also want to help you clean it back up. You need to be able to use that stuff where it's at. So that next layer up there is search. 
+
+I'm going to focus here on the federated part because I want to be able to search data where it's at. And as we were saying, you go get a lot of companies merged together and you've got 10 years of history, 20 years of history of I've been putting data all over the place. I got to be able to reach out and get access to that data where it's at. 
+
+Sure, I could lift and shift it. I could pick it up and move it all into one great big place. How many people have been part of a data migration plan where we're going to pick it all up and put it into the new central place? 
+
+And did it work? Ish. Got an ish. It doesn't always work as well as everybody plans for it to do because hard. So what we found is it's maybe a little easier to just reach out to it where it is because the other nasty fact about all this telemetry data this massive tidal wave of telemetry data 
+
+how often do you actually look at it? 90% of it never gets looked at all. It's useless until you need it. Damn. So because of that federation is a really awesome way to reach out to it when you need it which is at least every quarter when you need to show an auditor that you are actually keeping the data probably every week or two when something goes sideways 
+
+you have a brown fan day and you're like oh God I need to get that. I don't know. 
+
+Actually, this month it's probably every other day. We need to go get that data. But what we need to be able to do is go look over our older data and ask, do we have access to this stuff? So federation, great way to do that. Federation can be a little on the pokey side because I'm going across networks. I'm doing weird stuff. 
+
+It's not what you would do for your day-to-day activity. We're making that faster all the time, but let's, there's some physics involved. So we also have the ability to dig in and do it locally, Lakehouse, which is how we pull it all together and make it go fast. Build apps on top of that, do all sorts of cool stuff with apps. 
+
+Apps are where you build things like, I want to go search. Best part of all is, obviously I'm talking about our apps up there, very cool. But we often see these days, it's all a vibe-coded world. So you go to the CIOs again, you go, hey, you want to, you've been asking me for a risk dashboard for 20 years, and I've been getting it thrown back in my face for 20 years. 
+
+So here, tell it what you want. I like that. Okay. 
+
+Clean signal, Microsoft Sentinel. We are a vendor neutral pipeline. If you are a fully Microsoft shop, You probably have other options. There's probably something in your E5. 
+
+You got an E5, man. You got something for everything. It may not be, it's going to be a good thing too. Hi, Microsoft. 
+
+It'll be a very good thing. Okay, filters and enriches in motion as well. We route the low value events to the lowest cost storage you can get. 
+
+Put the cheap stuff in the cheap stuff until you determine that you actually need it, then pull it back up to something faster if you need to. This makes it faster to onboard to Sentinel. Not only do we have a built-in system to help you get data into the places it needs to be which happens to work very 
+
+very well with the thing that's in your E5 license but we also have all these really awesome template kits. And man, the level of work that went into building these templates is really something. So I was looking through our docs and our blog posts about how we did this. And all told, it was something like 50 pages of work to get data onboarded from the typical top six systems into Sentinel. And now it's an app. You click the button, fill in the forms, put in the keys, and like, oh, this is not bad. While we're doing that because we happen to have a code execution environment that sits like a bump in the wire between source and destination well 
+
+heck I can scan for PII while it's going through too which is handy. Let's make sure we maybe do some masking before we even send it to the location. 
+
+The more I can do in the wire, further I can do it to the left, the less I'm doing it after it lands in something that is rather difficult to unravel. The thing about Blob storage, S3 or Azure or whoever, is it's there for writing. It's not so much there for reading and rewriting. We've been around for nearly 10 years. We have some significant customers. 
+
+We are up in the hundreds of millions range. It's a good time. 68 days to happiness and a sentinel migration at 4 terabytes per day. It's a nice number. 
+
+Two-week migration for Yale, New Haven Health. 2,000% CriblCloud year-over-year growth. That last one, we offer an on-prem model and a SaaS model. And that is what we're seeing in our SaaS side with Sentinel as a destination. So next part, I talked a little bit about how, keep an eye on the time. I talked a little bit about how we have the ability to spread data into lots of locations and read data from lots of locations. This allows you to do data tiering. Why would we do data tiering? Because of cost. 
+
+Because the budget is this and the growth is that. And those things are bad when you put them together. And so data tiering is a wonderful story. And we've been talking about it for years. And we then come back and talk to the customers that did it. 
+
+And we go, how's that going? And they're like, well, it's working. We are saving money. But I come over here to the analyst desks and I sit there and we talk with the SOC guys and girls that have been working at this for a few weeks and I ask them how it's going and they go it's really hard to remember if the data that I want is in the BLOB or in the SIEM or in Google or Sentinel or did you put it in is it in Databricks? 
+
+Is it in Snowflake? How do I log into Snowflake anyway? What is all this stuff? And so that's hard. And it gets harder when you go well 
+
+some of that was in raw because the easiest thing to do with your data is to throw raw into a BLOB nice and cheap and easy and very good for compliance because you didn't have to there's no risk of screwing it up. Yeah, it's like it was. But this is all very, very hard for a regular user to use. Frankly, it can be very hard for really smart users to use too. So the thing that has changed really nicely in the last few years is it's now simple to ask the interface could you just figure out I'm looking for my top 10 network talkers now 
+
+and I also want to know who they were six months ago. And the fact that the latter part of that query requires going to some CloudFlare in Databricks is one thing, cool, but the other side is NGSIM. And I'm now talking a completely different language, completely different APIs. I don't have to expose all that to the SOC user with a three-ring binder. sitting there going, I don't know, I don't care about all that. They don't care about all that. They're just running 30-day queries with an IP address in the top. 
+
+That's all they care about. So this allows us to simplify the story. Put a dashboard in front of that person, that's a chat interface. 
+
+Ask the questions that they need, that they want to ask in natural language, turn them into something that they can use. That doesn't have to be our interface. It can be a Claude desktop. It can be a cursor. It can be something in Sentinel. It's just a dashboard in the place where you want them to work. 
+
+Give them a natural language interface, let them go. We've been building a lot of AI interfaces lately that allow us to act as a router so that we can then intercept that query and route it to the cheapest model that will have served the problem. Awesome. Puts us in a good position to determine the right language, the right schema to answer the question, go get the data. We can also get a little deeper with deep interface, deep investigation mode, where we actually pull 2, 3, 5 hypotheses together, try them all, see which one worked best. 
+
+kick out a PDF at the end. Depending on what you're doing, you might want to be able to be in a position where you can say, okay, this is what we saw and this is what we tried and here's where we need to go. This is basically the jump from I've got yet another e-mail phishing attack to, oh man, I have a successful that I need to actually go investigate This is what we found. This is what we did. 
+
+I need a forensic artifact that mixes my KQL, my results, my markdown explanation, writes it out in a relatively static format. Pardon me. So one query search path, 2 paths into Copilot. Security Copilot is, of course, a great interface to use this type of technology through. Get your cold data into the places where it costs you the less. 
+
+Use the federated interface to act with MCPs, receive data from MCPs, act as one, B1, APIs, endpoints all over the place, act as an interface that we can go to Copilot with. Hit one more. And you need to do something. Okay, what's the number one thing we're going to do out of the store? Go get more data. I mean, there certainly are other awesome actions you can take. 
+
+Sometimes good things happen too. You can tell, a little gray. seeing some things. So we go trigger cribble stream replay, get the data that you need out of the thing. 
+
+Remember that 90% never gets looked at? Oh man, we need to look at this one. So let's go get the data, stick it where it needs to be, where someone can look at it. Also go search using that investigative interface for do we have other instances? I think we all know about the Verizon DBIR. 
+
+We can all point at how long dwell times have gotten over the years. Maybe I need to do a long, slow hunt across a lot of data. Go kick that off and see when it comes back. All right. One architecture. By sitting as a bump in the wire allowing your data to go through that bump do what we can to that data to route it to the right places and alter fill spin mutilate fill spin 
+
+mutilate put it in the right places. Cribble stream lets you control what goes into Sentinel, make sure it's in the right format, act as a native writer into Sentinel. Also allows you to send data into lots of other things or receive data from lots of other things. If you're 100% Microsoft shop, then whatever. But if you happen to have some Macs, other things, it's useful to be able to get data from other stuff. 
+
+Cribble search gives you interfaces. It will let you access everything through our UI, not through our UI. One query acting in KQL or in MCP natural language and getting the same clean signal out of stuff that we can access that also can feed into Microsoft. So we go feed security pilot with the outcome of searches. That's a handy little trick. 
+
+It's not just the generation points. You can also do analysis, kick the results of analysis over. And then of course 
+
+the ultimate example or expression of I'm doing analysis post-incident I need to go kick off a fairly automated runbook store integration 
+
+that would be another case of go get the data for a structured outcome drop it into Sentinel for the next step. That way you don't have to bring in yet another vendor to go actually touch the control interfaces that everyone's really scared about, rightly so, I'll just go do that. So how to reach. We're in the marketplace. You just search for cribble, spelled funny. It's actually an old English word. 
+
+It comes from the, it came actually from the, I'm not even sure how old it, but it's I think a middle English word. But it was used in the 49ers up in the mountains here in San Francisco as the sieve that you use to kind of pull gold mine dust up, gold dust out of the rivers. Anyway, you can find Stream, Stream for Sentinel in cloud listings there. Cloud is our SAS, but Stream and Stream for Sentinel are where you can actually just kind of use it in on-prem mode within your own Azure instance. or just come straight to our web page. Because it is within the cloud, you're able to use your existing commitments. 
+
+It's no new procurement. It's just Azure billing. And as I mentioned, we have done a lot of work to pre-build your sources and pre-build your inputs. So you now have nice little apps in our marketplace that lets you go collect the data with a nice wizardy interface instead of going through the 50 pages of documentation from us. 
+
+I'm not sure how much documentation is going to be on the Azure side. It's A lot. Okay. Off again. Cool. Thank you. And right on time, got a little yellow light over here. Okay, so got a couple minutes left. 
+
+Anything I can answer? Presuming I can hear you. Awesome. 
+
+Yeah, so I think Cribl's an awesome product. I've been here a few years. It's a great place. I know these folks from a long time ago. 
+
+So I'm happy to answer anything after the talk. Good to see you. Thank you.    
+
+END
