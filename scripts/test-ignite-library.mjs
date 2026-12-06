@@ -54,6 +54,25 @@ test('Events links to Ignite; filters combine and pagination preserves the searc
   } finally { await page.close(); }
 });
 
+test('topic cards show catalog counts and toggle filters without JavaScript', async () => {
+  const context = await browser.newContext({ javaScriptEnabled: false, reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  try {
+    await page.goto(`${route}?q=cloud`);
+    const security = page.locator('.ignite-topics a').filter({ hasText: 'Security' });
+    const count = archive.sessions.filter((session) => session.topics.includes('Security')).length;
+    assert.equal(await security.locator('strong').innerText(), count.toLocaleString('en-US'));
+    await security.click();
+    assert.equal(new URL(page.url()).searchParams.get('q'), 'cloud');
+    assert.equal(new URL(page.url()).searchParams.get('topic'), 'security');
+    assert.equal(await page.locator('.ignite-topics a[aria-current="true"] span').innerText(), 'Security');
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.locator('.ignite-topics a[aria-current="true"]').click();
+    assert.equal(new URL(page.url()).searchParams.get('q'), 'cloud');
+    assert.equal(new URL(page.url()).searchParams.has('topic'), false);
+  } finally { await context.close(); }
+});
+
 test('shareable URLs handle unknown filters, duration boundaries, sort, and empty results', async () => {
   const page = await browser.newPage();
   try {

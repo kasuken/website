@@ -9,26 +9,27 @@ const library = filterLibrary(Astro.url.searchParams);
 const filtered = Boolean(library.q || library.topic || library.type || library.resource || library.duration || library.level || library.audience);
 const pageNumbers = [...new Set([1, library.page - 1, library.page, library.page + 1, library.pages])].filter((number) => number >= 1 && number <= library.pages).sort((a, b) => a - b);
 const formatNumber = (number: number) => number.toLocaleString('en-US');
+const topicColors = ['#6851c8', '#087b83', '#a33676', '#2769b0', '#aa5515', '#397357', '#486647', '#6851c8', '#087b83', '#b23846', '#2769b0', '#aa5515'];
 ---
 
 <ConferenceLayout title="Microsoft Ignite 2026 Session Library" description={`Explore all ${formatNumber(sessions.length)} Ignite 2026 sessions. Search notes and speakers, filter topics and formats, watch original recordings, and download transcripts and slides.`} image="/ignite2026/social.png">
   <div class="ignite-library">
     <nav class="conference-breadcrumb" aria-label="Breadcrumb"><a href="/events">Events</a><span aria-hidden="true">/</span><span aria-current="page">Ignite 2026</span></nav>
     <header class="conference-hero">
-      <h1>Microsoft<br />Ignite <span>2026</span></h1>
+      <h1>Microsoft Ignite <span>2026</span></h1>
       <div class="conference-lede">
         <p>Less searching.<br />More understanding.</p>
         <p>The entire session catalog, in one place. Find the talks that matter to you, read the takeaways, and go straight to the original recording or slides.</p>
         <a href="#sessions">Find your next session <Icon name="arrow-right" /></a>
       </div>
     </header>
-    <p class="ignite-coverage">{formatNumber(sessions.length)} sessions <span>·</span> {coverage.notes} with notes <span>·</span> {coverage.videos} recording links <span>·</span> {coverage.slides} slide downloads</p>
     <section class="conference-topics" aria-labelledby="topics-heading">
       <div class="conference-section-label"><h2 id="topics-heading">Find your focus</h2><p>Original catalog topics. Sessions can cover more than one.</p></div>
-      <nav class="ignite-topics" aria-label="Filter sessions by topic">
-        {topics.map((topic) => <a href={`${library.link({ topic: library.topic === topicId(topic) ? '' : topicId(topic), page: 1 })}#sessions`} aria-current={library.topic === topicId(topic) ? 'true' : undefined}><span>{topic}</span><strong>{sessions.filter((session) => session.topics.includes(topic)).length}</strong></a>)}
-        <a href={`${library.link({ topic: library.topic === 'uncategorized' ? '' : 'uncategorized', page: 1 })}#sessions`} aria-current={library.topic === 'uncategorized' ? 'true' : undefined}><span>Uncategorized</span><strong>{sessions.filter((session) => !session.topics.length).length}</strong></a>
+      <nav class="topic-spectrum ignite-topics" aria-label="Filter sessions by topic">
+        {topics.map((topic, index) => <a class="topic-segment" style={`--topic-color: ${topicColors[index % topicColors.length]}`} href={`${library.link({ topic: library.topic === topicId(topic) ? '' : topicId(topic), page: 1 })}#sessions`} aria-current={library.topic === topicId(topic) ? 'true' : undefined}><span>{topic}</span><strong>{formatNumber(sessions.filter((session) => session.topics.includes(topic)).length)}</strong></a>)}
+        <a class="topic-segment" style={`--topic-color: ${topicColors[topics.length % topicColors.length]}`} href={`${library.link({ topic: library.topic === 'uncategorized' ? '' : 'uncategorized', page: 1 })}#sessions`} aria-current={library.topic === 'uncategorized' ? 'true' : undefined}><span>Uncategorized</span><strong>{formatNumber(sessions.filter((session) => !session.topics.length).length)}</strong></a>
       </nav>
+      <p class="conference-coverage">{formatNumber(sessions.length)} sessions · {formatNumber(coverage.notes)} with notes · {formatNumber(coverage.videos)} recording links · {formatNumber(coverage.slides)} slide downloads</p>
     </section>
     <section id="sessions" class="session-library" aria-labelledby="sessions-heading">
       <h2 id="sessions-heading">Session library</h2>
