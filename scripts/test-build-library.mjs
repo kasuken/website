@@ -49,7 +49,7 @@ test('catalog is discoverable and filters combine without JavaScript', async () 
 test('reading pages, missing resources, social preview and screenshot dialog', async () => {
   const page = await browser.newPage();
   const recorded = archive.sessions.find((session) => session.summary && session.transcriptUrl && session.videoUrl && session.gallery.length);
-  const missing = archive.sessions.find((session) => !session.summary && !session.videoUrl);
+  const missing = archive.sessions.find((session) => !session.summary && !session.videoUrl && slides[session.code]);
   try {
     await page.goto(`${route}/${recorded.slug}`);
     assert.equal(await page.locator('.conference-main h1').count(), 1);
@@ -86,12 +86,31 @@ test('verified slide downloads appear on session pages and can be filtered witho
     await page.goto(route);
     await page.locator('#build-resource').selectOption('slides');
     await page.getByRole('button', { name: 'Find sessions' }).click();
-    assert.match(await page.locator('[data-build-count]').innerText(), /^68 of 461 sessions/);
+    assert.match(await page.locator('[data-build-count]').innerText(), /^68 of 225 sessions/);
     assert.equal(await page.locator('[data-build-session]').count(), 24);
     assert.ok(await page.locator('[data-build-session]').first().getByRole('link', { name: /^Slides/ }).count());
     await page.getByRole('link', { name: 'Next', exact: true }).click();
     assert.equal(new URL(page.url()).searchParams.get('resource'), 'slides');
     assert.equal(new URL(page.url()).searchParams.get('page'), '2');
+  } finally { await context.close(); }
+});
+
+test('resource-free sessions are excluded while slides-only labs remain accessible', async () => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  try {
+    await page.goto(route);
+    assert.match(await page.locator('[data-build-count]').innerText(), /^225 of 225 sessions/);
+    await page.goto(`${route}?q=KEY01-O1`);
+    assert.equal(await page.locator('[data-build-session]').count(), 0);
+    assert.equal((await fetch(`${route}/key01-o1`)).status, 404);
+    await page.goto(`${route}?resource=no-recording`);
+    assert.match(await page.locator('[data-build-count]').innerText(), /^6 of 225 sessions/);
+    const codes = await page.locator('[data-build-session]').evaluateAll((items) => items.map((item) => item.getAttribute('data-code')));
+    assert.deepEqual(codes.sort(), ['LAB500', 'LAB502', 'LAB512', 'LAB513', 'LAB514', 'LAB540']);
+    await page.goto(`${route}/lab500`);
+    assert.equal(await page.getByRole('link', { name: 'Download slides (PPTX)' }).getAttribute('href'), slides.LAB500);
+    assert.equal((await fetch(`${route}/brk201`)).status, 200);
   } finally { await context.close(); }
 });
 

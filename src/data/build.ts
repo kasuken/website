@@ -4,10 +4,9 @@ import verifiedSlideLinks from './build2026/slides.json';
 export const conference = archive;
 export const conferencePath = '/events/build2026';
 const slideLinks: Record<string, string> = verifiedSlideLinks;
-export const sessions = archive.sessions.map((session) => ({
-  ...session,
-  slidesUrl: slideLinks[session.code] ?? null,
-}));
+export const sessions = archive.sessions
+  .map((session) => ({ ...session, slidesUrl: slideLinks[session.code] ?? null }))
+  .filter((session) => Boolean(session.videoUrl || session.notesUrl || session.transcriptUrl || session.gallery.length || session.slidesUrl));
 export const topics = archive.topics;
 export const kinds = [...new Set(sessions.map((session) => session.kind))].sort();
 export const pageSize = 24;

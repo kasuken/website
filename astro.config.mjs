@@ -10,7 +10,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { products } from "./src/data/products.ts";
 import conferenceArchive from "./src/data/dotnetconf2026/index.json" with { type: "json" };
 import igniteArchive from "./src/data/ignite2026/index.json" with { type: "json" };
-import buildArchive from "./src/data/build2026/index.json" with { type: "json" };
+import { sessions as buildSessions } from "./src/data/build.ts";
 
 const site = "https://www.emanuelebartolesi.com";
 const conferenceUrl = `${site}/events/dotnetconf2026`;
@@ -31,7 +31,7 @@ export default defineConfig({
         `${site}/events/ignite2026`,
         ...igniteArchive.sessions.map(({ slug }) => `${site}/events/ignite2026/${slug}`),
         `${site}/events/build2026`,
-        ...buildArchive.sessions.map(({ slug }) => `${site}/events/build2026/${slug}`),
+        ...buildSessions.map(({ slug }) => `${site}/events/build2026/${slug}`),
       ],
     }),
   ],
