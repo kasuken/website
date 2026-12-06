@@ -48,6 +48,13 @@ const next = sessions[index + 1];
         </section>
       </div>
     </div>
+    {session.gallery.length > 0 && <dialog class="ignite-lightbox" aria-label="Screenshot preview">
+      <div class="ignite-lightbox-header">
+        <p>Screenshot preview</p>
+        <form method="dialog"><button type="submit" autofocus>Close <Icon name="circle-x" /></button></form>
+      </div>
+      <figure><img src={session.gallery[0].src} alt={session.gallery[0].alt} loading="lazy" /><figcaption>{session.gallery[0].alt}</figcaption></figure>
+    </dialog>}
     <nav class="session-pagination" aria-label="More sessions"><div>{previous && <a href={`${conferencePath}/${previous.slug}`}><span>Previous session · {previous.code}</span><strong>{previous.title}</strong></a>}</div><div>{next && <a href={`${conferencePath}/${next.slug}`}><span>Next session · {next.code}</span><strong>{next.title}</strong></a>}</div></nav>
     <footer class="conference-footnote"><p>AI-generated notes, not official documentation. Verify code, figures, and release claims against {session.videoUrl ? <a href={session.videoUrl}>the original recording</a> : 'official Microsoft documentation'} before relying on them. Slide-download links point to Microsoft; availability is controlled by the original publisher.</p><a href={conferencePath}>Back to all {sessions.length.toLocaleString('en-US')} sessions</a></footer>
   </div>
@@ -56,4 +63,26 @@ const next = sessions[index + 1];
 <script>
   const contents = document.querySelector<HTMLDetailsElement>('.session-contents details');
   if (contents && window.matchMedia('(max-width: 640px)').matches) contents.open = false;
+
+  const gallery = document.querySelector<HTMLElement>('.session-gallery');
+  const lightbox = document.querySelector<HTMLDialogElement>('.ignite-lightbox');
+  const preview = lightbox?.querySelector<HTMLImageElement>('img');
+  const caption = lightbox?.querySelector<HTMLElement>('figcaption');
+
+  if (gallery && lightbox && preview && caption && typeof lightbox.showModal === 'function') {
+    gallery.addEventListener('click', (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !(event.target instanceof Element)) return;
+      const link = event.target.closest<HTMLAnchorElement>('figure a');
+      const image = link?.querySelector<HTMLImageElement>('img');
+      if (!link || !image) return;
+      event.preventDefault();
+      preview.src = link.href;
+      preview.alt = image.alt;
+      caption.textContent = image.alt;
+      lightbox.showModal();
+    });
+    lightbox.addEventListener('click', (event) => {
+      if (event.target === lightbox) lightbox.close();
+    });
+  }
 </script>

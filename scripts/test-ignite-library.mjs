@@ -121,6 +121,44 @@ test('reading pages expose real downloads, valid contents and honest missing-res
   } finally { await page.close(); }
 });
 
+test('screenshots open in an accessible modal and retain a no-JavaScript fallback', async () => {
+  const context = await browser.newContext({ reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  try {
+    await page.goto(`${route}/${hasNotes.slug}`);
+    const link = page.locator('.session-gallery figure a').first();
+    const dialog = page.getByRole('dialog', { name: 'Screenshot preview' });
+    await link.click();
+    assert.equal(await dialog.isVisible(), true);
+    assert.equal(await dialog.locator('img').getAttribute('src'), `${base}${hasNotes.gallery[0].src}`);
+    assert.equal(await dialog.locator('img').getAttribute('alt'), hasNotes.gallery[0].alt);
+    assert.equal(await dialog.locator('figcaption').innerText(), hasNotes.gallery[0].alt);
+    assert.equal(await page.getByRole('button', { name: 'Close' }).evaluate((element) => element === document.activeElement), true);
+    await page.keyboard.press('Escape');
+    assert.equal(await dialog.isVisible(), false);
+    assert.equal(await link.evaluate((element) => element === document.activeElement), true);
+    await link.click();
+    await page.getByRole('button', { name: 'Close' }).click();
+    assert.equal(await dialog.isVisible(), false);
+    await page.locator('.session-gallery figure a').nth(1).click();
+    assert.equal(await dialog.locator('img').getAttribute('src'), `${base}${hasNotes.gallery[1].src}`);
+    await page.mouse.click(1, 1);
+    assert.equal(await dialog.isVisible(), false);
+    assert.equal(page.url(), `${route}/${hasNotes.slug}`);
+  } finally { await context.close(); }
+
+  const noJs = await browser.newContext({ javaScriptEnabled: false });
+  const fallback = await noJs.newPage();
+  try {
+    await fallback.goto(`${route}/${hasNotes.slug}`);
+    assert.equal(await fallback.locator('.session-gallery figure a').first().getAttribute('href'), hasNotes.gallery[0].src);
+    await Promise.all([
+      fallback.waitForURL(`${base}${hasNotes.gallery[0].src}`),
+      fallback.locator('.session-gallery figure a').first().click(),
+    ]);
+  } finally { await noJs.close(); }
+});
+
 test('filter layout remains usable at desktop and mobile widths and recording links open a new tab', async () => {
   for (const width of [1440, 1024, 768, 390]) {
     const page = await browser.newPage({ viewport: { width, height: 900 } });
