@@ -1,0 +1,103 @@
+Microsoft IgniteNovember 17-20, 2026Session: THR1008
+
+Can you check the microphone? Now it's good. Hi, everyone. Welcome. 
+
+My name is Babur. You can call me also Bob, which is short version. In English, translation can be the tiger who lives longer. So I'm A Microsoft MEP, also CTO, co-founder of Datox. Today I want to talk about how to build real agents that works in real business. So also I will share lessons from our work at Datox, how you can leverage Microsoft Foundry, Microsoft Azure to build enterprise level agents. First of all, let me talk about what we do at Datox. Datox, like abbreviation, I like to explain to people, like it provides oxygen for your data, like a data oxygen. We build agentic regulatory reporting automation platform to serve investment firms and fund managers. We these days support like over 60 funds which costs worth about 600 billion in asset management under control and we are generating reports for them across 20 different jurisdictions. 
+
+in Europe, in the US, and the Middle East. So we provide agentic workflow service with an infrastructure layer for security, governance, and for customer control deployments in the solution. So with these lessons, I would like to talk about what challenges actually we faced when we were building regulatory workflows for enterprises. 
+
+There are several challenges, right? For example, I can divide into three, like control, trust, and repeatability. Because we realized that when we were building our solution, fine-tuning our own model is not enough because fine-tuning cannot solve every single AI problem we were facing. Because they can provide data quality, but it cannot give us permissions, control, access, and others. 
+
+This is a lesson we learned, number one. Number 2, we also learned how much sensitive data we should send to language models. How we can put boundaries to avoid sending this sensitive data to language models. Like third one is our customers, they care about security, also traceability, right? They want to see what agent did and why with confidence score plus the audit. 
+
+of history, what actions they did. That's why 3 challenges we tried to solve by facing every day different problems, we came up with different approach. But let's step back first to understand the real anatomy of agents. 
+
+Because language model is not like agent, right? It's just one component of agent. When we say agent, we have different components, like instructions, for example. It puts goal and boundaries for our agents. Or knowledge brings some trusted business context for our agents. Another component is memory, which can help you to bring useful information from the past conversations, from past work. By the way, I'm also one of the creators of famous open source agentic memory solution. 
+
+You can search for it, memory, which ends with I, memorize. And another is tools, right? Tools allows us to get the approved actions and do some actions. And skills helps us to use some procedures, the written procedures, what to do step by step. And there's also state, which shows, tracks the current state in the workflow. And there's also runtime that actually runs execution and helps us with the retries if something goes wrong. And of course, security controls access, evaluation checks the output results. We can see a lot of components involved in one agentic architecture. Then we ended up with this enterprise reference architecture, one of the examples of how we use, how we built our enterprise solution, as you can see. And the bigger picture, as you can see on the top, we have enterprise applications. It can be BI analytics tools. 
+
+It can be web portal. And below that, integration layer that can integrate and connect to using MCP tools, some data connectors, and also maybe the API calls. And what agentic platform in this architecture is one of the main components, right? 
+
+And we separate this main component into two areas. One is control plane And another is execution plane. When I say control plane, helps us to manage agents, their identities, monitoring, deployment, and the security boundary. And execution plan actually where all the work happens right from starting from understanding the document 
+
+extracting this document data running some workflows orchestrating them also providing some knowledge and skills and tools. The third level we introduced below that is AI gateway and model governance. What does AI gateway actually, it can give us centralized model access so that we can manage our old models in one interface. Also we can see the usage, we can put some limits, we can set the policies and guardrails, right? 
+
+Also the other endpoint is and then layer is model endpoints which allows us to bring Azure allowed the models also from third party model providers or local inference 
+
+which can be run locally. And the latest layer is enterprise data layer, where all the data stays with the database, storage, vector stores. and data catalog, some business data, right? As you can see on the right side, security and governance applying across all agentic platforms. That's how we call enterprise reference architecture. 
+
+So let me actually go one of the interesting exciting parts of this enterprise architecture 
+
+because we are limited in time which is a unique approach we introduced it at Datox. is code driven extraction and processing. How it works 
+
+actually instead of you sending PDF files or input documents to AI directly and make a probabilistic extraction what we send to AI is schema metadata of the files. You can think of Excel file, right? 
+
+How many columns it has, how many rows it contains. We don't send sensitive data at all to AI. And then Agent helps us in decision making to generate a code 
+
+like a Python SQL any language code to extract actual data which allows also around this written code in our isolated runtime inside our sandbox which means we are not actually also sending outside this extracted code. And whenever, like, you know, something fails, In this extracted code, we can retry always. We have the validations predefined, which is written code with the rules and reconciliations that works with the business data. This is a unique solution that can also be reused in any complex data you are working with, especially in fintech. 
+
+We don't do, for example, RAG at all. for sure, which means you can see on the bottom, we generate the code, run it safely, we validate deterministically, and which allows us to deliver auditable results. And it's repeatable. If you ask the same question multiple times, you get the same response, and accuracy almost 100%. Because of why today's models, they are powerful enough to write the code. Why not generate the code to do everything? 
+
+on the fly. This is our approach. Let me show you some of the technologies we use in this code-driven extraction and data processing analysis. One of them is OpenCode, which is an open source solution that helps us to generate the code, also run this code, apply tools and agentic skills. 
+
+Another is Light LLM open source solution. We use it for AI gateway boundaries to manage multiple models in one place. And the third one is Temporal. 
+
+You can see Temporal boosts on the right side. We're using all the three open source solutions. Temporal helped us to run a long time taking tasks and durable workflows. And finally, of course, we are using Microsoft Foundry to use hosted models in the cloud. and another Microsoft Azure cloud infrastructure they're using for storage, identity, and monitoring, and database. So which means no single tool makes every production problem solved. So we need to combine multiple tools together and then apply our own data processing rules, validation logic to build our own solution. 
+
+So let me go through the, I'm going to skip the demos. I'm going to show you the demos at the end so that we can make it like a time is efficient. So then the next question comes about like infrastructure. I said we have enterprise infrastructure that does code extractions and we use this technology. What are we hosting our agents? 
+
+We are hosting using four different options nowadays. We're using Microsoft Foundry, which allows us, we can bring our own agentic code using, we build using any framework, LangChain, which framework you have. And Foundry helps us to host our agents and run it in case you don't want to handle or fight with infrastructure headaches. And next one, Azure Container Apps. in case you want to actually have a control over your agents and you want to have some custom APIs, MCP tools, container apps is #1 to go. 
+
+So and the third one is our now current approach is Azure Kubernetes Services because Kubernetes Services can scale per your agent. We are running these days more than 50,000 agents to generate reports, to analyze the data, and so on. And the last option, because now our customers, they want solar AI. 
+
+What doesn't mean solar AI? They want to build, deploy everything in the local environment on premises. So we are using Foundry local solution to bring our agents to their servers. I will show you also about, talk about a little bit of agent security here. We said, actually, what was the winning point about security when you use coding agents to extract the data? First of all, like we are not actually sending the customer data at all to AI. This is one of the security points. As a security point, we are using a least privilege permissions, which our agents can have certain permissions, like read-only permissions, to read the data. 
+
+There is no edit or there is no update. And the execution level isolation, we are actually bounding also in CPU, how much CPU one agent can consume. We are putting limits on the CPU. We are putting on the file system some limits. We are putting on the network access, which network they can run inside or outside. And of course, the approval and audit level is really important when it comes to working with sensitive changes, right? 
+
+Also, human approval needed in the execution. So authorization checkpoints, as you can see, starting from user identity. I think some talks they are speaking about agent identity and Microsoft Entra ID. We are using Microsoft Entra ID to identify the agents. and connect to the user identity because this is a user at the end who approves the report, right? This is a generated report. 
+
+I can approve this. is a human identity. And then we are also scoping the agent by different permissions. And the third is tool authorization via our own API. Agent can call our internal API to authorize and maybe the agent wants to save the data or update any database level. We are not allowing completely to make this happen by the agent, but it should happen over API and other data access policy rules. So let me actually dive into now 3 demos I prepared for you today, guys. One of the demos you can also see is demo 3. 
+
+Let's start by vice versa, actually. I created an Azure incident triage agent myself, which is running now in Azure Kubernetes service. Everyone can try it out. I'm going to share with you the source code. 
+
+Actually, this is interesting. This explains the approach of code-driven approach. Like, you know, there is an Azure observability agent. Have you tried observability agent in Azure? 
+
+Has anyone tried? There's an agent that can monitor your services in Azure. But the problem was I was facing and this Azure observability agent is I need also to find in my code base space feedback what I do. 
+
+I cannot connect to observability agent because it's already one product. So what I did is I built my own agent that does two sides of checks. One is Azure resources, another code internally so it can find a relevant bug in my code base and report about this. These 2 uses, I use it open code for instruction and skills and I use it Azure CLI that agent can call Azure CLI run the bash comments. to analyze Azure Insights, logs, and telemetry data, as you can see in the diagram. And I'm using Microsoft Foundry models for reasoning, like GPT-6 or GPT-Astra models for just reasoning. Now, let me jump into the demo and show you how that works. I'm going to show you the demo part This is, let me make it a big screen. This is the demo agent I built. 
+
+Basically now it's using GPT-6 sole model. As you can see, it has access to different environments like staging, production. It's actually real, like the production, like the agent is working, connecting to my staging to analyze some problems. 
+
+For example, I want to see if there's any issue in my backend API. on staging. Let's run this prompt and see what the agent can do for it for us. Basically it can go through to my backend API, which is my running in Kubernetes or container apps. It checks the logs and also it goes to the resource code and checks other like the code problems. So and also as you can see what agent actually doing In the activity tab, like the agent is doing some, running some bash comments for diagnostics. A little bit of, I think, the slow operation. But let me show you one of the, actually it's going, one of the results. Here we go. As you can see, I got the summary of, I think I can make it a little bit bigger, right? 
+
+Let me make it bigger. As you can see it provided for me the summary of any of the issues it found in the last one hour by going and checking application 
+
+the environment host logs and it's recommending what actions I should do and also recommending some action for me what kind of operations I can do. This is like the triage agent I built for analyzing the logs, right? Another demo with the same approach, quote extraction approach I will show you from our product. 
+
+Here we go. If you go to here, so where I mentioned it initially, we work with financial data, right? Financial data, which means our customers, they provide different files of different formats, PDFs or Excel, or even sometimes images of data. the Excel files also sometimes can become complex. And now our task is to convert this unstructured data to structure it with a coding agent. So what prompt I'm sending you look it's basically I'm saying generate a report based on the risk data and analyze the credit risk for the company who is applying for the bank for the credit 
+
+right? And then if you below see the agent actually generating the Python code to analyze all the CSV files. It's not like using the AI in some point. And then the generated code is run in our execution runtime. And also it is giving me what kind of categories applied for the extraction. Like it's applying several categories, right? 
+
+Market risk, KPI, FX positions, also market stress tests, some categories applied. It extracts the only data it needs to generate risk assessment report. And then it's also highlighting in the tables what data actually extracted. Like it created the different tables 
+
+as you can see on the right side and also showing me what transformations actions it applied like for which tables and then what kind of validation checks it did after taking the data. Also, finally, you can see the output for the report used out of this data. And our agent also can build on the fly like the dashboards, like, for example, Power BI dashboards. 
+
+This dashboard now is built on the fly without my interaction, right? Which means we don't need the UI now to have already written code with the dashboard because the data is dynamically changing. We are also dynamically showing the data in real time for risk assessment. 
+
+This is one of the best use cases we are now covering for banking operation in the Middle East. So it is how we can see now the agents are actually redefining the way of building the applications. Another third demo I would like to show you, I mentioned you, because at the beginning when you're building AI agents, you need to start with introducing AI gateway, right? What gives AI gateway for you from the beginning? You can see what kind of models you have. Also, you can update the models, you can connect multiple model providers and update them without replacing your agent's infrastructure. The best things I like in the AI gateway providers, you can try Light LLM or Microsoft API gateway. You can set some guardrails for your applications, like it has some built-in guardrails, like for, let's say, denying financial advices or some bias or racial gender information. 
+
+or avoiding harmful legal weapons or some of the policies you can apply. In our case, in Europe, for example, we can apply some European GDPR rules in one click because it comes with also admin part of the AI management. So let me also switch back to my slides, show you the some of the take-ons from this presentation. 
+
+If we switch back and let me share my screen. So what does it mean for us? By the way, you can scan also this QR code with GitHub resource code if you want to try. It has some infrastructure also as a code to automate and deploy the Kubernetes. You can run triage agent and see how the coding approach works, code-driven extraction. 
+
+At the end, I would like to summarize with five principles for production-ready agents. So one first principle we use it we try to centralize AI control where we can control the AI to see which models we are using right now how much we are spending We can easily apply policies 
+
+set some budget limits per team per customer. So I would start by centralizing AI control first. Second, you need to provide evidence for every single AI action. 
+
+What I mean is, for example, confidence score is one of the evidence, right? Our customers, they love confidence score. When they see it's a 95% confidence score, which means they start to trust actually AI is doing something writing for data. And the third one is try to process your data by executing and generating code on the fly in your existing solutions. Maybe you can compare side by side, compare your current Rack solution and put the processing data with code. I think processing data with code It gives you more accurate data and more secure data boundaries. And so the next one I would say isolating customer data by introducing tenant boundaries. 
+
+Also providing least privilege permissions helps you agents to keep the executions in one place. The last one, please validate every result that the agents are giving output for you guys. I think with that, I would like to conclude my presentation. 
+
+Thank you so much for your attention. Thank you.    
+
+END

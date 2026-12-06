@@ -1,0 +1,13 @@
+## Short Summary
+
+This Microsoft Ignite 2026 session outlines the Windows Driver Quality Initiative (DQI), focusing on modernizing driver architecture by shifting drivers to user mode, standardizing on Microsoft-maintained cluster drivers, and hardening remaining kernel-mode components. A major highlight is the general availability announcement of the Windows Endpoint Security Platform (WESP) on Windows 11 (25H2 and 26H2), which allows security software logic to operate safely in user mode while Windows performs kernel-level enforcement. The session demonstrates how WESP enables security products to observe system events, enforce block rules, and prevent vulnerable drivers from loading at boot without compromising system reliability.
+
+## Key Takeaways
+
+- Windows Endpoint Security Platform (WESP) General Availability: Announced as generally available on Windows 11 for 25H2 and 26H2, allowing third-party security products to run their logic in user mode while Windows handles kernel-level enforcement on their behalf.
+- Three Core Capabilities of WESP: WESP delivers three core capabilities for security solutions: observing system activity from early boot, enforcing blocks in the kernel via stored rules, and blocking vulnerable drivers at startup with built-in automatic recovery for boot failures.
+- Ecosystem Adoption and Partner Collaboration: Developed in close collaboration with Microsoft Virus Initiative (MVI) partners since September 2024, with initial partner products arriving by the end of 2026 and broader adoption through the first half of 2027 (including Microsoft Defender).
+- User-Mode Driver Framework (UMDF) Expansion: Microsoft is expanding UMDF support—including critical DMA support for PCI hardware and Wi-Fi support slated for 2027—ensuring user-mode driver faults do not crash the kernel or the entire device.
+- Standardization via Microsoft-Maintained Cluster Drivers: Moving away from partner variants by introducing robust in-box class and cluster drivers, such as the SoundWire SDCA audio driver, I3C bus drivers, USB Ethernet, printers, and upcoming MIPI camera drivers.
+- Kernel-Mode Hardening Techniques: For drivers that must remain in the kernel due to performance requirements, Microsoft employs security-focused compiler options, driver isolation, user-mode accessory APIs for safe memory reads/writes, and DMA remapping.
+- Security and Reliability Without Trade-offs: The Driver Quality Initiative proves that high security and deep visibility do not require running third-party code in the deepest parts of the kernel, drastically reducing crashes and attack paths across the Windows ecosystem.

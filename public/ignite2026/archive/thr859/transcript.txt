@@ -1,0 +1,125 @@
+Microsoft IgniteNovember 17-20, 2026Session: THR859
+
+Now, I'm going to talk about this, and I'm going to... I'm going to... Thank you very much. 
+
+Okay, my name is Glenn. I am a product manager on the Foundry team in Microsoft Foundry, where I work mostly on the agent service, and due to a quirk of organizational structure, I also... on my team is toolboxes, a thing called Foundry toolboxes. And so most of this is talking about that capability. 
+
+And so within Foundry, I'm going to get out of the way of all these photos because they don't want me in them. So connecting an agent to our tool is easy. Doing it when there is many agents and you're going to do many tool connections and many individual configurations, not so much. So toolboxes started as the idea How do we solve this problem? How do we make it so that you can create a collection of tools in a box and then connect the box to all of the different agents that are going to be able to utilize all of those tools? And so we wanted to give you the ability to create a single collection of tools that all of those tools are behind an MCP endpoint, meaning that you can use them in any of the places where MCPs work. It has tool search, which means the agent can find tools that are in the toolbox. And then you can use them wherever you want to use them. And then we also have control plane and governance and manageability of the tools. So as an organization, you can do things like say, nobody in my company is allowed to use web search because nobody should be accessing the web from their agent or something. 
+
+You can start putting organizational blocks via Azure policy into the thing. So tools and toolboxes that ignite. Here is a smattering of tools that you could put into a toolbox that we have now got available to you. have web search powered by web IQ. 
+
+If you've seen the web IQ stuff, if you just use the web search tool in toolbox, it is web IQ. It's just like the web by web search existed beforehand and it's been kind of replatted. You can do A2A tooling. We have some like experiences for installing it into VS Code and such. And we have some preview tools around skills and around shells so that you can create like a prompt agent and you can share skills across multiple agents prompt hosted 
+
+managed like 1 running on your laptop your local coding agent even and they can connect to this toolbox and various things like that. 
+
+They're all available. So Here is the, so you can, the goal here is to try to curate agentic capabilities for your agents and then organize them. So give agents task specific expertise, analysis, reviews and briefing instead of copying instructions around. So you can create groups of capabilities have the embedded skills and tools that go with those skills and instructions for everything that you need in a logical grouping 
+
+which is the toolbox and then connect the tool with that logical grouping to a different agent is the goal. And then it also has tool search. So if you take 7 tools and you put them into you create a toolbox you put 7 tools into it becomes an MCP endpoint you configure your agent to use that MCP that's cool and all you can kind of understand how that might work 
+
+maybe if you've done some of this stuff. But if there's 1.000 tools inside that toolbox and maybe your agent only uses like some of them sometimes different tasks use different subsets of tools then what happens is you kind of bloat the context window with every single tool definition 
+
+every single time. And so what the Foundry MCP endpoint does, if you select the option, is give you basically R1 tool that says tool search, and then it can search across all the tools that are available. And if used in the right scenario, your mileage will vary. How good this will get depends upon your scenario and what you're doing. But in this instance for example 
+
+36 X fewer tokens you know when there was like 1000 tools inside the toolbox because the agent was able to just pull the tool definitions that it needed and round trip them to the model rather than having all 1000 tools all go into the context window all at the same time. So if you're in this world where you've got a lot of tools or if you're sharing sets of tools and skills across many agents 
+
+so you want some governance of all of those things toolboxes is where it's at for you from a foundry standpoint. And then I want to concretely state that to create a toolbox, you go to Foundry portal and make a toolbox and add the tools and do all the configuration. But that doesn't mean that the agents that are going to consume the toolbox have to be running as Foundry agents. 
+
+They can be anywhere because it's just an MCP endpoint At the end of the day so we have built-in experiences for you to add that to VS Code and then your VS Code coding agent 
+
+for example can consume this toolbox so you can add governed enterprise capabilities to your local VS Code Copilot harness you could add it to some agent that you were building 
+
+regardless of. of where you were deploying it to if you were deploying it to Foundry 
+
+obviously it works if you're deploying it to doing something yourself in your own sandbox or doing whatever it is that you want to do as long as the agent harness that you have chosen can consume MCPs then it will be able to consume the toolbox. You'll need to pick an auth mechanism though. You might, depending on where you're at, if there's a completely divergent kind of auth system, maybe you'll end up using, you might have to end up using tokens or something. 
+
+But you'll be able to consume it. And then in preview, something that's interesting is the ability to then governance, to apply a governance layer to tools. So as more teams build agents having like a checklist to check all the per agent checking whether they're using all the right tools and stuff or they're not using a tool that your agent doesn't want that your company doesn't want to use 
+
+doesn't scale particularly well. We had a fairly, we had a few, especially the biggest organizations say, yeah, we want to do things like block tool X across our entire organization. And we're only going to allow case by case usage of this tool. And then those types of capabilities start to get baked into these toolboxes so you can control what tools the agents are allowed to use via Azure policy. And then we enforce those policy patterns at runtime when you call through the kind of toolbox layer. This is in public preview, so you will be able to try it now. 
+
+Yeah, you'll be able to try it now. There's some learn docs. I believe these slides are provided to you all right. 
+
+If they are, there's links, the text that goes with each of these slides had links to learn docs and all those sorts of things that are in this deck. When you grab it, you'll be able to get links to all the right stuff. But if you search for those things, you will find them. 
+
+Nothing here that I'm telling you is like private. And so then we have a toolbox monitoring dashboard where this lets you see what's happening like what tool calls are happening on your on your how your toolboxes are being used 
+
+by who what the policies are being applied. So this gives you this, and this is central to the toolbox. So if you create a toolbox, you put tools in it, you got 7 agents consuming tools via the same toolbox, then this gives you the central toolbox view of how consumption and execution of all of those tools is happening. 
+
+And then you can see things like if there's been failures and stuff like that. Interesting here, I guess before I show this, there's kind of a strategy here to how you want to do toolbox these things. You don't want to create a toolbox per agent because it kind of defeats the purpose. 
+
+Maybe it's okay, but you probably are going to share them. But some strategy for how you create and define them. We think what works best is capability based. Like this is the bundle of tools for the, like a business domain unit maybe. Like this has the tools for how to interact with APIs for a specific subpart of my business, skills that tell you how those APIs work. 
+
+Maybe they ground it a little bit. And then any agent that's going to operate within this kind of environment, you attach this toolbox to it, things like that. But you might also just create one giant toolbox and just put everything in it and then have a bunch of everything uses the same toolbox and it's kind of roughly work. There's several ways you can kind of slice and dice this. lets you get that kind of centralized view of it. 
+
+Okay, so this is a kind of, this is, let me show you this video. Jump over to here. This is a video of basically of deploying a hosted agent. So if you haven't used like a Foundry agents before, this is like a CLI experience for getting an agent. 
+
+Obviously the video is like way spread up. And it's showing you the ability to like attach a bunch of invoices watch the attach a bunch of invoices off via OBO. So this is all going through the toolbox runtime is how this off kind of works. 
+
+Then it's using browser use. So specifically the browser use tool that we said was in preview earlier. And so now it's using browser use to be able to inject, put all of the invoices into the thing. It's going to do a bunch of messing around inside the spreadsheet, then to validate them. Then it's going to pop a new browser window and submit invoices into the invoicing system, all via just giving an agent the tools, the browser use tool that you can expose to any agent that does anything. 
+
+This is kind of a personal productivity kind of scenario. But imagine it as any kind of I want an agent to be capable of doing this task and today the only way of doing it is clicking buttons on a web app you could kind of make this work that way for you with this computer use 
+
+browser use tool even if this thing was just running on its own in the background somewhere in order to be able to kind of make this work. And then you could get access to these computer use tools via the agent toolbox. So Let me jump over here. Let me cancel that. Let me do this. 
+
+Let me move edge. I'm going to show you this in a second. I'm just changing my display to stop extending and then change it to entire screen. There we go. Huzzah. Turns out I can use computers occasionally. All right. So tools, this is the Foundry portal for anybody who hasn't seen it before. And so I'm specifically just going to this tools page here. In here, this is from my demo earlier today in the talk we did about various ways of running agents. It has a daily briefing agent. What this daily briefing agent does is it collects a bunch of data sources from all over the place, weather reports, like what the plan for the day is, things like that. 
+
+And it tries to find conflicts, like you're supposed to use the crane today, but the weather says it's going to be really windy and you're not allowed to use the crane when it's windy, for example. It tries to find all of those kinds of details and is what the agent does. But one of the things behind that is this, which is my daily briefing toolbox. So what this toolbox has in it is an access to, it has two MCP endpoints that have been configured. So off to these endpoints is configured here. The agent, because it's running on Foundry, communicates to this toolbox via MCP and integrated authentication. 
+
+The access to the MCP endpoints is configured here in the toolbox such that you could use a toolbox runtime. And then this over here is just some sample code. Like if you were to use this toolbox with an agent framework, this is how you would do it. If you were to consume it with like Landgraph or Copilot SDK, this is how you would do it. 
+
+That's all this is for over here. Ultimately, what's important is that you get this endpoint. That is a remote MCP endpoint, which means anything that can consume a remote MCP endpoint can consume this toolbox which has these two MCPs in it. If I click add, I can do things like add a skill, or I could come in and click add tool. Then you have this catalog of tools which I can add to my toolbox, which allows me to then that I can configure. So I could have like Work IQ and Browser Automate. We saw that demo of Browser Automate earlier. Or I can start doing things like, I believe, Open API is in here, right? 
+
+Is that in the, yes, so like you have Swagger. There is a, this one. So I could do stuff like, I don't know, make my own, like add my open API documentation to this open API tool. That for some existing API, I want my agent to be able to do. Now I've got a toolbox that defines how to, I can then add the skill So let me walk you through this. Get my open API doc. 
+
+Add the open, configure the open API doc here. This creates me a tool inside this toolbox that allows an agent to call each of the endpoints on my API. Then you make a skill, add it to the same toolbox. It just describes what the API is for, like any business domain knowledge about how you're supposed to use the thing. 
+
+Now they're in one contained unit. Anybody who wants to be able to use that API in your business, they just connect to this toolbox. And it doesn't matter what agent harness they're using, where the agent is running or anything like that, they still get it. 
+
+And it doesn't matter if there's 4.570 versions of the same API inside your open API document because you've got things like tool search to be able to cut down the context windows so you're not blowing a bunch of tokens on stuff that doesn't matter. Things like that. And then, as I talked about earlier, you can start to see monitoring information. So in this case, you can see that over the course of preparing for the demo that we did, this is only one agent, but you can see that we made like hundreds and hundreds of tool calls in order to prepare for my thing. 
+
+It's a little bit boring because there was never any errors and I really just did a whole bunch of searching the same incident tool over and over again. But in this instance, this gives you some of that monitoring, gives you an idea of some of that monitoring ability that we had in the toolbox stuff. And then creating these also is pretty trivial. 
+
+You just give it a name. And you can provide guardrails specific to the toolbox if you want to and just add tools. So you can create them in Foundry in this Foundry UI. 
+
+manage them in here, but you don't have to be running agency in Foundry in order to be able to consume them. You asked me about A2A, somebody there? Yes, that's right. So in here, the way that works is, boop, boop, boop is a technical term. 
+
+I can do this. And so this allows me to connect via A2A to some other agent And then the so that agent card I can connect to like this agent card endpoint and then I get all those same like grouping governance capability stuff coming in via the toolbox if I want to do like a remote A2A endpoint. That makes sense. So you can do A2A directly to some agent but if you want to do it through all of this stuff that's how A2A comes into the picture here. There's also MCP which means You can do any A2A, you can add any A2A endpoint to a toolbox, any MCP endpoint to a toolbox, any skill, plus that kind of catalog of, plus this whole like catalog of endpoints. These custom ones are fairly flexible but then there's a whole catalog of like just like stuff people have put in here to be able to connect to various data sources and figure out the auth figure out how auth is supposed to work. 
+
+I don't even know what Twilio's auth mechanism is like. Oh, apparently built in. There you go. 
+
+Oh, unauthenticated. Yeah, that's as God intended. Yeah. So that is toolboxes in a nutshell. I am like way fast, which means you can ask me as many questions as you want and we will see if any of that was interesting to any of you. What do you think? 
+
+Questions or concerns? Comments? Do you wish it was called something other than toolbox? Yeah. How do you track the interconnectivity between agent to agent? 
+
+So when you're passing parameters, is the calling agent being called back to from the callee? Yeah. So for A, depends is the answer, like all good answers. So firstly, hotel is the root of all things. 
+
+So you will be able to see Otel traces to get your whole full end to end of your thing. The first part of my answer is just that. Just like in general, everything has to use Otel and everything has to use Semantic Conventions for AI for Motel. 
+
+Almost the most pretentious name in the world, Semantic Conventions for AI. close. The second thing was like, how does some of this stuff work though in terms of protocol? So Depends is the answer because, so for example, if this toolbox had a skill, skill isn't how does that work over the MCP? So in the case of skills, for example, they become resources in the MCP endpoint. 
+
+So your harness does have to know how to connect to the MCP, pull the skill down in order to be able to download the skills from this remote share. And then your A2A protocol stuff works similarly, where we share, we use the MCP primitives in order to be able to share the kind of A2A information with the agent harness. There's one other specific thing. There is one other non-standard thing with toolboxes. When you're doing consent, when it's doing OAuth consent, there was no mechanism in MCP to allow consent to flow. 
+
+So it throws Basically, you get an MCP error that you'll have to catch, which has the consent URL that you need to pop to your user in the error. And so you want to handle that. And then you can handle that error, get the URI, then give that to the user. If the user clicks it, it'll do the consent flow to allow OBO to whatever the endpoint connection is. That all gets supported in the toolbox. That wasn't your question, but you reminded me that I hadn't asked about it yet. Yeah, and it's how, but the details of just like how you make everything work over this generic MCP endpoint, and it varies, but that's what we gotta do. Awesome. Glad we got one more over here. 
+
+What's going on? Hi. Thank you. Amazing, amazing breakthrough tech here. Oh, I'm glad you like it. 
+
+I had very little to do with it. I'm just presenting my team's work. It's amazing. 
+
+Just a quick question. If we have skills already in other places in Work IQ, how do we present them here, whether they are from Business Central or skills created by different teams somewhere else? Yeah, so the question here is like, I don't have, there is no at the moment like provider model connector thing for grabbing skills from anywhere else? None of that doesn't exist yet. I see what you're asking for. It's like, well, I've got a bunch of skills defined in other places. 
+
+I kind of wish your thing could just slap them in and then I wouldn't have to do it. Yeah, it's a good question. It doesn't exist yet that I'm aware of. At the moment, you have to kind of just add the skills. You have to kind of, when you say add skills, it's like this. There is a catalog. But it's a catalog of skills. It's not a catalog of places to go and get skills from. So it's a good question, though. I'm going to ask, I'll ask the team about it, see if they've told me if we've got any ideas. 
+
+Yeah, I can see what you're getting at. Yeah. But yeah, it doesn't exist right now. You'll have to re-add them. Yeah. 
+
+One more over here. data sources such as Azure SQL into this. Yes, you can. 
+
+That's also a technical term, by the way. Where is it? Cosmos SQL. 
+
+Is the search good? This one? Via the Azure SQL MCP. So it's the fact that Toolbox supports arbitrary MCPs. They happen to have an MCP, so we have a catalog entry for that MCP. So the answer to can I put X in it is if it's an MCP, yes. Therefore, anything that's got an MCP, it works. A couple of these are a little bit more custom than that, like this SQL Server one. 
+
+See, it doesn't say MCP. Yeah, in general, yes, you'll have the data connectors that you want. And it's got a bunch of pretty flexible stuff, so we hope you'll be able to get anything that you want working. 
+
+Most of the connectors come from the Logic Apps, Power Apps, Connect, they're the same things for some of those as well. They're all that stuff integrated here. Awesome. Awesome. Glenn, thank you so much. 
+
+That was a great session. Audience, thank you for the great questions.    
+
+END

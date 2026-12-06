@@ -1,0 +1,139 @@
+Microsoft IgniteNovember 17-20, 2026Session: THR901
+
+Ladies and gentlemen, hello, good afternoon. Thank you so much for coming to the session about agentic path for your legacy apps to AI native on Azure Container Apps. Just out of curiosity, how many of you are using Azure Container Apps today? Okay, great. And how many of you will potentially hear about Container Apps for the first time today. OK, thank you. So thanks for being here. 
+
+We are two together here with Vinny. Hi. I'm Jan. We are both from the Azure Container Apps team. And the reason why we want to talk to you about the path to modernization is that what we are seeing is that 35% of application modernization stall. 
+
+And it's because they are difficult. Maybe there are not the right people in the organization anymore. Nobody understands that repo and the code and the configuration, how things were deployed, etc. And this is where the agentic portion of the modernization itself can help. So what we are talking today here is the or the modernization itself, and then the deployment phase. 
+
+Bini and Nazim has done a similar session where they talk about the day 2 operations, like how you observe and how you operate. That session already happened and is recorded. So it's available on demand and will also show the, oh, it's right here, theater session 1026 if you're interested to see that session. So some of you may have heard about Azure Migration 
+
+Azure Migrate and today it's called Azure Catalyst which is literally a tool or system that will assess your current estate of your solutions of your applications infrastructure and come up with a plan on how to migrate it into Azure or of Azure through Azure Arc. 
+
+Now you see that there are three different paths. One of them is database migration and the other one is GitHub Copilot Modernization. So today we are talking specifically about GitHub Copilot Modernization. 
+
+Why? Because we are taking an old app that has old code in.NET framework 3.8, and we are modernizing it to.NET 10. And for that, we need to kind of open up the application and change the code of the application. So what is GitHub Copilot modernization? So it's literally a assessment capability. 
+
+It's a skill. It's a solution for GitHub Copilot. to assess your application. So you literally open the repo. It will scan what dependencies are there, what code is there, and it will come up with a plan for the upgrade. Then once you approve all of this, it will do the migration. And when I talk about migration, it means two things. First, it of course can change the code. 
+
+code from the old framework to a new framework but also it needs to look at okay so this was just a construct or principle of on-prem like on-prem storage for example or storage. Then storage needs to move into Azure. 
+
+Your secrets probably need to move to Key Vault, etc. And all this is taken care automatically by this system. Then as the next step, you can generate additional, you can create additional tests, additional code coverage. By the way, how many of you are happy with the code coverage of your legacy applications? 
+
+Test coverage, anybody? No? Okay. So this may be a good opportunity to boost the test coverage. Then there is another step 
+
+which is containerization meaning the Copilot will build the Docker file so that then you can very easily deploy this to container apps. And typically, and that's what we have done, the Copilot creates an entire Bicep file. Because we are talking about a little bit more involved application today. All right. So this is your typical kind of MVC, old school, music shop, music catalog application. 
+
+IIS and Windows Server .NET Framework 4.8 and talking to a local SQL database most likely using either Windows auth to talk to SQL hopefully not username and password. We're not going to talk too much about SQL today, but let's see how the application looks like. 
+
+I'm going to switch your hid on. So what we wanted to do, we wanted to provide the relay the... First of all, how many of you How many of you have great happy memories about this screen in your life? It's funny. So when we were preparing the demo a couple of weeks ago, we were like, wow, yeah, that definitely feels familiar. So I can browse to. 
+
+the store. And by the way, what we are showing is IIS, Internet Information Server. We have our app deployed here. It has all the stored content. All the views are here. 
+
+And I've already opened the website. So the app that we are talking about is so-called MVC Music Store. Maybe some of you have heard about it when MVC 5 was released. 
+
+a couple decades ago. And this store literally has just a couple store categories and of course those individual albums. Okay, so perfect. This is just running on my local host, but we also made it work. So your first 
+
+I would say one of the first things you would do when you are being asked to hey modernize this kind of application as well I'll just put it on a VM and put it in the cloud. 
+
+Right now it's modern. So this is kind of the first step here. We're going to take a look at how, if you probably can see the full URL here, but this is a Windows VM. This is hosted in a Windows VM with Windows Server. One of the things you want to take a look here is how the requests per second, 2 numbers you need to keep an eye on. 
+
+The blue number, request per second, then the average latency. So we are increasing the load here. Eventually 
+
+there's a point in time where there's diminishing returns there's no more the latency starts to go up because we're just hosting it somewhere else. It's not really modern. It's the same app. 
+
+We just lifted and shipped it. We can check the box that it's running in the cloud, but it's not really. It's just your same application on a server here. So we are now at, we are approaching 200 requests per second. This is where we should slowly start some degradation. It still works. 
+
+It's pretty responsive if I open these albums. But it was very sluggish, reaching the 200 requests per second. So if I push it even beyond that... I'm pushing in. I'm pushing in. Okay, So now what you see is our latency is shooting up. 
+
+And so if I try to open one of the albums, I clicked it, but it's of course very sluggish. It's of course very slow. You see the response. And if I go back to the server, then the CPU for IIS is hugging the ceiling. 
+
+And it barely even loads the task manager. So. So now we have two options. One is I can go and ask my boss to write a check to get more VMs and then go to my networking guys to set up a load balancer. 
+
+And they're going to be pretty mad at me if I do that. The other option is I can now embark on a multi-month project to actually rewrite this application in a cloud native serverless and all the good things. But Jan, there must be another way. There of course is. 
+
+That's why we are all here. Thank you. Can you show us that? Yes, absolutely. 
+
+So the way is use the GitHub Copilot app modernization. So This is, so I'm using VS. I know, So the GitHub app modernization is part of VS. 
+
+It's of course available through VS Code. We'll show that in a minute. But if I look at the properties of this project then you see that it is.NET Framework for 8 which of course means Windows which means some old entity framework that may not support managed identity. So there might be some like. 
+
+So you just called everyone in the audience old. That's what you just did. Oh, including us, right? 
+
+I mean, starting us, yes. Yeah, okay, then that was relatively inclusive, no? And so what I can do is that I would just right click the project and click on the modernize here. And so once I do it, will launch a special, it chosen this modernized scale here. And I just say, can you assess this app and deploy to Azure Container Apps? 
+
+And we of course ran the assessment before because we don't want you to bore you with the assessment. So this is kind of like introduction, what it does. And then it shows the report that is here on the left-hand side. But before we go into that, you see that there are a number of steps. So the first is database migration because we have SQL. So this would not necessarily, we don't need to migrate any content from the database because the app is just a sample app. Then when you run it, it will seed the database. So literally, we don't care about the contents of the database here. So that's one simplification compared to the real world, of course, because then that would involve another step for porting the data over to Azure. 
+
+So the idea is that we would migrate from the standard SQL server to Azure SQL. Then of course 
+
+the file system no longer can be local on the temp folder or wherever it was and it needs to be either on the BLOB storage or file storage. We also don't want to have plain text credentials. And this last one is quite interesting one on the entity framework or from system.data to Microsoft.data because the Microsoft.data now supports managed identity. 
+
+So you probably don't want to connect to your SQL with a connection string that has your username and the password. Not gonna start now. Okay, so it seems like the good news is that it showed us everything. What is needed, I'll say Azure Container Apps, and I can literally go through these steps one by one. I have done it. I have done it here in VS 
+
+and I'm just a PM and it took me half a day from a working application from.NET framework into deployed application on Azure. So it definitely is possible. But Vinny, I know that you want to see also options in VS Code, right? So yeah, because I want to be modern myself, even though I want to be a modern developer, even though I was born in the last millennium. 
+
+Does it work in VS Code? Yes, absolutely. So in VS Code. That's what the cool kids are using these days. Exactly. See, and so you can get, so if I search for my installed GitHub, so there are two plugins or two extensions for VS Code. 
+
+One is so-called GitHub Copilot Upgrade that would just upgrade the framework of your application to newer version And then there is also this GitHub Copilot modernization that does the upgrade plus also helps you modernize it so it can be deployed to Azure. And you would simply start running the assessment, and it will give you very similar insights, and you can do this step by step. Very cool. We modernized our monolithic app to a container app. Yes. 
+
+What does it look like? So the one thing before I show you the app, many of us just crave about Bicep, right, or Terraform. And the modernization also creates A Bicep script that describes all of these objects that need to live on Azure. And so then you literally just run AZD app And what it, or you just run it through your deployment pipelines. And then what you end up with is a set of resources. So you see that I have. So no more MSI packages. Oh, I remember those. Zip files. They were fun. 
+
+They were fun. Those are no longer MSI packages. Well, don't use those anymore? Is that what you're telling me? I guess they don't. Yeah. 
+
+It's the bicep then. That's yeah, exactly. So we have all the objects that we need, including managed identity. So that's the identity that can pull from the container registry and pull the image. We also need SQL Server. 
+
+There are a couple of databases that are here created. So this was like literally like end to end. And it's feasible in half a day. OK, so enough talking about that. Maybe before we see the new app I would like to show you App Insights because Application Insights is a really great way to see under the hood of your application. So for example 
+
+I can see my failed request I can see response time server requests 
+
+and plus if my application is emitting OpenTelemetry I can see all these details. there as well. So let's see the modernized app. So it's this one. So it's pretty much the same application only that I also asked in the process to reskin it a little bit to add some and most importantly each category now has some theme some color theme right? 
+
+Like how you, for example, enjoying the metal albums here, the disco, and I think that the reggae is the coolest one here. There you go. So great. 
+
+So this application now works and it is deployed on Azure Container Apps. Now, shall we try to do the load test again? Yeah, let's see. And just one disclaimer for the load test we have removed the SQL because of course the SQL would be a dependency or the first bottleneck that you would need to figure out. So what we have done, the load test that you have seen before, we have only cached the albums in memory and we are doing the same here. That's why it's called, this app is called modernized dash cache. So it does not use SQL Server. So There was one more thing that I was thinking that Vinny would probably tell me never do this. So I don't know. 
+
+I don't know any about this modern thing. You are... So I've set the cool dump. So there are some scaling settings that you can set for Azure Container App. So where I am today now is this is my Azure Container App that has some setting for scale. And you can say how many replicas this application can have. I believe just set between 1:00 and 10:00, so it runs all the time on at least one replica. And then also the cooldown period and polling interval. So this has to do with the speed of scaling. And I also said that, I'm sorry, I meant to show you One last thing here. 
+
+We are using the HTTP scaler, and we are saying that on every 100 requests, just scale. Create another replica to help us with the traffic. So what I'm going to do, I will switch to the modernized application here. So now we are hitting the modernized application, and we'll start the test. 
+
+And how is the? Part of the modernization, it took our code, it moved it from our old.NET version to a modern one, and then put it in a container. Now we're running.NET Core from a container. Now we can scale out. Up to 10 replicas. 
+
+Yeah, exactly. And so we are now pumping 100 requests per second. How we are looking in on the replicas, we're probably still on one replica. Let's go to 200 replicas. And we might see some other replicas slowly being being provisioned. The app is still working, so there are no issues here. 
+
+Yeah, still quite responsive, still very responsive. Let's go back here. Okay, still on replica. Let's keep pushing. Let's do 400. Okay. 
+
+Let's do 400. Still nothing. That's interesting. 
+
+But it will happen at some point. Is this the one you're hitting with the traffic? Yeah. Better be. So modernized cached. 
+
+Modernized cached, right? So it's the same endpoint. Let's keep pushing. Ha. 
+
+Yeah, so that could be it. So imagine. So imagine your application now seamlessly scales up so it can. App's working, still working, and let's see how the app is responsing. 
+
+Yeah, it still works. What it looks like, right? here we go. So this is the second replica that is now being provisioned. It's not running yet, but it will take some time. So thank you. were right. Patience is really bringing flowers. 
+
+That was my father's proverb. So patience brings flowers. All right, so this second replica is running. And of course, you get the point. As we are pushing it further and further, we'll have more and more replicas coming up. And the application, okay, here we go. Here we have 4 replicas. So we little drop on the actual throughput before these replicas will be live. 
+
+We probably had some spike in latency. But as soon as these replicas are fully functional, we should, okay, there's more. Oh, we are scaling out to all 10. Okay, wonderful. Great, so I think we could maybe push it to all the, even further here, so we can go to 2,000 maybe. But let's take it slow before it provisions. 
+
+Yeah, the latency is in decent territory. So if I Click this, it doesn't feel sluggish, kind of maybe. And yeah, here it is. So now let's go full steam. I think there's a question there, yeah. I'm your friend. So the question is, if I'm using the Copilot modernization for a customer, can you leverage the customer's seat instead of? Can you use your own instead of using the customer's? So you can, because the thing, so it runs whatever you have configured on your You would need access to the customer. 
+
+I don't know how the setup works, but most likely you have access to the customer's repo or the customer. But are you talking about the actual running the assessment? So the assessment will run whatever you have configured on your Visual Studio or your VS Code. 
+
+Whoever is signed into the VS or VS code that is running the agentic process pays for the tokens. There's. Another question. So before we, sorry, before we take that other question, we have 1.2 minutes until the end of the session. And I wanted to show one more demo here. which is, I hope it's this one. So we wanted to also show how you can create, how you can create the application by hand and in a very quick manner. 
+
+So this is the new portal and we are trying to provision this app as Azure Container Apps Express. So we have still 40 seconds to go and I probably, yes, I messed up because I have not selected the right managed identity. So let me select the right managed identity. It's this one. And we have twenty-five seconds until the end of the session. OK, so let's see, let's see, let's see, let's see, let's see, we still have 8080, come on, 8080, whatever number here, come on, create, and OK. 
+
+And it's chugging OK. So we have 3 seconds until the end. So unfortunately, we won't be able to make it, but it should be ready in a couple seconds. 
+
+So 11, 12, 13, 14. So while this is going, we can run through the final slides. And it's done. 
+
+It was done in 23 seconds. And voila, the app is up and working. So what are the key takeaways? Don't shy of the agentic app modernization. Try it. You can add observability as you go. 
+
+And as you've seen, containers will help you to scale the application. Here are some announcements from our team. So check out the product blog or if you want to learn more about Azure Container Apps, those two QR codes. On the next slide, we also show you that there is a lab called Lab 722 that is starting in literally 5 minutes next door. So if you all are interested to join us next door in 3020 room. please, you can do so. 
+
+And there are some other related labs or sessions that we have done at Ignite. Thank you. Thank you. And we are happy to take questions. Yeah, we are happy. 
+
+Come up to us. Thank you.    
+
+END

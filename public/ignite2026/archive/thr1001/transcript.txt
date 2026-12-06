@@ -1,0 +1,147 @@
+Microsoft IgniteNovember 17-20, 2026Session: THR1001
+
+again for joining us. 
+
+Folks in the back, please feel free to come up and take the seats, empty seats that is at the front side. Please work with our badge scan team to get your badge scanned. And now I'm going to pass over the mic to our very own Microsoft MVP, Emily. 
+
+Emily, take it away. Thank you so much. Thank you. 
+
+Good to see so many people this morning who got here despite the rain. So I'm sure as all of all businesses right now wants to have AI agents. And every unit in your business wants their own agents. So maybe a quick show of hands for how many of you are already running AI agents in production? 
+
+Wonderful. And then could you keep your hand up if you can also tell me already now that you know exactly what those agents can reach what they're allowed to do 
+
+And what would you actually do to know if they reach further? Great, I see two hands. Wonderful, then you're in the right session. 
+
+Really, really good. Of course, no cheating, because we all know that with the control plane 365, we can also get some more help. But let's imagine for a moment here that we had a Thermostate company. 
+
+We talk a lot about that in Europe currently. We had a lot of hacks on them lately, so it's quite relevant for us. And in that thermostate company, we were having three different business units, and each of them chose different setups for their agents. So in service desk, they chose to give their agent a shared app registration, and it could reach its tools by doing a stored API key to the ticketing systems. And the only way to actually know what was going on is to look into app insights, and that is, of course, if anybody was actually looking. Then we have finance. 
+
+They often get to do whatever they want. And so here a developer just used his own token to do a direct call to the ERP system. And nobody really checked until we had an audit. 
+
+So that one's not recommendable. And then quite realistically, our customers' operations, they lose the managed identity with a very broad RBAC and then a customer connector persistent. and a vendor dashboard. 
+
+Now, none of this is really wrong, but you can run into quite a few issues. And we're going to look into how can we control this sprawl, what can we do better, and how can we make it even easier for ourselves. So what we want to look into, of course, is who is the agent able to talk to and who is watching, but also things like what data can it reach and what can it do. So we're going to give you a whole pattern. With the pattern is a GitHub repo. 
+
+You'll find that in the end. You can go in, you can try it up, you can spin it up. And we're also going to give you an even easier way to get all of this done correctly in less than an hour. 
+
+So why is this relevant now? Well, we have a lot of really great tools already. We have Microsoft Agent 365. 
+
+It's GA. Here we get a great registry. We also have the control plane. The control plane also reaches into Foundry. Foundry has now hosted agents. 
+
+They've gone GA on 9th of July. So every team can really ship an agent if they want to. But that doesn't mean that we have full control over what's going on or that we have full visibility. Now we have also conditional access policies for 4th of November. 
+
+It's in preview. And here one shared agent risk condition can have a rule identity type. This is quite helpful and new things that have been added. 
+
+And then on the 9th of November, there has been something called blue phishing. And you can look it up and there are more about it on Proofpoint. And this is where agent identities are actually being targeted to create more agents inside of your tenant to gain access both to your tenant and to your data. So what we want to look into, of course, is the identity. So who is the agent? That's the first demo I'm going to be showing you. 
+
+Then the front door and tools, what can it reach? We're going to do a demo on that. Then the fleet, getting an overview of who's watching, and most importantly, a shortcut. 
+
+How can I avoid to have to do this or have huge engineering teams taking care of all of this? So this is the reference architecture, and this is what you might want to take a picture of if you have to go home and explain it. Here we have the users and the admins. They can go in via HTTPS. They can use the app gateway or WAF. Here you have prevention. 
+
+You have public IP, CLS cert, and you can use Key Vault. From there, we go into container apps environments that are internal. We then also have the portals API, and we have the jobs that can migrate the upkeep. From there, we then have the different domains for each business. So this can be like our support agent, our EOP docs tools agent, or our customers operations. And they then can use 
+
+again Key Vault a private endpoint to be going in and looking at the data and we can have our data in the Postgres and all of it in container registry. Last but last not least, we are using the APIM to ensure that we have, that is an AI gateway. 
+
+It is 1 governed entry for every model call and every tool call. And even agent wants to think or app, it goes through here. Now, beneath all of this, we are using Microsoft Foundry. This is where we host the models and the agents with content safety. And of course, we're also using additional tools to make sure that this runs completely safe. Now, when we want to go in and have the monitoring and audit, we look into our log analytics. 
+
+We're going to see the demo here. We have application insights. where we can also see the audit ingestion rules. So this is what we're going to be looking at. 
+
+And the first is about the identity. So who is it, what governs it, and where is it checked? So all of these three agents for our different business units have a blueprint for each of the different domains. And then we have an identity per agent. Now these have then credentials, which are federated credentials on each of the blueprints, and there are no secrets in this pattern. 
+
+You have a sponsor. The sponsor is a human who has awareness of the agent and the responsibility for it. Then we have an app role on the gateway, which is an assignment that requires no role or no token and no tool. And then there's conditional access. So only approved agents can go and look into the things that we have given them. 
+
+And last but not least, there can be assigned a life cycle policy. So we reconfirm the minimum sponsors and disable if it's no longer active. And last but not least, we have the tokens requested in intra. We have the conditional access, and then it goes into the API management where we can validate the required domain app role. And then we can also decide whether or not it can use a tool like an MCP server for that specific name. 
+
+If not, we'll see that it gets a 403. So that's the reasoning in the trace that we'll be seeing in the demo. Now something that is new since October 29th and worth to be aware of is the conditional access policy plans. 
+
+So what you can do now is that you can group rules under the shared conditions and exclusions. So you have agent rules, but you do need an E7 license to do this or agent 365 plus Entra ID P1 plan. And for the agent risks, you need P2. 
+
+So I'm not showing that part. I'm showing the parts that you can do even without having a license. But it means that you can plan agents at risk. You have a shared condition and you can set that as a specific rules for agent uses. 
+
+You can block them. You can also set specific rules for agents that are autonomous. And then we have in preview the agent ID lifecycle policies where its default inactivity policy is free until you switch it off. 
+
+Please do notify that it can be at 60 days, it can be disabled at 90 days and then deleted at 450. It's custom, you can change it. And then we have the blueprints as default. 
+
+It's been rolling out late November. So any user now can create a blueprint unless you actually ensure that they cannot. And then I have the the blue phishing proof point, which I would ask you to go in and have an additional look at. What can happen here is that if there is a consent to a malicious third-party blueprint, then you can create more than 250 agent identities within your tenant. It's A proof of concept. 
+
+It was just to show how dangerous it can be not to have this set up correctly. So let's go in and see the demo here first. where the agent identity is created in a foundry. We see a support agent blueprint, the gateway app. We see how we have both sponsored applied to it. So I've been in, I've been running the repo. You can see all of the different sources, resources that's been created. 
+
+We have a long, lovely list here. And once we've had a look at that, we can go into the different foundries. And in the foundry, we can go up and open and we can see the agent has been created. From there, we then want to go in and make sure that it's set up correctly also in our agent under the agents. So here we have our support agent and we can start having a chat with it if we have more time for that. The point is more to say it's been created automatically running the GitHub repo that you get access to. And after that, we go over and we also see how it is in Entra. 
+
+So from there we want to try to trace run request. We have the opportunity to both see the trace and we can play the trace in Foundry. So imagine we have a ticket and it's summarized and suggesting a fix. 
+
+That token then goes to the support agent and goes in and checks with Entra ID if it's allowed to do that, which goes to the Gateway app. And here it checks the MCP tools and search the articles. And then we have the token is valid or not. And then the chat completes if it is. And then it can tell us also if this lives up to the content safety. And it looks at the token budget and metrics. 
+
+And we get a answer. So every one of these hubs have actually open telemetry data. You can see it in Application Insights, we will in a bit. But we can also see it in the traces inside of Foundry. So we have the support agent, it does a call, it issues a enter ID token, and then we figure out whether or not we're allowed. And if we're not allowed, we get a 304 fault, and we see that here. So let's go in and see how easy this can actually be done. 
+
+So we have our support agent up here, and when we go down to our traces, we can find this latest error trace. And we can see each of these steps that I was just outlining for you. And if you want to see how it plays out, made it so easy here because we can just go down and play the play button and we can see each of the different steps. You can also get it as a user overview of a description of what has happened or you can get a graph overview where we can see each of the links and you can see reds for those that were not allowed. 
+
+Good. If we don't want to look even more into the whole fleet, we want to see what can happen before the model and not audited after. So let's say there's a request in And we have the LLM content safety. It comes up with a prompt shield. 
+
+It checks the MCP. There is then a token limit. And then we take the backend credentials and we check them and we want to have a response out. So we want to go through all of this. 
+
+And what we want to make sure here is the tire API management is there, we want to check the domain, so one MCP server per domain and product for a model routing. And we also want to check the wording. So if there is any wording in there that we wouldn't accept, we want to make sure that it gets stopped. So we have a Foundry agent, we have API management, we've got the container apps. We're now going to look into the application insights and the log analytics to see where else we'll be finding this data. We can go in and write the QQL to see all of this information, but we can also get help because there's actually a nice little agent in there that will help us do it. Now 
+
+underneath this in a different section we could also be looking into how Microsoft Defender is looking at the agent inventory 
+
+the blast access radius and Microsoft Pureview is doing the audit and the e-discovery. So we have all of this working together. But we just want to get to see easily that there is a policy and we want to see how it reacts. So we had this overview where we could see the traces inside of Foundry. 
+
+We can see it playing out really fast here. And then we want to go from there and we want to go and look at the Appium and Application Insights and see what does it look like here. Now we could be spending a lot of time writing our KQL but we can also just ask nicely if it could give us a summary of all of these errors 
+
+what exceptions have happened and we can look up for that specific trace that we would like to have. So here we get the overview and we can see that we can also find it in Applications Insights. We can see the description here of the MCP that was used that it wasn't supposed to. 
+
+We can also see that there was some questions asked that should be stopped. So this is a different way of seeing it. So what we have here is that you don't need any administrative units. You have your agent identities. 
+
+They cannot join them. You can scope them with the blueprints and owners. You don't have to have MCPs in the APM workspaces. 
+
+You can have separate domains by identity and product. And then you have pure view, but then you need user context. Now the agent risk is in preview and the targeting agents work, but the risk signal and policy plans are still in preview. You set these up under aid trap. 
+
+So what could you do on Monday? Well, you can go in, you can check your tenant settings, who can create engine blueprints, user consent to third party apps. It takes about 10 minutes and you can close the blue phishing door by doing this. 
+
+Now if you want to have one domain read only, put its tool behind one gateway and one MCP server. You can also do these settings now in agent 365 and one app role and then retrieve before you generate and generate before you act. And then make sure that the agents at risk has a policy plan, separate rules for agent users and agents and block them and report only for about two weeks. And then deploy your repo into a lab, as I've also done here, and test it out. You can also test this whole session out. There's A GitHub repo. You'll get the handle at the end. So question is here, which of your agent sources would you be uncomfortable explaining to your compliance team today? 
+
+And what would it take to make that explanation boring or so comfortable that it would be boring and not an exciting meeting? Now, all of this is something you can set up yourself, but it takes engineering and infrastructure teams to have it and people to check it out. So what if there was a shortcut so you didn't have to assemble it? 
+
+Well, there is. So you can skip it and you can install the same pattern and you can get there in an hour. So what you can get with this pattern is actually that you still have a shared platform. 
+
+We're still using the app gateway. We're still using the APM AI gateway, We have Foundry. Now we also get Wisdom MCP, so you can get specific Wisdom into your MCPs, and you still have the control plane in the portal, and you can set up even more compliance. So here you also have a resource group per app. In this case, you can do all of these things, and it's set up, and you just have to install it from Marketplace. 
+
+It's made by 42, a company where I sit in the board, just to be completely transparent about where this comes from. And what you also get with it is additional skill switches so that you're absolutely sure that you're no agent ID blueprint or sponsors but you have enter roles 
+
+so they can't reach any further than their least privileged role allows. You have one token for all of inference, but not per app. And it's the same Microsoft product. So all the products I show you already, everything we saw in the architecture, but now with custom components. So how do you do this? 
+
+You can go to a marketplace. I'll show you how to do it. And you can get a government map. So the marketplace listing, you go in, you finish your install, you create an app with data classification. You can even set up if it's allowed to do personal data or not EU AI risk or any other framework that you're working under 
+
+if you're in the US or other parts you can show what appeared the resource group 
+
+private endpoints the repo foundry agent and you can plant the test secret and make sure that it gets blocked by CI and you can register and evidence all of this. So Not only is this great for agents but also if you have a lot of people who would like to do vibe coding in your company and they want to spin up and create their own apps 
+
+but you still want to have control this is an absolutely amazing application to go and install. So you can go in, you can test it out for free. You go to Marketplace, you just look for AI Universe. You go down here, you go say, I would like to get this now. And if you just logged into your Azure, you say get it now, and it will start the installing process. 
+
+It takes a maximum of an hour to install, and I'm just going to take you really fast through what this might look like. So here we are. It starts spinning up on my Azure. And we can see that it starts creating. I have to decide my plan. 
+
+You can have a pay as you go, and you can actually get it for free for a long period of time. You have to set up your details, your credentials. You complete it. 
+
+You can have a free period, so don't worry too much if you go in and test it now. And once you've done that, you're ready to start pushing it up. So we continue to its webpage, and here we answer a few questions, like where would we like it to be? We go down, and all we need to then decide on is if we want to write Shell, Mac OS, Linux. 
+
+We copy it and we go in and we start the installation. And once I have done my installation, this is what I'll get. So suddenly I have an interface that anybody in my company can work with and understand. I can see an overview of all the apps that we have. Only the user or people I've given access to the apps can use them and work with them. 
+
+I can add in wisdom which means that the knowledge I have have in my MCPs and for my agents I can share across different agents so that we don't have to do the same over and over again 
+
+the same way you would do with skills. We could get an EC overview over the cost as well as the compliance and the security. And here's just one example of the same kind of demo as I was already showing you, but now with the agents created in here. So we have made an Ignite demo. We have created our little different agents in here. So again, we have our ERP. We have decided what it was allowed to do, like searching the web, add specific data, certain sources. All of this I can decide to do. 
+
+I can also decide whether or not I want to add in Wisdom or if I want to reuse Wisdom from other apps. And in here there is already a lot of best practice rules that we would want to check for. Now you can see that it here already does all the best practice that we would want when it comes to skills and knowledge that's given to an agent. 
+
+And when vibe coding, there is already universe rules set up in here. And then we can go, we can see our app. And once the app is live, we can go in and open it. And let's see. Here we are. 
+
+We have the three cases. So we still have the three agents. We have one for invoice for ERP. We have one for customer service. And we have one resolution agents. We have all the same rules that were set up before, but with an easy overview of what can be done. And now we can go in and we can have a a good little chat and see if they live up to the rules that we've given them. So let's see now if it will allow me to take a ticket or give me just any ticket that I have been requesting. So what tickets might be needing resolutions or might need to be solved. 
+
+When it comes to our company, we're just going to call it Consoso. We always know that when we're making Microsoft demos. And let's see if it will give us a nice little answer. And here we go. And we can see the open tasks that are there. We can add a client root. 
+
+It wires the copilot tool, although it can't see that specific one. Then we can ask it to go on and do additional tasks. The point here with the demo is that you can do all of this with one installation. in one hour or you can go and try this out. So if you look at the GitHub repo up here, you can go and you can spin all of the demos up that I showed you today with all of the resources. You can also go in and see more about the agent identity concept in Microsoft Foundry. 
+
+You can learn more about the conditional access plans and you can expose both REST APIs as an MCP server and API management. And if you want to have this overview in a different way, you could also be using Microsoft Agent 365 and Foundry Control Plane. But the shortcut that will make this possible for you to do even faster than this session would be using the 42 AI universe. Now, feel free to follow along. And thank you so much for joining into this session. 
+
+And if you have any questions, please let me know.    
+
+END

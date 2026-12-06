@@ -1,0 +1,99 @@
+Microsoft IgniteNovember 17-20, 2026Session: THR898
+
+Hey, everyone. 
+
+Can you guys hear me okay? All right. Nice to meet you all. Hope you all are having a good ignite. 
+
+My name is Nikhil. I'm the product manager for Azure Chaos Studio as well as Azure Kubernetes. Hi, I'm Abhi Ajmera and I am engineering manager for Azure Chaos Studio. Today we're going to be telling you a little bit about Chaos Studio and what's new with Chaos Studio and taking you through what I think is a really interesting demo. So maybe a show of hands if you've been here before, everything is green, observability looks good. 
+
+From your perspective as a platform engineer, you're like, everything is healthy. But then you're hearing complaints from your customers. Your customers are saying, this is loading slow, this is not working, and you can't tell what's going on. Well, that's what Chaos Studio was built for. And what we do is actually help you prove that, yeah, your setup might be green, but let's inject some real faults into this work and actually make sure that it is resilient. So what I'm here to talk to you about is some of the new announcements that we're making here at Ignite. So Azure Chaos Studio has released a new experience called Azure Chaos Studio Workspaces. 
+
+This is an all-encompassing like our kind of labor of love of the last year for basically trying to make Chaos Studio really accessible and just valuable for customers after hearing a lot of the feedback that we've heard in the past. And what we're also going to be showing you today is our AKS extension. And our AKS extension offers faults like pod delete 
+
+CPU and memory pressure and what we're going to be showing you today which is injecting network and packet loss into a real running application which we're all going to be doing live here today. and running it all from that same workspace. And while we're gonna be focusing on a ticketing application and what that looks like in the context of like an AKS Cosmos DB setup we offer a variety of different outages that you can simulate. So compute zone down, DNS, database failover, as well as custom scenarios that you can make. 
+
+And we're gonna show you all of that live today. So I'm pretty excited to show you all of that in a demo. So with that said, what I'm going to show you first is our live working website. And what I have kind of set up here is a DevTools kind of UI, which I just spun up with Copilot just in time to demonstrate for this demo what I'm going to be doing. 
+
+But this is a Contoso tickets website for a Jane Doe in concert. And really what I want to show you is that right now this website works. And this is an AKS application. live running right now with the database we're using is Cosmos DB. And this is where we're storing all of the tickets and everything that you would store, as well as credit card information, basically what you need to build a ticketing app. And this is a real thing. You can see I have been testing this a little bit, so some of the seats are already gone. I'm going to pick some seats. 
+
+I have some price minimums maybe I want to set. Really, I'm just trying to show you that this is a real app that really does work because I am going to break it subsequently. So in this case right now, because the app is working, I have my seats for a few seconds. 
+
+I'm going to purchase it. And it's good. And that was registered. You can see from that demo that request was logged. That's kind of why I have that, which is every HTTP request is going to be showing here. We built some other stuff for this application, but I think the exciting part, which is what you're all waiting for, is us breaking it. 
+
+So Abhi, are you ready to show them how we're going to break it? Yep. So what Nikhil was showing was a working website on a normal day when you were going to you were able to purchase your tickets you were able to check out you got your tickets back into your e-mail and you are ready to go to concert. But what if it is not a normal day? 
+
+What happens when things are breaking? So before I show you what it would be, I'm actually going to show you this is where things start. This is where we will try to break the application. This is an initial view of what our workspaces look like. 
+
+In the interest of time and to be better prepared for the demo, we have already created the workspace, but creating a workspace is not a very tedious task. It just gets created very quickly. So this is where you come in first, and this is the details of what that workspace looks like. You provide generally a very scoped version of this where you will say, this is what my scope is, this is where my resources are. 
+
+The scope could be a service group, it could be a resource group, a subscription. All of that information goes into the workspace and then we can go and create a scenario. But instead of going through the portal experience for how the scenario is created, I will actually try to use what everybody is used to here, which is asking Copilot to do it. So I already have pre-filled this prompt and in simple language it is asking what I need to build for. What is the scenario that I'm creating? 
+
+What is it going to do? We did have some additional things here. Just again, so that it can run faster, but all of that can happen just in natural language. But we are also showcasing some of the other things that we have, which is there is a easy chaos API available for you, so you can use that module to create all these things yourself. So let's see how this goes. I just gave the whole prompt to Copilot. 
+
+And it would take about 30, 45 seconds to get all this set up. Now what is happening behind the scenes is it is targeting that workspace. And within that workspace, it is creating a scenario which would actually use network loss, 100% packet loss action in it. So that's what is currently happening. 
+
+And I'll go back to the workspace that we were seeing before. and seeing that this scenario is created. The name of the scenario that we are looking for here is the live demo scenario that should be in the workspace now. Once that is done, let's go back to our workspace. And this is where, oh, I'm not used to this. 
+
+Sorry. All right. So yeah, this is the live scenario that we just created. Okay. What it shows is this is the action that it has. The scenario primarily is going to use a primary region loss action. And these are the two two clusters that it is targeting. 
+
+So both of these are done. It already shows that it has been validated. What validation means is this workspace able to actually connect to this clusters and take that action on it or not. So let's run it and see what it does. Again, actually makes you confirm some of the things so that if there is something that does not look right, this is still a chance before you actually break things. So this is one of the things that we want customers to be aware of what's going to happen before it is happening. It's like a are you sure button. Yeah, are you sure? 
+
+The run is being prepared. Again, at this point, I can show that the original site that we were looking at is still functional. The run will start in a couple of minutes. Shows running, but it takes a few minutes or a few seconds to actually inject that. 
+
+In my experience, it takes like 45 seconds for you to start noticing the behavior. Yeah, because it is currently setting up that scenario, then getting to the resource, and then it would start applying the action. So let's try finding tickets. So previously, this was all green scenario, and this was all working. 
+
+And now you cannot do anything with it. So this is what the experience your customers are seeing. And that's the portion that we are showing on the left. This is what your customers are seeing. 
+
+And all that happened was there was a network disconnect between the cluster and the Cosmos DB. Now let's switch back to a scenario that would work even when this is happening. So This is another site, same site set up with a proper backup DB so that when this fault is happening, what happens? 
+
+So you can see that the primary database that it was supposed to go to here is also broken because we targeted both the Cosmos DB with the same fault. But because there was a backup available, it actually switched back to that one. And now we can try and see whether this site will work or not. And then this is where we can see that because there is a resiliency setup already done, the site that is more resilient is working even in this case. 
+
+Now we went through this very quickly. and we ran this through a prompt. This vault is still running, but I'll use another scenario that we have run before to show some other things that can happen or that you can try out. 
+
+Like for example, you can use, we created one with the prompt. You can still add more things to the prompt to update the scenario but there is this portal version of this where you can actually come and edit the scenario and then actually say I want to add maybe more actions to it. Now, it's not just AKS based actions that we have available. 
+
+There is a big action library that we have, which you can pick from and add to your current scenario. And then that would be the next run, we'll pick that. And whatever we would Doing before will also apply to this. Let's try and add an action to it. For example, let's say database Cosmos DB, because that's one of the resources that we have, and let's say East US too. 
+
+and it would run for 10 minutes. So this runs in a sequence. So first it would run this and then it would run this. Okay, sure. 
+
+Update. So now we were updating this one. Right now it is as soon as you update a scenario, it runs a validation so that it still can apply the same things again. And in this one particularly, you will see that because we don't have enough permissions set up, this validation will fail. It will take some time. 
+
+Actually, it may not come back. The reason I know why it would not live demos, right? I actually targeted the same region that right now another fault is running on. So right now it cannot even access that. So the validation would not complete. But I've tried this on a previous time. Actually, it's running validations on everything. They're all revalidating. Yeah, they're all revalidating. That's what you get when you do a live demo. So but means basically the things that are available to you on the portal the configurations and creating the scenarios they are all available through the portal also and through the Copilot instructions. 
+
+There is an MCP version also available for this where there are a lot of these easy chaos APIs that are also directly available in that MCP. So you can use that directly, if you install that plugin and use that plugin, it's already available directly. Now, again, we showed a simple scenario, and I think, but that's not how generally the sites are built. So Nikhil will go through a more detailed explanation of what other scenarios can also apply. Thanks, Abhi. so on the point about our MCP also, you can just, if you Google Chaos Studio GitHub, we have an open source GitHub. 
+
+We have some sample applications, our MCP, just a lot of easy guides for getting started for you to break this. We're going to post this on that GitHub too, so if you want to try it yourself, feel free. But what I wanted to talk to you about today to Abhi's point is that Yes 
+
+like not I'm sure you guys aren't aware that you wouldn't just build a production ticket application using just AKS and a single region Cosmos DB. That would probably not be the best idea. In a real outage, you would have a variety of different services, which for the purpose of this demo, I had Copilot render a very nice diagram to show you this. And we offer faults across all of these. And the reason I think this is really interesting is because what I can actually show you is that, for example, in the context of a ticketing application, what does it mean? Sometimes people are, especially as platform engineers, we forget, OK, Entra is down. What does that mean, right? If DNS is down, it means that I can't look up your website to go buy a ticket. Or if Entra is down, what does that mean? 
+
+That means I can't confirm that it was you who made the order. And that's a really frustrating experience. Or for example, maybe Key Vault is down. And if Key Vault is down, it's like my payment can't be processed. And it's because Key Vault is not actually down. 
+
+Maybe there's some request that's blocking the path for it. In this case, that's how our fault works. Or maybe you have a service bus failure where the payment has been received, and maybe you've been here before. It's like, I paid for my ticket. 
+
+Why haven't I gotten it back? Maybe the service bus is misbehaving. Or we didn't show this today, but this is our most popular fault, is our compute. If people are always worried about compute and how they distribute their workers across different nodes if you're not using multi-zone compute which I would hope you are 
+
+if you're not you would experienced this where if all your workers are sitting in one zone oops 
+
+that zone is gone. Now you're just, the user doesn't even, I don't even know what behavior you would get, honestly. It's like, maybe the tickets would be delayed. The reason I think it's important is just that if in this case we took out a zone, but you were in a multi-zone setup, the work would just be distributed to the other workers. So you wouldn't really have a problem. But that's what you're trying to validate, right? 
+
+You actually have that experience. And ultimately, you just want to see, in a steady state, also is the behavior that I expect to be happening happening. So really, we try to frame our product and ourselves as a fault injection service for helping you validate these things. We actually inject these faults, and we offer all of the things that you see. I mean 
+
+I don't have the time to show you all of them which is why we picked a very interesting one in the AKS extension today but all of these things you see in this diagram are we have available in the Chaos Studio experience today. So with that, I just have a couple more slides I'll tell you, and I'll close this out. The main places that I really see customers finding the most value out of using this product is before a launch. 
+
+We're right up on Black Friday, so maybe too late for that. But for holiday shopping, launches, product launches, this is a really good tool for you to say, hey, I want that extra level of confidence. I think this is a really good way to find that and find it while it's cheap as opposed to once you've launched the thing and you can't pull it back and that can become a disaster for you. Or a big major change in general 
+
+I think sometimes especially with agents writing code and nobody is even reading the code anymore I think the power of a deterministic fault injection product is incredibly valuable. Because again, nobody's reading the code anymore. 
+
+That's just how people work now. And if nobody's reading the code, well, something has to test to make sure that code actually does what Copilot says it's doing. And finally, where I think the most mature customers are and what they really do is running it on a schedule. And this is something that customers inside Microsoft do, as well as some of our largest external customers, is running it on a schedule. So what does that mean? That means in your build pipeline, in your deployment pipeline, whenever you're checking in code, you say, hey, I want this chaos experiment run. 
+
+This is when it's going to run. And you basically just gate the ability to move through your build pipeline based on the results of that. Now, that's a very advanced thing that you can do. And we have built a product in a way where we try to make that very easy for you to do. 
+
+But that's kind of the good, better, best is how I would kind of frame it. And as we showed you today, part of our goal with building the workspaces experience was to try and make it super accessible. So we didn't forget about the portal. We tried to make the portal really good. It works really well in Copilot. 
+
+It also works really well in the API. So our goal is really to just try and make chaos accessible, however you want to use it. So the tagline that we like to say is that find the failure at 3 P.m., not at 2 A.m. A lot of engineers get paged very late. 
+
+That's a horrible experience. It's definitely better to find that when you're in the middle of your workday as opposed to doing it in the middle of the night. So with that, we have a few minutes here that we've saved. Happy to take any questions. But we have a lot more details in our docs and in our public announcement as well. So thank you for the time. 
+
+I appreciate it.    
+
+END

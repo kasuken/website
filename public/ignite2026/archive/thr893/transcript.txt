@@ -1,0 +1,133 @@
+Microsoft IgniteNovember 17-20, 2026Session: THR893
+
+Awesome. Welcome, everyone. This is take two. Last time we got kicked out, so hopefully we get luck here this time. Welcome, everyone. 
+
+My name is Stefan Georgiev. I'm a PM lead for the streaming protocol, also known as direct stream as of Tuesday. And we're going to spend the next 25 minutes chatting about the branding, some of the improvements that we have brought into the stack. What does it mean for the future? What does it mean for some of your customers? And that's the plan. So let's start. So agenda for today, we're going to talk about direct stream. 
+
+What is it? What does it mean? Some of the key features that we have in the protocol. How does it work? 
+
+We're not going to go too deep if we only have 25 minutes. And then sprinkle throughout that we have a lot of demos showcasing some of the new functionality. And that's our plan. Okay, so when we Talk about the streaming technology and direct stream. We consider these four pillars of the technology stack, right? Connection reliability, being able to connect and stay connected for long durations of time, how long, until the user says I'm done and closes. 
+
+Everything before that is considered an error. Connection speed, that is very important for us to be able to Make sure that the user get that smooth experience, but also how long it takes them to connect, right? We have, some of us have been in this industry for a while. We know that connection initiation has been a challenge historically, and we have done a lot of work to optimize it and make it better. That is across the entire stack. So we can chat upon that. Security. And this is where some of the distinction between what we've done in RDP historically and what we're doing in the cloud with direct stream is going to come up. because we need to stay secure, our users need to stay secure, and no data should be exposed to third parties, right? And finally 
+
+it's all great you got connected you got connected fast but if the performance in the session is suboptimal like you start getting encoding artifacts 
+
+or it's jittery or you start getting a lot of freezes then we're going to get a support call 
+
+and we don't want that. So here is the first demo. So what we're going to do here, and I'm going to narrate it a little bit, and then I'm going to explain it. So I'm going to connect to this cloud PC, and we're going to have a feature called the direct stream multipath. And with direct stream multipath, what we've done is we pre-negotiate multiple connections between the client and the server. We obviously pick the best one for the initial connection. And in this case, you will see that my first NIC is connected to that better connection. 
+
+I will disconnect that NIC to simulate a network disconnect. And you will see that the video is not going to even freeze for a second. It's just going to continue to play because we have pre-negotiated alternative paths. And play. 
+
+No play. All right. So here we are. We have an active connection. We're going to disable it. Right. And you can see it automatically picked up on the other network interface. 
+
+And meanwhile, the video didn't even take a beep to play. Right. So that is one of our new capability we called direct stream multi-path, or you just heard it as multi-path in the past. It's the same feature. 
+
+You don't have to do anything to enable it. It's on by default for all Windows 365 and AVD. And as a data point, with direct stream multipath, before beginning of the year, our average time between failures, these kinds of not initiated by the user, was around 5 hours. With direct stream multipath, we are hitting up 15 hours before a user experience an error. So you can go a whole working day, a little bit extra, without ever being disconnected. So that is the registering multi-path, one of the features that we have in the product. And that goes and addresses that connection reliability, being adaptive to the network changes. We monitor those pre-negotiated paths. So if something change, we're not going to put you on an old path that has expired. 
+
+So that's area #1. In connection speed area, our next demo, what we have heard in many years is like it's slow to connect, right? And we have a bunch of stories in VDI, why it's slow to connect the first time, we have to set up the profile, we have to set up the connection, this and that. Okay, but that's once a day, maybe once a week when the VM is down, you have to power back from hibernate state. 
+
+What about all the other times, right? And we have spent a lot of time improving the login time. And you will see here that this connection will get to connected state in under 10 seconds from clicking on the windows to getting to the desktop. That's with our new protocol, direct stream. We continue to invest into this space. So this is just the first connection. We have another feature which is called fast reconnect. 
+
+So now imagine that for some reason I stumbled click the X button or I'm even better moving from one room to another because I'm in the office I have multiple meetings 
+
+I close the laptop that will cause a disconnect right? And then historically, we will have to renegotiate that connection, all the pieces of it. And we're like, why are we doing that? 
+
+Why can't we be smarter? So we actually cache the token hash, And instead of asking for the entire paywall, we just, hey, has the hash chain changed? If the hash hasn't changed, that means the same token. And we are able to reconnect you much faster. So that's our, it only works if I'm here. So that's when it comes to the transport security, sorry, so to the successful connection. What we're going to now see is we were able always to support graphics workload in RDP. It wasn't as optimal, but we've done a lot of investments to make them better. We also done a lot of investments in redirections. Historically, we have had some feature gaps, particularly around twain, around low level USB redirections. And something new that came in the last few years, which is hit human interface devices. 
+
+So some of you might be able to recognize that little ring. That's A Logitech mouse that allows us to do hit redirections. And here in this demo, you will see That we are able to support too much. that we are able to use the active ring to call Blender. 
+
+It's able to load. We are able to interact with it. And then the user here, it's using this advanced hit redirections to be able to interact with the object on the scene. He's able to go into select mode and move the grass up, move it down. And you can see that it's all working from with our improvements in the redirections in the extreme. 
+
+Being a HID, and some of you might have been in some other sessions around Windows 365, we also show how you can control through HID your Logitech mouse to the local device. And you can see here that it's fully integrated. He's able to move it and achieve the experience. The next demo, which kind of builds on top of this one, is it's all great, right? You got us here, but I'm working with this highly, high frequency videos, like 30 FPS and more, in this case 60 FPS. Historically, AVD used to be this, sorry, RDP, when we brought it from on-prem to the cloud, We said we need to optimize for bandwidth. And we were very selective when we were going to push 60 FPS. 
+
+With the latest set of investments, we maintain a 60 FPS throughout the entire session because we want to make sure that experience is smooth for the user. And on top of that, we also wanted to deliver HEVC. And then we're going to talk a little bit later in the session on what else we're doing with HEVC. But here you will see a demo where I'm connecting to a cloud PC with a GPU and I'm going to select 60 FPS as the frame rate for both rendering and what direct stream is going to send over the network. So this is just because we needed to render the model. So you see the model has been rendered and here on the screen You can see it's maintaining a 60 FPS. And historically, this used to oscillate as the content changes. 
+
+Now we're maintaining a static 60 FPS by introducing changes in how we handle the display driver and how RDP with HEVC is interacting with the display driver. So these are some of the investments around those three areas, sorry, four areas that we talked about. So now let's talk a little bit more about, you heard me and even myself, every now and then I say RDP, direct stream, what's the difference? The way we would like to make the distinction is about 5, six years ago when we started the cloud journey, we took RDP and we had to add things to it to work in cloud scenarios. 
+
+RDP requires point-to-point view, requires ports, requires IP addresses. And we had to build a bunch of stuff to support network address translations, to support firewall appliances of different kind. And back then, we just kept adding to RDP without ever considering how we talk about it. 
+
+On Tuesday we took we've been trying to reason for this for a while but on Tuesday we announced Direct Stream which is the platform built on RDP taking the best pieces of RDP with a bunch of other investments that the team has done over the years to brand Direct Stream. So nothing changes. 
+
+It's a new branding name. for the technology stack that powers AVD and Windows 365. All the investments that you saw, they're part of the DirectStream platform. 
+
+They're not, I have to go reconfigure my network or I have to go enable it. That's why we didn't send you any notifications because there's nothing to change, right? It's business as usual. But DirectStream, that's the name of the stack that powers AVD and Windows 365. It's built for the cloud. It has many, it's not a protocol, right? It's a platform because it has server-side components, it has client-side components, it has services that we have deployed in the cloud to support this. 
+
+We'll talk about some of them. And it's still backward compatible with RDP, right? And we will continue to invest in RDP. 
+
+It's just some of the investments don't make sense. You saw the multi-path. One of the things that we did with multi-path is we introduced a new set of turn and stun servers around the world. We have one of the biggest deployments in Microsoft of this turn and stun servers. They allow us to negotiate around different type of network devices that block us. that doesn't make sense for RDP, right? 
+
+Because that's all in your network. That will be an example of a technology that only makes sense for direct stream. Some fundamental functionality that you saw like hit the redirection, that is obviously something that we won't have in both RDP and direct stream. 
+
+And if you're not happy with how we make the decision, come talk to me and we can have a discussion on that, right? So let's double dip now direct stream, right? Nothing new, but actually there's tons of new things that we are delivering this year as part of direct stream. 
+
+You've heard some of the announcement this year and I'm going to, I've already touched on some of them, but I'm going to go and kind of double click on each of them. I already mentioned multi-path. So we have multi-path with TCP and UDP supported right before we had to be a little bit phased as how we were rolling those out. And multi-path works very well with our turn and turn infrastructure. 
+
+So we took some of the, sorry. So we took some of the technology that powers our Teams, our unified communication software, and we build our own infrastructure. Teams has about 12 relays around the world but if you are in a region that's outside of that server instance then you have to go to that server 
+
+do the negotiation come back to the client then the server side has to do the same thing. And that takes time, right? 
+
+And you don't get 10 seconds if it takes a second and a half to renegotiate its turn. That's why we deployed 42 plus regions of turn around the world. So your first call when you're having an AVD or Windows 365 connection is from your client, to a server very close to you. We are able to get you the fastest resolution of your IS candidates. And from there, we are able to put you on the Azure backbone and establish even faster connection between your client device and the server. So that is around turn. And you already saw the demo of multipath. 
+
+I quoted some of the numbers. We had a customer, I think they're in the room actually. They went from having about 4,000, 5,000 disconnects per day for their entire portfolio. 
+
+And some of them, you wouldn't notice them that they happen in a way of hours to down to sub 400 in a month. And this is all due to our investments in multipath. So It's a great feature. Solves a lot of customer problems and reduces escalations, which is what I like to hear. Fast reconnect. 
+
+We talked about that, caching the hash for the token. And we're not done there. We have more investments coming into that area. We want to get to the point where it's indistinguishable from your local device when it gets to planet. 
+
+So low bandwidth tuning. We continue to invest in how we optimize the transport, so we're able to handle this whole bandwidth scenarios. All right, with HEVC, we're obviously much more efficient than the previous generation of protocols, sorry, encoders. So that's coming. It's available. It's been available for a while. 
+
+If you haven't enabled it, go for it. The other very important thing, I was able to quote some numbers, and this is because we have all the telemetry that powers this experience. And this is going to be coming and available to you today. So you can see how and where your users are getting disconnected. 
+
+We have some open source tools that are coming into the Windows app that will be able to show you exactly where your user is getting bottlenecked on their connectivity to the cloud. Secure. So the biggest distinction between Direct Stream as a platform and RDP is that we do not open any IP addresses and we don't require 3389 with Direct Stream. That is not unuse for most of you in this room. 
+
+However, it's a point that was due to the fact that we did not have a name. We used to say, well, we use RDP in AVD. And that was creating a lot of confusion. So I want to be very clear that we do use WebSocket Reverse Connect. And what that means is that when that client wants to connect to the server, we don't open a port. Well, there's a port, but we don't give you an IP address. It's all a WebSocket reverse connect over our network. 
+
+On top of that, we've introduced short path for private link. So this way we're able to renegotiate those path. And if you see that there's a Let's say I'm calling my co-worker in the next office. 
+
+There's no point going to the cloud. We can use a private link. And redirections. So we have added, we have heard from many customers that we need conditional based redirections. 
+
+We need to be able to turn off certain redirection based on where the user is. Some of that is coming as part of our ignite announcement. So the big four, which is audio, video, clipboard, and printer are available now. We will continue to invest into that space to make the cloud experience even better. And HEVC 444, I already demoed that. 
+
+We support it. The other thing that we are investing in we are building a new encoder and that's kind of like our next generation of direct stream with GPU where we're able to deliver to 4K 60 FPS at 40 and less megabits. If you compare that to HEVC, we are about 50 to 60% more efficient than HEVC because we have built our new own encoder that is optimized for these graphic workloads. And finally, we have MMR optimizations. I spoke to some of you today one of those scenarios especially when you have Teams conversations Teams calls YouTube there's no point for my context to go from for my audio to go from here to the cloud from cloud to your cloud 
+
+and then back down right to your endpoint. We can establish a direct connection. 
+
+That is a very simplified example of MMR. We have been going through some of the features of MMR. We've been adding more and more support. We've added last year, this year, we added more sites that support MMR. We're working with the Teams organization in Microsoft to improve the MMR. 
+
+I call it MMR 1.5. So that's available. We also have reached out to third party partners that have this communication software for call centers. So we actually have exposed an SDK so these partners can build their own MMR solution for their products. Okay, and so I wanted to have this diagram here to reiterate a very important point. Nothing changes in your network today with the announcement of direct stream. All right, everything that you have configured so far, net scalers, you name it, anything, stays exactly the same. 
+
+No need to change firewall rules, no need to change whatever it is. This direct stream technology has been there in one form or another for the last couple of years. You've been getting more and more of the goodness in it as we are building it out. And you don't have to change anything, right? And that's a key. 
+
+And again, that's why we didn't notify anybody because there was nothing to worry about, right? Everything, every document that we have out there, Every UI eventually is going to start saying direct stream. Obviously, this is a big process that has to go through all the different clients. They have different list cadence. 
+
+It will take a while. But if you see anywhere that talks about RDP in the cloud, in your mind, you should be thinking direct stream. And if you're doing Windows Server on-prem or RDS, that's still RDP. That's the mental model that we should be following. The other thing I wanted to double dip here 
+
+it's about 2 1/2 years ago Nvidia reached out to us and said like well we're building this new GPU that's going to be latest and greatest. I don't know how many of you are familiar with the nuances of the Black Web architecture. 
+
+but it has about four times the density of the previous generation when it comes to physical hardware. It's literally like if you imagine a GPU, one-to-one comparisons between an A10 and a RTX 6000 probe Blackwell will be 1/4 of the size physically. And then Nvidia said, we're going to put four of those on the same chassis. So you're going to actually have four of these GPUs on one chassis. That's amazing. 
+
+What else can you do for us? And we wanted a bunch of features that we know can do better, right? So how much of your screen is changing? It's something that GPU reports. So we went and challenged Nvidia if they can be more accurate with a prediction of what parts of the screens have changed. 
+
+Some of you might have heard the expression dirty rectangles. So the new black value generation is about 30% more efficient detecting the changes between the previous and current frame. We also asked them to implement a new algorithmic improvements in launching hints. That is like when you have something moving across the window, like being able to predict where it's going, helps you solve the math faster. So I can go a couple of hours on this. 
+
+We only have like 3 minutes left. So I'll stop here. What that gives us is we are more efficient with the Blackwell with NVIDIA Blackwell RTX 6000 Pro Server Edition, that's the full name. We are 42% more efficient delivering the same to 4K 60 FPS. And these are just improvements of the hardware and how much more the hardware is powerful. And this is the first GPU out there in the cloud that actually is built for direct stream workloads. It's optimized for us. It has functionality especially for us The biggest thing here that you've probably heard about, memory fair share, CPU fair share. There's no such a concept for GPU fair share. 
+
+Noisy neighbor problem. If we're sharing a VM and one of your neighbors decide to render an object like I was doing in one of the demos, the next guy on that VM, they get 0 encoder. We have built encoder preemption, which is the first step towards a fair sharing of the encoder. So now we can guarantee that performance. When we say we can deliver 2 4K 60 FPS yes we can because we can preempt you 
+
+give you a time slice of the encoder which is a limiting factor on the GPU and we can round robin it and everybody gets a good experience 
+
+not just that one power-hungry user. We have continued our partnership with teams. We are bringing their transport protocol into the direct stream. So we're going to have another option coming for you that is going to allow us to handle even worse networks. 
+
+We all have, some of you have used Teams in a bad network. The thing always works. So we're going to have the option to pre-negotiate potentially A Teams connection for you, a Teams transport connection for you. And that will be another one of those platform capabilities that we want to share with you. So this is all great. 
+
+And then you ask me, how can I get access to it? We currently have a private preview. So if you want to join, please reach out and we can give you a cloud PC with a GPU and you can go and test the next thing coming, which we are hoping to announce early in Q1. And here is a demo. 
+
+Oops, way too much. So you will see me here. These are two 4K, 60 FPS. I know it doesn't look like that on the projector. No projector is 4K. So this video you can see that on one machine I'm able to do the famous aquarium with Blender. 
+
+At the same time with also the very famous UFO chroma test because I didn't talk about the chroma but we have a new super chroma solution that captures 420 on the server 
+
+but upsamples it to 444 on the client. And you can see that the experience, it's pretty good, right? It's a technical. With that said, call to action. Read the post. If you missed some of the points that I mentioned, they're covered there. Our learning documentation has been updated to reflect the new change in the branding. Again, it's just a brand. No more work due to that branding. 
+
+We have other sessions that go deeper onto the extreme, different components around security, around performance. And if you need a private preview, come talk to me. Thank you.    
+
+END

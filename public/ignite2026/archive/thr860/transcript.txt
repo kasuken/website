@@ -1,0 +1,175 @@
+Microsoft IgniteNovember 17-20, 2026Session: THR860
+
+Okay, good afternoon everyone. My name is Alex Jacobs. I'm a technology strategist in our financial services practice and it is my distinct pleasure to introduce two of my colleagues 
+
+Vivek and Bhuwan who will be walking us through probably a good 25 minutes of continuous optimization. So thank you. Over to you. 
+
+Hey everyone, this is Vivek. And with me, there's Bhuvan, and we're going to walk through, we're going to walk through how and share some best practices. This is my goal. Okay, is this working? Okay, seems like it's working now. So hi 
+
+I'm Vivek with me Bhuvan and we're going to share some best practices that we have learned on how to make your agents better and hopefully build an optimization loop and also show where Foundry helps and how you can use Foundry to do that too. Let's get quickly started. And this is sort of a statement from Linus in 2000s. Talk is cheap, show me the code. 
+
+And it stayed true for approximately 26 years from that time where and the statement came when there's lots of in Linux forum there were lots of talks and lots of discussions 
+
+but nothing really happening in many of the stuff. And what Linus meant was It's a great filter to show me what's going on versus just talking about it. And that's really true. Like for a lot of time, demos and working code was the signal whether it's going to add value or not add value. And in 2026, unfortunately, code is cheap now. 
+
+So what is real? What will tell us whether it's going to add business value, it's going to materialize into real, real customer success or not. And that's where show me the evals to me is the next thing where demos are cheap, code is cheap, but does it really work for your customers? Can you use those signals to iterate on customer feedback? 
+
+That's really the problem right now. With this, let's get started on building our agent. And in a lot of ways, Building an agent is delightfully simple right now. It often takes just picking a model, selecting the, writing the instructions that you want the agent to be doing. And these instructions are also getting smaller and smaller. I remember in 2023, I used to break prompts and figure out XML and formatting. Now it's literally just saying, oh, you are an airline agent, help customers. 
+
+And it mostly truly works. Attach your tools and knowledge. This is still hard if you don't have your data and knowledge well curated 
+
+but suppose you have it building an agent and attaching to an agent is not very hard. And then try it in the playground and it mostly works. And at least in my experience and working with many of the customers, getting to 70 to 80% of accuracy is also not very hard. It mostly works for many of the problems that we are working on. What happens in day two where you actually want to put into customer production? This is where the lot of bottlenecks hits where agents do not fail with like clear 4xx and 5xx and leave a clear stack trace for developers to debug and exactly fix that problem. 
+
+They feel in very subtle ways, they feel silently with no stack traces often. And they fail, they're non-deterministic by nature, and they fail sometimes four out of 6 times, not six out of 6 or zero out of 6. And the fix, to fix from four out of 6 to six out of 6, it's not very obvious. And it quickly can get into this. You fix 2 problems and it creates another two problems. 
+
+You're back to four out of 6. And this is where you need some method to this madness, when you're iterating on agents. And the last one, agents increasingly do more autonomous work, more heterogeneous tasks. 
+
+So even if it works today as new tasks come in as new customer request comes in or as it sees new tools 
+
+new context it starts to follow unknown trajectories that you have not tested before. How do you know that your agents can keep doing what you want to be doing and it keeps working on unknown trajectories that you have not coded but it still generally follows what you want it to do. 
+
+And this is at least a lot of my story have been with agents. So day one, I start with a very structured prompt. And imagine all the tools and all the skills and every context is all added to this agent. 
+
+And I'm really just saying that right now. You should help customers. You're a Contoso air policy agent. Use tools when relevant. 
+
+Ask when facts are missing. And it's working great for now. We want structured. I start testing a bit more and I really figure out like some cases where, you know what, for lounge questions, it's not answering it well. And I have added a skill, but it's not really using it. 
+
+And what do you do next? You add another statement as an add-on right after the instruction prompt and say, you know, important. Always load the policy scale before answering. And it starts to work. 
+
+I'm still emphatic about it. It's not as well structured that my prompt was and I'm starting to get some smell that I'm starting to leak some of the stuff into my instructions right now but still largely working. I test more and I see more issues now. 
+
+even though I have added shell tool, I have added all the calculators and stuff, it is still not using it. So what do I do next? start getting into some shouting matches and stuff with it. 
+
+And I really come up with this. Always cite policy, never guess fees, never skip the calculator. And it causes more issues. 
+
+It starts to use calculator all the time. It starts to use policies all the time. And it stops bearing, it stops using even common sense that I would love it to use. And it says, okay, it's not in my policy. I cannot provide whole world knowledge to its policy. 
+
+And now I'm pleading with it. And this is my end state where I finally get into, please, retrieve the travel policy before answering any travel questions. And this is I've seen with my own coding sessions, I've seen with agents. And this point of time, I'm beyond saving this agent. 
+
+I cannot progress forward. I cannot put it to production. I hate testing it myself. And I have excited all my product team and everything that I have an agent that's working 80% of the time. And they're waiting for it, for me to say, when am I going to push it to production? And I don't have a path. 
+
+And in here, we are going to talk about how to get out of it, how to never get into it, and if you are in, how to get out of it. so just to talk about what our agent will be doing it's an air support agent and many of us might have gone through an air support in the last one week one or the other way. So in here, the customer request will be something like this. 
+
+Three of us were delayed by two hours. I'm arriving 2 hours, 40 minutes late. What do we get? And the agent looks like this. The agent that we have built uses managed Copilot harness. This is Microsoft Copilot harness. Lot of Microsoft Copilot, GitHub Copilot, Cowork. All of this uses this harness underneath. This is offered in Foundry as a managed system, so you don't have to host it yourself. 
+
+You don't have to manage yourself. You can just provide your tools, instructions, prompt, and context, and it will start working for you. I'm using this. I provide certain instructions to it. 
+
+Literally what I started as a structured prompt first. I have added nine policy skills with it. I can attach skills and it further instructs what to be done. I've also connected Foundry IQ, which is more knowledge that I have indexed that can access and answer customer questions. 
+
+It can also access some open APIs. It can make those calls and get, say, fees. And also it can get the current flight status. 
+
+And finally, I've added a shell Python tool. So effectively, it can, if it uses the policies, it access fees, it can make calculations using the shell Python. It can create code and make the right calculations. So if I have sent this information, my expectation is it should answer Correct. So it says no, you cannot. And it's right by the policy. 
+
+Unfortunately, the airline has that if it is more than three hours, then only you are eligible for any credit. Till that point, all you get is meal vouchers and the calculation seems right. There are three people, so it's $45 of meal vouchers. Working sort of fine. This is the base agent that we have. And what we're going to walk through these stages, I'm just laying it out first itself. Traces, where you see what the agent is doing. 
+
+Insights that you derive from these traces and how Foundry helps in those insights. Evaluations, where you assess how your agent is doing, good or bad. Optimization, once you have these insights and evaluations, how do you keep optimizing these agents? And then how do you do continuous learning from this if you're in production? With this, I will hand it over to Bhuvan, who can get started with showing us how to optimize it. 
+
+Awesome. Great. Yeah. 
+
+Thanks, Vivek, for the amazing introduction. So here, I'm going to show a demo of this thing in real time. This is built on top of Foundry. And you can see that I have a baseline agent that Vivek just explained. This is the air support travel agent. 
+
+This is built on copilot managed harness. You can see that I have a copilot managed harness here. So I get a lot of things out-of-the-box, file system write, file system read. 
+
+I only need the shell access because I only need to run calculations in this particular harness. And then I have a lot of policies attached as skills. So depending on the question that you get as the agent, you should use the right policy. You should refer to that skill and answer the right question for the customer. And then finally have a knowledge base attached to it to refer to the knowledge that the agent should use. I also wanted to show that the agent can communicate with the airline APIs by using this tool, Contoso airline tool. It can call, ask for reservations, book something for you, stuff like that. 
+
+Now I'm really happy with this. I go and launch this agent and somebody asks it a question. Okay, three of us are delayed. What do we get? Agent is answering the right question. 
+
+You get $45 meal vouchers. Awesome. Somebody else comes along and asks another question. Okay, I'm a platinum user. 
+
+Can I bring along my guest to the lounge or not? And here the agent does not know the right answer. It has the skill. It can refer to the skill. Skill knows about what to do with the actual person who has the platinum access but doesn't know what to do with a guest. 
+
+Just says, hey, I just don't know about the guest. So you just go ask somebody at the desk. Okay, that's not great. 
+
+So what do we do from here? Now one option is we can go through all the traces, which are a lot of traces. And as you can see, the traces are not clear on what is the right answer, what is the wrong answer, what to improve, what not to improve. 
+
+And it can become a very hard problem to solve eventually. That's where insights comes in. So the product agent insights, what it does is it looks at all of your traces. It will find which traces are good, which traces did not answer the right question. It basically takes those traces, finds patterns from them. Okay, these are a particular set of problems where the agent did not answer really well. And this is the recommendation for us. So here you can see that I have an insight generated where it says okay 
+
+This particular agent was very cautious with this particular policy of lounge access. They did not give the right answer. And the insights will also recommend, okay, you can go and improve your prompt to actually solve this problem in this way. That's very great. You can see the trace over here and it refers to you the exact conversation that happened. 
+
+Let's just wait a bit. And it will show you exactly, yeah, so this is the exact trajectory of the particular call. This is the user view of what happened. And now you can basically from here itself, we have a functionality to go from insights to optimize. And you can just take this suggestion and change your agent. So I've done that. So here I have an example of what I updated in my skill. 
+
+Okay, it's not showing red screen. But I updated my skill. Okay, let me just show you in the tool. 
+
+Yeah. So I made the loyalty tier skill. And if I ask the same question again to the agent, I'm a platinum, what would happen? And it answers the right particular response here that okay 
+
+you are a member you get the particular benefits but your guest does not get those benefits. So that is amazing and great. And I can keep improving my agent like this. But then also this becomes hard to do because you can give too many insights. You have to figure out how to improve against those insights and can become a hard problem to solve eventually. So what you can do, that's where the optimizer comes in, right? So agent optimizer is a mechanism where you can basically take a set of queries you can have maybe 100 queries that you want to improve on and you just don't know what the change should be to a particular prompt to improve this agent. So as an example, here, I want to optimize this agent. So I can go to agent optimizer. 
+
+You have a lot of options here. You can optimize based on quality. You can optimize based on cost. Okay, I want to optimize the quality of this agent. 
+
+I am happy with the cost of this agent right now. So I select quality improvement. I can select what do I want to change. The optimizer can change a bunch of things for you. It can change the model. So it can basically select a cheaper model if that would solve your problem. It can suggest a model router which can decide the right model based on the type of the prompt that is being sent to the agent. 
+
+You can update the tool descriptions. You can update the instruction of the agent itself. You're like, okay, I want to update the instructions. 
+
+Let's go on. Okay. Then you can select what is your data set that you want to improve on. So you have two options. You can either generate a data set, which means that we look at all of your traces. It will figure out what are the bad traces where the agent did not answer the right question. It will create a data set for you and you can optimize based on that. Or you can give it a data set of your own. So I have one here that I'm going to give it to you basically. And then it will show you the data set that you want to improve on. 
+
+You can go next. Then you can select what are the things that you want to improve, what are your rubrics that you want to improve on. You select them. And then finally you start the optimization job, right? I created this job already. So this is the job here that already has been run. And you can see that this optimized job created multiple candidates. So the way Optimizer runs, Optimizer is basically, think of it as an evolutionary algorithm. So it will look at your data set 
+
+it will select different batches from this data set then it will improve either the prompt it will improve the tool description find new candidates that have basically improved this particular agent. 
+
+And how do you know how it improved? It will run the evaluation of the data set that you gave to it. will find the score, then it will keep improving those candidates. So here, for example, the candidate 2 might be derived from candidate 3, right? 
+
+So there's a tree of evolutions that is happening here. And finally, the agent comes up with four different candidates. Sorry, the optimizer comes up with four different candidates. 
+
+The one and four did not improve the score. three degraded and two actually improved the score by 10%. And the optimizer says, okay, now you can use this new candidate of your agent and run it in production. So I can click the promote candidate button and it will just go deploy this in production. You might not want to do that because you're not exactly sure that something else might degrade with this new candidate. 
+
+It does happen to all of us. So you can create something called as an experiment. So you can say, okay, I actually do not want to run this agent all the time. 
+
+I want to run it only for 10% of my workloads. 10% of my calls should go to the new agent and 90% should go to the original agent. And you can run this treatment in production and you can look at the traces of the new candidate and the original candidate and compare them and decide whether it is good to go for 100% or not. Right. And this is how you basically keep improving your agent continuously. And back to wake for annotations. Thanks, Bhuvan. 
+
+Let me switch to my machine. Okay. We are at the right screen. And if you are able to follow what we have done so far with Bhuvan, hopefully, We have reached the right accuracy. We have iterated on all prompts, instructions, models, skills, and we have put this agent to production. 
+
+And the life does not end there. is still production traffic coming. And I'm going to show what can happen after that. So agent is in production and somebody asked a question. 
+
+I'm a US passport holder connecting through UK. and I'm going to collect my bag at the UK. Do I need an ETA? And it sort of happened to me. I didn't know that I needed an ETA, but the right answer is, do you do need an ETA? 
+
+It's an electronic travel authorization. And it's an important thing that somebody should know, right, if they answer the question. Unfortunately, my agent answers, it's not in my policy, so I cannot answer it. Now, it's a fine answer. It's not lying. 
+
+It's grounded. But I would want it to be more helpful, right? It's still not the right customer experience from this. And in this case, what I'm going to show is we all have traces. 
+
+In this case, what if? In this case there was a feedback that I could be providing with traces which go bad either in my testing or selectively taking stuff or asking from my customer saying that what is bad what is good? Can you label it? 
+
+Can you tell me what exactly is going on here? And I found this right trace. And in here, if you see there's an annotation that is in there, I'm just going to open this trace. 
+
+This trace is the same query that I have made. And you can see in the user, this is the same query that we made. And it has the output. Now in the annotations, if you come here, it has been annotated as bad. 
+
+And it has been said like the right answer here is yes, you should say yes. And it also routes to what's the right policy, that authoritative policy that you should refer. So sources have also been said. Now it's up to you for your agent how to model this, what is good, what is bad, what learning is. You can provide certain references that you should be more helpful, you should be less helpful. But the more accurate it is, the better it is if you have this. 
+
+Now if these all or some part of these traces are annotated human annotated or evaluation annotated with my trace what interesting thing I can do now is I can go back to the optimize And I'm clicking on it and I can do a different kind of optimization. I can learn from past activity. And this is really important. 
+
+I'm not saying that what my goal is. I'm saying that, you know what, last seven days, one night or selective traces that you have, why don't you take a look into it? All my traces, these are real trajectories that my agent is doing. And optionally, I can pass an evaluator or I can not pass an evaluator. That's up to me. 
+
+I can, and it's selecting last seven days by default. It's figuring out all the traces in here. I can ask it what problems to be fixed. Yeah, it figured out there are 37 traces. It's going to sample a few of them. So if there are thousands of traces that you have for your region, will be true for production agents. It will not learn or it will not try to learn from everything because it takes enormous amount of LLM calls. It's going to intelligently sample few of these 
+
+group them based on how unique they are how many of them have human annotations or evaluations and how many of them do not. And finally, you can select what kind of things that you're trying to do. 
+
+So you can steer it. You can write your own instructions through. This is really important because you can say that I'm looking for something specific. And if you know the problem, you can actually hint towards it. In this case, I'm going to say fix the biggest problem and start optimization. Now, this is going to take a few minutes. I've already done it, if you can see in here. And I'm going to just open one of these. Since it's only 37 traces, it actually was very fast. 
+
+It completed in 5 minutes. If it's more traces and you sample hundreds of them it will take a bit longer 
+
+but you get to control it how many traces you want to actually learn from. And if you see, it starts saying that, what, in this case, agent it currently declines many UK ETA based policies. So I know it's in the right track, right? 
+
+It is, this is exactly the one that I was seeing. It also then goes through all these traces and starts creating learnings for me. So it tries to create learning that there are six related traces, which are all UK ETA based. 
+
+There are additional UK ETA for visitors, for non-visitors, for US passport holders, non-US passport holders, and all of these cases. And finally, it creates a skill for me. And now this is a skill which has based all these rules based on my human feedback that I have provided, all your evaluation results. And what I did next is added this skill to my agent. And if you see, we started with 9 skills and you can see the 10th skill here, right? This is the skill that it learned from my traces. And let me try the same query now. My expectation is that now hopefully it says that yes, you require an ETA because that's what you really do. 
+
+It's going, it's taking a few minutes, a few seconds. While it is doing it, we can also see that this is a co-pilot harness. So you can see that like how easy you can add more tools. These are ready more tools packaged for you. 
+
+Only shell is enabled, as we saw previously. And you can enable web search if you want to. Our answer is back. Yeah, the answer is yes. And you need ETN advance. It also points to the right policy, how you want to do it and what you should be doing next. Now, this is an example of how it is learning. 
+
+It's up to your agent. You can have more certain learnings too, not exactly adding a new knowledge. It could be certain learnings around how it should react, what it did well, what it should not. Should it do single short answer? 
+
+Should it do multi-turn? And all of these learnings that are in that human annotations or evaluations questions are all based in this new skills or it can edit existing skills as things evolve. I'm going to go back to our presentation and play from current slide. So take away, stop leading with the prompt and start the loop. That's the number one takeaway. Think about how you can build this loop for yourself. First, trace everything. And this is really, in my opinion, the easy part. 
+
+Most frameworks, most SDKs, agent building SDKs do have OTEL instrumentation baked in. You should figure out emitting it to Azimon or Foundry and then view those traces. Now the next problem is once you're tracing everything, How do you figure out what is signal versus noise? There's just too many traces that are coming in. And that's where figure out a mechanism to have insights and pattern finding from these traces. Each trace itself becomes a lot. These agents are making 10s of tools calls or hundreds of tool calls. 
+
+Even seeing one trace is hard. So figure out a way to figure out to build insights from these patterns. Define good is probably the most hard part in here. 
+
+And in that, it's your IQ, it's your definition, what good is. It could be LLM as a judge, it could be literal ground truth, it could be deterministic code evaluators. You have to decide what the right evaluator is. 
+
+And usually it is not static. It'll keep evolving. As your agent evolves, as you learn more things, and there is also Like with everything, there is bench maxing. An evaluator that is good now, you will maximize on it and then it no longer helps. You have to come up with more hard cases, more cases that do not work. And this is where a lot of work will go into. 
+
+Improve with proof. Once you have really good evaluators you can start having confidence that everything that optimization is doing you can rely on it and improve and keep pushing it to production. Pushing it to production is also something where you can do AB testing and all. And with recent Foundry, we have launched AB testing as well that you can push to production safely. Finally, here you can see more on Foundry with this QR code and more on agent optimization on this QR code. Thank you. One thing I just wanted to add is that for every optimization job that you run on Foundry Foundry also shows you estimated cost for it what it will cost to run this job how many tokens you will burn so you can decide how expensive it is for you. 
+
+So cost is baked in every part of this functionality as well. So yeah, thanks a lot guys.    
+
+END

@@ -1,0 +1,109 @@
+Microsoft IgniteNovember 17-20, 2026Session: THR1804
+
+I'd like to introduce Thomas Herzog, who's going to discuss building an agent hardness with a Microsoft Agent framework. He is the CEO, Microsoft MVP, and the CEO of Organti. Take it away, Thomas. Thank you. Hello, everyone. 
+
+I'm so thrilled to be here. And in this session, I would like to show you a demo how to orchestrate a complex process using Microsoft Agent Framework and specifically the agent harness feature. So it will be, most of the session would be code and the demo and I will try to explain all the things around that. 
+
+So in the beginning I will just briefly explain how the harness works, why you need that. Most of the session would be the demo and then I will shortly mention how or what you should do to host your agents. So you probably use this million times a day that you enter something into that chat window, you send the question to any kind of AI model, and you get a response. So that's the easiest, the simplest workflow, basically request response. That's the basic usage of large language model. And if you look at how the API surface looks like 
+
+if you for example provision that model in a Foundry and you look what the API endpoints allow you to specify you would put there the message history so like some system message then what the user said 
+
+and you get the response and then you can chain these to the entire conversation thread. And you can also provide their tools. So the LLM can decide that at some occasion it would invoke a tool or not directly invoke. You will have to invoke that tool. But the LLM would basically respond that, OK, for this, I will need to call this tool. And that's it. 
+
+There is no other loop, no way that after invoking that tool, the LLM would be able to act on the result because LLM just responds and that's it. So that's the chat responses protocol or the way of working. And if you need the agent to make something more complex, then you need a harness. So you can imagine the harness as repeatedly calling the LLM with this request response mechanism. So for example, if you look what the harness actually sends to the LLM, it would be something like, hey, I'm agent harness. The user wants me to do that. 
+
+Make a plan. Create a list of steps that should be taken. So the first request to the LLM is to create some kind of plan. And once the harness reads the plan, then it will call LLM again. Okay, user wanted that. 
+
+Here is the plan. So focus on the first steps and tried first step only and tried to do the first step. And once it gets the response from the LLM, it will ask again, okay, are we finished with step one or we need some additional action? If there would be tool call, the harness would be responsible for invoking that function and passing the result back to the LLM so it can continue. So you can imagine the harness just repeatedly calls the large language model until it decides that the task is finished. 
+
+So the ancient harnesses, they have tools for planning, decomposing to smaller tasks. They have some state management so they can track which to the items were already resolved and which are still pending. You can see that in the applications that you use when interacting with AI. Because This can get really long and you probably also have experience that the agent was working for a couple of minutes or even hours then the session could get really long because it's a history of all events 
+
+everything that happened that LLM produced. So these harnesses usually provide something like session compaction, which basically summarizes the beginning of the session to keep it within the context window. There are ways of accessing memory and in the harness mode you usually don't need to give all the context to the large language model but you can selectively put there just parts of the context to save other tokens. And this is what the harness can do for you. The tool calls could be much more complex, so they could be repeated. Many times there can be loops, conditions. be invoked in parallel in some cases. And because once you start doing more complex things, the session might take really long time. 
+
+Once there is any step which requires human approval, and the human would be on a vacation, which humans sometimes have to do, then the session could take weeks. So you need a way a mechanism to persist the session and then be able to resume it later because you don't want to keep everything in memory and make sure that the server would not restart for like one month. 
+
+It's not a reasonable thing to expect. So also approvals and of course with harnesses you probably want the model to do more more powerful things, which also has a lot of security implications. So everything should run in some kind of sandbox to make sure that if you allow the model to use tools that can create files on a disk or run processes 
+
+then these things would be done in a secure way. So I will be showing how to do it in a Microsoft Agent framework. That's quite low-level way of defining the agent. You could see sessions on other ways how you can create these agents but if you want the most control 
+
+the most flexibility and probably some extensibility points where you can hook up your own logic then Microsoft Agent Framework is probably the way you can take. 
+
+Microsoft Agent Framework is an SDK and runtime that you can use with C# or any.NET language and Python. And it supports a whole bunch of providers so that you should not be probably limited by that. And it has support for a couple of protocols that started being used in recent months, especially, and you heard that also a million times, MCP, model context protocol. There is also agent to agent or and this will be also shown in the demo 
+
+AGY which is a protocol that allows you to transfer the events that activities the agent is doing send them to the user interface and there you can display them so the user could be able to interact with that model. So Microsoft Agent Framework can help you with all these things. If you in the past heard the word semantic kernel, that's something that was used before, and then it merged with other libraries into Microsoft Agent Framework. So if you have been in the past working with Semantic Kernel, Microsoft Agent Framework is something that came up from Semantic Kernel. Okay, let's go to the demo. 
+
+I wanted to show something real. So I took one of the processes we have in my company, And I try to do it using the agent. So we have a couple of projects where we work for our customers and all the consultants that have been working on a project at the end of the month they create some kind of Excel report where there would be like what they worked on 
+
+how much time it cost and something like that. So There are folders for each consultant. And if I open the folder, you will see that every month there is a new Excel file. This is a manual process, but like people are used to do it like that. Customer wants some Excel to look at that and approve it. So that's where not that much automation could be done. And of course, people are making this with AI. 
+
+So like Not that big deal. If you look in any of the reports, it looks like that. There is who was working, which date, and how many hours, and what activity, and there is some total. And once we get approval from the customer, and they will also send us a PO number, then we can issue the invoices. And that's what I would want to automate once I have the PO number and approval from the customer. I would like the agent to go to the SharePoint, find the reports for the correct month, look at the total hours. 
+
+Sometimes this final row is missing. So if it's missing the agent should be able to figure it out 
+
+deal with that situation because if you have 100 people probably one of them will not exactly match the format that you expect. And after we have that, we would use MCP server to create an invoice in this, which is our internal invoicing system that we use in my company. It's a test version, of course. 
+
+I would not send invoices directly to my customers from the conference. Okay. So because Microsoft Agent Framework allows you to implement the agent logic, you need some UI where you can connect the agent. You could use some of the protocols that we use. So if you have some, for example, a GUI client, you could probably use that. I asked AI to create this very simple web interface just for the purpose of the demo. 
+
+So I have this. I can ask the agent that we already have the reports. And as you can see, these things that are rendering here thinking, calling the model. These are AGUI messages that come from agent to the web page and based on that, the page renders what it is supposed to render. So the user can see something like that. So you can see the agent has done 2 steps. It looks reiterate some scale and it created some to-dos. There is not enough information, so the agent cannot continue, so I have to provide more information. 
+
+So for example, PO is 12345, and let's go. And again, you can see we are just getting AGUI events from the server, and the web page is just rendering that. So underneath, there is some AGUI communication. So now you can look that it tracks, because it's the agent harness, it tracks some to-do items. It's looking in the SharePoint listing the files, and after a while it would find out another problem because I'm probably missing something. 
+
+Okay, let's I want to, you can also look at the arguments. So it's looking in this folder and get the files and probably now it's waiting for the old invoicing system and in a few seconds it will produce some kind of response. Okay, let's look in the application. You saw that the agent accessed some skill. So first thing that I need to make sure the agent would know is the exact process that it should follow. So I have a skill in my application and it's just a markdown file with some header and here is the complete description of the business process in human language. So it's nothing special. I'm just instructing it which MCP service it should use to access which resources, and that's it. 
+
+Okay, let's see if we are still waiting. Never mind. So let's look at the application itself. What I have here is a standard ASP.NET Core application written in.NET 10. And I'm using these NuGet packages. that starts with Microsoft.Agents.AI. These are the packages that are part of the Microsoft Agent framework. 
+
+And it has a couple of sub-packages. So for example, this allows me to implement the harness. This gives me support for AGUI protocol. And this, because you can use it with a lot of different models. So I'm using OpenAI model. So this is the sub-package for OpenAI. So that's, and if you will look in the program CS, the bootloader of the application, then it's quite standard, nothing really special. 
+
+I'm validating if I have all this configuration, so I will need URL of the Foundry resource. I will need an API key, and I would need a name of the model to use for my agent. And then I'm calling this at AGUI server, which adds all the services that agent framework needs to expose AGUI endpoints. And because the session can, as I said, it can take some time, I had to provide some kind of session store. And because this is just a demo, I'm using in-memory agent session store. So that's just in-memory implementation. Once I restart the application, I would probably lose all the state. And then final step, I'm creating the agent and we will dig in this method deeper. And once I have it, I will expose it on this URL so the application, the web page would be able to communicate with them using a GUI protocol. So that's it. 
+
+Let's look at the page, if it's okay. Okay, so there is one tool that had a problem. So you can see I get some AGUI message that there is some problem. The UI will render it. But on the other hand, it still was able to do what I need to do. And I wanted to create invoice for October, but there are no October reports in there. And that's also why I want to use AI, because it can figure out, it can deal with these situations. 
+
+If this code would be written in a deterministic way, it would probably be a lot of ifs and conditions to make sure to cover all these edge cases. Once I'm using AI, all the things get a little bit simple. So do September, use the same PO number. So it will look, in the previous conversation, where was the PO number? I don't have to repeat it, yeah, because now the agent should have all the information. So we will let it work, and I will come back to this important method, how I'm creating the agent itself. So I have a class that is called invoicing agent. And at the beginning, there is just a bunch of constants. 
+
+These ones are important. Some of the tools the agent would be calling will require human approval. So I have this create invoice specified here. So before the agent will create the invoice in the invoicing system, it will ask for approval. Other things it can do freely without requesting anything from me. Then each agent, because they need to download the files from SharePoint and look inside of them, they have some kind of scratch folder, so I'm getting some temp path. where the agent will be able to store temporary state. I have the path for the skills directory, and this is the system prompt for my agent. So it doesn't describe the entire process, but just the generic rules the agent should work in. 
+
+Because the skill, the exact process, it might change over time. So I would be just updating the skill file, but these generic conditions, they should be probably still the same. They describe more the environment in which the agent should operate. Okay, so now creating the agent itself, it's quite easy, but there is a couple of steps, so let's go through all of them. 
+
+I will get the URL and API key from the configuration. I will start this MCP server runtime. This is just a rep class for my MCP servers. The point is that this agent needs 3 MCP servers. 
+
+they run as a process. So I needed something where I would track which processes are running and when this application ends, which processes I should kill. So that's just a holder for all the MCP servers I had. But first, I'm creating a chat client with the API key and endpoint. 
+
+And this is, if you remember the first slide, this is the left side of the slide. So just request response, nothing else. but it needs the model, it needs the API key. 
+
+And this is the basic that is used in the core, and then we will wrap it with the harness a little bit later. Then I'm registering a skills provider, so it will look in the folder to find the skills, and I will give the skills to my agent. I will prepare the scratch folder, so if it exists, I will delete it and create it Once again, and now I'm registering the server tools. So I will need server, MCP server to access SharePoint. So this is my own MCP server that exposes just the tools I need for the agent to use. So it cannot do everything SharePoint can do. It can do only the things I expect the agent would need. Then I have Excel MCP server, which is another one, and I have the MCP server for Regant EIS, which is our own invoicing system. 
+
+All of these are just console apps. I'm running them, and it exposes the MCP interface using standard input output. Now I will get all the tools that the servers gave me, because each MCP server exposes a couple of tools. And then I will, these which require approval, I will wrap using this approval required AI function. This is a wrapper over the tool. So if the model says, okay, I will issue the invoice, this will stop the session and it will request the approval and only allow to continue once I get that approval. 
+
+And the final step is that now I've put all the things together. So I have this chat client which can do only basic conversations. Then I can put there the system prompt and all the tools exposed by the MCP servers. I can put AI skills in the AI context providers collection. And I can tweak how the harness should behave. 
+
+And this is what I recommend to do. the IntelliSense and look at the options the agent harness in Microsoft Agent Framework has because there is a lot of them. So there is a lot of features. Some of them are automatically enabled. 
+
+So for example, to do provider is by default enabled. And if you don't want it, you have to explicitly opt out. Other things, for example, file access store, you have to explicitly opt in. So just be sure to look at these things and disable what you don't want. 
+
+For example, I don't need web search. This is a process that shouldn't require looking for information on the internet. So I disable that and the agent will not have tools to browse the website. It shouldn't be able to run other processes. 
+
+It cannot write a Python script and then run it. has no way how to do that. So that also helps the security, giving it only what it really needs. 
+
+And that's it. Once I call this as harness agent, that's putting together the entire agent harness. And the logic of the harness is implemented in the Microsoft agent framework. So I will be able to to do to work with that using the AGUI interface. And if I want more control, I can override some methods in this class. For example, this is run for each agent, for each session. This is the entry point where it starts. So for example, because I'm working with the concept of what is this month or this previous month, I want agent to be absolutely sure what date I want. 
+
+So I'm augmenting the instructions with what is the current date and time. So it would be part of the system prompt for the agent. The agent would not have to call some kind of tool for that. I can also emit my own AGUI events. So if I want to display more things in the UI about the progress, what's going on, I can send out more AGUI events. So for example, calling the model is one of the things that is not turned on by default, but I can emit these things here. 
+
+And here is the loop going through all the events so I can catch, implement my own hooks if I need to do that. So it's pretty extensible. It's quite low level, but if you need that control, if you need that flexibility, this is what Microsoft Agent Framework can give you. So Now if I go back to the application, the process should miraculously do what I wanted. So for example, I said I will use this September instead of October with this PO number. So it downloaded the reports it extracted number of hours from each file 
+
+put them in the table looks good to me it knows the hourly rate which is defined in the skill file so I can do that and you can see that it calculated also these things. The invoicing system recalculates that, so even if the agent would not do this right, probably I would I would, it would be solved by somewhere else. But that's why I want approval because once I let the agent to work with mathematics and these things, I want to have, I want to be the human in the loop to make sure this is correct. 
+
+Yeah. So as you can see, it wants to create invoice and the UI says me, okay, but this needs to be approved. So when I click on approve, it would take some time. until everything is, the session needs to be recovered and then it would continue and it want to create a second invoice. So I will approve the second one as well. And if I refresh the screen, hopefully I didn't get signed out. 
+
+You can see now there are two lines, 2 invoices that got to my old, this is 15 years old system using an MCP server I created for this purpose. And the agent can be heavily customized. It can do only the things that I want him to do. So I'm not giving him access to the entire SharePoint, but just to the folder that I want him to work with. I'm not giving it more API surface that I really need. So that's how you can use Microsoft Agent Framework with a lot of extensibility points. Last thing I want to mention is where you need to, what you need to do if you want to run this in production. 
+
+In this demo, I wanted to keep it very simple, so I didn't do it in the exactly secure way. The agent runs directly in my web application process, which is not the thing that you want to do in production. So you need to run this agent harness in some secure environment. The easiest thing is to deploy it to Foundry, to the Foundry hosted agent service, where you get all the features so you don't need to worry about sandbox. The platform will give you sandbox around every session for you. 
+
+It will be able to scale. So if you get thousands of these requests at the same time, then it would just work. There are tools for session management. So even if the session takes one month, it would be stored in the platform, and then it could be recovered. And each agent can have its own identity. 
+
+So once you need to call other Azure or Microsoft 365 resources, you will have the identity. You can assign permissions to the agent as well. But if you don't want any of these, you can run it self-hosted. It's not that difficult. It's just a console app, so you can run that everything is configured properly. File access, if you can access files outside of the container, you have to be really careful about that. 
+
+You need to make sure the egress is secured and that's it. So that's how you can use Microsoft Agent Framework. If you have any questions, I would be happy to discuss. Thanks. Thank you very much. 
+
+Q&A will happen over there, so we can get ready for the next speaker.    
+
+END

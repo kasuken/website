@@ -1,0 +1,97 @@
+Microsoft IgniteNovember 17-20, 2026Session: THR899
+
+Good afternoon, everyone. Thank you for being here. 
+
+I know it's the last afternoon of the show, so I appreciate you all coming to this session. This session is about building intelligent physical systems using two platforms using Microsoft Foundry and also Microsoft Azure 
+
+and in particular how those platforms can extend to the edge with Foundry Local and with Azure Local. I think the right place to start is by digging into what do we really mean when we say an intelligent physical system. 
+
+And the easiest way I find, the most helpful way I find to do that is to start with a contrast of what are we not talking about. And so if you think about traditional automation like classic traditional manufacturing automation you can characterize that as a system that's very precise it's very repeatable 
+
+it's very rigid. You typically hard code a motion routine or you hard code waypoints and the robot goes between those waypoints again and again and again. This relies on a structured environment where everything is always exactly the same. And it relies on very tight tolerances for the interfaces between what the robot is picking up and where it's moving it to or where it's dropping it off. 
+
+This works great in certain contexts. If you have a very high volume product that you're manufacturing, this is a great fit. But there are also some challenges with traditional automation. For one thing, it has a fairly high cost to develop and integrate. And so it really only pencils out if you are manufacturing something and you're going to be doing a lot of the exact same thing. It's also, because it's inflexible, it can be challenging to have a robot participate in a workflow which otherwise also has humans participating in it. And so if you have something where a human is doing some steps and then they want to hand the work over to a robot to do the next steps that has historically been very challenging with classical robotics because it has to be exactly the same again and again. An example of an organization that has faced this challenge is Danfoss, they're a manufacturer out of Denmark. They are a leading manufacturer of components like pumps and valves and drives. 
+
+And they have a very high mix product portfolio. They make over 800,000 unique products, often in small batches. So to give you an example of one of the products that they manufacture, they make this thing called the IC7 variable frequency drive or VFD. 
+
+And you can see it depicted on the slide here. It's not actually one product. It's a whole family of products, because they make different variants of the IC7 dedicated to the unique requirements of different industries. And so they make one that's for marine vessels. 
+
+They make a different one that's for buildings and for HVAC systems. They make yet a different one that is for heavy industry. And each of them, as you can see, is a slightly different physical size and shape, and therefore the assembly of it is slightly different. 
+
+And these are basically made to order. If you say I'm going to make 10 boats, you might order 10 of these from Danfoss and they would make them for you. And so it can be challenging for an organization with such a high mix product portfolio to adopt robotics and automation. And so Danfoss reached out to Universal Robots and Universal Robots reached out to Microsoft to leverage some of our expertise in AI. And they challenged us to see if we could take a more generalized approach to physical intelligence and build a system that actually could work seamlessly across the different variants of this product line. And that is what we have a demo of here. So what you see in this video is a robot. It's A Universal Robots UR7 cobot. And it is assembling a partial IC7 variable frequency drive. What's notable about this robot is that we have not provided it with a hard-coded motion routine. We have not hard-coded waypoints that it travels between. We have instead just given it a simple plain language instruction We said fit the heat sink into the bottom plate. And as you can see in the video, the robot is able to interpret that and determine what it should do and then plot its own motion routine to complete that task. 
+
+There's a few things I should give as disclaimers here. Firstly, this is running in a Microsoft test facility. This is not something that Danfoss is physically running in their factories yet. And the other thing which we've tried to make obvious, hopefully you can see, is we have accelerated this footage. 
+
+In actuality, we ran this very slowly. We wanted to make sure we didn't break anything and we were learning. And so this robot actually moves quite slowly in real life, and we've accelerated this video so that you can more easily understand what it is that it's doing. But it's pretty cool that this robot can complete this task without it being exactly the same or without it being prescribed. You could drop those parts off on the table in a slightly different arrangement and the robot would be equally able to complete the task 
+
+even if the heat sink and the bottom plate were in opposite starting positions for example. This completely changes some of the assumptions that we've had for many years about where robotics can be used. If you're a manufacturing engineer, you might have some idea of a robot is good for this type of task, but not for this other task. That is changing with these robots that have a more general understanding of the physical work that they are doing. Okay, so that's cool, but how does this actually work? Let's unpack what is going on in this demo. The first thing that I'll talk about is the hardware, just so that you understand what we're looking at. 
+
+So there's no dark magic here. The robot is completely industry standard hardware. It's a UR7 cobot, which is a very, very popular 6 degree of freedom robotic arm. And it's connected to an adaptive gripper on the end. And we're using a collection of different RealSense cameras. We use a D410, which is a narrow field of view camera for precise manipulation. 
+
+We also use a D435, which is better for a wider field of view. And all of these devices are connected into an edge computer. And in this case, we use the Nvidia Jetson, Jetson 4T5000 developer kit from Nvidia, which is quickly becoming sort of the go-to platform for robotics development. 
+
+And what's happening is on this Nvidia Jets and Thor, the software is doing the magic that you saw in that prior video. In particular, it's running a new type of AI model called a vision language action model. So A vision language action model, or a VLA, is a new kind of model. 
+
+It's a different modality compared to what you might be used to with a language model. With a language model, you put in text, you get out text. With A vision language action model, it considers the current joint positions of the robot and the views that it has from the camera. And then it predicts what should be the next joint positions of the robot. And so the robot moves increment by increment. 
+
+And if you look at the video, you may have noticed that it was sort of moving in little steps. The robot moves step by step to complete the task that it's been asked to do using this AI model. And it's all running on Foundry Local, on Azure Local, on that NVIDIA Jets and Thor connected to the robot. 
+
+In this example, we used a VLA model called Pi 0.5. It's made by a company just down the street from here, actually, called Physical Intelligence. It's an open source model. But there are many others that would work as well. 
+
+You could use, for example, the new group model from NVIDIA. That would also work for a scenario like this. Now, you might think, okay, if the robot can take a plain language instruction like that and complete the task, I guess we're all done here, right? 
+
+We can all go home. The robots can take over. Not so fast. Actually, there are a number of challenges that you have to solve to make a system like this work. The first one is that a VLA model typically does not just work off the shelf. And so a VLA needs to learn the embodiment of the robot that it is going to be working in. And by that, I mean things like how many joints does the robot have and what are their limits? 
+
+What is their range? How many cameras does it have to see the world? And where are those cameras situated? 
+
+And what is their frame rate and resolution and field of view? And what are the types of tasks and objects that it's going to be working with? In this case, like a heat sink. 
+
+It may need some practice to become comfortable with what a heat sink looks like and how you pick a heat sink up correctly so that it doesn't get dropped. And so in the same way that you would onboard a new employee to your organization and you would give them some opportunity to practice the type of jobs that you'll have them do you need to do the same thing with a vision language action model onboard it to the types of jobs that it will do. To do this, we used Microsoft Foundry. And so in Foundry, you have a trusted catalog that gives you access to the widest selection of base models to start from, over 11,000 models. New this year, that includes in private preview physical intelligence models such as Pi 0.5. And so we went to the foundry catalog. 
+
+We took Pi 0.5. And then you have to have some training episodes, some basically practice runs of the types of tasks that you're going to ask the model to do. Now, there's two ways to capture that. You can either use teleoperation or you can create like a 3D representation of your robot and do training in simulation. We used teleoperation because it was easier to get started. And so we did the tasks a handful of times, captured that, uploaded that to the cloud. And then in the cloud, we did a fine tuning run to produce a new checkpoint of the model, basically new model weights, which are specific to the embodiment of our particular robot. And then finally, we deployed that code to the robot. 
+
+And this is where Foundry Local comes in. Foundry Local is an inference server packaged as a Linux container that runs on the robot and can serve this model locally. So once you've deployed it to, in this case, it was the Nvidia Jetson device that we used, we no longer needed to have any kind of runtime dependence on the cloud. 
+
+We could inference and predict the next joint positions for the robot again and again completely running on that local computer which means it's very deterministic in terms of latency and reliability and other things. 
+
+So this is sort of the first half of the story, right? This is how you build physical intelligence using Microsoft Foundry and using Foundry Local. I'll say it was challenging and it was also a lot of fun to do this. But so far, we've only talked about doing a single one of these, right? Building a physical system that is intelligent. In practice, if you were going to deploy this to many locations, for example, Danfoss has more than 100 factories globally, you would need a way to do that at scale. And that's where Microsoft Azure comes in and that's where I'm going to hand it off to Theodora. 
+
+Thank you. Thank you, Cosmos. All right, let's take a look at the capabilities that are making it possible to build physical AI on these small computers. So to run a VLA model like the one we have in our demo, you first have to start with the right hardware. 
+
+Physical intelligence has to make decisions in real time and on the device and requires these powerful AI-capable devices, such as the Jetson Thor or the Jetson Orin. These devices are built on ARM64. They pair very powerful GPU acceleration with this compact, power-efficient design, making it very popular and the go-to platform for robotics and physical AI. We're seeing a lot of advancements in sensors, cameras, and edge hardware like this. 
+
+So it's here and very exciting for us to try and build physical AI. But running 100 or 1000 of these devices is a different challenge. If you work in a lab, you're probably familiar with what it takes to get a device up and running. It often involves these things, starting with installation. 
+
+You probably have to physically plug in a keyboard and a monitor to actually install the device. Then to configure it, you're running custom scripts to set up the networking and the software. Even though we don't want to admit it, teams are still sharing a password to access the device, creating a lot of security risks. And to monitor, you're either relying on self-managed open source or integrating with a paid vendor solution. So this might work for a demo or a prototype, but really shouldn't be used to scale to, again, 100 or 1000 devices that could be in several locations. 
+
+It's impractical, slow, and a security risk. So what if you could manage these edge devices like they were resources in the cloud? And that's the idea behind Azure Local. And this week, we're announcing Azure Local support on the NVIDIA Jetson. 
+
+The goal here is really simple. We're helping you manage these edge devices like they were resources in the cloud. An edge machine is a new resource. It's provisioned by the Azure Local RP meaning it will appear in Azure Portal like a VM would and you can use the same familiar tools like Azure Portal Azure CLI and templates to configure and manage it. 
+
+And again we're extending Azure Arc so you're getting the Azure Arc features but you're also getting this Azure-based provisioning 
+
+management and security that you need for these edge machines. So let's take a look at some of these features and what they look like throughout the device life cycle. First, we want to start with the installation. So you have the hardware ready, but you need to install the OS. Azure Local makes this super simple with zero-touch provisioning, meaning that you can get the device onto a starting environment and collect the ownership voucher. And then through Azure Portal, you're able to add several machines at once, like we see here, and then select the OS image from the cloud. 
+
+You can do that today or tomorrow. Here we're installing Ubuntu. There's also Azure Linux. To update, you're also doing this from the Azure portal, making it super handy for edge scenarios where you don't have to send somebody on site in case there's a failed update. We use an image-based AB swap model, meaning that the device is going to run on OSA and there's going to be a new image downloaded on an inactive partition. So the device on reboot will switch over to the new image. 
+
+And in case that fails, it will roll back to the last good version. So it's a very reliable kind of update process, meaning your will not have a lot of workload disruption. So once you have the OS running, let's see what else you can do with it. When the device is online, Azure will discover its hardware and create a few resources that you can also manage from Azure. You can manage network interfaces, disks, and GPUs like child resources. Again, this will feel very familiar if you're used to managing other resources in Azure Portal. For example, you can set a static IP address and configure storage volumes. And because we're talking about these mobile systems or robots that may not always be connected to Ethernet, you can also centrally join them to a Wi-Fi. So these are just three examples of some of these sub resources we can manage, but we're going to add a lot more. We're also expecting that maybe the device value that's being reported is going to have a mismatch with what a user may configure. 
+
+So we're going to flag that difference and make sure the user can make the change. Now remember that shared password? Well, this replaces it. We're creating these short-lived local accounts with a secure just-in-time access model. Teams are probably already using enter ID, so this is not something you have to set up and configure again. 
+
+Instead when a user wants to connect they will go through privileged identity management select how long they want to connect for 
+
+and the reason why such as troubleshooting and be able to connect with a short-lived certificate. This is going to eliminate the need for sharing a password, writing it down, or having a long-lived password that's never been rotated. 
+
+One person will always have one set of credentials. PIM also makes it super easy to see an audit history in case you need to see who accessed these devices, especially about the high volume of devices that we're talking about. Connecting is also super easy. You don't have to be directly next to a device. 
+
+As long as you're able to reach the cloud and the device is able to reach the cloud, you can SSH in and make changes. We also know you'll want to monitor and know what's happening on your device proactively. So out-of-the-box, you're getting over 30 standard included metrics, including the most important ones for physical AI, like GPU utilization, temperature, and power. So these metrics will be flowing in and you're going to be able to visualize this in something that we've shown here, like an Azure workbook. 
+
+to see what's happening on the device, set up alerts and rules. For example, if there's an overheating issue, you can actually take a proactive measure against it. So we talked a lot about what the infrastructure layer provides, but that's really just the beginning of this solution. ARM 64 support now spans the whole stack. You can run Bare Metal and Arc-enabled Kubernetes on the Nvidia Jetson. You can also run popular applications for these use cases, including Azure IoT Operations, Foundry Local, or your own custom container. So no matter what hardware you get 
+
+either the Intel-based 64 or the ARM 64 devices Microsoft is making it possible to use the whole stack to create a physical AI scenario like the one we've shown. If any of this sounds interesting, we're really happy to talk more about this. We encourage you to watch the full video that we collaborated with Danfoss on to see exactly which pieces of this puzzle they're using to create their robotic scenario. You can try this out today. 
+
+The instructions are online and you can deploy the preview yourself. We're also on the show floor in the Azure section, booth AZ6 and Cosmos and I will be happy to take any questions. We believe this is unlocking so many opportunities in robotics and physical AI, and it's just the start. There's so many opportunities here for a lot of different industries. So we're here to help. And please let us know what you're excited about building. 
+
+Thank you so much.    
+
+END

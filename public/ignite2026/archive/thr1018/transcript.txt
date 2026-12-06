@@ -1,0 +1,167 @@
+Microsoft IgniteNovember 17-20, 2026Session: THR1018
+
+Welcome to Creating Agent Ready Data with Azure. 
+
+I'm here with Matt Gordon, Microsoft MVP, and yeah, I think we'll kick things off in about, well, I think you're good to kick off. Yeah, let's go ahead and do that. We'll get started a little bit early. We have a lot of customers that think in order to have agent-ready data, basically data that agents can act on, they need a lake house or something like that. Certainly all of that is helpful. But these are usually customers coming to us that say 
+
+well I've got Azure SQL or I've got SQL Server and I've got Fabric but I only use it for Power BI reporting. 
+
+I don't really do the rest of the Fabric stuff. So this is something that we've put together for them to show them how to take the things that they already have and get data into a format and into a place where agents can act on it. Because increasingly, if the technology isn't pushing us there, our bosses, our executives, our leadership is pushing us there. Like, what can agents do for me? 
+
+Why do my agents tell me wrong stuff? How do I get them to act on things that are happening now versus things that happened yesterday? So a little bit about me. I'm the director of data and analytics for Lean Techniques. We are a consultancy out of the Midwest. 
+
+If you want to talk work stuff, I am M. Gordon at Lean Techniques. There's a QR code for my LinkedIn on the last slide as well. I'm SQL at speed everywhere else online. 
+
+I occasionally get to play with race cars. So if you want to chat about that, we can't do that now, but we can certainly do that afterwards. So let's get into it. Transactional systems are still really at the heartbeat of what a lot of us do. That is what feeds the analytical system. That is what feeds reporting. 
+
+That's what feeds all kinds of stuff. But increasingly in the marketing hype and all that, our transactional systems do seem to get left behind. They don't get discussed when we're talking about making data available for agents. A transactional commit though is a business event. It's not just a data change. Something happened to make that happen. Somebody made an order. 
+
+Somebody made a sale. Somebody changed something. That's likely an event that we need to know about. It may be an event that we need to act on. And now as of SQL Server 2025 on-prem and Azure SQL the database can publish that into a format that again 
+
+Fabric can handle agents can handle and all those sorts of things. How do we do that? So the feature is called change event streaming. It's in Azure SQL. It's in SQL Server 2025 as well. It pushes that moment out. as an event. 
+
+It is currently in preview as of now. As we know with Microsoft, that could change any day. But I do want to note it's in preview now. That said, I do have people using this in prod now, and it works quite well. 
+
+But do want to add that caveat there. We want to do this if we want to take action on it, or if we want some event to happen based on the event that the transaction tells us. happened. And what that really does is kind of change the paradigm from where we've been and where we are and what won't change to where we're likely going. 
+
+Probably a lot of us, and I'm not going to ask for a show of hands, probably a lot of us run some batch stuff on a schedule at night. Our transactional system does some things We ETL that up to a warehouse or something like that. We do reporting on it the next morning. So our bosses, our team leads, our leadership can tell us, they can say, okay, here's what happened yesterday. So it all looks backwards. But with the pace of technology with the people who are our bosses increasingly reading stuff out there that said you need real time 
+
+you need right now you need agentic this. Finally, the database technology on the transactional side is helping us there. So these events are produced when the transaction commits right at that time. And then it pushes it. So I want to say the word broadcast, but it doesn't really broadcast because what it does is it connects to an event stream in Fabric. So So even though emit can be kind of an odd word 
+
+that's what I want to say because when I say broadcast in front of a leader they think that their data is going out in the public internet for all to see. It is not. So what makes data agent ready? I have a lot of customers ask, we need our data agent ready. 
+
+And I say, well, what does that mean to you? And they're like, well, we don't know, but we know it needs to be ready. So this is kind of what we've come up with here. Data's fresh, so you want it as it happens. Certainly agents can react on historical things, but really you want to react on it as it's happening, at least sometimes. Not all of our data is like that. Not all of these events are that important, but we want to understand the ones that are. We want it to be grounded. So unfortunately in this, I won't get the opportunity to demo a Fabric data agent, though we will have a live demo of this stuff. 
+
+No smoke and mirrors no edited videos. But Fabric data agents once we have the data into Fabric from Azure SQL then we can give a data agent instructions and rules and guardrails to ground that data in responses we already know about 
+
+in facts we already know to ensure that it does the job it's asked to do to make sure that it gives the answers we expect and does that in a reliable way but we have to get reliable data to it for those guardrails to work. We also want this data to be isolated. So for the purposes of this demo, that's putting it in an event house in Fabric. 
+
+Your mileage may vary there. Our concept of agent ready data at Lt. is not just stuck with kind of these things. This is just the stack that I want to show here because I feel like it's kind of the cutting edge of what we can do 
+
+but we can do this in a lake house just the same. Event house is built on the Kusto engine, which I think is the coolest database engine Microsoft's ever written. It's what's been under Azure Data Explorer for years. It's the engine that allows, it was built around Xbox Live logs and Skype telemetry, oh, I think 15, 16 years ago. 
+
+So Event House, even though it would appear to be in Fabric fairly new, is actually one of the most, not as mature as SQL Server, but close. But the last thing that makes data agent ready is that it's actionable. So we want whether it's an activator whether it's an agent in Foundry 
+
+whether it's a human that the activator just says hey human please go look at this address this issue. 
+
+There's a condition being met that seems to be not good. These are what we think are kind of the four principles of agent-ready data. So how does change event streaming make that work? So it's in preview. So I feature Hyperscale here because again, Hyperscale, I think, is the best. It's the best architecture under Azure SQL. 
+
+I don't have time in this session to nerd out on why I think that. If you want to chat about that, we can do that later. I'll be here. But every tier of Azure SQL database can do this. Managed instance can do it. SQL Server 2025, to a limited extent, SQL database and Fabric as well. The difference between it and the other change tracking technologies we've had in SQL is that it's push-based. If you use change to capture, even change. 
+
+change tracking, which is older now, you had to go ask it, hey, what changed between time X and time Y? With this, we don't have to do that. This, when a transaction happens, it packages that up as a cloud event and sends it out. 
+
+So what are kind of the three steps to get this working? We create a stream group, which is basically telling it, okay, these are the tables to track. These are the tables where I know transactions are happening that are important to me, that the business and agent, the human, all of it, May need to act on it. Then we connect it to an event stream in Fabric, like I said, and also if you're not in Fabric yet, but you are in Azure, you can connect to an Azure Event Hub. Each changed row, so this is a question that I get a lot. So when a transaction happens, if it commits 100 rows, do I get one cloud event or do I get 100? 
+
+I get 100. So each changed row is sent. to event stream as a cloud event. And it's tagged with the transaction so you can group that back later. So let's say you have a query that updates a million rows. 
+
+You will be able to find that common thread through those. It doesn't really tie into the demo that I show but certainly if you were needing to track that for auditing purposes or something like that you could do just that. And then what happens after that? 
+
+Whoever's consuming that react in some way. It could be they just store it. It could be they analyze it. Maybe we've got a real-time dashboard that's showing trends and there's just, that's in a command center and humans are looking at it. 
+
+Or maybe there's an agent or a fabric activator that's acting on that saying okay this data is meeting a condition that tells me that I have to do something else. and I have to take action on this. So those are kind of the three steps. The next question I get when I talk about CES is, well, why is it better or different than change data capture? So we've got this table that kind of goes through that. Again, change event streaming, the main difference is here. 
+
+Change event streaming pushes events out. So we don't need low latency data to have streaming data. Transactional data can stream in just the same way. Change data capture, we've got to pull that. 
+
+We've got to go ask it. So SQL stores it, and then we've got to go ask it and say, okay, well, I need to know what happened between this time and this time so I can act on it. So again, we're looking back. We're not acting in near real time. 
+
+What are the units? So change event streaming, it's an event per change row. And it's tagged with a transaction ID. 
+
+CDC, very similar. But it doesn't tie together with the transaction ID in quite the same way. So we're matching it up more by timestamp, which can be tricky. 
+
+Change event streams lands in Azure Event Hub or Fabric Event Stream. CDC just lands inside the database. So if you have a SQL Server or Azure SQL database that's under-resourced and you're doing a lot of change data capture you're gonna ask a lot more of it here in terms of storage 
+
+probably CPU as well. Change event streaming is designed to be very modern and very lightweight, so the performance overhead is not nearly as bad. And what's CES built for? It's built for event-driven data frameworks. It's built for agent-ready data. It's built for real-time action. 
+
+CDC is built for change history. We queried on a schedule we want. We may take action. We may run a report, we may tell somebody. 
+
+But again, it's looking back rather than acting now. So what's the architecture we're going to go through here? And there is a live demo a couple slides after this. So this is Azure SQL database. Change event streaming is on, obviously. So I give an hour long session on this and I show all the setup and all that. 
+
+Happy to go through that afterwards if you want, but for 25 minutes. We don't have that time. So you'll just have to take my word for this. That connects to a Fabric event stream. So if you're not familiar with that, event stream is how data comes into real-time intelligence in Fabric. You've got a lot of options of where it can go from there. I wish I could give a longer architectural talk. We do have the ability to do some light in-flight transformations here. 
+
+So if you're thinking like, okay, well maybe this is Another way I can do ETL, but where's the transformation piece? We can do that as part of event stream. We can introduce operators there that allow us to do transformations basically as the data moves. So again, all in the pursuit of real time or near real time. It's not 
+
+I don't have to land it in like a silver layer certainly can but I don't have to land it in a layer transform it pick it up and launch it somewhere else. I'm doing all this in flight. 
+
+From there, it lands in Event House, which like I said, is built on Kusto. KQL is the language we can use to query that. You can talk T-SQL to it as well. 
+
+Performance is roughly equivalent. I'm going to show you some KQL today. But KQL is not scary at all. 
+
+And I'll actually give you a cool tip on if you just speak T-SQL, which a lot of us do, how you can use that to learn KQL as well. And then we won't have time to actually, I can show you how to create the activator. We won't have time to fire it. But that's basically a thing in Fabric that watches for conditions to happen. And it does have a pretty rich set of rules that you can put around it. So it's not just, is value greater or lower than X, do this thing. 
+
+You can say, has it been in this range for a certain period of time, and all of that. So it's more advanced than you'd think when you first click into it. All right, so action systems is a term that my buddy Chris Schmidt coined. 
+
+So I always like to give him credit when I use it, but I will continue to borrow that term. So they respond to events instead of reporting on it. A lot of our data infrastructure, a lot of the data states I see, they're built around reporting and look back analytics. They're not built around real-time action. 
+
+They're not built for agentic anything. So What are we doing as this data flows in? We first want to detect that the condition we're looking for happens. It could be anomalous data quality. 
+
+It could be a temperature of something. It could be that we're expecting a row count that we got more than. So you can think in terms of your own kind of ETL workloads that you have now. 
+
+Think of a condition you might be looking for. That's what we're trying to do here. We're then going to evaluate it against the rules and thresholds that we've set up. 
+
+What's good, what's bad, what's green, yellow, red, whatever nomenclature you want to put around that. Then we can act on it. And that's where Activator is really, really cool. And I wish I had time to show all the things you can do with it. You can do the simple things. 
+
+You can send a Teams message. You can send an e-mail, hey human, go look at this, do this thing. You can also call APIs. 
+
+You can call all kinds of other fabric artifacts as well. So if you know that okay there's this data that comes in and sometimes there's a quality issue with it but it's happened enough where you've written a notebook to fix it you can analyze for that event and say 
+
+okay this event happened. I'm going to execute this notebook, and the notebook's going to repair all of this. You can do all that without you being in the loop at all. 
+
+And that's activator. You then extend this into Foundry agents and all that, and literally you could do just about anything. And that's what closes the loop. That action kind of closes this insight to action loop. 
+
+Who's excited to see a live demo at Ignite? Yeah, all right, here we go. That is the kind of enthusiasm I expected this early in the morning. So all right, so what I've got here is Azure SQL database. 
+
+I do not need my emojis. And so what we've got is There are three things. So what I'm doing, as this runs, I'll kind of explain what we're showing here. So I could have done a, all right, so this is running. So I could have done a demo that's like, okay, it's, you know, we're going to show a data quality anomaly, not too exciting. I knew I was speaking at 9.35, so I want it to be a little interesting. So if you follow sports at all, you know there was a big soccer slash football tournament here in the US this summer. 
+
+They tend to be pretty protective of their trademarks. So I thought, hey, it would be really cool to show a demo of anomalous ticket sales. And I'm detecting bot activity so I can shut down the ticketing platform. But I didn't know what I could call it. So if you go on my blog or you go on my LinkedIn, you'll see this referred to as the global glass. 
+
+That is not what the tournament was called, but it's what I'm sure I can call it. So basically what we're looking for here is we're simulating normal ticket sales versus probably a bot driven anomaly. And again, you can think of this in terms of data quality or something like that. So what this does is this gives me 90 seconds of baseline data. 
+
+This is normal ticket sales, roughly 1 to 1 1/2 sales a second. And when the 90 seconds runs out, then I can run, and this is just T-SQL running against I can zoom in and kind of show you that. It's just a super basic loop. Nothing exciting. This code's pretty boring. 
+
+And so I should be coming up on 90 seconds here in a second, but I didn't write any jokes for this. So when that's done, we're going to simulate 30 seconds of bot activity. Because what I want to do is show you natively in what I can do in Fabric Event House to detect the anomaly visually there and then we can take a bunch of actions on it. So round one of T-SQL finished, we're going to go ahead and roll on to round two. And again this is basically simulating bots going in and saying 
+
+well instead of a transaction a second instead of a ticket sale a second it's now going to be 100 200 
+
+250. And again, the T-SQL is kind of ancillary to all of this That's it. It's just a silly loop that's putting it into a SQL table that I have that's like, okay, there's some people up to no good. This is going to show us a spike on the fabric in that we can act on. Now, in order to give you a good visual spike, which I want to do on screens this size, I need to then have the traffic go down. So we need to go back to normal Again, kind of artificial, but we want to show, we want that anomalous event to really stick out. So we've got, again, about another 30 seconds of, okay, we've gone back to normal. The bots have done their bot things. 
+
+Bad guys did bad guy things. They're done. We're back to normal here. 
+
+And again just a T-SQL loop feeding some data into an Azure SQL database that's broadcasting us cloud events through a fabric event stream into fabric event house. So we've got just a couple seconds of that left there. So that completes, and now we go over to our event house. So what this query does, just to kind of walk you through it briefly, so this is KQL. 
+
+If you've never seen it, doesn't usually look this hard. There's some tricks in here to make the graph really pop, some things where I change the color. What I want to call your attention to is what you see 4 lines from the bottom. There's a function called series decompose anomalies 
+
+which doesn't really roll off the tongue but it's an automatic thing that KQL has in it to identify anomalous data. Again, I'm doing fake ticket sales for a fake sports tournament. But if you think of this in terms of data quality or any sort of anomalous data, fraudulent data that you might have, this is an incredibly powerful tool. And so I want to run this in here and it will show us a spike because it's going to default to a visual analysis first. It'll show us that spike and then we can take action on it. So let me zoom out, go ahead and run that. 
+
+Appropriate sacrifices to the demo gods have been paid and there we go. So we've got that red spike. So basically what that's showing is normal activity and it looks back 15 minutes. So if you read through all that code in that time, kudos, thank you. But it looks back 15 minutes. So right at the end of the last 15 minutes, we've got the spike. And you're like, okay, I've got a picture, that's cool. If I've got a human looking at it in a command center or something like that, that's great. 
+
+What can I actually do with it? So we have a slightly different version of this code down here that's going to give us numbers. So it's not going to give us a picture. This is great for trends, and I did want to show you in Fabric how real-time kind of visual data analysis can happen from just a few lines of code. But I can't make a dashboard on that. 
+
+So if you looked earlier this add alert here which is where activator comes in When I created the graph 
+
+I can't add an alert from there because activator doesn't understand what the picture is. It just says, okay, you're wanting me to add an alert on a picture. I don't really understand that, so I'm going to gray that out. Well, now I've given it real numbers. So down here I'm saying, and this is basically the output of the function to say, if the anomaly score is greater than two, it's going to show it. So I make this absurdly large spike, and it says anomaly score is 274. We have to definitely flag that. From there, I can add an alert, and then what's going to come out over here is not only the query that feeds it, but all the things that I can do here. 
+
+So I can send messages and just so you can see I wasn't lying here's all the fabric artifact all kinds of stuff that we can do to go correct what we just saw. So we can take, we can leave the human firmly in the loop where they are the loop. 
+
+We can take the human completely out of the loop here. And we're doing this all with Azure SQL Database or SQL Server if that's what you have. So like I said, this all comes back to customers asking us like, I've got Power BI, so I know I've got Fabric. I've got SQL, but I don't know. I know I need agent ready data because my boss tells me that, but I don't know what that means. So that in seven-ish minutes of real time is basically what that means. And I did a live demo at Ignite, which I'm excited about. You saw no edited video, clumsy mouse work, all me. 
+
+If you don't have Fabric, so if you're sitting out there and you're like, well, this is cool, but I don't have any of that, you can get close. You've got Azure Event Hubs, which is basically event stream as a software as a service presentation of that. We can use Azure Stream Analytics to do a lot of what I just showed. We can use Azure Data Explorer where, so Event House is Kusto presented in software as a service. 
+
+Azure Data Explorer is Kusto presented in platform as a service. So we have more control, but it's not as easy. And then we could use Azure Functions and Logic Apps to kind of approximate what I just showed you there. But this whole demo spins up in basically I mean, it's even with the T-SQL, it's like 200 lines of code. Your friend Claude can help you write that code. My friend Claude helped me write some of that code. 
+
+He helped me make the dot extra red. So what does this mean for all of us? Let's stop batching when we don't need it. ETL isn't dead. I could have called this session ETL is dead and people are going to roll their eyes. 
+
+ETL isn't dead. But when we can stream data to take a real-time action on it, we should do that. We don't have to batch everything, but it doesn't mean it's dead. This is incremental by default. So I have a lot of customers. They will have a vendor build a data warehouse for them where it's not incremental by default. 
+
+It was done cheaply and poorly. Then you have to come back, and it's a real pain to do that. This is incremental out-of-the-box. 
+
+We're also not taxing the source at all. So performance is good, all that stuff. We're not asking SQL to do a whole lot. We've got in-flight transformations as well. 
+
+So what are five things to take back? Agent-ready data is fresh, grounded, isolated. Every commit not only can be an event, it is. We just need to decide whether it's important to the business or not. CS is not CDC. 
+
+So if you're familiar with one and not the other, now you know both. Keep agents off your system of record. I don't have agents in my SQL database doing stuff. We can argue whether that's right or wrong. I've got agents on the data in Fabric taking the governed actions that I tell them to. Fabric's pretty cool. It can turn events into action. 
+
+It can use its friend Azure SQL to do just that. Thank you so much for coming out of the rain and spending 25 minutes with me. I'm there on LinkedIn and enjoy the rest of the conference. Thank you. 
+
+Thank you.    
+
+END

@@ -1,0 +1,12 @@
+## Short Summary
+
+In session THR945 at Microsoft Ignite 2026, Kimberly Cottrell presented findings from a commissioned Forrester Consulting Total Economic Impact study on the ROI of AI skilling. The session demonstrated how combining AI-native tools like AI Skills Navigator with human-centered instructor-led training accelerates adoption and moves employees from basic awareness to habitual power use. Modeled across a composite enterprise, structured AI skilling yielded $37.5 million in total benefits over three years across employee productivity, technical workflow realization, and reduced training development costs.
+
+## Key Takeaways
+
+- **Total Economic Impact ($37.5M over 3 Years):** A Forrester Consulting Total Economic Impact study commissioned by Microsoft found that a modeled composite enterprise with 12,000 AI-eligible office workers realized $37.5 million in total economic benefits over three years through structured AI skilling.
+- **Employee Productivity ($18.7M):** Employee productivity represented the largest value lever ($18.7M over 3 years), with structured skilling raising Copilot adoption among office workers from 55% in year one to 85% in year three and increasing time savings from 0.5 to 1.5 hours per active user per week.
+- **Technical Workflow Realization ($17.8M):** Technical skilling generated $17.8 million over three years by equipping developers, architects, and AI practitioners to operationalize AI solutions, automations, and agents more quickly around real business problems.
+- **Reduced Internal Development Costs ($1M):** Leveraging Microsoft’s pre-built skilling portfolio, certifications, and digital learning assets saved the composite organization $1 million in internal learning development and delivery labor.
+- **Dual-Sided Portfolio Approach:** Successful organizations combine AI-native tools—such as **AI Skills Navigator** (which provides personalized guidance, practice, and integration across Microsoft, GitHub, and LinkedIn)—with human-centered instructor-led training acting as the "spine" for context and trust.
+- **Five Core Implementation Practices:** The study identified five critical practices for maximizing ROI: strong executive sponsorship, tying learning directly to everyday business use cases, fostering continuous reinforcement via champions and communities, driving the transition to habitual power use, and leveraging the full external and internal learning ecosystem.

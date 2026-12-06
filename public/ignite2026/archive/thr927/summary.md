@@ -1,0 +1,13 @@
+## Short Summary
+
+This session presented Microsoft's internal "Customer Zero" implementation of Customer Graph, a cross-domain solution that unifies customer support, success, and product signals across 100+ sources using Microsoft Fabric. It demonstrated how enterprises can transition from fragmented traditional reports to business-ready agentic apps powered by AI-ready semantic models, multi-channel reasoning via Copilot Cowork, and Fabric apps. Additionally, the speaker shared architectural best practices—including intentional routing across fast, deep, and proactive paths—and enterprise lessons on security, governance, and AI-assisted development.
+
+## Key Takeaways
+
+- AI-Ready Semantic Models as the Core Foundation: Establishing a centralized, governed Microsoft Fabric semantic model featuring star schemas, business-term synonyms, verified answers, and DAX measures ensures consistent, trusted responses across all downstream agents, apps, and reports.
+- Intentional Three-Tier Routing Architecture: Implementing a structured routing framework—Fast Path (<5 seconds for direct semantic queries), Deep Path (complex multi-domain reasoning via the Fabric Data Agent), and Proactive Path (scheduled notifications)—optimizes performance, cost, and responsiveness.
+- AI-Assisted App Development with Fabricator: Utilizing Fabricator, an AI-powered development toolkit, enables teams to ingest business wireframes and semantic models to build and deploy fully functional Fabric apps in under two hours.
+- End-to-End Identity and Role-Level Security (RLS): Planning for production-grade security from day one ensures that user credentials and role-level permissions are securely propagated from the experience layer down to the underlying lake houses and semantic models.
+- Multi-Channel Delivery and Channel Constraint Management: Designing experiences across Copilot Cowork, Microsoft Teams cards, Fabric apps, and MCP/API endpoints requires anticipating specific channel limitations (such as Teams card capacity limits) and providing deep links into Fabric apps for exploration.
+- Proven Enterprise Scale with Customer Graph: Microsoft's internal deployment successfully processes 30 terabytes of new data daily from over 100 sources to support 15,000 internal users managing thousands of external enterprise customers.
+- Business Problem First, Technology Second: Successful enterprise AI initiatives avoid building agents blindly, instead starting with a defined business problem, planning for production readiness (capacity, throttling, observability), and leveraging AI skills for rapid deployment.

@@ -1,0 +1,173 @@
+Microsoft IgniteNovember 17-20, 2026Session: THR882
+
+We got a good crowd today, kind of heavy on this side, heavy toilet back. I'm not going to fault you too much for it, but I am going to speak directly to you. 
+
+My name's Brian Holt. I work at Microsoft. I'm a principal technical PM working on Azure Postgres. 
+
+Been doing that for a while. And I'm really excited to talk a little bit about stop tuning databases, start optimizing with AI. You may have seen us talk about database agent recently in one of the core notes. We're going to be talking a lot about that today. I'm going to be doing it from the perspective of using Visual Studio Code. 
+
+I also used to be on the VS Code team, so I signed out like a blood pact that I have to promote it as well. So just know that that's where that's coming from. Everything I'll show you as well will be possible through the website. But I like showing it through Visual Studio Code. All right, so 3 short demos today. 
+
+Quick look at what's coming. I'll give you some tips and tricks just generally for Postgres, but I'm really excited to show off database agent today. So let me set the scene for you. It's 2.07 in the morning. Your application requests are timing out, and you are on call. 
+
+How many of you have been in this situation? How many of you like being in this situation? I don't believe you. There's one hand in the back. I don't believe you. I'm not a DBA by trade. I'm a developer. So when I get called for the database going down, it's usually extra messy, right? I have to kind of go piece together things of what's happening. I have to pretend I'm a DBA. Copilot has made that a little bit easier that I can ask it questions as if it was a DBA, but even still, it's not fun. So what's the first thing that you do when you've been paged? 
+
+It's 2 in the morning. You're trying to just get it back up so you can go back to sleep. It's just evidence gathering, right? You look at the logs you look at the metrics you look at the active queries you look at the deploys and you just kind of start piecing together context. And if we're being real, you're just piecing together context that you can paste into your Copilot and say, what is happening? 
+
+Or at least maybe I'm projecting, but that's what I do. So you do all this. You paste into a chat window. You take some screenshots here and there. If you're lucky, you have an MCP server that you can reference. 
+
+If you're not, then you're just copying and pasting. This is a part that we kind of identified This is kind of a bounded problem, right? It's the same logs, it's the same metrics, it's the same active queries. 
+
+We could do this for you, right? We could have an agent watching your database and gathering these things constantly. And therefore, by the time that you get to your computer, it could already be there, right? So at 2 AM, it's mostly a gathering evidence problem. Let's see if we can make that a little bit better. This is my goal for this. This is my goal for everyone here that's on call, is I want you to stop gathering evidence, and I want you to just start making decisions, right? We can skip that entire first menial repetitive bounded problem of gathering evidence and we can go straight to the decision-making process of like 
+
+here's these charts here's these graphs here's what happened. 
+
+Do you want to do A, or do you want to do B? Database agent collects the evidence. You are still in charge of the judgment. 
+
+We don't give any of the judgment to the database agent. That is still a human problem. Cool. So let me introduce it a little bit. In limited preview as of right now, database agent, I have the URL down there as well here. 
+
+I will have a QR code at the end as well where you can apply to be in the limited public preview. Your database agent starts before you do. So you get paged at 207, your database agent got paged at the same time, probably even before, right? And it starts doing an investigation. So by the time that you groggily get out of bed 
+
+maybe make yourself a cup of coffee maybe just panic open your laptop if the database agent investigation isn't already done it's very close to being done. 
+
+Okay, we have three different ways that it works. There's the proactive health checks that it runs every so often. And it just says like, how do your metrics look? 
+
+How do they compare to what they were before? Do I see anything amiss? If it does, it kicks off an investigation. It also does a reactive investigations of like I'm out of memory 
+
+I'm dropping connections I have a pin CPU so on and so forth hanging transactions. It will also kick off the investigation as part of that. And then as far as the investigations, we propose recommended actions. We show you why we think that happened the way it did. So we give you all the evidence and the metrics that present why it happened. 
+
+So this will work for Azure Database Postgres as well as will work for the upcoming Fabric Postgres as well. We also have this for SQL Server as well. It is coming soon for Horizon DB. Okay. 
+
+Please sign up. It's limited public preview. It'll be free during the public preview as we're gathering more evidence. And then as we get further along, we will eventually start charging you for it. 
+
+So don't worry, we'll get there, but not today. What does it look at? it looks at basically all the same things that you're going to be looking at. Azure monitor metrics, database logs, query statistics, configuration settings, recent deployments, known failure patterns. And the other thing that's a value add for you is we look at our internal Azure logs that you don't have access to. We also feed those into database agent as well. The pattern here is that it detects It investigates, it explains, and it recommends. During the investigation process, it will tell you what happened. 
+
+It said, I found that at 2.07 AM that your CPU is pinned. It'll go gather evidence of why it thinks that happened. You have this query running. You have this unusual spike of traffic. And then it'll propose next steps. 
+
+Excuse me. Okay. Next step could be a recommended fix. 
+
+It could be, I don't know what the next steps are. So here's my investigation. And here is the ability to go investigate further. Or it can be file an issue against your GitHub. And we'll look at those as well. 
+
+So enough slides. Let's take a look at it. We're going to catch it before it pages you. And so I want you to watch for two things here, how it separates evidence from conclusions, and the fact that you decide when the fix runs. 
+
+So first thing I'm going to show you how to install the Visual Studio Code extension here. I'm going to go over to the extension marketplace and I'm going to install this Postgres extension here just by searching for Postgres. If you do not have this installed and you are working with Postgres, install it yesterday. We try and make this useful for everyone that uses Postgres. It's what I get to work on every day. 
+
+I love it. is useful for anyone that touches any Postgres on any cloud provider or local. It works extremely well. 
+
+We're making it better every day. This is also where we put database agent. So it just comes along as part of the package. So if you don't already have that installed, please go get that done. I'm going to go and install it. And once I have that installed, I'm going to click on this little cute little elephant on the side here. You can see I'm connected to several databases here. I'm going to be connected to Caldova. 
+
+You can also browse your Azure for databases that you have running out in the cloud as well. You can also paste connection strings. It makes it really easy to connect to any Postgres database. It also works with IAM as well. It makes it really easy to connect. 
+
+I use that create a local Postgres container one all the time so I can spin something up. try it, delete it, try it again. Or I can spit a Horizon or an Azure Postgres instance if I want to try something. Cool. Let's go into the performance dashboard. I look at this again constantly. 
+
+This is a very easily accessible dashboard for any one of your Postgres databases. We have additional metrics if it's on Azure, but we have some metrics for everybody. This is what I'm going to be investigating. 
+
+I have some pretty suspicious looking CPU spikes. It's pegging the CPU. I can also look at all the various different queries that I have, the sessions, all that kind of stuff, all available in one place. And let's go take a look at the database agent. So what you see right now is a real issue from database agent. You can see I have the recommended actions, the expected outcomes, the detections, all that kind of stuff here. You can see I have the timeline of when it suspected it happened as well as all the various different events that it used to find those. As well, it does have metrics as well. In this particular demo where I was building this 
+
+the metrics weren't showing up but normally you get some nice graphs kind of showing up in there. I see that this happened at 2 A.m. And then down here, I finally get to look at my recommended actions. So it says, hey, you're missing an index. 
+
+Here are the details of what I think you should do. I can see that it proposes that I do this query here. I also say I can do it concurrently, right, so that I don't bring down my production database. And this would fix the particular action that I was going for. Now, what I really like about this is I can actually say, why is this safe? Why did you recommend this? At any point, I can ask Copilots, like, I don't really understand or buy why this is. 
+
+Can you please go show me why? And then I can just click open in editor. It gives me that exact query to go run. And then I can just click play up there and run directly the fix against my database. 
+
+Now, at 2 A.m. when I'm just trying to kill some queries and go back to bed, perfect. That's exactly what I want you to do. I'm sure many of you are thinking, like, I don't want to do that directly from my VS Code. I want to commit an issue. 
+
+I want to fix the configuration. I need to update my Terraform or my bicep or my arm. And I'm going to show you here momentarily how to do that as well. So that's kind of the surface area of database agents. 
+
+This was caught before anyone was paged. The high CPU from table scans, concurrent queries, driving up the CPU and slowing down everything else. And it gave me a recommendation of, hey, go ahead and create this index so that you can fix all of this. 
+
+Nobody had to ask. Safer production. We designed it from the ground up to be useful to you with zero trust. Because we know that database agents, our database administrators don't typically trust anybody. Having interviewed a bunch of you, as soon as I said, hey, do you want your database agent to fix things for you? They're like, no, I want to do that myself. 
+
+You're A distrusting bunch, which is great. I understand exactly why. So that's why this is designed to be useful with zero trust from the first day. 
+
+Because ultimately, You are the person that makes the call. All right. Demo two, the 2 AM page, a hanging transaction. 
+
+So setting the scene again, it's 2 AM. The database agent is down. I've been paged. Normally, I just start correlating metrics, charts, logs. You can see there I have those same spikes in the CPU. 
+
+So the incident here is that I have long-lived sessions, exhausting connections, which is causing people to drop their connections. Obviously, this is something that you should be paged on. So we can do some manual intervention. That would be like killing the queries or something like that. But that doesn't fix the problem. 
+
+That doesn't mean that I'm not going to get paged again. So we're going to look into how could I not get paged again and how database agent can help you with that. So we've identified that I have an issue. I need to fix this. What can be done here to do this long term, especially since I don't want to fix this at 2 A.m. 
+
+I want to move beyond immediate relief. So we are going to then use database agent to investigate this. Once we have identified that we have an issue here I'll click over into database agent and then I'll see here again I have another database agent issue here. I have the timeline here of what's wrong. I can see as well that, like I said, I'm dropping connections. Now, again, we can fix this for 2 A.m. 
+
+But that's not going to cut it here. So I'm going to view the recommended actions. This requires some manual intervention here, which I can do. This doesn't have some playbook that it can run for me. Database agent does not connect to your database, so it cannot actually run these things. 
+
+It will not run these things for you. Everything will be done by you. But let me show you this other workflow that we have down here. There's a button that I'm about to click on that says file GitHub issues. This will pop open your GitHub Copilot on the side, and it's going to dump an entire log for it to investigate. And then it's going to start going through and creating a high quality, very pointed GitHub issue. that then you can file against your GitHub repository. Now, today this is just for GitHub issues. 
+
+Obviously we'll be launching with Azure DevOps quite soon as well. And we'll be listening to you as well if you want other issue trackers that you want us to integrate with. You can see that it identifies this as me. 
+
+I want to do it against this repository. I'll pick which is the correct repository here that I want to file it against. You can also shortcut this by identifying this in advance. 
+
+I'll pick one of my repos here. Once I've picked the repo, it will then go through and start crafting a high quality issue for me. You can see that it's calling the MCP server directly which we also ship with an MCP server for database agent so that your copilot can directly pull the entire investigation down and get all the information to help you debug in real time. I'll show you that here in just a second. You can see here it's created an entire high quality issue that it comes from database agent. 
+
+And it's very long and very exhaustive. This is, I think, what the primary value of database agent is for you. This allows you to create high quality durable fixes that updates ARM or Bicep or your Terraform. You can see here I'll pull in the actual issue that it filed here. 
+
+It's pretty good, right? I was pretty happy about this. Somebody's clapping back there. 
+
+I don't think they're clapping for me. Now, the part that I love about this as well is I can just go ahead and say, assign this to GitHub Copilot. And now I'm gonna go from I have an issue in database agent all the way to I have a crafted PR that fixes that. 
+
+issue, potentially with no human intervention. So what I've done in my personal repos is I've assigned GitHub Copilot to automatically pick up issues signed by database agents so that by the time I'm sitting down on my computer there's a PR already that fixes the issue that I already had. And there you go. It's already working on it for us to help us not have this issue so that I do not get paged again. 
+
+Call. We recognize that a lot of these incidents do not have just one fix. Sometimes let's take a memory saturation issue or maybe a pinned CPU. The first thing to do is kill the bad query. You want to do that right now so that you can bring your service back up. 
+
+You then need to later fix the code that's causing your CPU to get pinned or to cause memory saturation. And then later, you might want to raise the skew of your database so that this doesn't happen in the future, even if you have this issue again. One problem, three fixes. 
+
+We recognize that that's frequently the case. I need to fix now. I also need to fix later. And maybe I need to do additional, even longer term fixes. That's why with the database agent, we allowed you to do multiple fixes on any one of these things. 00 AM fix, you have your 8:00 AM fix, and you have your maybe next week fix as well. So file it, then fix the code. Cool. All right. One of my last favorite features here we're going to talk a little bit about the MCP server 
+
+which I kind of hinted at earlier but let's take a look at more in depth here. So I have my database agent here that has filed this high quality issue. Looks great. 
+
+Ready to ship right now. I can investigate why it did exactly what it did. And here is the pull request that is ready to go. I can see all the files that it changed. Looks great. But I want to understand why. 
+
+did this happen? Why did you propose this fix? Maybe I don't agree with it. Maybe the database agent doesn't have enough context to propose that fix. We're going to open Copilot. And then I'm going to click here on these, I call them magic little sparkles, but they're like the AI, like open an AI button here. So I can look at the technical details of this. 
+
+see why it did, but I want to understand more. I want to get more into the depth here of why it thinks that it should do what it's going to do. So I'm going to click my Ask Copilot about this section button. Once I do that, it's going to give it a very long prompt into my GitHub Copilot. And I'm going to start to be able to interrogate why did you do this, what metrics did you do, What other solutions can you propose? 
+
+That's why these pieces fit together extremely well. You can see there that it's going to pull from the MCP server that's going to allow it to get access to everything that's going into that particular issue. So it brings the context automatically, allows you to get thorough and get into the details with copilot being a copilot. 
+
+That's why we called it that. All right. So as Copilot with full context, always look for the magic sparkles. We put these everywhere in that VS Code extension. 
+
+We also have it in if you want to visualize your queries or anything like that it is a really great button because we tune those prompts pretty heavily because we use them ourselves. So those are the prompts that we use ourselves to investigate our own databases. I love this because now I no longer have to trust database agent. I can just go in there and say, tell me why you did this. And I get a full answer. And I can also change course if that is what I want to do here. Cool. 
+
+So let's kind of go through the timeline here one more time of what I think the entire value chain is. for a database agent. 2 A.m., you detect the issue before the user has even woken up, before they've even been paged. Agent spots the timeouts, starts investigating. It kicks off an investigation. It finds a bunch of evidence. It looks at all the same metrics 
+
+the same logs the same query stores as well as some additional information that we don't expose outside of Microsoft to find a root cause of why we think this is happening what we think that will fix it now and then what will we think We'll fix it at 8 AM. 
+
+You're tired. You follow the recommended action. For some of these, there's just a button that says, yes, do that. So for example, killing a query. It's like, do you want to kill this query? You don't even have to open your Postgres. 
+
+You can just say, yep, kill the query. Click the button. And then you want to file an issue to make sure this doesn't happen again. But that doesn't have to be fixed right now. So you click the file an issue. your full context of that lands in GitHub. If you're like me and you're lazy and you want a PR available at 8 AM you can auto assign GitHub Copilot to the issue and then you end up at 8 AM with a PR waiting. 
+
+This is, I think, the full value chain. Database agent issue all the way to ready to ship PR at 8 AM. Coming soon. So we shipped the MCP server with Visual Studio Code today. So you get all that goodness and benefits. 
+
+You also will be available to have these in any harness. So if you're using a coding harness that isn't Visual Studio Code in your Copilot app, which I use very frequently. So if I want to do a postmortem in my Word docs, That can be used there. I've done that before. It's pretty cool. Other chat harnesses if you do that 
+
+anything that speaks MCP you'll be able to pull in all of your database agent issues which I think 
+
+again pretty cool. Now, I'm always cautious, again, your database, your DBAs are a distrusting bunch. But this is why this is all the way at the end of the presentation. for a certain class of low impact issues, you can set up database agent to auto remediate these issues. 
+
+Now I know this freaks out people, right? Wait, you're going to change my database without me knowing? Hold on. Just a sec. 
+
+Stay with me for just a second. We've identified certain things that happen that the fix for them is very low cost, very low impact. A good example of this would be auto vacuum. You can run auto vacuum more or less at most times, and database agent will check to make sure that it's not doing it at a bad time. And if you find yourself doing it a bunch and getting sick of clicking the yes apply the fix you can opt into auto remediate 
+
+where this now database agent when it sees an issue it will just fix the issue right away for you 
+
+or in a time where you're less busy so that it will not cause any sort of impact. So it's opt-in only. It's low risk fixes that we at Microsoft control. We don't allow the database agent to do anything against your database itself. We actually run playbooks. So we at Microsoft, we are the engineers on this team, write all these playbooks that run all these fixes. 
+
+It's not proposed by the agent. It's done by us. It's all deterministic. For a certain amount of those playbooks that we've identified as being low risk, we will allow you to opt in to apply those fixes automatically. So there's no automatic restarts and they are verified. They are always logged. So you can always audit what the database agent has done for you. 
+
+Pretty cool, right? You go all the way from having an issue to having it fixed and you don't even get paged, right? It's just done for you. 
+
+I think it's pretty cool. Build to stay in control. Again, from day one, we have 31 real failure scenarios that we have tested, 31 of these playbooks that we're working on presently. We've identified about 150 that we'd like to build. Those will be slowly rolling out over time. 
+
+Again database agent can kind of alert you to issues that we don't have playbooks for but it will not propose fixes that it doesn't have a signature that it matches to. 
+
+So in those cases you get evidence you get metrics you get a really nice issue put together that you can then file against your GitHub 
+
+but it will not actually run those fixes itself because it does not have direct database access. This entire time, you stay in control. So my invitation for you today is please sign up. 
+
+Please come try Database Agent. It is Free during the limited public preview. There's no reason not to. We'll be working on this a lot over the coming months. I'm the product manager of this, so if you have any questions, you'll be dealing with me. 
+
+That might be a good thing or a bad thing, depending on how much you like me. Coming soon, we'll have the file issues to GitHub. That's not quite ready to go yet. We'll have automated remediation. 
+
+Not ready to go yet either. But we'll be working more and more on this, and I look forward to hearing from all of you. Thank you.    
+
+END

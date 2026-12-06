@@ -1,0 +1,71 @@
+Microsoft IgniteNovember 17-20, 2026Session: ODSP2235Speakers: Daniel Arrizza
+
+Daniel Arrizza: If you're running coding agents across an engineering org today, every prompt, every file, every diff leaves your environment and you pay for it for token. 
+
+OpenWay models have closed most of the quality gap, so there's a real alternative. Run the model yourself, hosted inside of your own Azure subscription. The model itself isn't that hard to deploy. 
+
+What's hard to do is to serve it at scale and to build a whole platform around it, with auto-scaling and observability and security inside of your own network. So over the next 20 minutes, I'll take an open coding model. We'll serve it with VLM and RayServe on Anyscale on Azure. We'll point a coding agent at it, and I'll show you the Azure infrastructure that's running all of it. 
+
+Let's get into it. All right. First, starting about Ray, well, because Ray is a lot of the technology that's backing this. 
+
+Well, it's an open-source compute framework for AI, and it takes Python from your laptop to run on thousands of GPUs. People use it for data processing, training, and the focus today will be serving. RayServe LLM pairs Ray's auto-scaling and routing with VLM, the open-source inference engine. 
+
+Anyscale is the platform for running Ray in production, and it's available as an Azure native service. You create an Anyscale cloud as a resource in your subscription, just like any other Azure resource. The Anyscale control plane handles all the scheduling, the UI, the APIs, and stuff like that. All the compute runs in the data plane on an AKS cluster in your subscription and your VNet. Your model weights, prompts, and the code all stay in your tenant. 
+
+Storage is in your own Blob storage account. Identity uses Entra workload identity. So the stack for today, we have one endpoint that speaks to three APIs coding agents use, which are chat completions, responses, and messages. And now we'll get into the Azure portal. So I'll show you here. We're looking at my Anyscale cloud here. It's actually going to be inside of Anyscale clouds, but I'm going to open it up, Anyscale clouds. I'll go to Daniel Benchmarking Cloud. 
+
+Okay, I'm in it here now. And yeah, so I've got the cloud, and I can launch up Anyscale, and it'll bring me to the Anyscale console. But to show you what's backing all of this in my resource group, I've got an AKS cluster. I've got a managed identity for getting these things deployed in the Kubernetes here. 
+
+And I also have a network and a storage account as well. So that's what I've got set up here. I could also show you what's in this Kubernetes cluster. For example, I'll show you that I have some node pools in here and some GPUs and A100s that are available. And I have one of them running currently for the service that I got started. So next what I'll do is I'll show you a little bit about the VS code. All right, I'm going to show you a little bit about how this is configured. To write all this code, it's not that hard to do. But if you want some help, we have some skills available. And I have this LLM serving skill, which is really useful. 
+
+To get these skills, you can use the Anyscale CLI and then say Skills Install, and you'll have these available to you. And so what this skill helped me build is an LLM deployment, where I'm deploying QWEN-3.6 with 27 billion parameters at FP8 quantization. And I've got some auto-scaling configured in here, the number of requests that I'm targeting to have. But if I'm under that, then maybe I'll try to downscale after a certain delay. 
+
+And if I'm above that, I'll try to upscale after a certain delay as well, too. And there's more config in here around tensor parallelism. If I want to be able to deploy across multiple GPUs, or if I want to just configure the context length or things like that. And I also have a YAML file that's saying, okay, let's deploy this on an A100. And I have an A100 node pool in my Kubernetes cluster. 
+
+And yeah, how much I want to be able to scale that up or down as well, too. And what's cool is I also have direct streaming turned on. And what that does is that it can stream each of the different APIs that coding models talk without having to have a separate proxy. So that is pretty nice. And I'm also using HAProxy, and that's part of RayServe. So I can do some routing very, very quickly as well, too. All right. So we saw how the service is coded here. And yeah, so actually, why don't we try to run it? 
+
+So to get the service deployed, all I would do is point to this YAML file by saying Anyscale serve deploy and deploying that YAML, and then it'll go and create it. I've actually already had one created. So if I go to here, and I can see my service is already created and serving. So this is inside of the Anyscale cloud. 
+
+And I have my service running here on that A100 as well. Nice. All right. So next, let's look at what has been deployed on the Kubernetes side. So if I go to my Kubernetes cluster I can see 
+
+first of all that Anyscale is inside of here because if I go to Kubernetes resources and namespaces 
+
+I should see the Anyscale operator. So this is the proxy between Anyscale and your cluster. And if I go to my node pools, I should be able to see this. 
+
+A100 -- actually, it's this one here -- does have a node running. Awesome. All right. Let's run a quick smoke test against the service just to make sure it's working and to check that it's working on all of the APIs. 
+
+So I'll run the smoke test. And we see that we're using the models endpoint, the check completions endpoint, and messages endpoint. And I am getting some responses back now. 
+
+Hi there, friend, and so on. So it looks like each of the different APIs are working out. All right. Perfect. Great. So they all came back. Next, let's actually use it inside of Copilot. 
+
+So what I did was to run this, I set a couple environment variables. So I set the base URL to where my service endpoint is and set up an API key from Anyscale. And so, yeah, now it's able to talk to that instead of anywhere else. And so now I've loaded up Copilot, and I can see that it is at QWEN-3.6, 27 billion parameters. 
+
+And I'll say, give me a Fibonacci generator in Java Script. All right. So it'll create a couple files, and it looks like it created it. 
+
+And awesome. Cool. So it created some files. Awesome. So I can see that it's working. 
+
+All right. And now let's actually go see what it looks like from the Anyscale standpoint. So if I go to the dashboard for this thing, I can go to metrics and see some of the metrics that are going on. 
+
+And I'll just use the last five minutes' worth of stuff here. I can see the number of queries that are coming in the P90 latency the number of replicas that I have being served 
+
+and that everything has been working for a little bit of time if I have any errors. And I can see end-to-end latency as well, too. So that's important to know for what everyone's experience is on the service. 
+
+And this gets quite detailed as to what is going on, whether or not I'm auto-scaling up and down. I can see the deployment status over time and its health, as well as the router and how it's sending requests to. If I had multiple models served on the service, I could also see how it's routing between them. 
+
+And this is getting deep into the router itself. We can see what's going on in the system as well. So we'll be able to see if there are any health failures or restarts as well, too. And request batching is important as well, too. 
+
+I'm not doing that in this case here. But if I had many requests coming in at once, then I'd be able to get some efficiency by batching on it as well, too. Or if I had multiple models. Right now, I only had one model served. But if I had many models served which we have some customers do 
+
+where they have maybe 20 30 models being served in a service and the things that get more traffic those will scale up while other ones will scale down as well too. 
+
+All right. So there are also very comprehensive metrics available here under Ray Workloads under Serve. And it'll show a little topology about what is going on as well, too. This Serve LLM screen is really useful because I can see the number of requests the number of tokens coming in 
+
+and how many are going out as well as latency when it comes to time to first token or inter-token latency as well too as well as caching. So we have some advanced caching mechanisms built in for the KVCache and how much we're utilizing the cache as well as the length of both the context and prompt tokens coming in. So that's pretty useful as well, too. The scheduler also shows us how long it's taking for a particular request to be served when it goes into a queue 
+
+if there's a lot of requests coming in at a time as well as splitting it up between pre-full and decode as well too. So hopefully this can be pretty useful. And under token distribution, we can see a lot more summary stats around these things as well. We also have various optimizations that are possible to do. The first thing is just to make sure that everything is correct. So first validating all the tools with speculative decoding off and then turning it on and then benchmarking to see with replays of the real agent to see if it actually made a difference and how much as well too. It's important to do sizing on your own hardware with the models that you're interested in. Some sizing rule of thumbs from our benchmarks. 
+
+One GPU comfortably serves a few dozen developers, agent sessions, so the GPU becomes a shared fixed cost instead of a per-token bill. So to recap, an open coding model served with VLLM, scaled with RayServe, operated by Anyscale on an AKS cluster in your own Azure subscription. Your code and prompts never left the tenant. 
+
+The full code, including the configs you saw today, are linked in the session resources. And we're excited to have you build on Anyscale in Azure. Thank you for watching.    
+
+END

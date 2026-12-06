@@ -1,0 +1,137 @@
+Microsoft IgniteNovember 17-20, 2026Session: THR1026
+
+Thank you. All right, folks, can you hear me okay? 
+
+Sounds good. Cool. Well, thank you for attending our talk. 
+
+My name is Nazim. This is Vinny. I know we're standing between you guys and lunch. So we're going to keep this very exciting. This is going to be worth your time. 
+
+Maybe not my yapping, but definitely Vinny's demos are going to be very exciting. So we're just going to talk about your journey through cloud native apps. There was supposed to be a conversation that was a prequel to this talk yesterday 
+
+but thanks to San Francisco rain that got cancelled. It's getting rescheduled today at 4 P.m. So in that prequel was talking about how do you go from your legacy app and modernize it to make it cloud native. This talk is essentially what happens after the modernization. The modernization of your app is just one aspect of things. The next aspect of this is 
+
+well how do you sort of run this more efficiently and at scale in a more production-like environment? So really, we're not going to talk about how you change your application, right? It's how about your app works in production, right? There's a lot of things that you need to worry about. Things like how I'm going to scale up my app so that it can meet demands from the customer. How can I scale it back down so that I'm not paying too much money? 
+
+How do I ship my application in an environment where I might have multiple versions and do the deployment safely? How do I worry about identity and secrets in a world where you have a bunch of malicious agents out to exploit your apps? How do I worry more about my deployments, my application, and worry less about infra? And how do I sort of get agents to interact with my deployments and my application so I get the most out of it? That's what we're going to talk about today. 
+
+So today we're not talking about your day zero, day one experience. We're talking about your day to experience where you have your cloud native applications in the cloud and how do you use and leverage the platform most to get the most out of it in the cloud. So typically this is how a general architecture for applications looks like. 
+
+Nothing really special here and there's nothing wrong with this, right? You have users going through a load balancer, go to. to a bunch of web servers. Those web servers have a stack of your application in runtime on it and you have some backend infra including asynchronous jobs that go to a storage or a queue. 
+
+Nothing wrong with this, right? And this is pretty much the architecture typically you will have, even when you cloudify your application. But in a non-cloud environment, there's a lot of things that you have to worry about with that architecture, right? Typically with scaling, I need to plan ahead. If I need more capacity, I need to predict things. 
+
+I don't have burst scaling options. I also can't scale back down to save myself some money when resources are not being used. Patching, you need to worry about more than just your app, right? 
+
+You have all this infra that you need to worry about. And then obviously just monitoring issues across disparate systems becomes more challenging diagnosing things. with disparate systems and correlating them also becomes more challenging in a non-cloud native environment. In a cloud native architecture, you kind of see like we had a bunch of boxes before. There's a lot fewer boxes now. And even these boxes that you see on the screen, you're not usually managing a lot of them. In Azure Container Apps, it all starts off with the Azure Container App environment. Think about this as your process and your network isolation boundary inside which you have a whole bunch of applications or jobs that run. And each of these jobs and applications can independently scale. They can also basically have multiple revisions that you can manage through multiple deployments, do blue-green deployments. 
+
+They each have their own secrets, identities that you can manage independently. So this is sort of what it looks like in a cloud-native architecture. So what do you get? 
+
+What are the benefits of going to the cloud and working on a PaaS solution like Azure Container Apps? Well, you get a bunch of things that the platform provides you that you don't need to worry about. One of them is essentially scaling. And by the way, these four things are exactly what Vinny is going to demo in his demo as well. And he has a live app he's going to demo this through. So he'll walk you through scaling where you can scale as traffic increases automatically and automatically scales down to 0 to save you guys cost when you don't have any traffic coming in. He's also going to show you about updates 
+
+how do you manage multiple revisions of your application how do you do traffic splitting between those revisions as well. He's also going to walk through an experience called debug with SRD agent which will sort of help you also diagnose issues after you monitor them through Azure monitor or log analytics. And so he's going to walk you through all these experiences. And with that, I'm just going to turn over to Vinny for all the cool stuff. 
+
+Thanks, Nasim. Hi, everybody. So we are day two. Our development team, they modernized the app. They popped up their champagne because they released their modern app. So now I'm the infra person in charge of running the app. This is our good and all MVC app. was modernized. 
+
+It's put in a container. It's in.NET 10. It's running on container apps. I'm going to go ahead and start because any real app has some traffic in it. Okay. So I'm running my app. 
+
+Traffic starts to come up. In my old job as an infra person, I would need to worry about, hey, is there a busy season coming up? Do I need to go and ask, write a check for an increase in my bandwidth, load balancer servers? In this case, in container apps, I can see, by the way, some errors here. So I am slightly worried about this, but right now, not too worried about this. 
+
+Let me actually go and Hopefully you guys can see this. Okay. So I'm sending concurrent traffic here. This is my app, my music store app. 
+
+Let me go ahead and I have two replicas. I've configured my application to have two replicas always running to handle traffic. But traffic is coming up. 
+
+I didn't plan for any traffic. I didn't know anything about this. Let me go ahead and show you guys. 
+
+How many of you are actually now currently using container apps already or know about it? How many of you know that there is a new user experience for container apps to go manage your apps outside of Azure portal? Well 
+
+Now This is a you can still use your current Azure portal experience but I'm going to show you guys the new container apps user experience here. So it's more, it's less focused about managing my app. It's more about seeing my app, monitoring what's wrong with it. I need to fix something. 
+
+So one of the things I wanted to show you here is we have the live views, we have my 2 replicas here. As I said, I have some errors here that I probably need to think about. And one of the things that's happening here is you can now see two new replicas came up as the traffic increases in my app. 
+
+I didn't have to plan for any of this. It just works. I actually had to plan a little bit about this. I'm going to show you guys here in the scale section. 
+
+I have an HTTP scaling rule for demo purposes. I'm saying every five concurrent requests, I rush on my existing request, I spin up a new replica. Nothing really If you've been working with cloud for some time, this is a very basic thing. But if you just modernize your app from let's say 
+
+on-premise or IIS or VMs this is a significant part of your job that you no longer have to do. The app does it for you. All right. 
+
+So what happens next? Part of my job also as an IT person or as an infra person is The developers are seeing these errors and they released a new version of the app. So they say, hey, Vinny, we patched the errors. I'm going to go, can you deploy this new version of the app? 
+
+In my previous job, I had to plan for a maintenance window, go do it on the weekend, do it over the middle of the night. Here, what I can just do is I can go ahead and say, I've already deployed a version. Let me direct some traffic here to the new version. So what I'm doing here in this command is I'm saying 
+
+keep 90% of the traffic on my version 1 and 10% of the traffic on my version 2. So I'm going to go ahead and run this and see if the errors actually go away because that's what my development team set. So hopefully at some, so now what I'm doing is, again, no load balancer changes, no maintenance window. This is a very controlled way to release a new version. So now, if you see there is a new replica that came up with a V2. of my application, which is failing. So as usual, probably my next step as an infra person is call my development team and say, hey, what the hell? 
+
+They will say, well, it worked in my machine. And then because I want to keep my job, which is pretty much the most important part here, I am, you know what I'm going to do? I'm going to go and revert this change. So I don't want to do, it's not a full deployment. 
+
+It's not a complicated script. I can just literally go back and say you know what let me just turn this back to where it was 100% on V1 
+
+0% of traffic on V2. And hopefully this errors in the last 10 seconds will go away. And then I will hopefully get to keep my job. My batch will still work in the morning. 
+
+You can also see here in your light metrics how the errors kind of went up. You can see the replica count already went up here. This Azure Monitor, this is, I didn't have to instrument my app in any form or fashion. It just, remember this used to be, two days ago this app was for framework MVC app that everybody was scared to touch. All right, so looks like the errors went away. So that's good news. I get to keep my job. There is a third scenario here. 
+
+And this is the one that's scarier. Because now, The scenario is there is no release going on. There is no change here. But sometimes you just show up in the morning and something is wrong. Here is something is happening in the background. 
+
+Nobody knows what it is. In the meantime, I can show you guys around The traffic is still going, by the way. So the four replicas are still up. But then I start seeing some errors here. 
+
+But maybe it's back to the previous version. And it looks like something happened here. Can you guys, if you squint your eyes, you will see what happened. So I wake up in the morning. There is some red here. Let me go see if my app actually still works. 
+
+And then this is when my mouth starts to get dry a little bit. Because I literally didn't change anything. There is no deployment. Oh, okay. So it's still back. 
+
+But is it though? I don't know. It's kind of taking a while. Let me go back. And so my first thing I want to go here is I want to go check and see is there anything. 
+
+There is a lot more red here. One of the things that cloud native gives you is probes. We're not going to go super deep about probes here, but this is something that cloud native application will give to you. All right, so now here is when my boss calls me, hey, the app is not working. What did you do? I said, no, I didn't do anything. It's probably a developer's fault. Developers are going to say, no, we didn't deploy anything. 
+
+So it's no one's fault. So because I then I'm going to go here and look at the log stream here. There's a lot of stuff going on. 
+
+There's some red. Let me go ahead and do side by side. Is it the platform error? 
+
+Is it my application error? Let me stop auto scroll. There's some error here. You know what? I was just handed off this app. I have no idea how to troubleshoot this. 
+
+But I also have to pay my bills. So I want to use this new feature that we are announcing called Debug with SRE Agent. How many of you know about SRE Agent as a product, as a service in Azure? Okay. So this is, we are, Container Apps is the first service that is using a embedded ephemeral SRE agent here. This is not a new, I didn't create a new resource, no infrastructure needed. I'm using an ephemeral read-only instance of SRE agent to debug my app. So I'll go through this check marks in a minute. 
+
+Let me just get this thing started here. I'm going to say my users are reporting Time out in the website. I didn't change anything. Help me. 
+
+this one is still... You know what? Let's... 
+
+All right, let's go without that one. Let's see what happens. So here, to start a debugging session, there is some information or some data about my app that I'm going to send to the agent. So the agent here is And this is, by the way, this is logs and metrics that I already have access to. The agent itself doesn't have access to any of this. 
+
+Let me just go here, make it clear here. All the data that I'm the debugging data that I'm giving to the agent is what I am collecting from the browser with my own access. If I don't have access to logs, I cannot send it to the agent. If I don't have access to certain resource, the agent can read it. 
+
+The agent itself is constrained. It runs in Azure Container App sandboxes. If you have heard about sandboxes, it's the same technology. The agent can do anything. The agent can only operate in the data that I decided to send. Remember that those check boxes I clicked in the beginning of the session? It's all this data that I already have access to. So no more, no new access here. All right, so here I've given all this data to the agent. The agent is reasoning about it. It's saying Here's the symptoms. 
+
+There is no resource exhaustion. And now the agent, here's another thing that's important. The agent says, hey, I need to go check some more things. Can I get this resource information from you? And this is up to me to say, yeah, sure. 
+
+Looks like you want to do a get on all the resources in the resource group. No harm there. I'm going to go ahead and let you do it. However, before sending it to the agent, I get to go and see what their agent is going to read. So I can go ahead and send it. I can remove stuff if I don't want. I don't know why my e-mail is here, so I'm just going to delete it, send this to the agent. So you're in full control of your debugging session. And here we are. Is it magically recovered? 
+
+It doesn't look like it's magically recovered yet. All right, so far, the agent is requesting some more data here. Hopefully the demo The demo works here. All right. So the agent is saying, The app authenticates to SQL. Okay. The app was last modified 3 minutes before. Okay, so there is no changes in the app. Almost certainly SQL connectivity. 
+
+Let me prove which links between the SQL file. Okay, sure. Yeah, go ahead and check this. 
+
+And you can see on the right it's the flow of information happening between my resources in Azure the browser and the agent and what we call the ephemeral storage 
+
+which all this data. One of the other things I wanted to talk about is there is a, if you guys see up here, there is a timer. Every session, every debugging session with SRE agent ends, has a time limit of 30 minutes. After that, the sandbox is destroyed. All the data that you send is destroyed. 
+
+Nothing is kept, nothing is persisted. All right, so where we are? So the agent wanted to get some about SQL firewall rules. All right, looks like it found something here. Sure, go ahead and... 
+
+Looks like SQL servers public network access setting. Okay. Some networking thing got broke. One of the other things here, you can also explore the activity log of your full session. When the session ends, you can download the transcript of your session. 
+
+You can set it to auto proof if you want to just get all those queries running. All right, it says that there is a root cause here. The SQL Azure, oh, there's a firewall blocking, okay. All right, let me go ahead and see what you're talking about. 
+
+Firewall blocks outbound IPs. All right, you know what? I don't have time to investigate this. Let me go ahead and tell the agent. Okay, go fix it. Hopefully my job will still be secure. Yeah, it looks like there's some firewall. Somebody, it's always, if it's not the developers, it's networking. 
+
+So it's never my fault. Wait, hold on. The agent can't fix it. And the agent can fix it because SRE agent is read-only. 
+
+So even if you absolutely force the agent to make a change in your resource, the agent will not do it. But it gave me a nice script here that I can probably go and Let me just quickly format it here. Then I'm going to run it nicely on my PowerShell. All right, it's here. I'm going to run it here. 
+
+This is where I furiously pray that it works. The error seemed to be dropping here. Let me go ahead and refresh my app. Okay, my batch is still going to work in the morning. 
+
+I can still pay rent. All right. That I think is it for the demo. Let me just go back and here, as I said, you go and we are done here. I can say, well, thank you very much. End the session. 
+
+I can download the script and file. End the session. And we are done with the demo. Let's go back to the, let's go back to the slides. We did the ship and rollback. We did the tech recovery and root cause. All right. 
+
+So just quick takeaways, what you used to do when your app was not cloud native, how your job changes now. A few other related sessions here. I'm going to leave it up here for two seconds so that you guys can take your pictures here. Full announcement of the Azure Container Apps team. We have a lab. You can start today. Sandboxes, we're also releasing it. SRE agent runs in a sandbox. 
+
+I'm not going to go deep in what sandbox is. Go ahead and read that. And we have 90 seconds for questions. Yeah. Questions, folks. Thank you, Vinny. 
+
+If not, thank you. That was a great everybody.    
+
+END

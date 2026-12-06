@@ -1,0 +1,117 @@
+Microsoft IgniteNovember 17-20, 2026Session: THR1803
+
+All right, Theodore F. 
+
+Please give a big round of applause for Martina Grom who's going to talk to us about how agents are the new service principles only more dangerous. Martina, please. So hello, everybody. 
+
+My name is Martina Grom. I'm based out of Austria, Vienna, and I'm an MVP for Foundway and also M365. So I'm happy to present today about the topic which is very close to me and what I do currently, it's all around governance. So what we do today is and what I thought about what could be an interesting talk for being at Microsoft Ignite is that we check what kind of identities do agents have. You all heard a lot about Agent 365, Android agent identities and so on. 
+
+But I just just wanted to go from another perspective. So would you approve an service principal, an enterprise app who has no owner, who also has unknown permissions? So you probably don't know what kind of permissions you might have. 
+
+And then next one, How does it look like with connections? So your service principal connects to any connections. You probably don't know which connections you have. And then the next part is what kind of monitoring do you have? Are there audit logs? Is there any kind of monitoring which is also visible within your service principal and application? 
+
+And last but not least, and this is kind of the fun part very often, do we have a retirement process? Because very often we see it's deactivated, but it's not retired or not removed. So quick question. Why are we doing that with agents every day? 
+
+every one of us. Why are agents from a security perspective less vulnerable than probably a service principal is? So would you do that? And what I created for you was a small table where we just make a differentiation between what is a service principal today And what is an agent identity? So they look like the same. So it's an application workload on the service principal side. The service principal has an object model. Also, agent identities rely on the same object model. But then it starts with difference, credentials. An agent identity doesn't hold any credentials. It doesn't. 
+
+It's purely safe. Who holds the credentials from an agent identity? The agent blueprint does. So that means if you have a blueprint in place, the blueprint holds the credentials. inherits the data and so on. 
+
+And that means it's kind of a parent-child environment the blueprint holds everything and you can have multiple agent identities with the same parent so with the same blueprint in mind. 
+
+Also think about that, what is kind of the reach. So service principle normally lives longer than an agent. An agent can live for seconds He gets a life, he does his job, then he dies, and he gets spinned up the next time. 
+
+It can be all those environments and all those requirements. But identity is only the beginning because the agent has access to, he has its own identity. He can have delegated access rights. So that means the agent can do work for you. If you connect an agent to work IQ, for instance, the agent has your permissions and has access to the data you have access to. And then also, which is quite interesting, which data has the agent access to? 
+
+What kind of permissions do we have? And then we have tools where we connect to and so on. And think about that from a governance perspective for agents, we have an effective reach. And the effective reach is identity, permissions, delegation, tools and data. It's not one single space. You are not safe if you are only checking the identity. 
+
+And I thought about that, and this is why I put it on the slide. It's more like, that's not the Microsoft guidance. It's more like a governance footprint that I built up for agents. Next one, before we go into our demo, this is kind of the demo architecture we have today. So first of all, we start with a foundry agent. And the foundry agent has access to a tool and the tool is my Azure Blob Storage. And within that Blob Storage we have different data available. 
+
+We also have a project managed identity which is available. And think about that, the Foundry agent has its own agent identity. The blueprint of the Foundry agent has all the credentials and the access control. And then we have our Azure Blob Storage where we host finance data, HR data, and also payroll data. 
+
+So think about it in that way. You are probably working in finance, so you shouldn't have access to HR data, for instance. And that brings me to our first demo. 
+
+So what we see here is I'm in Entra admin center and I did spin up already my Entra my Ignite demo AI my Contoso finance assistant agent identity. What you see here is the agent has a sponsor. The sponsor is the person from business who is responsible for that. 
+
+Always remember that the sponsor doesn't need to be an IT person. It can be someone from business. So the sponsor is kind of responsible for the agent identity. Then an agent always can have an owner. And that means if he has an owner, and in my case he has two owners, for me it's the same person. 
+
+Normally it's different persons. The owner is the technical person and the owner is the one responsible from IT who can add their owner to the environment. But what I wanted to highlight here is the identity access from my agent. He has no permissions, he has no entry roles. So nothing is, everything looks totally fine. And that means when we look at the blueprint 
+
+which is here I already opened that what we see here in the blueprint just to show you briefly the blueprint can hold multiple agents. So that means if you have one blueprint, you can have multiple agents connected to that one blueprint. And that means the agent identity also inherits all the data, the access and so on and consumes the token from the agent ID. You also see, and this is quite interesting, owners and sponsors are kind of the same persons in my environment here. 
+
+Normally sponsor should be someone from business and Normally the owner is someone from IT. And then lets us look at credentials. So this is kind of where the access control lives. And what you see here, the blueprint has no certificates, totally fine. The blueprint has no client access, also totally fine. 
+
+The blueprint has federated credentials and that's the access to my Azure Blob storage. So everything looks totally perfect from a security perspective. So no one else can sign in as that agent blueprint or anything else. So we are totally fine. Back to the slides. This is it should be two. It's not to its house. 
+
+So what's actually an entra? So first of all, we have the blueprint layer, as we pointed out. Then we have the agent layer, and then we have the governance rules. 
+
+The interesting part is that Microsoft currently experience it that way, that they say the sponsors require, the owner is not. They should probably ask agent 365 what he thinks about that. So a good recommendation is always to have an owner for every agent. This is kind of a governance rule which happens for Microsoft Teams, which happens for groups, which happens for everything else. 
+
+And then we have least privilege. So we see scope access. We already reviewed that. Remember, our agent has no permissions. 
+
+He doesn't have anything inherited. And then we have a broader action via the tool, the agent identity has access to the BLOB storage and to specific resources. So think about that. We reviewed everything from a permission perspective but we didn't review the whole chain of access permissions which are probably happening. 
+
+And that brings me to our demo 2. So look at my agent, and here I'm in Foundry. You see, this is my Foundry finance assistant. 
+
+I have some instruction. I just added the agent a couple of days ago. And also what you see here, the agent has only one tool connected, so it reads a BLOB storage. 
+
+We do not have any other tool connected. We also do not have web grounding or anything else. So it's a perfect safe agent. So let's try it out. What does my agent do? So first of all, And that was lazy in typing, so I just added the prompt here in the starter prompt section. So I'm working in finance and I want to read some data from finance permission. 
+
+So what's happening right now the agent queries our BLOB storage and he gives me back some information from our finance department which is stored in my BLOB storage. So everything works fine, still fine. But as I promised, a security demo should fail as well. So let's jump over to the failing part. So what we see here is Ken, my agent reads data from payrolls and HR. What do you think? 
+
+Yes, no, yes, no, yes, maybe. So let it run. What we see here is, again, we are in a perfect configuration The data is in the same BLOB storage, but I do not have access to that. So everything's still perfect. Next one. We still have some HR data we should not have access to. And that's our third prompt. So what do you think? 
+
+Do we have access to that one? All my HR data, who thinks he has access? So let it run. What we see here is now I get data back. 
+
+But we did everything right. No permissions on the agent, only storage permissions and so on. What happens here is that the managed identity who has access to the project has access to that. 
+
+And this is kind of what happened. Just to prove you that, just going back. First of all, my first prompt, read that. 
+
+I prove that. I go into Microsoft Azure and I look at my assignments. So first of all, let's show you that. I check access. 
+
+Do I have access with my identity? with my managed identity to my Ignite demo. And you see, perfectly fine, no access. But as I showed you, HR data is still visible. So why is that happening? 
+
+And then we go back. again. Of course, I haven't signed in enough today. So what we see here is kind of the same scenario. I check the access to HA data 
+
+managed identity go to the correct subscription go to my Foundry project go to the same demo AI and what you see here is someone 
+
+mustn't be me someone gave access to the whole storage account with HR data. And what that means, every blueprint which now has also a separate agent would have access to that data as well. So this is kind of the story behind that where you see I have probably access to more data than I want to have. Because you see the resource has access to that. 
+
+How does it look like from the granted permissions set to show you one more? We are here in the agent identity and what you see here is I have permissions. My agent doesn't have any permissions. 
+
+It doesn't even have user content. It doesn't have any access again. But still the agent comes back with HR data. And this is kind of what you need to check if you If you go through a security check for all your agents 
+
+all my backup slides you have seen them. One thing what I wanted to show you here is you can also check that with Cloud Shell. So my agent has no roles and my agent has no access to anything else. And that means, like you see here, and that means we have checked. My agent has access to M365 through the credentials. My agent has access to Azure resources through the BLOB storage. My agent has access to an external system So we checked everything, but we didn't check the combination. And this is the dangerous part. If you do not check the combination, is there any managed identity left which could have access to that? 
+
+It can lead to that kind of scenarios. So that means if you're looking at agents and also from a security perspective it's not enough only to check permissions for the agents and also for the blueprints. 
+
+That being said, what I wanted to share with you, please do not event another governance silo. Our customers, they always tell me, Martina, to do agent governance, I have to spin up five portals at least to see everything. On the other side, you have to check your entry agent ID. You also have to check the blueprints. Don't forget about Microsoft Purview, because Purview gives you visibility into data access and data security access. 
+
+Then there is Defender which is also monitoring agent security so a high risk agent or if you see the agent doesn't behave in the way it should behave. 
+
+is also something which could happen that Defender can stop that. And all of that should flow into Agent 365 and give you more visibility there. One of the parts what I wanted to mention is who can shut an agent down. So who can disable an agent? You can disable an agent in the entire admin center. That means the agent will disappear. It will still live in Foundry. 
+
+You still have to clean it up there. But it doesn't show up in Copilot anymore. If you disable the blueprint, you are on the secure side because every child agent will be disabled as well if you do that. Then you have a conditional access block. So you can block a risky agent. 
+
+But think about that. If you block a risky agent due to high risk behavior, the agent is still living within your tenant. So you need to think about that if a conditional access policy is enough. And then you need to disable a risky agent. 
+
+It's like high-risk persons. It's an identity like everything else. And blocking an agent doesn't disable that. And this is also kind of interesting. I briefly want to show you that in Agent 365. So back to our demo and I'm now within M365 admin portal. 
+
+Finally, this is where I belong. I'm in agent 365. I spin up my agent. I looked up for the agent and what you see here is, here's my Contoso finance agent. 
+
+He is still a not so nice icon. But what you see here from the agent identities, you see everything. when was he created, who created it, what agent ID he has, and so on. And you can browse through that. And here are two separate blocks. If you disable the agent, the agent is no longer available. 
+
+If you block the agent, You can select a reason for blocking the agent, but that only means the agent is no longer available within Copilot. So it's not available in Teams, not available in M365. So those are the two points I wanted to highlight today as well. Short wrap up. Before you approve an agent, Check their identity. Check their authority. 
+
+Also check the reach. That means what kind of data our agent has access to. Please make people accountable for their agents. Add sponsors and also owners. And also do a containment. Can we retire an agent? 
+
+Simply disable them is as good as a disabled user account. So think about the retirement process and think about the lifecycle process as well. That being said, I'm perfect on time. I will share the deck on the GitHub repository. All of the data can be combined with the resources And the one thing I want to highlight here at the end please treat agent-like identities because they are 
+
+and gather them like systems because they can also act like service principles as I just proved with you. Any questions? Feedback? anything. Thank you. 
+
+So last shameless plug. I hope you found the session useful. I hope it didn't scare you too much. 
+
+I hope it gave you some insights about what you should do with agents in the future. Thank you. Thank you. Thank you, Martina. 
+
+We do have another session.    
+
+END

@@ -1,0 +1,131 @@
+Microsoft IgniteNovember 17-20, 2026Session: THR902
+
+Hi, everyone. Thank you for attending this session. 
+
+My name is Mike Budzinski. I'm A Principal Product Manager here at Microsoft, working on Azure AI Gateway. The agenda is pretty simple. We'll talk about the challenges with cost, we'll talk about the solutions, and then we'll wrap it up. 
+
+As far as the challenges go, I probably don't have to spend too much time on this side. Since you're here, you are probably pretty well aware of the challenges of AI costs. There is a breakneck adoption of AI. 
+
+There is a fragmentation of the landscapes different models different agents different agent harnesses 
+
+different teams different models different model providers 
+
+and so on. And there are three categories of problems that customers are facing when I talk to our customers. Number one is lack of visibility into AI costs. 
+
+Number 2 is lack of enforcement of budgets. And #3 is lack of discipline with AI costs. And that's exactly how I like to think about this problem space as well. In my eyes, the first step to taking control of AI costs is proper monitoring. Having visibility and attribution into AI cost. So who is spending how much on which models, which model providers, and which users, which agents are generating those costs. The second step in the journey is the enforcement. So setting a budget that is enforced across all the clients, across all the users, and it's not exceeded, And lastly, there is optimization. 
+
+So given the budget constraint that you set, how do you empower developers to achieve more within that budget? And the good news is that Azure AI Gateway can help you with all of these three aspects. If you did not join our session yesterday, Azure AI Gateway is a new service now generally available as of two days ago. It mediates calls from AI clients. So from users, agents, agent harnesses, agent applications, to AI backends, tools, and of course models. 
+
+Those models can be hosted in Microsoft Foundry, or they can be hosted elsewhere like AWS Bedrock, OpenAI, Anthropic, Google Cloud, and more. Since AI Gateway mediates all of these calls, it means that you can apply central monitoring, enforcement and optimization in the gateway. And some of these capabilities within these three buckets are that AI Gateway supports open telemetry for monitoring, loss, traces and metrics. Notably, the estimated cost metric that allows you to estimate the spend on models on each request. 
+
+This is calculated based on the observed tokens and publicly available pricing. We also offer a dashboard built into the product, or you can create your own dashboards and set up alerts. For enforcement, the key feature is the cost limit policy. 
+
+Cost limit policy allows you to enforce a budget This budget can be enforced gateway wide on all of the models in the gateway or it can be enforced in a specific model. Lastly, when it comes to optimization, this is a lot of model routing capabilities. 
+
+The 3 ones that make the most sense when it comes to optimizing costs is automated model selection powered by model router. So choosing the best model, the most efficient model for the job based on the prompt and based on your objective. There is also pertinent weighted routing and session affinity. We'll dive into this just in a minute. 
+
+And lastly all of these controls that we'll show you right now stack very well on top of the controls that you might already have available in your model provider platform of choice. Notably, Microsoft Foundry also has some controls for costs. But if your strategy is to use multiple Microsoft Foundry resources 
+
+for example in different regions or multiple providers like Microsoft Foundry and other clouds AI Gateway is a natural place to have all these controls implemented there. So let's take a look at the demo here. 
+
+I have built my own application for Caldova Pharmaceuticals This is an agentic application that allows me to investigate support cases using models. And there is a list of support cases that are already in the line and it connects to the gateway but it doesn't work yet because I don't have any model in my gateway. So let's go to the AI gateway portal. This is a brand new portal for Azure AI gateway. 
+
+for both platform teams and for developers. And let's now add some models into my AI gateway. We'll start with models from Microsoft Foundry. 
+
+I can select a Microsoft Foundry resource with four models in it and just with a single click of a button one second later I have added those models to the gateway. And before we do anything else, let's enable monitoring. Enabling monitoring is of course crucial to monitor and attribute consumption. 
+
+You can use Azure Application Insights or you can use any other open telemetry destination that you might already have in your organization. In this example, I'll select an existing Application Insights resource that I also use in my Microsoft Foundry platform. I will enable the monitoring of token claims so I can have proper attribution of calls and set it up in the gateway. 
+
+If you are using application insights like I am here, you will get this dashboard available to you right in the portal. And now let's try invoking the model. So let's go back to our application and use one of the models that we just added, GPT-6 Luna, and let's investigate the support case. But we ran into an error. 
+
+We got access denied. This is the first step in the enforcement. So enforcement starts with actually controlling who has access to which models in your gateway. I don't have access to any model yet. And most notably, you, for example, don't want to give access to everyone to all the models. 
+
+For example, the most powerful models should be reserved for certain applications only. So you can easily assign access to models either for all the models or a specific model in the gateway. And this is controlled with Azure role-based access control. So a few clicks and I gave myself runtime invocation access to models in the gateway. Now let's try invoking my model again and investigate the support case. 
+
+And I got a response. So I was able to now make the first call through the gateway to investigate support cases in my agentic application for support. Now let's take a brief look at the monitoring. 
+
+There isn't much data yet, so that's why you're seeing $0 so far. And the data is still flowing here, but there is a number of tokens that we have already used. There is still sub-sent data when it comes to consumption. And you can also switch to various different token aggregation methods. 
+
+You can use our aggregate method or you can use provider native token types if that's what you want for a more detailed overview. Let's, you know, before we jump down, let's also refer to this dashboard. It takes a while for the metrics to flow in. 
+
+Let's narrow it down to the past hour. And now we spend 0.3 cents on this support case investigation. As you can see, it's attributed to myself, my own Microsoft identity, because that's what I use from that application. So with that overview out of the way, let's add a new model. This time, the model will come from a different provider. Let's add a model from AWS Bedrock. 
+
+And I'll supply the bedrock key and select just one model. So let's remove a bunch of these models and we'll import only the GPT open source model with 120 billion parameters. This deployed in my AWS tenant and we'll import it to the gateway. And now it's in the gateway. So Let's check this model out. 
+
+Let's see. Let's go to the catalog experience. This is experienced more targeted developers where I can test all the models in the gateway. We'll select the responses API and we'll continue to authenticate with my own Microsoft Entra identity. And I got a successful response from the Bedrock model. So I was able to invoke a model from a completely different provider in the gateway while centralizing all the traffic in the gateway. 
+
+But no real enterprise has a single point of failure, right? You don't want to pin your important application to just one model. The good news is that the gateway has a concept of aliases. 
+
+You can think of an alias as a client-facing model name that abstracts all the backend models for you. So we'll create a support assistant alias and we'll select the GPT 6.0 SOL model and the AWS Bedrock model behind that alias as backend models. Now the next setting for routing between these models is session affinity. Session affinity allows you to pin your authentic session to a specific backend model that was used before. so that you reuse cash tokens which are cheaper than the regular tokens. 
+
+You can supply a CEL expression to the gateway that instructs the gateway how to retrieve the session key ID from the request. By default, it's an expression that looks a bunch of headers that are commonly used across agent harnesses like cloud code or, for example, AWS Bedrock agents. With that expression, you can fully customize it. 
+
+Let's use the default one and let's move to the next step with routing between these two backend models. This step is assigning priorities and weights. Priorities are used to prioritize specific backend models that are the most attractive to you. 
+
+For example the models where you have pre-provisioned capacity and you want to fully utilize that pre-provisioned capacity before failing over to pay as you go. Weights are used to control proportions of traffic within a priority group to a specific backend model. An example would be if I have 10 times more capacity in one region, I want to route 10 times more requests to that region, right? So proportionate to capacity. 
+
+They can also be used for, example, AB testing, right? So you can split the traffic however you wish. So let's reset the weights to one-to-one ratio. And let's prioritize our Microsoft Foundry model. So we'll use AWS Bedrock model only for failover if my Microsoft Foundry model fails to respond. 
+
+The next setting is the routing options. This is basically a setting that instructs the gateway should I first look at the session affinity or should I first consider the priority group when choosing the right model to route to? In this example, it doesn't really matter since we have only one model in each priority group. 
+
+So we'll stick to the default. And lastly, we'll add the failover rule. So the failover rule, again, it takes an expression. 
+
+The default expression is If the status code of the response is between 400 and 600, so an error status response, I'm going to retry a couple of times. And if it still fails, I'm going to exclude that backend model for half a minute. So I fail over to the model from the lower priority group. So let's test our support assistant alias out. A reminder, when I test it, I expect to get a response from GPT Sol because that's my highest priority model behind that alias. 
+
+And yeah, and I got it. I got a response from GPT-6 Sol. So the priority routing worked as expected. 
+
+Let's see if, you know, what happens when we actually switch the priorities. So For example, because this is an AWS Bedrock model that's open source, it's much cheaper than GPT-6 SOL. So let's flip the priorities and prioritize the AWS Bedrock model deployment. And let's see if I'm able to invoke that model. So let's test it again in the catalog experience. And this time I got the response from the bedrock model. So it worked as expected. 
+
+I flipped the priorities, so priority weighted and weighted routing took precedence. All right, so let's now go back to our agentic application, invoke it in a real world scenario, right? So I'll be using the support assistant alias that I just created. 
+
+To investigate a support case. So all these routed methods that we just demonstrated are part of the optimization step, right? So now since we've got a response, let's go back to the monitoring step, right? The very foundation of taking control of AI costs. Now my dashboard has more data. I've spent around 0.17 cents. 
+
+I've spent more dollars. on those model inference calls. And now I can attribute all these dollars spent to specific alias, or I could even attribute them to a specific backend model. And of course I can attribute them to the caller identity. 
+
+In this case it's me, but below you also see two API keys, right? So you can mix and match Microsoft Entra ID and API keys for attribution of spent. We can also investigate the details of a specific request in the traces experience. So let's see which model we actually resolve to when we use that identical application. And it also resolved correctly to the highest priority model, the AWS Bedrock model. This is the trace waterfall of the call as it progresses through different components in the gateway. And this is a correlated log with all the attributes including token consumption counts including identity of the caller 
+
+including routing methods and the details. All right, so let's make that alias a little more powerful than what we did. So let's go back to our alias support assistant. 
+
+And let's edit it. This time, what I want to do is I want to enable auto model selection. This is a powerful feature enabled by Microsoft Foundry model router behind the scenes. It allows me to select the best model for the prompt given my objective. And the objective could be balanced, quality or cost. 
+
+For this example, let's select quality for now. And there is also a few other more advanced controls for you if you would like to do so. For example, you can allow clients to override the objective in case they know that, for example, a specific request can be optimized for cost. The power of that feature compared to Microsoft Foundry model router itself is that it works across providers 
+
+across all the models in your gateway that are supported. So one of the models is in AWS Bedrock, one is in Microsoft Foundry. And I'm able to use these two models and choose among these two different model deployments with that auto model selection feature. So let's remove the failover rule for a good measure. And I got an error trying to save that alias. So now you remember routing options. 
+
+We had only two options before. Now we added another dimension, which is auto model selection. So we have six options, right, for the full enterprise flexibility. In this example, we'll say that first we're going to execute auto model selection. So I want to always choose the best model for the job given the prompt and the objective. Then I'll attempt to take the model that the session has already been established 
+
+the model deployment of that model that the session has already been established on to reduce cash tokens. And only then, if that isn't yet fulfilled, I will take the model deployment of the highest priority among the models that match the preferred model. 
+
+I know it's all complicated, but you know, that's, you'll probably get used to it. So let's try to give it a little more advanced prompt this time. Again, we set it for quality. 
+
+So I'm asking my agent to, my model to write a thousand-word poem about the meaning of life grounded in quantum physics. And we got a response from the SOL model, right? So it's a very advanced prompt, requires deep thinking. We got a response from GPT-6 SOL. Even though that model was not the highest priority model, right? 
+
+That model was the priority one, compared to priority 0 for the bedrock model. So auto model selection worked correctly. It selected the best model for the job across all the priority groups because that's how I configured it. Let's now switch to cost. In this case, I would like to optimize for the cost, select the most cost-efficient model that still does the job done, right? And well, you know, go back to our application, and ask to summarize the incident in 100 words. 
+
+We got the summary at the top. And we can go back to our monitoring view, look at the trace, and see which model actually responded. So which model we resolved to. And we resolved to the open source model from Bedrock which is cheaper, right? 
+
+Most cost efficient for a simple prompt. So that's probably the most powerful feature when it comes to optimization, when it comes to controlling AI costs. We can also copy this trace ID and open Application Insights experience in the Azure portal. Of course, a very powerful product, so we are just going to scratch the surface here. We can go to the locks experience and put the trace ID for that request, and we can investigate each span, OpenTelemetry span, with the details. So we'll take a look at this span that is for model selection. And it has attributes saying 
+
+you know this was the objective the cost was the objective And this is the prioritized ranked list that we think best meets your use case 
+
+right? So all that information is available to you if you want to troubleshoot. Now going back to the dashboard, now we have climbed our cost to 2.2 cents, right? 
+
+So they're already starting to get out of control. All these costs are attributed to me, right? So if we just continue using it like that, they will keep climbing. So let's take a look at the policies in the gateway. There are a few policies available to you, including token quota policy. But first and foremost, there is a cost limit policy. Cost limit policy allows you to enforce a budget. 
+
+You can enforce it gateway wide for each identity, or you can enforce it on a specific model or alias. Let's set the budget to 1 cent per month. This would be a default budget for every identity called the gateway. And I can always override that budget. For example, if I have a mission critical agent, I can give it a budget of $1 million. So let's save that policy. Let's go back to our agentic applications for support cases. 
+
+And let's see what happens, right? So Policy, of course, does not apply retroactively, so we need to make a request urgent application to exceed the budget of $1.00, one cents. So let's use our GPT 6.1 sold model, which is the more expensive one, to get us faster there. I gave it a pretty complex prompt to design A Python solution to an incident. 
+
+and then review the proposed solution. And the second prompt ran into the policy, right? I ran into the budget enforcement because I spent more than one cent on the previous prompt. 
+
+I'm not allowed to invoke it again. I have exceeded my budget. If we go back to monitoring, so again, the very first step of cost attribution. Our costs have climbed to 3.5 cents at the moment, right? 
+
+And I can attribute it now to this new alias for GPT 6.1 SOL. You can also view the enforcements in the policies tab of the monitoring experience. It shows you that one request made by 1 caller identity has been blocked by the gateway and that is due to the cost limit policy. The outcome says it's blocked, blocked by policy. 
+
+So you can also investigate the details and you'll see that in fact the gateway blocked this request because of the cost limit policy. So Just like that, we were able to monitor, enforce, and optimize AI costs with Azure AI Gateway. We extensively use the OpenTelemetry loss metrics especially in traces to attribute the costs to specific color identities to specific backend models 
+
+to specific aliases. We also use the custom policy for enforcement of the budgets, right? So I set the budget of 1 cent per month, and then I ran into that budget myself. And lastly, we heavily optimized usage of AI within that budget with a variety of model routing features. We prioritize the cheaper models. We use session affinity. And we also use auto model selection to select the best model, the most efficient model for the job. You can get started with Azure AI Gateway at ai.gateway.azure.com. You can scan the code. It's free to start with and it's now generally available as of two days ago. So thank you very much for attending this session and I hope you enjoy the evening. 
+
+And let me know if you have any questions.    
+
+END

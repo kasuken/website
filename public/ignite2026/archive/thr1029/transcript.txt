@@ -1,0 +1,137 @@
+Microsoft IgniteNovember 17-20, 2026Session: THR1029
+
+Good morning. 
+
+My name is Alan Jones. I work in the Azure Incubations team at Microsoft. And I'm, for the last few years, we've been working on a project called Drassy, which is a platform for building change-driven applications. It is a open source project. We open sourced it in October 2024. 
+
+It became a CNCF sandbox project in January 2025. It's still under very active development, and we have a growing community of users and contributors. So although Drassi is a domain-agnostic platform for change-driven engineering what I'm here to talk to you about today is the observability domain and what role Drassy can play in the observability space. 
+
+The observability space is pretty attractive to us as far as Drassy goes because of the nature of the problems and the solutions that are found in that space. Today I'm going to show you specifically how Drassy can fit into that environment and provide some value. And my demo will be all based around this little Grafana dashboard that you see here. This is a live dashboard. 
+
+It's all running on my local machine. The top section shows pretty normal telemetry data that most people would be familiar with if used Grafana. There's some metrics around queue links and response levels and number of calls per second, etc. So this is all based on OpenTel data coming into Prometheus, getting scooped up by Grafana and displayed. The bottom section, which is where I'll be focused, is presenting higher level, higher value information that requires a much richer context to present. And it contains recommendations, answers, guidance to people in situ so that they can make better decisions in response to events that are happening. 
+
+So just a little bit about Drassy before we jump into that. We built Drassy because we felt that the ability to detect specific changes and react to those changes was too hard. We wanted to make it easier. So our experience is building systems is there are two real go-to solutions for detecting and reacting to change. Polling, which you're going to query some data every few seconds or every period of time. You're going to get the data. You're going to compare it with what it was last time. You're going to store state. 
+
+You're going to figure out what the diffs are. You're going to start then generating events or notifying processes to do something. There's a lot to do. It starts simple and it can get quite complicated and at a scale it's not really very viable. In terms of stream processing 
+
+another solution which people are very familiar with you get some infrastructure for doing stream processing you pump loads of data into it 
+
+you put some filters on top of it you build some logic around windowing and joins and all that kind of stuff. So again, we wanted something simpler. So what we really wanted was super simple. How simple could we make it? So that Drassy's this experiment. 
+
+How simple can we make this? And how understandable can we make it? So in Drassy, the goal was to do this change-driven computation approach where, yes, of course, we've got the change feeds coming in, But I don't want to do imperative stuff. I don't want to tell it what to do with each event or with groups of events. 
+
+I want more of a declarative approach. So I want to tell it the things I'm interested in. I want it to answer my question and then I want to keep that answer up to date every time something changes, not periodically, but every time something changes. I want that answer to be kept up to date. And when my answer changes, then I want to notify things. So I don't want to notify based on source changes. 
+
+I want to notify based on my question being answered. So 3 simple concepts are at the heart of Drassy. Sources, continuous queries, and reactions. So sources bring data into Drassy here. In this slide, we've got three sources, OpenTelemetry, Postgres, Kubernetes. We've got many other sources. 
+
+I'll go through those in a little bit. In the center is the idea of a continuous query. So this is what maintains the answer to our question. 
+
+So we decided to start with the answer. The question we want to ask is framed as a query. And we started with graph query languages, so OpenCypher and later GQL. 
+
+So I can express my question as a graph query. We deal with all of the joins across the sources. So I can write the graph query as if it was across one big virtual graph. We deal with the indexing. 
+
+We deal with the storage. We deal with the diffing of what happened and what's changed. And the continuous query generates notifications around These things were added to your result set these things were removed from your result set and these things are still in there 
+
+but they changed. Then we have a set of reactions which take those standardized change notifications from our result and do stuff with it. And reactions know that they're going to get this diff basically coming in, and then a reaction can do whatever it wants downstream. It talks to any system that you needed to do. So it could be, here we've got notifying a team. So it could be matters most, or it could be Slack, or it could be Teams, for example. So with these three basic components, we can then grow from there. So here, what we were showing is that there's many sources feeding many continuous queries, which also feed many different reactions. So one query can feed different reactions. So things can go out to Slack and things can write data to your database. So it's all configuration based. 
+
+There's no coding necessary if the sources and reactions exist that you want to use. And so it's all just configuration and query writing. And something that we're now moving into for an experiment is can we take that idea of a continuous query and think more about just models in general. 
+
+So I've got a model. I want to maintain the state of that model and have it being updated just the same as continuous queries do. And then I want to output what's happened to the state of my model just the same as we do with a normal diff to a continuous query. And so the reactions can pick those up and do stuff with them as well. And the first things that we are doing this with things like imagine you could have continuous policy or continuous optimization happening within these components within Drassy. So we're going to show some of that today. And this is in a sort of coming soon branch of the product. 
+
+So coming back to observability, why is this even interesting to us? Because when we talk to people about observability, every organization understands its importance and the value it can bring. But we often hear people say, there's too much data, there's too many tools, there's too much noise, I'm restricted on budgets, there's cost too much, I'm not seeing the value. And a lot of that is because it's like there's a lot of low level stuff happening here. I'm seeing the root I'm seeing the symptoms. 
+
+I'm not seeing the cause or getting the answer. So how do we up level this stuff? Because today even though everyone's got all of this investment in these observability stacks it's often a customer call that sort of sets the wheels running saying there's a problem. And then it's an on-call engineer who's actually piecing everything together from these systems to come up with some kind of solution. So what people want is all of that raw data and a richer context. So you've got telemetry 
+
+your policy your change system your change management application data 
+
+all coming in being able to be brought together to provide rich context which can then give you the answers or the insights into who's affected what's changed 
+
+what should we do. And there are systems that, are designed to do this kind of thing, right? So this is not, Drassy's unique value proposition. 
+
+Drassy is an agnostic, domain agnostic platform. But we do believe that Drassy has a role to play here particularly in terms of moving fast and integrating data across disparate sources that may take a while to integrate with other sort of systems that do this specifically. So I'm going to jump into the real demo now. And there's this little scenario. 
+
+I'll just quickly crash through it. Organization, they've got two main important AI workloads that they run. One is about customer support. 
+
+It's answering questions for customers. Imagine chat or something, so it's giving them answers. The customer, the business requires that those customers get an answer within 15 seconds. 
+
+That's a sort of SLO. There's another AI workload which does, a less important one, does document summarization. And what the business has said, what compliance has said is that these data sets must stay in Europe. 
+
+They can't be processed elsewhere. But as an organization, we know that we have a, we're at risk because we don't have spare capacity. These 2 workloads fill up the data, the processing space that we have in Europe. So we bought more space, but it hasn't come online just yet. 
+
+And it's in America, which is a bit of an oversight. So we've got these workloads. We need to manage those when things go wrong. We need to make sure the data stays in Europe. 
+
+We need to make sure customers are getting 15 second response times. And we need to make sure that any workload deployment decisions have a human in the loop. So the organization has a fairly standard stack. You know, they're using OpenTel data to gather low-level data. Using Prometheus, they've got Grafana. They've got Lang queues that's looking at all the traces across their AI stacks. 
+
+These matter most for internal chat and communications, Postgres databases, all that kind of stuff. So coming back to the dashboard, and you'll see that this is moving. This is a live setup running on my computer. Let's look at some of these components that we talked about. So down here, this is These 2 tiles talk about the status of the deployments and the status of the workloads. And so this little blow up panel here is showing in blue the sources. 
+
+So we've got two sources here. One is bringing in open telemetry data. The other is bringing in records from the configuration database for the services. These are feeding continuous queries. The deployment health query is also feeding into the workload status query. 
+
+And then both of these are using a Prometheus reaction which basically all it does is takes the output of these queries as they change turns it into a metric and waits for Prometheus to come and scrape it. 
+
+And then Prometheus gets these things into the Grafana panel here. So what do these queries look like? Well, the query that's feeding this one is this deployment health query. So behind the scenes, it's a Cypher query. And you can see in the match clause up there, we're joining these service data with metrics data. So one's coming from a database, the other one's come from open telemetry. 
+
+but we've created a synthetic join within Drassi that will allow you to join them together and then just do standard graph queries across it. So, yeah, I mean, it's a standard query. If anyone wants to talk about these after the presentation, we can. So that query is populating that panel here. And we talked earlier about the We talked earlier about the provisioning of new capacity in the US. 
+
+So imagine now this is coming online. What's happening at the moment is the minute those systems come up they're starting to spit out telemetry data they're matching that through this join with the records in our configuration database but there isn't a record that's live in the database yet. 
+
+But I'm going to imagine that I'm writing this record now and turning it on. What's happening is that record is dynamically now appearing in the service database matching up with the Tulum and now it appears in our panel straight away without us doing anything to this setup here. 
+
+This query is doing a richer join. So this is incorporating workload root data from the database. It's incorporating policy data from our policy piece and then root health and bringing that all together in another query. 
+
+This is a little bit more complicated, but it's just a graph query again. And now it's also being fed out through the Prometheus reaction and picked up by Grafana. So multi, two sources and another query are feeding this particular query here. Now this one here, this little panel here or tile here is showing, we had that requirement from the business which is all calls must be answered within 15 seconds. 
+
+So Everything's running fine now at the moment, so we weren't going to see any numbers up here. But what's backing this is this flow of components here. We've got a source, which is when calls come in, they're written into a database. Then we've got this continuous query, which is looking for these calls that haven't been responded to or resolved within 15 seconds. And again, it's coming out through Prometheus. And it's also going through another thing, which is an incident channel, and we'll see that a bit later. But one is going through Grafana. 
+
+The incident channel reaction is pushing out to Mattermost. And the query behind this uses a capability within Jassy which lets us react when things don't happen. So we are a change-driven platform, but we also create notifications when change doesn't happen. So this query is a little extension we've done to our query language 
+
+which says this record this thing has come into our result set but I want you to reevaluate it later at some point in time. And if it's true later, then it can be part of the result set. 
+
+But if it's not true later, it just never appears. So we're saying that if these calls come in and they're still not resolved after 15 seconds then that call can appear in our number here and get picked up by Prometheus and displayed. So we'll see that activated later. But this is a very powerful differentiator for Drassy across many other similar types of products because a lot of them don't really have this ability to know when things don't happen. 
+
+And of course you can implement it yourself, but Drassy does it all for you out-of-the-box with just query language. You don't have to do any sort of extra configuration. These 2 panels over here These are more giving guidance based on a context-rich understanding of what's happening. So again, multiple sources. Here we're feeding a policy component, one of our first sort of continuous policy pieces. It uses the Rego language and an evaluator. And then we've got a planner here which does optimization, continuous optimization. 
+
+So it's going to take all the inputs from these two sources and the optimizer also takes the input from the policy. So it's taking what's the state of things and what does my current policy say and creating a result set that tells it what's possible and also what's not possible. So again, these are being picked up and displayed as metrics in this dashboard through Prometheus. And right now it's sort of saying, if you don't add capacity and if you lose EUA, there's no plan, right? And it's sort of telling us about failover. So one's like a, what's the current situation? 
+
+One's like a what if, like if we lose this, you're gone. So what hasn't happened yet is the extra capacity in the US hasn't been incorporated into our policy because the policy is that nothing can run in the US. So here's the configuration of the policy model, if anyone knows Regus. Here's the configuration of the the planning engine. And this is, we're just using a Rust crate to do this planning. And then again, this is another view of the planning that sort of says the recommended action when things go wrong. 
+
+And so let's say that the compliance people suddenly say, all right, you can now do your summary processing in the US, but you can't do the customer call. So what they'll do is they'll update their system. It'll get written to a database. We're pulling that database so we see it instantly. We see that record change and we'll see those recommendations and the readiness change as they go through. 
+
+So we now, there's no recommended action because everything's good. And the failover readiness is we're going to survive if we lose any one of our deployments. We can make stuff happen. So things are going well. We've got our new capacity. We're all feeling good because we've got failover and all that. So now let's what happens when the EUA fails. This is where the current call processing, the AI call processing is happening. 
+
+So I'm going to fail that. And again, Me failing it is just me writing to the database saying, or to my simulator saying it's not going to produce any data anymore. So at some point it recognizes that it failed. What we're immediately going to see here in the top level dashboard is the errors on the calls are going up. This is what your standard telemetry is going to start producing for you. 
+
+We can see that the support error rate in the top number has gone up. So there's a lot of failures here. We can see the support queues going up. 
+
+So everything's going wrong. And then we see this recommended action move the summaries to USC and the support to EUB. So this isn't, on-call engineers don't live watching dashboards. So they sort of live in their in a call sort of channels, or they get notified through it. So in this case, we've got here, we have to switch over, the overlays there. 
+
+This overlay is showing how this actual card gets here. So you can see that Drassi's been spitting out all sorts of things about failures and deployments moving and things. So now it's got this card here that says, here's my recommended action. We're keeping the human in a loop here. Do you approve it? 
+
+So this is not Drassi. This is all Mattermost in cards and launching scripts and stuff. But Drassi created this card based on the actions of things that were happening across a rich context that fed these queries. 
+
+And you can see that flow up the top there. OpenTelemetry in the AI services database, feeding these continuous queries and the query continuous models and feeding into this incident channel is what feeds this card. So if I approve this, I'm going to go to my next thing. Well, it's probably going to tell me in here that it was approved. And this is all being put out by, so I approved it and everything's good again. So let's go back here. 
+
+Go to the next slide. Okay, so we've applied that and now you can see that the summaries here down the bottom middle, they're running on USC now. We moved it across. We can see that these recommendations and what if analysis coming through the policy and the planning thing components are sort of saying 
+
+the recommended action we've moved it wants us to move the summaries to UFC and support EUB and it's saying we're already in an integrated state. So be careful, EUA has failed. So if we come here let's say we do some magic and we restore EUA 
+
+traffic starts flowing again errors are down and eventually the status comes back and it will tell us to move things back. So whirlwind tour of drassy doing rich context data integration and making that available the minute changes happen the second changes happen in a variety of tools or interfaces that are relevant to observability environments. But Drassy is a domain agnostic platform for building change-driven solutions. So you can do this kind of responsiveness and observation in any domain you want. 
+
+And we've done things in automotive and healthcare and retail. So lots of different ways to use it. But hopefully what you saw is that we're bringing together telemetry and configuration and being able to react to it and integrate that with standard tools. So we're not adding more interfaces, more tools for people to use. 
+
+We can see what didn't happen because we've got this non-event capability. We were able to create a blending of complex ideas like optimization, policy, and bring together compliance and data. And we were able to propose these in a timely fashion to the people that need to fix these things. So as an agnostic platform, we want to provide as many ways as we can for you to use it. 
+
+So Jassy can run as a library. Every bit of things functionality you saw there around the plugins and sources and all that kind of stuff, it runs as a library. It's written in Rust, but we've got Node.js, we've got Python, we've got.NET. wrappers around those so you can build it into your applications. You can run it as a service. 
+
+We've got Drassy server which hosts Drassy lib and gives you either a container base or a process based way to run this. It's all done with just configuration. And then we've got a version of this which is running on Kubernetes. So it's the scalability story for Drassy. 
+
+Quick, quick, quick. The platform is fully extensible. In fact, almost everything you saw is a plugin. And so all the reaction, all the sources are plugins, all the continuous query and continuous model pieces are plugins. The reactions are plugins. 
+
+There's a whole lot of examples. These are all open source. We've got tools to help you build it. We've got loads of tutorials, instructions. We've got AIs that will build resources, build sources and reactions for you. I've done a ton of development with this lately and I haven't actually handwritten a source or reaction for many, many, many months. 
+
+So these can all be, there's so many patterns and examples that the AI can do a really good job at getting a good attempt, a good first attempt. And thank you And here's where you can find out more. Drassi.io is our documentation site. We're on GitHub. This demo will be at a better location soon, but you can get all the code for this demo and run it yourself. It'll be out there. And please visit the survey site and give some feedback on how the demo and the presentation went. 
+
+And I'd love to hear how it could improve it moving forward. Thank you. Give it up for Alan Jones. 
+
+Thank you, Alan.    
+
+END
