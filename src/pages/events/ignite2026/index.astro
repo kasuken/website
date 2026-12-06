@@ -1,0 +1,88 @@
+---
+export const prerender = false;
+import ConferenceLayout from '../../../layouts/ConferenceLayout.astro';
+import Icon from '../../../components/Icon.astro';
+import { conference, conferencePath, sessions, topics, kinds, levels, audiences, levelId, coverage, filterLibrary, resourceOptions, topicId, pageSize } from '../../../data/ignite';
+import '../../../styles/ignite.css';
+
+const library = filterLibrary(Astro.url.searchParams);
+const filtered = Boolean(library.q || library.topic || library.type || library.resource || library.duration || library.level || library.audience);
+const pageNumbers = [...new Set([1, library.page - 1, library.page, library.page + 1, library.pages])].filter((number) => number >= 1 && number <= library.pages).sort((a, b) => a - b);
+const formatNumber = (number: number) => number.toLocaleString('en-US');
+---
+
+<ConferenceLayout title="Microsoft Ignite 2026 Session Library" description={`Explore all ${formatNumber(sessions.length)} Ignite 2026 sessions. Search notes and speakers, filter topics and formats, watch original recordings, and download transcripts and slides.`} image="/ignite2026/social.png">
+  <div class="ignite-library">
+    <nav class="conference-breadcrumb" aria-label="Breadcrumb"><a href="/events">Events</a><span aria-hidden="true">/</span><span aria-current="page">Ignite 2026</span></nav>
+    <header class="conference-hero">
+      <h1>Microsoft<br />Ignite <span>2026</span></h1>
+      <div class="conference-lede">
+        <p>Less searching.<br />More understanding.</p>
+        <p>The entire session catalog, in one place. Find the talks that matter to you, read the takeaways, and go straight to the original recording or slides.</p>
+        <a href="#sessions">Find your next session <Icon name="arrow-right" /></a>
+      </div>
+    </header>
+    <p class="ignite-coverage">{formatNumber(sessions.length)} sessions <span>·</span> {coverage.notes} with notes <span>·</span> {coverage.videos} recording links <span>·</span> {coverage.slides} slide downloads</p>
+    <section class="conference-topics" aria-labelledby="topics-heading">
+      <div class="conference-section-label"><h2 id="topics-heading">Find your focus</h2><p>Original catalog topics. Sessions can cover more than one.</p></div>
+      <nav class="ignite-topics" aria-label="Filter sessions by topic">
+        {topics.map((topic) => <a href={`${library.link({ topic: library.topic === topicId(topic) ? '' : topicId(topic), page: 1 })}#sessions`} aria-current={library.topic === topicId(topic) ? 'true' : undefined}><span>{topic}</span><strong>{sessions.filter((session) => session.topics.includes(topic)).length}</strong></a>)}
+        <a href={`${library.link({ topic: library.topic === 'uncategorized' ? '' : 'uncategorized', page: 1 })}#sessions`} aria-current={library.topic === 'uncategorized' ? 'true' : undefined}><span>Uncategorized</span><strong>{sessions.filter((session) => !session.topics.length).length}</strong></a>
+      </nav>
+    </section>
+    <section id="sessions" class="session-library" aria-labelledby="sessions-heading">
+      <h2 id="sessions-heading">Session library</h2>
+      <form class="conference-toolbar ignite-toolbar" action={`${conferencePath}#sessions`} method="get" role="search">
+        <div class="conference-search">
+          <label for="session-search">Search sessions and notes</label>
+          <div><Icon name="search" /><input id="session-search" name="q" type="search" value={library.q} maxlength="200" placeholder="Try a session code, speaker, or technology" /><kbd aria-hidden="true">/</kbd></div>
+        </div>
+        <div><label for="ignite-topic">Topic</label><select id="ignite-topic" name="topic"><option value="">All topics</option>{[...topics, 'Uncategorized'].map((topic) => <option value={topicId(topic)} selected={library.topic === topicId(topic)}>{topic}</option>)}</select></div>
+        <div><label for="ignite-kind">Session format</label><select id="ignite-kind" name="type"><option value="">All formats</option>{kinds.map((kind) => <option selected={library.type === kind}>{kind}</option>)}</select></div>
+        <div><label for="ignite-resource">Available resources</label><select id="ignite-resource" name="resource"><option value="">All sessions</option>{resourceOptions.map((option) => <option value={option.id} selected={library.resource === option.id}>{option.label}</option>)}</select></div>
+        <details class="ignite-advanced" open={Boolean(library.duration || library.level || library.audience || library.sort !== 'code')}>
+          <summary>More filters <span>Level, audience, length, and sort order</span></summary>
+          <div class="ignite-advanced-grid">
+            <div><label for="ignite-level">Session level</label><select id="ignite-level" name="level"><option value="">All levels</option>{levels.map((level) => <option value={levelId(level)} selected={library.level === levelId(level)}>{level}</option>)}</select></div>
+            <div><label for="ignite-audience">Audience</label><select id="ignite-audience" name="audience"><option value="">All audiences</option>{audiences.map((audience) => <option value={topicId(audience)} selected={library.audience === topicId(audience)}>{audience}</option>)}</select></div>
+            <div><label for="ignite-duration">Session length</label><select id="ignite-duration" name="duration"><option value="">Any length</option><option value="short" selected={library.duration === 'short'}>20 min or less</option><option value="medium" selected={library.duration === 'medium'}>21–45 min</option><option value="long" selected={library.duration === 'long'}>Over 45 min</option></select></div>
+            <div><label for="ignite-sort">Sort sessions</label><select id="ignite-sort" name="sort"><option value="code" selected={library.sort === 'code'}>Keynotes, then code</option><option value="title" selected={library.sort === 'title'}>Title A–Z</option><option value="duration" selected={library.sort === 'duration'}>Shortest first</option></select></div>
+          </div>
+        </details>
+        <button class="conference-primary-link" type="submit">Find sessions <Icon name="arrow-right" /></button>
+      </form>
+      <div class="conference-status">
+        <p role="status" data-ignite-count>{formatNumber(library.matching.length)} of {formatNumber(sessions.length)} sessions{library.topicName ? ` · ${library.topicName}` : ''}{library.matching.length ? ` · Showing ${(library.page - 1) * pageSize + 1}–${Math.min(library.page * pageSize, library.matching.length)}` : ''}</p>
+        {filtered && <a class="conference-text-button" href={`${conferencePath}#sessions`}>Clear filters</a>}
+      </div>
+      <p class="ignite-resource-note">Every recorded session has a transcript and AI summary. Labs, live and in-person-only sessions were never recorded, so they show the official catalog description. Slide downloads open on Microsoft’s servers.</p>
+      <div class="session-grid">
+        {library.visible.map((session) => (
+          <article class="session-tile" data-ignite-session data-code={session.code} data-duration={session.duration}>
+            <a href={`${conferencePath}/${session.slug}`} class="session-thumbnail" tabindex="-1" aria-hidden="true">
+              {session.thumbnail ? <img src={session.thumbnail.src} alt="" width={session.thumbnail.width} height={session.thumbnail.height} loading="lazy" decoding="async" /> : <div class="session-thumbnail-missing ignite-placeholder"><Icon name={session.videoUrl ? 'video' : 'book-open'} /><span>{session.code}</span><small>{session.videoUrl ? 'Recording available' : 'Not recorded'}</small></div>}
+              {session.duration && <span class="session-duration">{session.duration} min</span>}
+            </a>
+            <p class="session-facts">{session.code} · {session.kind}{session.level ? ` · ${session.level.replace(/^\(\d+\)\s*/, '')}` : ''}{session.readingMinutes ? ` · ${session.readingMinutes} min read` : ''}</p>
+            <h3><a href={`${conferencePath}/${session.slug}`}>{session.title}</a></h3>
+            {session.speakers && <p class="session-speakers">{session.speakers}</p>}
+            <p class="session-excerpt">{session.excerpt || 'No description was included in the supplied catalog.'}</p>
+            <p class="ignite-assets">{[session.notesUrl && 'Notes', session.transcriptUrl && 'Transcript', session.slidesUrl && 'Slides', session.gallery.length > 0 && 'Screenshots'].filter(Boolean).join(' · ') || (session.videoUrl ? 'Recording only' : 'Not recorded')}</p>
+            <div class="session-tile-links"><a href={`${conferencePath}/${session.slug}`}>{session.notesUrl ? 'Read notes' : 'View session'} <Icon name="arrow-right" /><span class="visually-hidden"> for {session.title}</span></a>{session.videoUrl && <a href={session.videoUrl}>Watch <Icon name="arrow-up-right" /><span class="visually-hidden"> {session.title}</span></a>}{session.slidesUrl && <a href={session.slidesUrl}>Slides <Icon name="download" /><span class="visually-hidden"> for {session.title}</span></a>}</div>
+          </article>
+        ))}
+      </div>
+      {!library.matching.length && <div class="conference-empty"><Icon name="search" /><h3>No matching sessions</h3><p>Try fewer keywords or a different combination of filters.</p><a href={`${conferencePath}#sessions`}>Clear all filters</a></div>}
+      {library.pages > 1 && <nav class="ignite-pagination" aria-label="Session result pages">
+        {library.page > 1 ? <a href={`${library.link({ page: library.page - 1 })}#sessions`} rel="prev">Previous</a> : <span>Previous</span>}
+        <div>{pageNumbers.map((number, i) => <>{i > 0 && number - pageNumbers[i - 1] > 1 && <span aria-hidden="true">…</span>}<a href={`${library.link({ page: number })}#sessions`} aria-label={`Page ${number}`} aria-current={number === library.page ? 'page' : undefined}>{number}</a></>)}</div>
+        {library.page < library.pages ? <a href={`${library.link({ page: library.page + 1 })}#sessions`} rel="next">Next</a> : <span>Next</span>}
+      </nav>}
+    </section>
+    <footer class="conference-footnote"><p>An independent library from the supplied Microsoft Ignite 2026 archive. Not affiliated with or endorsed by Microsoft. Summaries are AI-generated; recordings and slides belong to their respective owners.</p><p>Imported <time datetime={conference.importedOn}>{conference.importedOn}</time>. Filtered results have shareable URLs. Also explore <a href="/events/dotnetconf2026">the .NET Conf Library</a> and <a href="/resources">the resource guides</a>.</p></footer>
+  </div>
+</ConferenceLayout>
+
+<script>
+  import '../../../scripts/ignite-library';
+</script>

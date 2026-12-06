@@ -1,0 +1,136 @@
+import assert from 'node:assert/strict';
+import { readFile, access } from 'node:fs/promises';
+import { before, after, test } from 'node:test';
+import { chromium } from 'playwright';
+
+const base = process.env.CONFERENCE_URL ?? 'http://127.0.0.1:4327';
+const route = `${base}/events/ignite2026`;
+const archive = JSON.parse(await readFile(new URL('../src/data/ignite2026/index.json', import.meta.url), 'utf8'));
+let browser;
+before(async () => { browser = await chromium.launch({ headless: true }); });
+after(async () => { await browser?.close(); });
+const hasNotes = archive.sessions.find((session) => session.notesUrl && session.slidesUrl && session.gallery.length);
+const catalogOnly = archive.sessions.find((session) => !session.notesUrl && !session.videoUrl && !session.slidesUrl);
+
+test('all catalog entries and resources persist without requiring the source folder', async () => {
+  assert.equal(archive.sessions.length, 1381);
+  assert.equal(new Set(archive.sessions.map((session) => session.slug)).size, 1381);
+  assert.equal(archive.sessions.filter((session) => session.summary).length, 834);
+  for (const session of archive.sessions.filter((session) => session.videoUrl)) {
+    assert.ok(session.summary && session.transcriptUrl, `${session.code} is recorded and must have a summary and transcript`);
+  }
+  assert.equal(archive.sessions.filter((session) => session.machineTranscript).length, 4);
+  await Promise.all(archive.sessions.map(async (session) => {
+    assert.doesNotMatch(session.summary, /file:\/\/|[A-Za-z]:\\/);
+    assert.doesNotMatch(session.summary, /^# /m, `${session.code} must not duplicate the page title`);
+    for (const url of [session.notesUrl, session.transcriptUrl, ...session.gallery.map((image) => image.src)].filter(Boolean)) {
+      await access(new URL(`../public${url}`, import.meta.url));
+    }
+    if (session.slidesUrl) assert.match(session.slidesUrl, /^https:\/\/medius\.microsoft\.com\/video\/asset\/PPT\//);
+  }));
+});
+
+test('Events links to Ignite; filters combine and pagination preserves the search', async () => {
+  const page = await browser.newPage();
+  try {
+    await page.goto(`${base}/events`);
+    await page.getByRole('link', { name: 'Microsoft Ignite 2026', exact: true }).click();
+    assert.equal(page.url(), route);
+    assert.equal(await page.locator('[data-ignite-session]').count(), 24);
+    await page.locator('#session-search').fill('copilot');
+    await page.locator('#ignite-resource').selectOption('notes');
+    await page.getByRole('button', { name: 'Find sessions' }).click();
+    const expected = archive.sessions.filter((session) => session.notesUrl && `${session.code} ${session.title} ${session.speakers} ${session.description} ${session.summary} ${session.topics.join(' ')}`.toLowerCase().includes('copilot'));
+    assert.ok(expected.length > 24);
+    assert.match(await page.locator('[data-ignite-count]').innerText(), new RegExp(`^${expected.length} of`));
+    await page.getByRole('link', { name: 'Next', exact: true }).click();
+    assert.equal(new URL(page.url()).searchParams.get('page'), '2');
+    assert.equal(new URL(page.url()).searchParams.get('q'), 'copilot');
+    assert.equal(new URL(page.url()).searchParams.get('resource'), 'notes');
+    assert.equal(await page.locator('[data-ignite-session]').first().getAttribute('data-code'), expected[24].code);
+    await page.getByRole('link', { name: 'Clear filters', exact: true }).click();
+    assert.equal(await page.locator('[data-ignite-session]').count(), 24);
+  } finally { await page.close(); }
+});
+
+test('shareable URLs handle unknown filters, duration boundaries, sort, and empty results', async () => {
+  const page = await browser.newPage();
+  try {
+    await page.goto(`${route}?topic=security&type=Breakout&resource=slides&duration=medium&sort=duration`);
+    const expected = archive.sessions.filter((session) => session.topics.includes('Security') && session.kind === 'Breakout' && session.slidesUrl && session.duration > 20 && session.duration <= 45).sort((a, b) => a.duration - b.duration);
+    assert.ok(expected.length);
+    assert.equal(await page.locator('[data-ignite-session]').count(), Math.min(expected.length, 24));
+    assert.equal(await page.locator('[data-ignite-session]').first().getAttribute('data-code'), expected[0].code);
+    await page.goto(`${route}?q=zzzz-no-such-session-731`);
+    assert.equal(await page.locator('[data-ignite-session]').count(), 0);
+    assert.equal(await page.getByRole('heading', { name: 'No matching sessions' }).count(), 1);
+    await page.goto(`${route}?topic=invalid&type=invalid&resource=invalid&duration=invalid&page=NaN`);
+    assert.equal(await page.locator('[data-ignite-session]').count(), 24);
+    await page.goto(`${route}?q=BRK101&page=9999`);
+    assert.equal(await page.locator('[data-ignite-session]').count(), 1);
+    assert.match(await page.locator('[data-ignite-count]').innerText(), /Showing 1–1/);
+    await page.goto(`${route}?topic=uncategorized`);
+    assert.match(await page.locator('[data-ignite-count]').innerText(), new RegExp(`^${archive.sessions.filter((session) => !session.topics.length).length} of`));
+    await page.goto(`${route}?level=300&audience=technical-practitioner&resource=notes`);
+    const advanced = archive.sessions.filter((session) => session.level === '(300) Advanced' && session.audiences.includes('Technical Practitioner') && session.notesUrl);
+    assert.ok(advanced.length);
+    assert.match(await page.locator('[data-ignite-count]').innerText(), new RegExp(`^${advanced.length} of`));
+    assert.equal(await page.locator('#ignite-level').isVisible(), true);
+  } finally { await page.close(); }
+});
+
+test('reading pages expose real downloads, valid contents and honest missing-resource states', async () => {
+  const page = await browser.newPage();
+  try {
+    await page.goto(`${route}/${hasNotes.slug}`);
+    assert.equal(await page.locator('.conference-main h1').count(), 1);
+    assert.equal(await page.getByRole('link', { name: 'Download slides (PPTX)' }).getAttribute('href'), hasNotes.slidesUrl);
+    for (const url of [hasNotes.notesUrl, hasNotes.transcriptUrl, hasNotes.gallery[0].src]) assert.equal((await fetch(`${base}${url}`)).status, 200);
+    assert.ok((await page.locator('.session-contents a').evaluateAll((links) => links.map((link) => Boolean(document.getElementById(link.getAttribute('href').slice(1)))))).every(Boolean));
+    assert.match(await page.locator('.session-notes').innerText(), /Summary|Takeaways/);
+    await page.goto(`${route}/${catalogOnly.slug}`);
+    assert.equal(await page.getByRole('link', { name: 'Watch recording' }).count(), 0);
+    assert.equal(await page.getByRole('link', { name: 'Download slides (PPTX)' }).count(), 0);
+    assert.match(await page.locator('.session-notes').innerText(), /did not publish a recording/);
+    assert.equal((await fetch(`${route}/missing-code`)).status, 404);
+    const html = await (await fetch(route)).text();
+    assert.match(html, /property="og:image"[^>]*ignite2026\/social\.png/);
+  } finally { await page.close(); }
+});
+
+test('server-side search and pagination work without JavaScript', async () => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  try {
+    await page.goto(route);
+    await page.locator('#session-search').fill('BRK101');
+    await page.getByRole('button', { name: 'Find sessions' }).click();
+    assert.equal(await page.locator('[data-ignite-session]').count(), 1);
+    assert.equal(await page.locator('[data-ignite-session]').getAttribute('data-code'), 'BRK101');
+    await page.getByRole('link', { name: 'Read notes', exact: false }).click();
+    assert.ok((await page.locator('.session-notes').innerText()).length > 100);
+  } finally { await context.close(); }
+});
+
+test('desktop and mobile in both themes render without horizontal overflow or broken images', async () => {
+  for (const [name, width, theme, suffix] of [
+    ['desktop', 1440, 'light', ''],
+    ['mobile', 390, 'light', ''],
+    ['dark', 1440, 'dark', ''],
+    ['reading-mobile', 390, 'dark', `/${hasNotes.slug}`],
+  ]) {
+    const context = await browser.newContext({ viewport: { width, height: 1000 }, reducedMotion: 'reduce' });
+    await context.addInitScript((theme) => localStorage.setItem('theme', theme), theme);
+    const page = await context.newPage();
+    try {
+      await page.goto(`${route}${suffix}`);
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        await Promise.all([...document.querySelectorAll('.conference-main img')].map((image) => { image.loading = 'eager'; return image.decode(); }));
+      });
+      await page.addStyleTag({ content: 'astro-dev-toolbar { display: none !important; }' });
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, name);
+      if (process.env.IGNITE_SHOTS) await page.screenshot({ path: `${process.env.IGNITE_SHOTS}\\ignite-${name}.png`, fullPage: true });
+    } finally { await context.close(); }
+  }
+});

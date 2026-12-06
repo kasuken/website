@@ -1,0 +1,59 @@
+---
+export const prerender = false;
+import ConferenceLayout from '../../../layouts/ConferenceLayout.astro';
+import Icon from '../../../components/Icon.astro';
+import { conferencePath, sessions, topicId } from '../../../data/ignite';
+import { renderConferenceMarkdown } from '../../../data/conference-markdown';
+import '../../../styles/ignite.css';
+
+const index = sessions.findIndex((entry) => entry.slug === Astro.params.slug);
+if (index < 0) return new Response(null, { status: 404 });
+const session = sessions[index];
+const { html, contents } = renderConferenceMarkdown(session.summary);
+const previous = sessions[index - 1];
+const next = sessions[index + 1];
+---
+
+<ConferenceLayout title={`${session.title} · Ignite 2026`} description={session.excerpt || `${session.code}: ${session.title}. Explore available resources from Microsoft Ignite 2026.`} image={session.thumbnail?.src ?? '/ignite2026/social.png'}>
+  <div class="ignite-library">
+    <nav class="conference-breadcrumb" aria-label="Breadcrumb"><a href={conferencePath}>Ignite 2026</a><span aria-hidden="true">/</span><span aria-current="page">{session.code}</span></nav>
+    <header class="session-heading">
+      <h1>{session.title}</h1>
+      {session.speakers && <p class="session-presenters">{session.speakers}</p>}
+      <p class="session-facts">{session.code} · {session.kind}{session.level ? ` · ${session.level}` : ''}{session.duration ? ` · ${session.duration} min` : ''}{session.readingMinutes ? ` · ${session.readingMinutes} min read` : ''}</p>
+      {session.audiences.length > 0 && <p class="ignite-resource-note">For: {session.audiences.join(' · ')}</p>}
+      <nav class="session-tags" aria-label="Explore related topics">{session.topics.map((topic) => <a href={`${conferencePath}?topic=${topicId(topic)}#sessions`}>{topic}</a>)}</nav>
+      <div class="session-actions">
+        {session.videoUrl && <a class="conference-primary-link" href={session.videoUrl}><Icon name="video" /> Watch recording <Icon name="arrow-up-right" /></a>}
+        {session.slidesUrl && <a href={session.slidesUrl}><Icon name="download" /> Download slides (PPTX) <Icon name="arrow-up-right" /></a>}
+        {session.transcriptUrl && <a href={session.transcriptUrl} download><Icon name="notebook" /> Download transcript</a>}
+        {session.notesUrl && <a href={session.notesUrl} download><Icon name="book-open" /> Download notes</a>}
+      </div>
+      {session.localSlidesOnly && <p class="ignite-resource-note">A slide deck exists in the local archive, but no public Microsoft download URL was supplied. It is not hosted on this site.</p>}
+    </header>
+    <div class="session-reading-layout">
+      <aside class="session-contents"><details open><summary>In this session</summary><nav aria-label="Session contents">
+        {session.highlights.length > 0 && <a href="#highlights-heading">At a glance</a>}
+        {!session.summary && <a href="#catalog-heading">Catalog description</a>}
+        {contents.map((heading) => <a href={`#${heading.id}`} class:list={{ 'contents-subheading': heading.depth === 3 }}>{heading.text}</a>)}
+        <a href="#screenshots">Screenshots ({session.gallery.length})</a>
+      </nav></details></aside>
+      <div class="session-reading-body">
+        {session.highlights.length > 0 && <section class="session-highlights" aria-labelledby="highlights-heading"><h2 id="highlights-heading">At a glance</h2><ul>{session.highlights.slice(0, 5).map((highlight) => <li>{highlight}</li>)}</ul></section>}
+        {session.machineTranscript && <p class="ignite-resource-note">Microsoft published an empty caption file for this recording. The transcript was generated locally with speech recognition and may contain transcription errors.</p>}
+        {session.summary ? <article class="session-notes" aria-label="AI-generated session summary" set:html={html} /> : <section class="session-notes"><h2 id="catalog-heading">Catalog description</h2><p>{session.description || 'No description was supplied for this session.'}</p><p class="ignite-resource-note">{session.videoUrl ? 'AI-generated notes and a transcript were not included for this session. You can watch the original recording above.' : `Microsoft did not publish a recording for this ${session.kind.toLowerCase()} session, so there is no transcript or AI summary to show.${session.slidesUrl ? ' You can download the original slides above.' : ''}`}</p></section>}
+        <section id="screenshots" class="session-gallery" aria-labelledby="screenshots-heading">
+          <h2 id="screenshots-heading">Screenshot gallery</h2>
+          {session.gallery.length ? <><p>{session.gallery.length} captures from the supplied recording. Open an image to inspect the slide or demo.</p><div>{session.gallery.map((image) => <figure><a href={image.src}><img src={image.src} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" /></a><figcaption>{image.alt}</figcaption></figure>)}</div></> : <p>No screenshots were included in the supplied archive for this session.</p>}
+        </section>
+      </div>
+    </div>
+    <nav class="session-pagination" aria-label="More sessions"><div>{previous && <a href={`${conferencePath}/${previous.slug}`}><span>Previous session · {previous.code}</span><strong>{previous.title}</strong></a>}</div><div>{next && <a href={`${conferencePath}/${next.slug}`}><span>Next session · {next.code}</span><strong>{next.title}</strong></a>}</div></nav>
+    <footer class="conference-footnote"><p>AI-generated notes, not official documentation. Verify code, figures, and release claims against {session.videoUrl ? <a href={session.videoUrl}>the original recording</a> : 'official Microsoft documentation'} before relying on them. Slide-download links point to Microsoft; availability is controlled by the original publisher.</p><a href={conferencePath}>Back to all {sessions.length.toLocaleString('en-US')} sessions</a></footer>
+  </div>
+</ConferenceLayout>
+
+<script>
+  const contents = document.querySelector<HTMLDetailsElement>('.session-contents details');
+  if (contents && window.matchMedia('(max-width: 640px)').matches) contents.open = false;
+</script>
