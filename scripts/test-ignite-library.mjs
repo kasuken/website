@@ -10,6 +10,7 @@ let browser;
 before(async () => { browser = await chromium.launch({ headless: true }); });
 after(async () => { await browser?.close(); });
 const hasNotes = archive.sessions.find((session) => session.notesUrl && session.slidesUrl && session.gallery.length);
+const recorded = archive.sessions.find((session) => session.videoUrl);
 const catalogOnly = archive.sessions.find((session) => !session.notesUrl && !session.videoUrl && !session.slidesUrl);
 
 test('all catalog entries and resources persist without requiring the source folder', async () => {
@@ -84,6 +85,9 @@ test('reading pages expose real downloads, valid contents and honest missing-res
   try {
     await page.goto(`${route}/${hasNotes.slug}`);
     assert.equal(await page.locator('.conference-main h1').count(), 1);
+    const watch = page.getByRole('link', { name: /Watch recording/ });
+    assert.equal(await watch.getAttribute('target'), '_blank');
+    assert.match(await watch.getAttribute('rel'), /\bnoopener\b/);
     assert.equal(await page.getByRole('link', { name: 'Download slides (PPTX)' }).getAttribute('href'), hasNotes.slidesUrl);
     for (const url of [hasNotes.notesUrl, hasNotes.transcriptUrl, hasNotes.gallery[0].src]) assert.equal((await fetch(`${base}${url}`)).status, 200);
     assert.ok((await page.locator('.session-contents a').evaluateAll((links) => links.map((link) => Boolean(document.getElementById(link.getAttribute('href').slice(1)))))).every(Boolean));
@@ -98,13 +102,40 @@ test('reading pages expose real downloads, valid contents and honest missing-res
   } finally { await page.close(); }
 });
 
+test('filter layout remains usable at desktop and mobile widths and recording links open a new tab', async () => {
+  for (const width of [1440, 1024, 768, 390]) {
+    const page = await browser.newPage({ viewport: { width, height: 900 } });
+    try {
+      await page.goto(`${route}?q=${recorded.code}`);
+      const search = page.locator('.ignite-toolbar .conference-search');
+      const topic = page.locator('#ignite-topic');
+      const toolbar = page.locator('.ignite-toolbar');
+      const bounds = await search.boundingBox();
+      const topicBounds = await topic.boundingBox();
+      const toolbarBounds = await toolbar.boundingBox();
+      assert.ok(bounds.width > toolbarBounds.width * 0.8, `search width at ${width}px`);
+      assert.ok(bounds.height < 130, `search height at ${width}px`);
+      assert.ok(topicBounds.y >= bounds.y + bounds.height, `filters follow search at ${width}px`);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+      const watch = page.locator('[data-ignite-session] .session-tile-links a[target="_blank"]').first();
+      assert.equal(await watch.getAttribute('href'), recorded.videoUrl);
+      assert.match(await watch.getAttribute('rel'), /\bnoopener\b/);
+      await page.locator('.ignite-advanced summary').click();
+      assert.equal(await page.locator('#ignite-level').isVisible(), true);
+    } finally { await page.close(); }
+  }
+});
+
 test('server-side search and pagination work without JavaScript', async () => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   try {
     await page.goto(route);
     await page.locator('#session-search').fill('BRK101');
-    await page.getByRole('button', { name: 'Find sessions' }).click();
+    await Promise.all([
+      page.waitForURL(/q=BRK101/),
+      page.getByRole('button', { name: 'Find sessions' }).click(),
+    ]);
     assert.equal(await page.locator('[data-ignite-session]').count(), 1);
     assert.equal(await page.locator('[data-ignite-session]').getAttribute('data-code'), 'BRK101');
     await page.getByRole('link', { name: 'Read notes', exact: false }).click();
