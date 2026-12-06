@@ -11,14 +11,23 @@ let browser;
 before(async () => { browser = await chromium.launch({ headless: true }); });
 after(async () => { await browser?.close(); });
 
-test('Resources links to Events, which links to the conference archive and topic shortcuts', async () => {
+test('Resources shows the same conference archives and links as Events', async () => {
   const page = await browser.newPage();
   try {
     assert.equal((await page.goto(`${base}/resources`)).status(), 200);
-    await page.locator('section[aria-labelledby="events-heading"]').getByRole('link', { name: 'Browse event archives' }).click();
-    assert.equal(page.url(), `${base}/events`);
-    const entry = page.getByRole('link', { name: '.NET Conf 2026', exact: true });
-    assert.equal(await entry.getAttribute('href'), '/events/dotnetconf2026');
+    const section = page.locator('section[aria-labelledby="events-heading"]');
+    assert.equal(await section.getByRole('heading', { name: 'Events', level: 2 }).count(), 1);
+    assert.equal(await section.getByRole('heading', { name: 'Conference archives', level: 3 }).count(), 1);
+    assert.equal(await section.getByText('Conference notes, transcripts, and recordings.').count(), 1);
+    const resourcesEntries = await section.locator('.resource-entry').allInnerTexts();
+    const resourcesLinks = await section.locator('.resource-entry a').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+    assert.equal(resourcesEntries.length, 3);
+    assert.equal(await section.getByRole('link', { name: 'Browse event archives' }).count(), 0);
+    await page.goto(`${base}/events`);
+    const eventsSection = page.locator('section[aria-labelledby="archives-heading"]');
+    assert.deepEqual(await eventsSection.locator('.resource-entry').allInnerTexts(), resourcesEntries);
+    assert.deepEqual(await eventsSection.locator('.resource-entry a').evaluateAll((links) => links.map((link) => link.getAttribute('href'))), resourcesLinks);
+    await page.goto(`${base}/resources`);
     await page.getByRole('link', { name: 'Blazor', exact: true }).click();
     assert.equal(page.url(), `${conferenceUrl}?topic=web`);
     await page.waitForSelector('[data-topic="web"][aria-pressed="true"]');
