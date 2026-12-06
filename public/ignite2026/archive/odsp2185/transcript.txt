@@ -1,0 +1,65 @@
+Microsoft IgniteNovember 17-20, 2026Session: ODSP2185Speakers: Chen Levy Ben Aroy
+
+Chen Levy Ben Aroy: Hello, everyone. 
+
+My name is Chen Levy Ben Aroy. I'm part of the Varonis Threat Lab team. At Varonis Threat Labs, we are doing a whole bunch of security research, which includes cloud research for our product and coverage for our customers within threat detection areas of multiple and various platforms and technologies. But not just that, we also do vulnerability research, which part of it, as you're already familiar with it, is CoSnitch, SearchLeak, and Reprompt, the three very covered vulnerabilities that we found on Copilot. So to kick us off, I'd like to start with a sentence that our CEO, Yaki, always said, that AI security equals to data security. 
+
+And why is it? It's because AI eventually relies on data, right? It's being trained on data. 
+
+It reads data to answer questions. For example, if you're an employee within an enterprise, you will log into Copilot and ask a question. Copilot will then read mails, read SharePoint, or other enterprise files to answer this question. So we as a data security platform 
+
+we like to say that you first before even implementing AI to your enterprise you need to understand what data you have 
+
+where it is and what is going to be connected to that AI eventually because now the attack surface has diminished 
+
+right? It was minimized when these AI assistants were introduced in the past years because attackers that used to just search within SharePoint trying to compromise multiple identities or even manually going through files 
+
+right now all they need to do is compromise your identity log in as you to Copilot 
+
+and just ask the question. So it's a manner of where the data is, who can get to this data, and how the AI interacts with it. We talked about attackers getting ahold of your identity, right, and asking questions, asking Copilot questions as you. So they don't have to compromise your identity, they can just social engineer employees to just click a link. 
+
+So Reprompt introduced this exactly. With a single click, Copilot was running within your context, and Copilot ran prompts that were under the attacker's control. So the attacker would craft a link within the queue parameter for Copilot, queue equals query, which is the actual prompt that's going to be injected into Copilot. 
+
+So the attacker would just control it, ask whatever that attacker wants, and just send you that link. As soon as the victim, or the employee, or whoever it is, just clicks the link, it will run within that employee's identity within Copilot. So the attacker can then affect the long-term memory of Copilot, the attacker can exfiltrate data from Copilot, data that they never had any access to, just by sending a single link and fool someone to click it. SearchLeak is a critical three-stage vulnerability chain. So what happened there is that Copilot was exploited 
+
+and again via social engineering via a phishing link it forced Copilot to search victims' emails or files 
+
+whatever it is and it was combined with another classic vulnerability that's called SSRF that eventually let the attacker smuggle that data into a whitelisted Bing link. So that's another example of how attackers can leverage your connection to AI and that AI assistant's connection to sensitive data within your enterprise. And eventually getting this data out, CoSnich introduced a whole new level or a whole new technique to iterate with AI in order to convince the AI that something is possible. So AI will usually, you'll ask a question, and the AI will respond, this is not possible because we fixed it. And the main idea of CoSnich was to bypass the fixes that were patched for Reprompt, for the queue parameter. 
+
+So the queue parameter, after the fix, just injected the prompt into the text box, but it would never run automatically. One of our researchers was very curious about how Microsoft fixed it. And after he could not find a way to bypass it, he just iterated and iterated with Copilot to run prompts automatically. And you can see it in our blogs as well. 
+
+There are screenshots of it that Copilot, after being asked, how is it possible to execute automatically the prompts that are being sent via the queue parameter? So Copilot was very certain that it's not possible. And when we asked Copilot to give us examples of what should be possible 
+
+even if it's not possible give us examples of what was fixed or what should imply for auto execution Copilot just listed a whole list of dozens of parameters 
+
+URL parameters that could be set to auto run the prompt within the link. So we tested all of them, and one of them actually worked, which was autorun equals to one. So when we set the queue parameter with our controlled prompt and the autorun parameter set to one, the prompts ran automatically within Copilot, which brought us to further investigate what we can do with it. So just running prompts automatically is huge, right? It's a critical security flaw. But then if the attacker can exfiltrate data by using this session it makes the security flaw a lot more critical because with a single click an attacker could just exfiltrate enterprise data or personal data in this case of Copilot 
+
+it was on Copilot personal could just exfiltrate everything to this attacker's controlled server which we did. And you can see it in our Varonis Threat Labs CoSnitch blog. And not just that, we could affect the long-term memories for Copilot, which have a lot of different impacts, such as being biased towards a product, towards a vulnerability that isn't actually vulnerable. And this is an example that we also show in our research. And even retailers 
+
+legitimate retailers which if they use it they are not legitimate exactly but they could just hide instructions for AI assistants that summarizes their pages to affect the long memory of this AI assistant to then favor their products their infrastructure their technology and whatnot 
+
+right? So it was a whole chain of very scary vulnerabilities and beautiful findings. I like to say that zero days, which are vulnerabilities that no one knows exist until they're being disclosed or even used in the wild, God forbid. So we don't know what we don't know. And it happened for decades now, and it will continue happening. 
+
+Zero days will happen. We need to understand that. So we need to minimize the blast radius that we have with AI, especially on how reliant it is on sensitive data, on your enterprise's data. So we need to minimize the amount of sensitive data that's being connected to AI assistants, because now it's us. Another day it could be another security company 
+
+or us again but in another time it could be a real attacker that found a real security flaw that was not disclosed and used in the wild and try to exfiltrate data and social engineer your employees send them emails and exfiltrate sensitive data. So we can eliminate or minimize the risk of it by knowing and understanding, first of all, which data is sensitive and how sensitive is it? Is it data on our employees? 
+
+Is it data on our customers, on our IP, for example? And try to disconnect these kinds of classified data to AI assistants, especially those that are managed. So we, as Varonis Threat Labs, because we do a lot of vulnerability research, we're in continuous contact with MSRC. And we love working with MSRC, and especially in this era of AI, because AI makes it a lot easier to find vulnerabilities as well, we know they are swarmed with reports and disclosures. They help us to mitigate faults that we see. They work with us. We work with them. 
+
+It's very fun. And yeah, we love working with MSRC about this stuff. After we talked about vulnerabilities within Copilot and in general AI assistants, let's dive into what can we do to minimize the risk of them. 
+
+My top three would be the classic best practices we all know and love. They are not AI specific. I also love to say that AI, this era of AI, it does create new attack surfaces and new ways to protect yourself. Usually when you speak on protecting and securing the model itself, but AI in this era of security is just expanding or emphasizing your current security debt within your enterprise. So if you did not take steps for least privilege, for example, who can access data, who can access these systems, for example, do that and consider AI as another identity. 
+
+It's another identity. It's another app and a dangerous one. So you need to minimize where it can reach. Second would be to understand where's the data, which AI assistants can reach that data, how classified it is, what you want to make visible for the AI and whatnot. So data visibility is key in AI. The third one will be connectors, minimize connectors. Each connector to AI assistant is another attack surface. 
+
+For example, Outlook. Outlook is an attack surface because an attacker could just exfiltrate emails that could be very sensitive. Another thing is do not let private or non-enterprise connectors being connected to your enterprise AI assistants. 
+
+For example, if you use Outlook within your environments, do not let the employees connect a private Gmail connector or a Google Drive, for example. So always be on top of what's connected to AI, which goes with my other recommendations. But again, it's all about minimizing this blast radius around your data and what's connected to the AI assistant because we do want to use AI assistants. 
+
+It's good. It's good for us. It makes us better employees. 
+
+It makes us a lot better organizations and businesses. But again, we need to think of what could get outside, what could get exfiltrated by attackers at the end of the day. At Varonis Threat Labs were committed to make this AI era a lot safer for everyone, personal people, employees, enterprises, whatever it is. And again, I'll go back to the start and the beginning. AI security equals data security. So protect your data. Understand where it is. Thank you very much for listening. 
+
+You're more than welcome to stay tuned to our Varonis Threat Labs blog posts because a lot more is coming in our way. And thank you very much.    
+
+END

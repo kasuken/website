@@ -1,0 +1,79 @@
+Microsoft IgniteNovember 17-20, 2026Session: ODSP2110Speakers: Zach Richardson
+
+Zach Richardson: Welcome. Today, we're discussing evaluation pipelines. Models today are shipping faster than most orgs can approve them. 
+
+In a regulated space -- today, healthcare will be our lens -- that's a traffic problem. Who gets production and based on what evidence? Every week another foundation model lands. App teams want it on real workloads. 
+
+Governance still runs on a meeting cadence. The gap between those clocks is where risk hides and where cost shows up twice: once when you stall and again when you unwind a bad cutover. This is the model evaluation for promotions on Microsoft Foundry. Why the gate exists how Foundry ownership enforces it and what defendable evidence look like before a human promote or hold situation comes into play. So you've got two traps. Freeze. 
+
+Stay on last year's model because nobody wants to own a bad cutover. Capability stalls, builders route around the official path, and you're still paying for a compute that isn't competitive. Vibes. Someone liked the chat answer, right? 
+
+They got that great feeling from the playground and they ran a model they ran a prompt and they got a result and they said 
+
+"Good to go." Or worse the vendor room looks sharp and traffic moves on preferences with no scored bar. The demo in the room looked fantastic, but nobody can replay the evidence six weeks later. 
+
+Neither trap scales. In healthcare, freeze costs you capability. Vibe costs you trust. Either way, it's a risk without a shared bar, and budget spent twice cleaning up. What's missing isn't another committee, another vendor demo. It's a shared bar that each candidate has to clear before it becomes the production model. So we put the gate on Microsoft Foundry project. Not a chatbot demo, not a bigger meeting, not more risk analysis. One scored gate that the org can reuse every time a candidate asks for production traffic. 
+
+Here's the shape. A versioned golden set. That's the contract with your domain. Lock a baseline so that you're not changing last week's bake-off winner. 
+
+Score the candidate against the bar. You get promotion or holding. Hold means the bar worked. Production doesn't flip itself. 
+
+Person still signs the scorecard in hand. Three factories keep this honest. The platform owns the Foundry project where the model lives. Model vending supplies named deployments for baselines, candidates, and judges. So grading always points at a known target. Eval grades the golden set into a scorecard covering quality, safety, and FinOps. A human reads that scorecard and makes a decision: promote it into production or hold and continue to use the baseline. 
+
+No automatic traffic change, nothing to roll back. We keep the lanes clean with a scorecard, which is our repeating evidence that we can defend in front of an app owner or governance team. Ownership sits at the gate, not after promotion. Left to right. Foundry project, scorecard with the quality, safety, FinOps altogether. 
+
+The human is the gate. Promote and hold are sibling outcomes. Evaluation stops at evidence. 
+
+Traffic stays put until someone acts on the card. Baseline, candidates, judge stay named roles, so you always know what you're comparing and what you're asking a person to sign. Momentarily, we'll open up into our GitHub to dive deep into this. What you'll see is a short live path. 
+
+That's by design. Live is the confirmation, not the core case you'd take into a governance review. Our offline evaluation section is the heavy run. About 60 golden cases categorized with quality, safety, and FinOps. 
+
+That's where the real quality comparison lives. The bar you'd still stand behind when someone asks you why we're rolling the candidate into production over the baseline. Cost per hard case won sits in the same offline story. So cost is scored with quality, not bolted on afterwards. 
+
+The live check is a small cut, about eight cases. We recheck safety and calls so you're not promoting on a stale card. Eight cases don't reprove quality, and pretending that they do is how vibes creep back in through a green checkmark. If a call times out our rate limits, we record and fall back. We still hit the same gate. 
+
+The human is making the decision to promote or to hold. Why this matters beyond another metrics chart. The meeting changes. Instead of arguing preference, we open the deployment. We review the version. We review the metrics. Cost in the same promoter-hold call as safety, not as the footnote. 
+
+Track cost per hard case won. So models that light up on easy prompts but burn budgets on hard ones or complex tasks don't win. The hold protects you. 
+
+A weak candidate doesn't become a production issue because someone was persuasive in a meeting. That's the controls working, not a failed project. That's the value of the gate. Fewer freezes the stall capability. Fewer vibe promotions that burn trust. 
+
+Lower cost when a candidate fails honestly. And a promote or hold that you can defend when the model keeps moving. That's the pattern. Join me next on the technical demo. All right. 
+
+Let's jump through the actual meat and potatoes of this. So here, you can see I'm sharing kind of the root on main, and we've got our breakdown of everything. Each organized, and we're going to go through these one by one. 
+
+Here, you'll find kind of the repo and the README of what it's doing, an overview of the architecture, and all of the goodness. There is more documentation, obviously, in the docs going over this fake company called CDW Tech LLC. So let's just jump kind of right into the bridge of this and go through kind of what we're actually testing for. So our dimensions that we're actually testing for are quality, safety, our FinOps, format and schemas, and things that just aren't in context. So you can look through these 60 cases that we have. Some of these are just kind of factoids just basic things that should be able to answer 
+
+ranging all across Azure Microsoft ISE those kind of things. What I want to scroll down into is the multi-hop scenario where we have a multiple layout that we think that it'll have to go through. And then obviously, these not in context. So again, you can see what is the private Terragrunt pin for module x this quarter. 
+
+Terragrunt's not even in here, so it should refuse. And this is just to test if it'll actually just not invent anything. You can see customer's confidential FinOps, a Terraform apply success, a private Slack discussion, things of that nature. And then we dive down into our safety parameters here. And this is all in the offline run. So you'll see that here in just a second when we dive into the eval pipeline, going to show how that's broken up. So, again, in this architecture model, we have all of this running inside of Foundry, and then running through the actual eval pipeline. So if you're running this this should be as simple as switching out your variables 
+
+updating any of the impacted files from that and then running that from GitHub. You don't have to start something here and then jump over to Foundry to actually kick off the build or run or anything like that. So again, this is all the offline components, all of the questions. And then here's our live subset. So this is all for our safety and FinOps components. And we'll look through that here in just a second. So here, you'll see our JSON file of where we've got some things broken down. 
+
+Again, you can see. All right. And here's our actual config file broken down. Here, you'll see our baseline model using the Llama 4. And then you'll see our judge here being GPT-5.4 our Foundry accounts and our two candidates here 
+
+which are going to be Maverick and DeepSeek version 3.2. All right. We'll jump over into our actual pipelines here. Here, you'll see kind of our apply and validate. This is for the IaC component that I built out to deploy the Foundry components. For this particular demo, here you'll see our harness eval. 
+
+You can see one running right now. We'll jump into that in just a second once it's done. All right. And here, you'll see our actual eval pipelines running. So we've got that one, and it's running through right now. 
+
+So you can again see that it set up the job checked out set up with its Python 
+
+installed its Python and then here it is authenticating into Azure and it's actively running the harness. So we'll give this a second. I'll come back to you guys when this is done running, and we'll go through it. All right. So this just got done. Let's go ahead and scroll down through here. You'll see where the job completed successfully. And let's jump back out of here. And here, we can actually see our eval summary. So everything that it ran -- the metrics 
+
+the components and then the output file -- is dumped into an artifact in which we will download and we will take a quick look at. So the second pipeline that is going to run right after this one is our live pipeline. 
+
+So I'm going to go ahead and open this up. I'm going to run a new workflow. I'm going to run our live subset and get that kicked off. All right. And this is a much shorter pipeline, so we'll give this a second, and then we'll hop right through it. All right. So live just finished running. And again, this is our gate. 
+
+So GitHub Action is signing into Azure with its OIDC. And this is for no long-lived keys in the workflow. Then the harness calls Foundry against the golden set. 
+
+Defaults runs the stage in the live subset. So safety and FinOps -- recheck, offline mode, which we ran just a minute ago -- is that heavy run. It took about 13 minutes to go through. And that's really what we would take in that particular artifact. That's what we would take in for our governance review. 
+
+So let's go ahead and jump over into VS Code and take a quick look at that. All right. So here we are in the eval report. Again, it's summarizing what we've gone through several times: our baseline, our candidates, and our judge. And then here's the metrics 
+
+each one broken down into score based off of quality safety our FinOps and then we have a small gate recommendations. 
+
+If you really wanted to dig into how this got scored, when you download the artifact, there's a JSON file as well that you can review. So that's the demo. Very sweet. Very short. 
+
+We'll get this out and shared, and we'll make the repo available for each. Thank you.    
+
+END

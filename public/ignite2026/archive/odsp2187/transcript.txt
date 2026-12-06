@@ -1,0 +1,53 @@
+Microsoft IgniteNovember 17-20, 2026Session: ODSP2187Speakers: John Weston, Thanumoorthy Sundaresan
+
+John Weston: Hello, and welcome to the Advancing Mainframe Modernization with Slingshot and Microsoft, the session brought to you by Publicis Sapient. I'm John Weston, Vice President of our Microsoft Practice here at Publicis Sapient, and today I'm joined by Thanu. Thanu, you want to do a quick introduction? 
+
+Thanumoorthy Sundaresan: Thanks, John. Hi, I'm Thanu Sundaresan, Vice President of Engineering. I'm also the Solution Lead for Generative AI-Based Mainframe Modernization. 
+
+John Weston: Great. Well, I appreciate everyone joining us today. What we want to talk to you about a little bit is a solution that we've got called Slingshot. One of the things Slingshot can do is help you get out of that legacy debt. 
+
+How many people have old COBOL systems, mainframes out there, AS400s, or all kinds of other old legacy applications that are just holding you back from modernization? We have a very unique approach here to be able to help transform that information into cloud-native solutions and get rid of that legacy debt much more efficiently in the past. And the way we do that is using Microsoft's AI. Specifically, Slingshot runs on top of Azure OpenAI to be able to help you much more efficiently transition out of the legacy debt into something more modern. What we're going to talk about today is to show you a solution where we took a U.S. 
+
+healthcare provider that had tens of thousands of COBOL screens on a mainframe. And what we wanted to do is help them modernize that. And what we do with Slingshot is we use Slingshot to go read that old COBOL code. And instead of just translating it into modern code, if you will, and you leave all the old legacy debt data structures and code structures just to do syntax, we take a totally different approach. What we do is we go from code from COBOL to a design document. We then take that design document, work with the business to help figure out, is this really what you want your solution to do? We modify that design document. Then we send that design document a second time back through Slingshot on top of Azure and create code out of that. What that allows us to do is be able to get rid of all the old legacy data structures, the legacy code structure, and have truly native containerized code in the cloud once we're finished. 
+
+Okay? And this allows us to do this much more efficiently using AI. We couldn't do this with before AI because it obviously would take way too many man hours to be able to do it. 
+
+But today, it's much more efficient to be able to do that. So now let me turn it over to Thanu to show us exactly how we do this with the demo.    
+
+Thanumoorthy Sundaresan: Thank you, John. Thanks for the opportunity. John mentioned we break our process into two steps. One, first one is called code to specification and design. And the second one is called specification to code. Code to specification to design, or code to specification as we shortly call it, is meant to extract the business logic from the legacy code in various formats. I'm going to demo this process to you now. I already provided the input that I need to execute this process. 
+
+I'm just going to upload the file. So this is a zip file that I'm going to upload. It has one single COBOL file. You can upload as it fell with multiple COBOL assets. Once I do it, I'm going to execute the process now. 
+
+You'll see that you know starting with file upload it goes through a series of steps eventually resulting in a creation of a behavior-driven development document which is nothing but use stories in the Derkins formats given the runtime format. So each of the steps are exposed as fast APIs, and behind the fast APIs, we have our agents and the prompts, which sits on top of LLMs, and the LLMs are configurable. We can pick and choose the LLMs that we want. This entire process runs in Azure Kubernetes and sits on top of Azure Studio. 
+
+Okay? Let me walk you through some of the artifacts that are created. Before we go, one thing that I do want to mention is that the various stages that you have, that you see here, result in a distinct set of artifacts. The idea of the steps is to ensure that as we progress through the steps you iteratively remove all the technical implementation detail from the code so that the final output 
+
+which is the BDD that comes out contains only the business logic that the COBOL code represents. So the flowchart that we create is quite detailed in nature. So we start typically with an overview diagram, and then we go into each step, each process within the COBOL code, a lot more in detail. 
+
+So this helps us in a couple of things. One is if there are any issues that we see as part of the conversions, someone, a non-COBOL technical engineer can basically go back and check. We first walk you through the COBOL code that I just uploaded. It manages inventory details, course inventory details of a university. 
+
+So you can upload a set of courses to that university. And this COBOL process program, what it does is looks at the courses, runs it through a set of validations and some business rules. And provides a report which says, each of the courses are approved as part of this university's curricula for that particular term. So like typical COBOL code, it has the usual initialization sessions, environment section, data divisions. Most of the data structures are defined, and also it has reference to copy books. And typically around, if you look at this COBOL code around the line 3,000 is when the actual business logic implementation starts. 
+
+So there's various, you know, subsections, it kind of continues all the way till the line 6,000, and then it kind of closes with the finalization. But it actually creates an output file. So with this as an input, let me show you the set of artifacts that we create in part of the code specification process. One of the first things that we create, as I mentioned previously, is the other set of flow diagrams. We do create a high-level flow diagram which explains the entire high-level view of the flow of this particular COBOL code starting with the various sections that are under the COBOL code 
+
+and they have very high-level what each of the set should do. And eventually, it kind of follows it to the actual execution of the business logic, and it kind of details those sections as well. For you to have a quick look at it and see, you know, what this program actually does. Then each of the sections are in turn detailed into separate flowcharts on their own. So for example, if you look at the finalization section, it kind of details quite -- almost the line by line basis on what is the execution of logic of the finalization flow looks like. 
+
+Okay. Now, we also create technical specifications. These are almost pseudocode-ish representation of what the COBOL code does. The flow diagram and this technical specifications are used by our non-COBOL developers to come in and have a look at it and understand the business logic if they have to. 
+
+Typically if the DCN issues the generated code we come back and have a look at the business logic 
+
+the original business logic to see that there is something that is missed as part of the translation. So it's used for troubleshooting. This is also an output that we provide to our clients so they can have a look at in detail if they want to all the implementation details of their legacy code. And this also has a kind of a high-level section and then each of the sections are in turn broken down into further sub-sections. So each of them have their own detailed description in a pseudocode-ish language on what they do. 
+
+Okay. And the final output that we create is the BDD. This is the technology agnostic way of explaining what the program that we just inputted does. This is also used to access the input to our next stage, which we call as specification to code. And that's where we use this as an input and create the to-be code. In this case, we are going to create a Java code. 
+
+Okay. And this is used, typically we use this not just as an input for our code, but also our input for our test cases. And this is also something that we give it to our clients as some output which they can review. So let me go back to the devout program and then I'll let me run the code spec process. So there are two inputs that I give. One is a configuration, which basically gives details on how this application should execute. There are various input parameters. Now, let me walk you through the specification to code part of the process. This process takes two inputs. One is a config file. This is a configuration that this process uses. So let me upload it. And then the second input that we provide is the BDD files that we are creating as part of the previous process, which is code to specifications. 
+
+So again, ZIP format. So when that is done, let me start the process. So it started generating the code. 
+
+While this is happening, I'll show you how the converted code looks like. As you can see, the COBOL code, a single COBOL file, which had about 7,000 lines of code, multiple logical sections under it, broken down into multiple services. Broken down into services. So there is a service for managing the inventory, service for doing the validations, et cetera. And the code that is created is also of microservice quality. As you can see, one of the examples I want to highlight is if you look at it, we have introduced a batch. The process also creates test fields. So we create feature definitions. And then we automate them so that these test fields can be executed against a compiled code. 
+
+And the reports can be visualized. Thank you.    
+
+John Weston: Thanks, Thanu, for that demo. That's a great way to show in person how our information allows us to be able to use Slingshot to help you get out of that legacy debt. Go to our website at publicissapient.com/ sapient-aisolutions and allow you to be able to take a look at how we are doing this in the real world for other customers. Thank you again for joining our session. 
+
+END

@@ -1,0 +1,151 @@
+Microsoft IgniteNovember 17-20, 2026Session: ODSP2201Speakers: Sean Patten
+
+Sean Patten: Hi, everyone. I'm Sean, the founder of Eido, and I'm really glad you're here. Today, I'm going to talk to you about autonomous engineering governed inside your Azure tenant. 
+
+I want to start with a quick story. When we first brought AI into our engineering team, our engineers got faster than they've ever been. It was brilliant. And then the bill arrived. But I'll come back to that in a moment. 
+
+What it taught us is that speed on its own isn't enough. So we did what engineers always do when something bugs them. We built something. 
+
+And that's what I want to share with you today. During this session you'll see AI move beyond a coding assistant on someone's laptop and become part of a real engineering process. 
+
+Agents that pick up a ticket design it build it review it 
+
+test it and raise a pull request all inside Azure with governance your security team can sign off on. 
+
+Along the way we'll go under the hood on the architecture look at how Microsoft Foundry lets us choose the right model for every stage. And I'll show you why I'm so excited about Windows 365 for Agents. 
+
+And yes, humans stay very much in the loop. I'll show you exactly where. Let's get straight into it. 
+
+So about that bill. So Eido Build didn't start as a product. It started as an internal tool built to fix our own problems. Like a lot of software companies, we'd gone all in on AI engineering. And honestly, the productivity was amazing. 
+
+But three things started to bother me. The first was spend. It felt like handing every engineer a company credit card with $1.000 on it and not requiring them to submit receipts. You just get the bill at the end of the month and hope everyone's been productive. Now, don't get me wrong, I want engineers spending money on AI. 
+
+That's the whole point. But as a business, I need to know what we're getting for it. The second was where all of this was running. Coding agents deciding which commands to run on engineers' laptops with access to local files 
+
+repositories credentials and more. Powerful, yes, but it raises some awkward questions about permission and data handling. 
+
+And the third was audit. When something changed, there wasn't one consistent record of what the AI did or why. So we asked a different question. 
+
+What if instead of giving every engineer their own assistant and hoping for the best we ran AI agents centrally under policies we could actually see and control? And that's where Eido Build began. Now, the bit that surprised us. We didn't need a new engineering process. We already had a pretty good one. Design, build, review, test, pull request, approval. 
+
+Sound familiar? The problem was that it was single-threaded. An engineer picked up a ticket worked through it with an AI assistant finished it 
+
+and then picked up the next one. AI made every step faster, but the work still moved one ticket at a time through one person. So the biggest change we made wasn't the model. 
+
+It was how the work flows. With Eido Build, that same workflow runs in parallel. Ticket A, ticket B, ticket C, all moving through design, build, review, and test at the same time. Each one handled by agents. 
+
+And at the end of every lane, a human approves. You decide which stages need sign-off. And every lane runs under the same shared controls. 
+
+Identity, models, budgets, and audit. So we're not removing engineering controls to make AI faster. We're building AI into the controls we already trust. So how does this actually work in Azure? Let's start with the big shift. Agents run in your Azure tenant, not on your engineer's laptops. 
+
+Eido Build is deployed into your Azure environment from the Azure Marketplace. So that's where the orchestration lives -- the workflow, the approval gates, and the audit history. When a task starts, the agent gets its own short-lived environment. Usually that's Linux or Windows 365 agents when the job needs Windows. 
+
+I'll come back to that one later because it's a lot of fun. So each work item gets its own isolated environment and its own branch. When the task is done, the environment goes away. 
+
+No laptops are left running overnight. No shared workspace between unrelated tasks. And the output goes exactly where it always has, branches and pull requests in your Git repositories. So the coding models are reached through Azure Foundry as govern deployments with budgets. Foundry gives you access to thousands of AI models without sending your data directly to AI providers or sending your intellectual property outside your region. 
+
+No API keys scattered across machines. Now, one honest point because it really matters. Orchestration, execution, and your operational data sit within your tenant. Okay, so now we're on to my favorite part, the models. We didn't want to bet the whole platform on one model or one provider. Models have different strengths and different costs. 
+
+And the leaderboard seems to change every few weeks. So we made the model a setting on each stage of the workflow. Here's an example of how we run it. For design, we use Claude Opus. That's where deep reasoning really pays off. For the build, Claude Sonnet Fast, and it writes really good code. 
+
+It's a good price, too. For review we deliberately pick a different model 
+
+DeepSeek because you don't want a model marking its own homework. And for QA, Kimi tests the change against the acceptance criteria. All four are deployed and accessed through Microsoft Foundry. 
+
+No separate subscriptions, no API keys on laptops. And when a better model comes along for one stage, we just swap it. The workflow doesn't change. If one AI provider decides to increase their prices massively, we just switch it out. 
+
+There's no need to retrain engineers to switch coding agents locally. No disruption. We also control which models are allowed, which stages they can run in, and how much each one can spend. That helps with data governance, too. We check each model's deployment type, region, and provider terms before it goes anywhere near a workflow. And there's a nice commercial bonus. For eligible models consumptions through Foundry can count towards your Microsoft Azure Consumption Commitment 
+
+or known as your MACC spend. So the question stops being, how much tokens did we burn? And becomes, what useful engineering work did these tokens deliver? And let me show you what that looks like in Eido Build. Awesome. So let's jump straight into a demo. So firstly, let's deploy a new Foundry AI model. So this is Eido Build. And if I head down into the Admin section, go to Foundry. 
+
+Now here is where I can see all my deployed models. So let's add a new model. So I'm looking to deploy DeepSeek. Brilliant. DeepSeek V4 Pro. 
+
+That looks like a good one. Let's deploy that. And let's do 1,000 capacity. That should be good. Awesome. So we've now deployed DeepSeek. And let's have another model. Let's deploy Astra. 
+
+OpenAI Astra. That's a good model. Let's deploy that. Let's do 1,000 here. Awesome. 
+
+So we've now just deployed DeepSeek and Astra to our Azure Foundry. So now let's head over and create our development workflow. If I go back to Admin. And I can go to our Project section. And what we're building here is we're building a demo CRM system. So under our demo CRM system here, we've got Workflows. 
+
+And if I move myself out of the way. Let's go to Workflows. You can see we've got one already for bug fix. 
+
+And we've got one for task. But we don't have one for a new enhancement or a new feature. So let's jump straight into that. Let's create a new workflow. Let's just say new feature. 
+
+And it is for enhancements. And I think let's start from an existing template. So standard development looks pretty good to me. We've got design, refine, build, code review, QA, and then merge. 
+
+That's perfect. You can also click "Custom" if you want to build them each stage at a time. So let's create that workflow. Awesome. So it's added all these stages in. And now let's configure them. Let's go to design stage. 
+
+So here I can decide which teams can take part in this stage. So design, we only want product to take part. Let's go to the agent tab. 
+
+Which model would we like design to use? So I think design is pretty important. So let's use Astra. 
+
+And let's up the cap to $15. Here is where you give your instructions to the agent. As we're using a template, it's already pre-populated that. And here is where you can put in your custom instructions if needed. We can also decide what the agent can do. So can the agent add QA acceptance criteria at this point? It's pretty good to add it at this point as well as refine. 
+
+So we'll keep that one. And let's save that. Okay. And now let's go over to refine. So once again, refine is we're going to just have refinement done by engineering. 
+
+So no product, no SQL admins. Let's go to the agent tab. Refine. Brilliant. They can add criteria. 
+
+That's good. Deploy an approval. So each stage, you can go into here and decide who approves it. So let's say engineering has to approve this. So this is where you add in your guardrails to make sure that nothing moves along the pipeline without approval. 
+
+You can also turn this off. So you can have it go through the entire process and then maybe prove at the end. So it's completely up to you how you design your workflow. So let's save this stage. Cool. 
+
+So build should be fine. Let's go over to QA. Now, QA stage. Let's go to the agent tab and let's change the model. So we want QA to happen on DeepSeek. 
+
+And we also want it to be able to use a cloud PC. So this then gives the AI agent access to spin up a cloud PC. If it wants to do any testing, take any screenshots, produce any evidence for bugs, it's super helpful. And then if we go to QA testing tab, we can turn on the agent test first. 
+
+So the agent will try and do the testing first and then hand over to a human. Deploy and approve. Okay, so when the AI engineer finds a bug, we then decide which team decides if we fix it or not. Sometimes bugs are found and you decide, let's fix that next release. Let's fix that now. 
+
+Or maybe it's okay and we will accept that. So we then say engineering decides what to fix. Brilliant. 
+
+Let's save that stage. And we're good to go. So let's save this. And now we're ready to build a feature. Right. 
+
+Let's head over to triage. And let's find a ticket we'd like to build. Deal pipeline. Awesome. So we'd like to visually track deals and which stage they're at. And we want the following stages by default. Awesome. Okay, let's approve that. 
+
+We can decide which release we want in. So we want to build it now. So let's do release one and approve. As soon as an item is approved, it kickstarts the new pipeline we built earlier. So as you can see, the agent is already designing this feature now. Okay, so it's now come back with some questions. So should the five stages be fixed for this release or editable by the team? 
+
+Let's make them editable by the team. Awesome. Next question. 
+
+Where should deals already in the CRM appear when the pipeline launches? Let's put them in the initial call. So we'll speed this up for you. Okay, so now the design's done. The agent has designed it. 
+
+Let's head over to the "Documents" tab. And see what it's designed. So here the agent will put together a document or a presentation. It will put together some mock-ups so we can see some visual mock-ups. We can see some other decisions it's made, moving deals between stages, managing different stages. 
+
+Some edge cases we may not have thought about and things that are explicitly out of scope. Okay so once we're happy with this design the human in the loop can now approve and then move it onto the refine stage. 
+
+Awesome. So now the agent's picking up the refine stage and it's going to refine this ticket. Okay, so it's now refined it and it has produced a document. 
+
+This document is for the engineering team to review. Let's head over to the Documents tab and see what it's produced. Okay, it's done a presentation again and it has refined this ticket. So the approach, how the pieces fit, it's put together a workflow here. It's gone into detail about the data model. The API. The API requests. There we go, the front end. The order of work and how it's going to achieve this, the tests that it needs to write. 
+
+And then things that are explicitly out of scope and also the risks. Now once an engineer is happy with this they can go over and click "Approve" and then it will start building it. Now we'll speed this stage up. Okay, there we go. So now it's built it. You can see on the right-hand side, it's currently building. So that's our CI/CD process. 
+
+Now, the way this is set up is every branch gets its own version of the application. And you can see this is the URL and then it's currently deploying the code as we speak. Okay, so we can speed this up as well. Okay, so now we've built the new feature, we can go and test it out. Let's log into our CRM system. Okay, we've got our deals flow now. Let's try and create a new deal. Okay, there isn't any contacts in this system. 
+
+Let's add myself. Okay, I did that. Now let's try and create a deal under my name. 
+
+We'll put $1,000 in that deal and then close day, we'll do next week. Okay, it's created a deal. I can visually see that. Let's drag it. Awesome. 
+
+We can see the list view. Brilliant. Okay, so we're happy with that. It's built what we wanted. Let's go back to the build stage. And as an engineer, I'm happy. Let's approve. And then we can hand it over to code review. 
+
+You can see code review is running DeepSeek. Okay, so code review is now completed. Let's see what it's produced. So it's produced a document. Okay, it's passed the acceptance criteria. 
+
+Some findings. Okay, it has found a bug and it's fixed that. And it's found two info. 
+
+There we go. Changes made. Brilliant. Okay, so we're happy with that. Let's pass it on to QA. 
+
+Okay so now the agent has picked up the ticket and it's going to start testing all of the new features we've added. The great thing is the QA stage if you remember earlier in the pipeline 
+
+when we were building the pipeline we give it access to a Windows 365 Cloud PC. So we can see it will spin up a Windows 365 Cloud PC and it will start testing all of that stuff. Okay, so it's finished testing and it's only spent $1.75 in total. It's used a Windows 365 Cloud PC. Awesome. 
+
+Let's see what this one's done. So you can see the steps it took. It's also taken screenshots from that cloud PC and put it in here as evidence. So then QA can come in. 
+
+They can pass or they can fail it. Let's look at another one. Awesome. 
+
+That looks pretty good to me. And then QA can decide to hand it over. No bugs. 
+
+And then it's just over to the merge stage. So we've built a feature end to end using Eido Build. So what have we learned from building this? I think the most important lesson is that autonomous engineering isn't just about selecting the most capable AI model. It's about everything you put around that model. Where does it execute? What data can it access? What is it authorized to change? How do you verify the result? 
+
+And how do you know what it cost? For us the combination of Microsoft Azure Foundry and Windows 365 for Agents provides a really interesting foundation for answering those questions. And it means we can start treating autonomous agents as part of our engineering delivery process rather than just another tool running on a developer's laptop. If there's one thing I'd encourage you to take away 
+
+it's that AI-driven engineering doesn't need to come at the expense of governance. If you'd like to explore the architecture further or try on your own Azure environment you can find us at EidoBuild.com. 
+
+Thanks very much for watching and please enjoy the rest of Microsoft Ignite.    
+
+END

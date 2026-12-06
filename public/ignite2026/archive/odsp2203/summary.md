@@ -1,0 +1,13 @@
+## Short Summary
+
+In Microsoft Ignite 2026 session ODSP2203, Autoheal co-founders Sid Choudhury and Puneet Saraswat demonstrated how to transform enterprise software development lifecycles (SDLC) into self-improving AI software factories using the Autoheal platform. The session addressed 'agent sprawl' and manual handoff bottlenecks by showcasing collaborative multi-agent workflows—spanning requirements specification, feature development, and code review—governed by granular policies and evaluated via meta-agents. Real-world enterprise success stories at Nomura Bank and Avidxchange highlighted dramatic improvements in incident recovery times and engineering capacity recovery.
+
+## Key Takeaways
+
+- **Autoheal Platform Infrastructure**: Autoheal provides the foundational infrastructure for AI software factories, including an engineering context graph, cloud agent runtime, security governance policies, and self-improvement agents that automate inter-agent handoffs through intermediate artifacts like specs and pull requests.
+- **Agent-as-Code & Agent Studio**: Agents and factories are defined entirely as code using YAML configuration files and Markdown instruction files, allowing teams to version-control agent definitions, customize models, set thinking effort, and assign tools and skills.
+- **Granular Governance & Tools Gateway**: Featuring over 100 out-of-the-box integrations (such as JIRA, GitHub, Pylon, FullStory, and observability stacks), Autoheal routes all agent tool calls through a secure tools gateway that prevents agents from seeing raw credentials and enforces granular production write/feature-flag approval policies.
+- **Recursive Self-Improvement & Benchmarking**: Agent runs undergo automated evaluation cycles assessing root cause correctness, evidence grounding, and hypothesis verification, while meta-agents continuously propose skill and prompt enhancements tested against dedicated datasets and benchmarks.
+- **Engineering Context Graph**: An interconnected graph tracks service dependencies, team ownership, and persistent agent memories, enabling agents to accurately retrieve domain-specific context across runs.
+- **Nomura Bank Case Study**: Nomura Bank deployed Autoheal's operations factory to resolve failed data pipelines, cutting mean time to recovery (MTTR) from over 2 hours down to 15 minutes and yielding an estimated $3 million in annual savings.
+- **Avidxchange Case Study**: Accounts-payable platform Avidxchange used factory agents to resolve 50% of application-level production and pre-production issues without developer intervention, recovering five engineer-equivalent capacities in year one.

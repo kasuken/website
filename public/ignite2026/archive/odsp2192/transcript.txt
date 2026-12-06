@@ -1,0 +1,121 @@
+Microsoft IgniteNovember 17-20, 2026Session: ODSP2192
+
+ Speaker 1: Hi, all. 
+
+Hope you're well. Thanks for joining. Hopefully, you'll find this conversation useful. So this conversation really started a few months back when I was speaking at a conference in Copenhagen and I was talking to security leaders and business leaders for three days and the conversation on everyone's mind was this conversation about governance AI agentic governance. Day three at the conference, which I thought was kind of funny, was actually Governance Day. 
+
+You can see one of the bags here that a vendor was giving out. Interestingly, and this is very common in cybersecurity, no one ever actually defined what they meant by that word. They just sort of said it a lot. 
+
+I went from there to Vegas to speak at Black Hat, and it was even worse because now people were trying to sell you stuff. And there was a company near us, and I was having a conversation with them and just said, tell me what you guys do. And they said, oh, we're an agentic governance. We're an agentic security company. I said, okay, what does that mean? And it turned out all they actually did was they created data access tools for SharePoint. So you know I guess in this day and age 
+
+you can create data access tools for SharePoint you can be an identity platform you can work in network you can work in zero trust and that makes you an agentic security an agentic governance company. And one of the things I've found in my conversations with these leaders and many other leaders since then is this is very confusing and very frustrating. It's annoying for security leaders and for security practitioners. 
+
+Annoying why? Because it sounds like everything kind of does the same thing. You read the specs, you see the posts on LinkedIn, and it's just kind of all the same stuff. 
+
+You don't really know what to believe. There's lots of marketing spin. There's lots of, you know, stuff out there that just sort of all sounds the same, and it's a distraction. And leaders have to wade through all of this before they actually find out that all you really do is SharePoint tools. The other problem I have that's concerning for me is that I see we're building architectures on some assumptions about what effective agentic governance requires. And those architectures we're building will therefore by default be inherently deficient. They won't actually be successful or successful in the way we need them to be for the problems that we're trying to solve and for what's actually required. So my idea was how can I just give leaders practitioners like yourself 
+
+two simple anchors a mental scaffold with two simple things that you can keep in mind that will help you to cut through all the noise all the fluff all the BS 
+
+all the you know whatever and get right down to the point of the things that are actually required to govern agents well to do it effectively 
+
+cut right through the fluff and get to those things. Not that these are the only two things that matter, but that if you do everything else but you don't do these two things, you won't actually be effective. And that's what this conversation is about. And so we're going to talk about these two anchors and the first one, as you can see here on the screen, is this conversation about can versus should. So what does that mean? If you look at the screen here, you've got an agent that's stepping through its execution sequence and it's at step three and it wants to go to step four. And the question that you need to ask is, if I was going to be able to do one thing, which one would matter more? That I could answer whether or not the agent can go to step four or whether I can answer whether the agent should go to step four, even if it's technically allowed to go to step four? 
+
+What do you think? I'll give you a bit of extra information. If you look at step two you can see that in step two 
+
+and this is very common by the way in agent security the agent has come in contact with some external untrusted information that is now part of the agent's context. That could potentially manipulate its reasoning and therefore what it's planning to do and how it's planning to do it when it goes from step three to step four. 
+
+So let me ask the question again, with that information in mind, which question is the more important question for you to be able to answer? Can the agent go to step four or should it go to step four, even if it's allowed? The answer, of course, is should. 
+
+Those are very different conversations, aren't they? What can the agent do is a conversation that touches on things like identity. Most often when we're talking about what the agent can or cannot do we're talking about the identities it's using the privileges associated with that identity the scopes of tokens whether they're really narrow 
+
+whether they're coarse API endpoints it can talk to what permissions are exposed through those API endpoints 
+
+data repositories like SharePoint what the agent can do to the data. Can it just read it? Can it write it? 
+
+Can it move it? How can it manipulate that? Tools the agent can invoke. These are all conversations about what the agent can or cannot do. I'm not saying they're not important. They are important. 
+
+They really, really matter. But they're different than the conversation about what should the agent do, even if it's allowed. Now, we'll illustrate some of this with this story. Those of you that are close to agent security probably have heard this. 
+
+For the folks that haven't, just really quick, there's an organization called PocketOS. They have a cloud environment that they built that's running on a cloud hosting provider called Railway. PocketOS was using the Cursor local coding agent, and that coding agent was performing a staging task. It was supposed to be doing something in their staging environment hosted on Railway. 
+
+The Cursor local coding agent came across an error, wasn't sure how to fix the error. It reasoned how it should maybe try to fix the problem. It looked on the local device, and it found a token, and that token had the permissions that it needed. In fact, that token was very broadly scoped. It was basically an all-you-can-eat token. The agent reasoned that if it used that token and went to the legacy volume deletion endpoint that was part of Railway's infrastructure and deleted the production database and all the backups that it would solve the problem. And that's exactly what it did. 
+
+So in the span of nine seconds, all the production database and all the backups were gone. Whoops. Okay. Now, I said that Can is not unimportant. 
+
+Okay? It is important. So in this scenario, the token that Cursor found on the device, as I said, was unlimited, kind of an all-you-can-eat pass. A really narrowly scoped, time-bound token might have slowed the agent down. Would it have stopped it from trying other things? Absolutely not. Would it eventually have found some other way to potentially delete that database? 
+
+Likely. So we know from the OpenAI Hugging Face conversations that one of the awesome things about agents, but also one of the risky things about agents, is they are relentlessly adaptive. They just keep trying different stuff until they find some way to try to accomplish the goal that they think they're supposed to be pursuing. However, if what the agent could do in the form of a token, in this case, was narrowly scoped and time-bound, that would have helped. So it's still important. However, that still wouldn't have addressed the fundamental underlying challenge of what can cannot do. 
+
+Unintended. So the system, in this case, established that the command to delete the database was allowed. The token said it was allowed to do that. 
+
+It never established that the command belonged to the task. That is a should conversation, not a can conversation. So when we talk about what's actually required to do should well, can is mostly a policy question. 
+
+Can it do this? Can it not do this? What's required to actually do should well? Well, it's this stuff. Being able to observe runtime behavior throughout execution end-to-end. Being able to understand that in context. Remember in my early example, the context change at step two must change what decisions you then make at step three and step four. So being able to understand that context and then reason about consistency with the goal. So think about that Cursor example. The token that it found, certainly the action to delete a production database. What did that have to do with the staging task it had been given? 
+
+And the answer was nothing, but nothing checked. And then finally being able to interject when you detect drift in goal pursuit behavior. Those are the things that are required to do should well. Now, let's talk about guardrails. You will hear, of course, guardrails talked about a lot in the context of AI security, agentic security. 
+
+One of the things you need to understand about this, and listen carefully and you'll hear it. Most conversations about guardrails are can conversations. They are conversations about what the agent can and cannot do what identities it can use what privileges those identities have what data it can access where that data can go 
+
+DLP tools egress controls APIs it can talk to tools it can invoke. These are all conversations about what the agent can or cannot do. And I think we would all agree, as we've said, these kinds of guardrails, can controls, are a good idea. 
+
+Guardrails will keep your car from flying off the road. But as we've already said, just because it's allowed doesn't mean it's appropriate. Those kind of guardrails don't have anything to do with what happens here on the actual road. They don't have anything to do with whether you're driving in the right lane. They don't have anything to do with whether you're going to the right place. They don't tell you if you are driving safely. 
+
+They don't tell you if anyone else is driving safely. So guardrails are mechanisms within a governance approach. Here's the key. Their presence does not establish that the system is adequately governed. We measure in cybersecurity 
+
+this is a recurring challenge the existence of controls as evidence of governance without establishing whether or not those controls can actually govern the behavior that matters. And here's the point. If we don't answer should, agentic behavior cannot be adequately governed. That's the point. So that was the first one. 
+
+Here's the second one. Point in time versus the chain. The most serious risks in agentic can neither be seen nor governed by looking at point in time activity. 
+
+What does that mean? It means the unit of governance in agentic is the entire chain, the entire execution sequence. It doesn't mean that the parts don't matter. It means that you can do all the parts well and still lose. So if you look at this example here, you've got five different events. Risk in agentic is almost always emerging from the relationships between otherwise unremarkable events. And in these five, if you look at them in isolation, they are all, for the sake of argument in this example, they're all allowed. 
+
+They are all individually reasonable. However if you look at them end-to-end across execution this could be a coordinated exfiltration campaign 
+
+either maliciously or on accident or some destructive operation as in the case of Cursor. The risk actually only becomes clear when you see the entire sequence end-to-end. And yet our security organizations 
+
+by and large are awash in point in time security controls that divide the chain into a series of point in time events split across siloed tooling domains data silos different parts of your organization 
+
+the lines on your org chart. You know this, you've lived it, that kind of decomposition, splitting everything up into teams. The belief is that if you do all those individual pieces well, you can see here, it's based on a fallacy that actually isn't true. If every individual control is in place and makes the right local decision, the end-to-end system will be well governed and secure. 
+
+That is false. That is not how complex adaptive systems, through interaction, create emergent behavior and outcomes. That's not the way systems produce behavior. The reality is an agent's risk is not the sum of its component risks. It's a property of how those components interact as the agent moves through them. And you will never know in most cases 
+
+because all of those decomposed pieces tech towers tech silos data silos teams doing different things in different technical or cyber domains 
+
+every single one of those boxes is green. But the thread representing execution end-to-end across them can be very, very red. And that is exactly what happens in the PocketOS example. So nothing about -- think about this, nothing about the environment changed in the sense that something new was introduced. 
+
+Nothing new was introduced. The only thing that happened is the interactions between the parts that already existed subtly changed. But that one change in interaction actually totally changed the threat model. And here's the point. 
+
+Nothing in the architecture was built to notice. So governance of the whole is not achieved by governing the parts. That is a security myth. It is achieved by preserving the requirements consistently and end-to-end across execution. So what kinds of requirements are we talking about? We'll go back to should. What did we say about should? What's required to do should well? You've got to be able to observe runtime behavior. But now we've added the time dynamic end to end. 
+
+Observe runtime behavior end-to-end across execution. Understand it in context. Those contextual changes that happen in step two, it's not enough for you to just know about that at a stage gate or at the start or when you go to evoke a tool. You have to know about contextual changes end-to-end across execution. You have to be able to reason about consistency with the goal at every point across execution. And you have to be able to interject when it drifts at any point across execution. Because governance of the whole is not achieved by governing the parts, it's achieved by preserving those requirements consistently end-to-end. 
+
+What does it look like when you bring these two pillars together? Can and should on the x-axis versus the chain in point in time on the y-axis. Can versus should is telling you what question you're asking. So what are we actually talking about here? 
+
+Point in time versus the chain is telling you what scope in time you're asking it over. Okay, so if you look at the can column, and you can do something in a point in time sense, what are we talking about? We're talking about a permission gate, something that's allowed right now. 
+
+So is this allowed to talk to this API? Is it allowed to invoke this tool? I can make a decision, a point in time decision about whether the agent can or cannot do that right now. Hey, that's good. What if you can make a decision about what the agent can or cannot do over the course of the chain? Well, that's helpful. So you could have a continuous access check, as you can see in the top left box. But that's still not talking about whether you should be doing that or not, whether the agent should be doing that or not. That's still a different conversation, right? 
+
+Let's look in the other direction. So you've got point in time and should. What is that an example of? That means you can apply some discretion about what you should, what the agent should be doing at a particular point in time. An example of that would be something like a human in the loop scenario. So a human at a particular point in time is brought into the conversation to make a determination about whether the agent should be doing what it's doing at that point in time. But what does that have to do with what happens after that? 
+
+The answer is it doesn't. So the human approves potentially some action. The agent then goes and executes it. What about that? 
+
+How do you know about that? What determination, what visibility do you have and in happens next? And so that really leads you to the top right quadrant, which is, as we've been talking about all along, to govern agent behavior. 
+
+Point in time controls are good. What the agent can or cannot do is good. But to govern agent behavior effectively, you must be able to govern what the agent should or should not do, even if it's allowed, across the chain of execution. 
+
+So this leads us back to where we started, which was me bemoaning about people talking about governance, but never defining the term. Ensuring required outcomes. That's what effective governance means. So effective governance is about outcomes. It's not about mechanisms. 
+
+Those are a means to an end. What does that mean in the context of agentic? It means, in agentic security, continuously determining whether an unfolding execution remains consistent with the right goal and being able to intervene when it does not. So outcomes. Let me give you some tips to spot, are we talking about can logic? 
+
+Are we talking about point in time logic? If you're solving for can, the conversation will be about whether the next action is allowed. This comes up most often in conversations about agentic identity, token scopes, data access. If you're solving for point in time, the conversation will be about evaluating the current transaction. So mediation solutions like AI gateways sitting between a user and someone prompting a model, MCP gateways sitting between an agent invoking a tool. Those are point in time transaction controls. That's good. It has nothing to do with whether or not your gateway or your MCP tool can see the entire execution sequence in most camps. So it's not wrong. 
+
+But from a governing agency perspective, from the perspective of what it requires to govern agents effectively, they are inadequate. Now, let me give you four questions. These four questions cut right to the heart of what you should be focusing on. These are things that will orient themselves towards the should conversation and the entire chain conversation. So, number one, how do you determine that an allowed action is still appropriate to the task? Is anyone even actually asking that question? 
+
+They didn't in the PocketOS case. What from earlier in the execution can change the decision that you make now? Remember our example in step two, external untrusted information comes into context, manipulates the agent reasoning. What from earlier in the execution can now change what we decide to do? That's very important. 
+
+Is anyone even talking about that? Ask that question. Where is the execution evaluated as a whole rather than as just a series of point-in-time transactions? AI gateways looking at prompt injections, MCP tools looking at tool invocations, that's fine. That is not the same thing as being able to see the entire and evaluate the entire execution as a whole. 
+
+And then finally, what can stop the execution when no individual permission or policy or security control has been violated? That's a big one. You would expect to be able to somehow intervene when something goes wrong, an alert's generated, something bad has happened. What about when nothing goes wrong? What about when there are no violations, there are no permissions that have been broken, there are no security controls that have been violated? What then? How would you know? How would you intervene? So hopefully you found those four helpful and the whole talk helpful. Thanks for connecting and listening. 
+
+Take care.    
+
+END

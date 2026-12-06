@@ -1,0 +1,91 @@
+Microsoft IgniteNovember 17-20, 2026Session: ODSP2135Speakers: Arunav Sarkar
+
+Arunav Sarkar: Hello, thanks for tuning in. Today I'm going to talk about AI and how it affects the SRE space, how SRE operates, and maybe what's the future of SRE now that we have significant AI assistance. All right, a little bit about me. 
+
+My name is Arunav. I'm the Founding Solution Architect at StackGen. The past eight years I've been working in some capacity in CICD systems and DevX platforms just for different enterprises. So yeah, love talking about this stuff. Reach out to me anytime. 
+
+So you know, just to kick it off, let's start with a few of the common myths and maybe talk about the reality, right? You know, one of the myths that's floating around or maybe like a fear is that AI is going to be able to fully replace operations and site reliability engineering teams and this could happen within a decade. You know, some folks think it's going to happen right around the corner, right, just a few years out. 
+
+The reality is we are very far from that. SRE is one of the practices in software engineering and specifically for a lot of enterprises that has the most tribal knowledge baked in required to actually continue the operation, right? So as far as, you know, the effectiveness of it, right, it's not going to just magically get the answer correct every single time within two minutes. Now your MPTR is no more than two minutes because, you know, it's how fast the AI took. 
+
+That's an ideal scenario, but it'll never be like that, right? The quality of the investigation is really dependent on how many different systems the AI is able to interact with. And maybe some of these, you know, fixes actually need to be pushed into a test environment and qualified, right? And then lastly, with frontier models and LLMs, right, there's a lot of talk of not needing to seed an agent system with context because the frontier models just know everything and don't need that. 
+
+And that, in our testing, is turning out to be false, at least today. Today, the output quality of AI investigations in the SRE space and actually even in other use cases is heavily dependent on feeding it the runbooks, existing architecture diagrams, existing skills even. Without those, you know, the frontier models, even though they are quite advanced and they do have a lot of domain knowledge, right, they're not going to know enough to get that last mile for the answer, okay? 
+
+So let's talk about the maturity model. When an organization is adopting AI for AIOps, you know, that's broadly encompassing AI SRE and also just embedding AI in the SDLC, right? The first stage of this is just an alert triage, right? I think most orgs and most of you can relate to having way too many alerts for email or Slack channel 
+
+Teams channel and it's hard to know which alert is the real one that actually needs to be investigated and which of the hundreds of alerts are safe to ignore right? That's a great initial job for an agent, right, an AI that can run a triage operation on the alerts and basically sort the chaff out and only surface the real ones, right? That's one of the lowest-risk and quickest benefit, you know, starter use cases for AIOps. 
+
+Usually from there, folks grow into actual RCA diagnosis and remediation, right? So this means that the AI system you've connected it to enough of your internal knowledge bases and knows enough about your usual diagnostic flow and you know what systems typically go wrong and how things break that you trust it to come up with an answer right? 
+
+And for most of these, it's still going to be relatively low-risk. The reason being, you can get RCA results for free without any risk added to the system, just with read-only access, right? And when you give it, you know, actual execution access, right? 
+
+If you restrict it to, you know, only having access to ephemeral environments and only being able to create, you know, branches and pull requests, right, you're going to have a relatively safe setup. It's going to be hard for it to go off the rails, okay? So after you see success there, usually SRE teams, right, like they'll have an AI SRE system. Internally for their team, it's vetted, it's good. Usually, the next step that they go from there with the teams that we work with is they scale it out so that all of their constituent app teams get loaded up onto this system, right? 
+
+And the main reason being, I think a lot of SRE teams get called in as, you know, they should be like L3 support, but they're just getting called in as L1.5 every single time. Because, you know, a lot of folks are just like heavily dependent on the SRE for investigating anything. And this, you know, scaling it out becomes a means to enabling dev teams to actually like meaningfully, you know, get to some answers on why system might be down. And, you know, hopefully result in less pages for the SRE, okay? And at the very end of it, right, self-healing, you know, this is the holy grail, right? If you have a cloud system and, you know, just to set some boundaries on this, this is not saying, oh, our entire cloud footprint is going to be able to take care of itself. 
+
+It's never going to be like that. Well, usually, what this is and what we call a win here is if you're able to carve out some segment of that cloud footprint and a specific set of failure, right? Failures, like a bounded set of failures in a specific domain. If you trust the AI SRE system to remediate because, you know, you're based on your prior runbooks and your previous context history that you're able to feed it, you know, the results are trustworthy, right? This is where you can actually start just, you know, worrying about other things, okay? So as far as the modern observability stack goes 
+
+if you look at the top row these are you know application 
+
+the hotel collector you know Kafka queues you know 
+
+OpenSearch or you know these are all things that are typically already present in enterprise app stacks. Now we're having to add, you know, vector DBs, RAG engines, the agent execution servers, right? Policy engines, right? 
+
+All of these have to get packaged together to actually get some of those tuned output results that I was mentioning earlier, okay? So specifically right if we look at traditional monitoring traditional monitoring is tough because it's you know anytime we set an alert threshold 
+
+it's a guesstimate you know there's going to be alert storms where you know for some outage you know 
+
+one outage might be generating 40 different alerts from 40 different systems right? And 39 of those are, you know, hopefully a little bit less than that, are actually not relevant to solving the root cause, right? It's just one or two of those monitors which, you know, gets you straight to the answer, right? 
+
+That alert fatigue makes it actually really difficult to get MTTR down, okay? So, you know, the level of intervention that people actually have to do for a lot of these alerts is like 5% to 10%. We're seeing in small orgs, it's maybe 10%. 
+
+Large enterprise, it's significantly less than 5% in terms of what actually needs to get booked, okay? Now, let's talk about runbooks. With runbooks, you can set them up in a way that kind of evolves off of, you know, rule-based automation, right? 
+
+So if you think of traditionally right how we would automate something right you'd either have a script or a job you can take a set of them and sequence them 
+
+and then you know it works that day 
+
+great but now you have to make sure that it works in the months and years to come right 
+
+or someone else does. Here, when we are setting up runbooks, the runbooks are designed so that you don't need to actually feed the agent a script. The agent actually has some of the flexibility to write a script on itself. This is very important because now, all of a sudden, you're not dependent on a flaky script as part of a remediation job, right? The agent can actually pivot and, you know, fix a script error on his own and just continue with the troubleshooting, okay? 
+
+As far as rule-based automation, right, you know, you could theoretically do everything that an agent does just through, you know, Boolean rules, but that is like an exponentially more complex system to write and maintain, right? It quickly just does not become worth it once you're deploying any sort of service that is meaningfully taking a lot of traffic, okay? And in our testing 
+
+as far as MTTR goes you know we had prior history with some partial outages and we were able to actually compare what was our you know 
+
+MTTI the mean time to identify time as well as the MTTR without and with AI SRE assist okay? So one of these use cases is for a Kafka cluster. We have a just sandbox Kafka cluster. This is just doing stream processing for, you know, one of our demos. And this cluster can go down whenever because it's that specific use case is not really mission critical to keep up, and folks like to play around with this. What we saw is when we, you know, from a prior failure on this, right, that prior failure took, you know, four hours for us to get everything back online and working again. Granted, I mean, this is not a production service, right, so we're not hustling, but four hours nonetheless. And when we had a recent error, like a recent, like, breakage on it, we just used an AI SRE system on this, and we were back online in, like, 15 minutes. And it's crazy because, you know, in terms of the cost of, like, you know, like how much time cost did we spend to actually fix this? You know, it was two cents of LLM API cost, which becomes significant, right? 
+
+Another use case is OpenShift-related. For those of you who are unfortunate enough to be working on OpenShift right 
+
+maybe this is something you can relate to there can be OpenShift cluster-specific outages and issues that come with XCD when you're running extremely large clusters large meaning high number of nodes right? So what we did is we actually took some prior art of previous documented, like, failure and recovery patterns that are public and tried to actually reproduce one of those in-house, right, to see how long would it actually take us. And one of those cellular cases, you know, it took 45 minutes for them to fix, like, just the old-school way, right? You log in, check out the monitors on Prometheus, go into Grafana, look for certain log lines, okay, spotted what's going on, queue coddle, and then, you know, check something specific in the cluster, make a change, and then you're done, right? 
+
+45 minutes. When we just did it with, you know, the AI SRE system, right, this was a four-minute triage. It was able to actually get the root cause the first time. Granted, it wasn't a super complex issue, and because this is, you know, the issue is, like, publicly known, you know, the AI system could have been trained on it, right? 
+
+So there are some biasing factors. But nonetheless, you know, four minutes for full auto-remediation was pretty crazy to see. So when AI failed, there's times when it doesn't work, right? So specifically, we have a GPU cluster, right, also just used for sandbox testing. And this GPU cluster had an out-of-memory alert that was triggered. There was some memory leak. And basically, I mean, it basically just went down, right? And it took us some time to get it back online. And this is something that despite using the AI SRE to do the analysis, it actually could not give us the correct fix, right? 
+
+We tried one or two of them. And, you know, when later we were wondering why, we didn't have any context documentation. Like, this GPU cluster was a brand-new, you know, just science project that someone was working on. 
+
+Nothing was documented. It was just pure new system, no prior knowledge or anything, just good luck. And, you know, it's going to fail, right? So there's a lot of use cases where, you know, I think folks are talking about, oh, wait, we just hooked up the MCP servers and told it to figure out what's going on, and it worked. But there's going to be even more situations where it did not, right? 
+
+And you just won't be hearing about those. So, you know, that's something where, you know, you have to control how the AISRE can actually operate, right? Because in our case, we were running this AI SRE agent with just full access, you know, no restrictions on tool calls. It had, you know, full access to anything it wanted, right? 
+
+It could go -- it had a runner inside the cluster. It had, you know, access to GitHub, CIC, anything, right? It can do whatever it wants. And it actually messed something up, right? And this was basically looking at some of the nodes that the faulty workloads were on, and it decided, oh, you know, there's a memory leak issue coming on that node, and I can solve this just by wiping the node entirely, okay? So it just refracted the node, lost all the workloads, had to redeploy everything, you know, so not acceptable for, like, a real case, okay? 
+
+This slide got messed up, but I can talk about it anyway. So as far as securing prod right 
+
+you know in that previous example we really just fed the AI system a raw command but what we did not do was make that go through a policy engine which basically does semantic processing to figure out the intent of any sort of 
+
+like agent operation right? That is something that is important to bake in, even on top of just, you know, giving it tool access or restricting tool access, right? There's a lot of different ways to use the same MCP tool, and some of them might be destructive, right, so that needs to be filtered for. You know, then, you know, on top of that, there's the standard, you know, structural just syntax checks, right? And ideally, if we can attach a sandbox execution environment for the agent, where it can actually run, like, an ephemeral built-in test or, you know, just, like, AI systems that can just open a PR and, you know, with the code fix it was trying to do. But a lot of times, that code fix was not tested. 
+
+That was just its, you know, theory. You know, it might be correct about the reason why something broke, right, but it just wasn't able to test the code. So that's something where, you know, if you can set some PR automation with ephemeral environment spin-up or just the agent has its own sandbox where it can take care of that and you give it that guidance, right, that is huge for alpha quality, okay? And really for prod today, in today's state, right, SRE sign-off is really crucial, right? For most use cases at most enterprises, there's not going to be a system that is so easily trustable that we can just let an AI SRE loose, give it remediation power, and then just expect the system to take care of itself, right? 
+
+We are moving towards that, but like I said, it's a very slow process, and there's a lot of tribal knowledge that still has to get baked into this, okay? So as far as, you know, alert fatigue, right, you know, implementing AI SRE, it's going to reduce it, really. There's nothing much more to be said, right? When you have AI doing triage on the alerts on top of investigating those triaged alerts, right, you have a pretty efficient system where you don't have to go digging through everything, okay? As far as to end this, you know, talking about an architecture blueprint, there's going to be a telemetry plane, which a lot of folks, you already have, right? This is going to be your Grafana, like your LGTM stack, and whatever observability suite that you're already using, right, now needs to be paired with the actual intelligence analysis remediation plane, right? And that is where you keep your memory engine, your RAG engine, your vector embedding DB, right, and agent execution sandboxes, all of that, right? All of that needs to be set up in order to get a, like, repeatable system up and running, right? 
+
+It's more complex than just adding MCP servers and hitting go, okay? And as far as, you know, the skill shift, if we take a look at the, you know, traditional SRE model, I think one of the, you know -- by the way, these are not, like, focus areas as in that's all you do in the job. These are just some specific things that are going to be changing, right? The custom scripting, either to bridge shims or to, you know, implement patches, that's actually over. You know, now we can actually talk about, like, higher-level design or implementation changes, and, you know, that is a thing of the past. You know, we're not manually writing those scripts anymore. And that's actually quite convenient and nice. 
+
+You can move a lot faster. And, you know, on top of just the speed benefit there, it's just the alert fatigue and the alert volume. And probably that actually trickles down to the paging volume, right? How many times you get your team gets paged on average. All of those we expect to go down pretty dramatically, like, when you roll out a SRE system across the org, right? That's around tier three of that growth model, adoption model that I was mentioning earlier. Okay, if you want to scan this, you know, this is a state of reliability report that we ran. I think we ran it just from a few months ago, maybe August 26th. And, yeah, there are some key highlights here around the uptime and MCTR, MTTI stats and how those have been changing. 
+
+This is the year that we actually are seeing some of those shifts from last year because of AIOps adoption. So yeah, check this out.    
+
+END

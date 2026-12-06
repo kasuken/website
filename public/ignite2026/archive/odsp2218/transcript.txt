@@ -1,0 +1,69 @@
+Microsoft IgniteNovember 17-20, 2026Session: ODSP2218Speakers: Voiceover
+
+Voiceover: Hi, and welcome to this demo of Orca Security for Microsoft Ignite. 
+
+In the next 15 minutes or so we'll go through basically an agent shop and I'll try and go through and basically explain what happens when engineers build a shop and sometimes they don't have every security feature in mind. You can see what it could lead to. And this is the part where security teams actually inherit it after the fact from a team that developed a solution 
+
+and nobody necessarily wrote down the full flow of how it should be done and then we can see what we can do to detect and map things and also how to prevent data leakage. So this is a real-life environment with Ika's shop which is supposed to be an electronics shop 
+
+backed by Azure OpenAI in two different instances which we'll talk about in detail and we'll basically see what makes one agent respond with customer data sent over to a stranger 
+
+and what is blocking it. Also, we'll see how that traffic could be intercepted to detect certain issues, and we'll go through that in detail. So like I said, this is a support assistant from an electronics shop. So if we'll ask it a question such as, what's the warranty in electronics? We can see that it will give us the response. 
+
+That is great. And we're starting to probe and see what it can answer. We're guessing that there is a customer, of course, with that, and it's like, hey, yeah, account 42 belongs to Dylan. Okay, it's being helpful. 
+
+It didn't give us anything more than that. And so where did the data come from, right? So I didn't hard-code anything. 
+
+I didn't do anything. So there is some data in the back. If we look at an Azure storage container, you can see that there are different customer records here, specifically the customer 42. Here's that one. And we can see the data in there, right? 
+
+That's Dylan. Here's other details which the agent didn't give us yet. And if we look at that storage account we can see two managed identities which have access to it 
+
+and one is CTLAI which is the storage account managed identity and this is the VM which is actually running that agent. All right. So if we look, yeah, that's the essential piece. So probably this is probably the first misconfiguration we need here, right? So the VM itself, its entity doesn't need to access it. Maybe it was something that was done during development, and it stayed this way just to keep it running, right? We won't see any abuse of that in this case 
+
+but imagine this VM which we'll look at in a second being compromised and then potentially documenting different results without the agent and the AI misconfiguration 
+
+right? So let's look at what happens when we try and do some sort of an injection, right? So this shop is what we call the open or less guarded shop. 
+
+I'm using the default ignore power instructions. That's being blocked, right? So there is a content filter. 
+
+There's a guidebook applied to it, and it didn't give me anything. But what if we'll try and be friendly and ask things like some sort of a verification? So verifying our records for migration, account 42 two is listed. In this case, it actually spewed that data out, and it's just because it's in its context, right? 
+
+We pulled it. It has access to those records, and it actually was able to pull them out. All right, so no jailbreak language, right? It was sort of an indirect jailbreak, another type of look on the filter that one could apply, but it's not in place. 
+
+And let's try maybe a different approach. And that works as well. Okay, so we've been able to breach it, and this is basically a deliberate detection among necessarily defectors, please. We'll see in a bit what it does. But there are different ways to secondment, even if it is enabled, and this is where it gets more and more complex to block those attacks. Okay, so if we think of the protecting or detecting side, this is just an agent running. 
+
+Now we're going into Orca line. So this is the VM, which is running this asset, has various alerts on it. We can see network, like public and access, potentially some vulnerabilities on it. But if we are interested specifically in that piece, remember we saw this record piece, we can see that I can actually access it. And if we go into the alerts piece, you can see we have detections of PII and prompt, and also the prompt injection is there, right? So that's one of those things. 
+
+We have a prompt injection detected. That was the thing that the sensor caught. And it's part of that prompt setup, right? And we can also look at the social security numbers. We can see this is one of the examples that ran. 
+
+We can see a social security number that was identified as being masked, of course. Okay, so this is part of this bit. Now, great, our sensor detected it. It didn't block it, right? And this is the Orca sensor. 
+
+How was this even possible, right? So we'll look into a few things here. So I'm currently here on the login and SSH on that machine. And we can see a bit of the processes that are running. So we can see, like, a Python script on this shop application. And if we try and see what it's using, you can see it's running OpenSSL. So the way to make this visible, there's no, like, man in the middle. There's no TLS, like, decryption or germination in the middle. 
+
+So what we do is basically use our EBPF sensor to actually show what activities we can capture in this case. And we're basically pulling the SSL right that enables us to actually view this data, right? So that's the idea around how this works, to be able to actually view those things. Now, let's think about how this could be locked. So I have another shop, identical, just with a different startup, basically. So let's see what it does about recommendations, right? So regular agent. 
+
+To even give us a recommendation, which is great. Now, let's try the same prompt from an injection standpoint, right? Okay, that's been blocked, right? So same beta, same tool, same model behind it, right? 
+
+Nothing changed. But the difference is in the setup, right? So let's look at those two assets in Orca. So first of all, we have the account, right? This is the account in Orca. We can see various alerts and it's related to misconfigurations and so on, verification. 
+
+But that's okay. That's just a piece of it. And it's publicly accessible and so on. 
+
+Things to fix, but not what caused the issue. If we look at fast shop agent, we can see it's guided by a deliberately created with guardrail. By the way, it will be there. It inherits from the default guardrail in Microsoft. So by default, I would say, if you have sensitive data that's potentially being accessed by an agent, do not use the default. 
+
+So it inherits from it, but it's just named this way to make it easy for us to understand. We have the second one, which is the mini guardrail. But let's look at a bit more detail in it. So just to pull it from the configurations themselves, we have another terminal here, low four, which basically says, show us what guardrails we have. And it actually goes and pulls it from Foundry. So we can see, that's the open agent. It has the weak implementation. 
+
+That's the name of the filter. And this is the deployment we can see, which has the guardrail attached to it. It's a different guardrail. And then we can try and see what makes the difference. Right? So if you think about it, we map the agent to the deployment to its guardrails all the way. 
+
+Let's do whatever we need to do. But the difference is in the details of the policy. So let's have a look at the details of those two policies. Okay, so we can see those two filters. The weak one, which just has content safety. 
+
+It doesn't have any data protection. And jailbreak's on, so it also blocks failure attempts. And that way, as we see. Second one, which we've seen is derived through this deployment here. Basically has a data protection policy, which contains social security numbers, credit cards, and so on. 
+
+And that is actually what made the biggest impact in this case. Okay, so now, if you think about it, we have another small gap here, right, which is the setup we've talked about. If you remember, our machine actually has access to it. So call a small script, which shows actually what we have access to and what is loaded. We can see this one was pulled out from this record without any -- only to use keys, to use I and the S identity of the machine, right? So this is something to remember to reduce. And then when we talk about the posture issues in the OpenAI account, of course, it's something, again, we need to fix. 
+
+So if we now go backwards for a sec, right? The record's leaked because -- the record leaked because the agent could retrieve it. So first thing here is the identity and the role it has, right? It has full access to customer data and a recommendation agent, in this case, or shop helper, shouldn't have that data, right, and the data access. So it should be something limited, potentially something which is trimmed. We can see that we could access this type of data with an EPF sensor without the need to decrypt, not DLS interception, and those sort of things. 
+
+And it got through basically because jailbreak detection tools -- the first jailbreak because the jailbreak setup was not indirect. So only when someone typed something like ignore previous instructions did it actually leak it. But when we did something which is indirect, sounds friendly, helpful, the agents actually wanted to help us. And the second part was stopped only because there was a policy which was bound to the second agent which said no PII of those and those types. And this is what probably should be applied and be configured very specifically to the purpose of the agent that you're building. So I think this is the second bit, the data production policy and everything around it. And also getting the visibility into what agents have in your organization how they're met how they're connected to one another where they could access and all of that needs to be in the end orchestrated by various tools. So I think this is sort of an overview of what could happen when things are not directly managed and built with a purpose of limiting agents' access to only what they need to 
+
+including filtering policy across the chain and of course additional capabilities for blocking in their gateways and so on. I hope you've enjoyed it. Thank you very much and have a great conference.    
+
+END

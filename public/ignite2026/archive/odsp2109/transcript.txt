@@ -1,0 +1,49 @@
+Microsoft IgniteNovember 17-20, 2026Session: ODSP2109Speakers: Michael Barnett
+
+Michael Barnett: I'm Michael Barnett, Product Manager at Nerdio. This is AVD Hybrid for vSphere Azure Virtual Desktop session hosts running on the vSphere infrastructure you already own managed by Nerdio Manager. 
+
+Here's how it fits together. Nerdio Manager connects to your vCenter and builds the virtual machines there from a VM template you already have. The VMs are joined to your Active Directory domain during provisioning. 
+
+So the hosts need to reach your domain controller. Each VM is onboarded to Azure Arc, so it shows up in Azure as an Arc-enabled machine. Then the AVD agent goes on, and the VM joins a host pool as a session host. 
+
+Your users connect to their desktops through Azure Virtual Desktop using the Windows app. And, as the admin, you do all of it from the Nerdio Manager interface you already know. Setup starts in Settings, under Environment, then Integrations. In the vSphere section, Add opens the Link vSphere dialog. 
+
+You give the connection a name then the vCenter hostname or IP address and the username and password for a vCenter service account that Nerdio Manager will use. 
+
+That's it. Once it's saved, it shows up in the list with its name and hostname. Everything Nerdio Manager does in vCenter from here on, reading your inventory and cloning VMs, runs through this connection. The next thing to configure is the Hybrid Client App. Nothing's configured here yet. This is a service principal, and Nerdio Manager uses it to onboard your on-prem machines to Azure. 
+
+I'll click "Configure," give it a name, its app ID, and its app secret, then click "OK." Now the main flow. Under Cloud Desktops, Azure Virtual Desktop, Workspaces, I'll open the vSphere workspace and go to the Hybrid Host Pools tab. This is where host pools that run on your own hardware live. New host pool asks where the hosts will run. I'll pick "Add vSphere Host Pool." The wizard has four steps: Basics, Active Directory, Tags, and Application policies. 
+
+On Basics, I give the pool a name and a description. I pick the resource group for the host pool, and the host type is vSphere. Desktop experience covers the usual AVD choices: multi-session or single session, pooled or personal. I'm building personal desktops here, so single-session, personal, with automatic assignment. A user gets a desktop the first time they connect, and that desktop stays theirs. 
+
+Quick Assign lets me add a user or group right now, so I'll assign myself. The Active Directory step uses a directory profile, so the domain join settings come from configuration you've already set up. On Tags, any tags you add get written to the VM's disks, network interfaces, the host pool, and its application groups. I'll leave the application policies at the defaults. There's a note that this can take a while, and that progress shows up in the Task sections. The new pool is empty, so New Host opens the dialog to add session hosts. 
+
+I want two. For names, I'll use a prefix, and Nerdio Manager adds the rest so every host gets a unique name. Then, the resource group and location in Azure. These machines will exist in Azure as Arc-enabled machines, so they need a home there too. The next part is where vSphere comes in. 
+
+I picked the vSphere configuration, the one we linked a minute ago, and Nerdio Manager reads the datacenters straight from vCenter. Pick a datacenter, and the folders, resource pools, and VM templates load from it. Here's the same inventory in vCenter. The same datacenter, the same cluster, and resource pools. And over in VMs and templates, the same templates. 
+
+None of this is typed in. You're picking from what actually exists in vCenter right now. So there's no path to mistype and no guessing where the VMs will land. I'll pick the folder, the resource pool, and a Windows 11 VM template. 
+
+Last, sizing. Two vCPUs and eight gigs of RAM. Here's a detail I like. In vCenter, this template is built with six vCPUs. Nerdio Manager resizes the clones down to two as it builds them. That means the same VM template can be used for more than one host pool, and you set the size for each one here, in Nerdio Manager. 
+
+I'll click OK. Two Add vSphere host tasks start right away, one per host, running side by side. Over in vCenter, you can see what's happening underneath. Two clone tasks copy the template's files, then customize the new VMs. 
+
+We've sped this part up. Deployment times will vary based on your storage and host performance. When the clones finish, both VMs are sitting in the folder we picked in Nerdio Manager. But a cloned VM isn't a session host yet. That's what the rest of the task does. 
+
+Let's open the job details. Everything here came from that one click on "OK." First, Nerdio Manager creates the VM. That's the vCenter clone we just watched. Then it waits for the machine to register with Azure as a hybrid machine and for the Azure Arc agent to connect. 
+
+With the machine in Arc it installs the VM configuration extension then the AVD extension which puts the AVD agent on the VM and registers it with the host pool. 
+
+The last step waits for Azure Virtual Desktop to see the new session host. Along the way, it also pulls in your Active Directory, host pool, FSLogix, and monitoring configuration. If you've done this by hand, you know that's a lot of separate steps across vCenter and Azure. 
+
+Here, it's one task per host, and both hosts ran in parallel. Back on session hosts, both hosts show available, each with two vCPUs and eight gigs of RAM. And the AVD agent version is listed. They're ready for users. Here's one of them in vCenter. It's powered on, running Windows 11 with VMware Tools, and it has an IP address and a DNS name. Under Custom Attributes, you'll find the host pool ID. Nerdio Manager wrote that onto the VM, so anyone working in vCenter can tell which VMs Nerdio Manager is managing and for which host pool. 
+
+And the events list shows the trail. Deployed from the template, reconfigured, powered on, and customized. Now the user side. I open the Windows app, and the desktop from the vSphere workspace is there. 
+
+One click, it secures the connection through the gateway, and I'm at the Windows welcome screen, then a Windows 11 desktop. This session is running on VSVM1458, one of the two hosts we just built on vSphere. So that's AVD hybrid for vSphere. Link vCenter once, then build host pools and session hosts on your own infrastructure. 
+
+From the same Nerdio Manager interface you use for AVD and Azure, one click covers the clone, the Arc onboarding, and the AVD agent. Thanks for watching. 
+
+[ Music ]
+
+END

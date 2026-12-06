@@ -1,0 +1,59 @@
+Microsoft IgniteNovember 17-20, 2026Session: LIVE91
+
+So now we're going to explore how agents can help you with your operations if you are a site reliability engineer, for example. I'm joined by Rui today who's going to show us everything that the SRE agent can do. So first, for Agentic operations, why should all of the operators watching care about that and what can it do for you? Good question, Jeremy, and thank you. So operations are getting more complex. 
+
+As we know operators not only have to work with AI workloads that are more dynamic in nature but a lot of the infrastructure this operational data that's across platforms infrastructure. Now this is where agentic operation comes in. So you can have AI agents working alongside the operators, connecting the dots, bringing in the insights, helping you triage, even take actions. 
+
+But at the heart of it, and the most important thing that we want to ensure is it's all on a governed platform. So we have the guardrails built in with compliance in the platform. And I'm happy to show you this in action, some of the agents working in production for us. 
+
+Yeah, definitely. It's one of those things where if you've got AI, I mean, coding is one of the best use cases for it. So obviously going through like your logs and all of your events and your incidents, it's great at that. So can we take a look at? 
+
+I would love to show you. So for the first demo, let me show you how I have configured the SRE agent to handle an incident safely. So over here, if you see, we have an order processing issue, a GitHub issue that SRE agent filed for us, and it's telling me that it's mitigated. 
+
+So over here, I have the full log of the root cause analysis done, the timestamp, the impact, and seems like root cause was the database server going down. And it took about 7 or 8 minutes for this investigation to happen. the evidence as well as the mitigation. Because it was a safe operation, SRE agent went ahead, restarted the database servers, and we were back up. 
+
+Let me take you one look closer. If we look into this detailed thread, we see it starts with an Azure Monitor alert that's in the autonomous mode over here. So as soon as this incident or the alert is created, It goes, SRE agent goes and looks through its memory, looking through any previous incidents, run books. 
+
+These are the instructions we have. So as you see here, it's running the CLI commands. It's looking at activity log to pull in the diagnostic information. And as I scroll through this, you will see how quickly it's able to identify the root cause. And in this case, it's a database server is not running. 
+
+Basically a full trace of its diagnostics. Exactly. Exactly. And again, it did say very clearly it's a safe operation. So it restarted the servers, database servers, and confirmed that our application is healthy. 
+
+Let me show you, because I spoke so much about approvals. This is where the operators can always stay in control. So here we have the advanced permissions, where you can say which of these tools are allowed for the SRE agent to run, for example. A set where the SRE agent will come and ask for the operator to approve before it executes and a set here simply that we say we do not want the SRE agent to run in production like I don't want to delete in production happening. So this is how the SRE agent went ahead and mitigated the incident, but you were always in control and you set the policies for it to run through us now. 
+
+Just to be clear. So what if it's something, for example, I want to make the app faster. So I want to give it a crazy large VM or some of those things where maybe I don't want it to act on my behalf, YOLO mode. 
+
+Are there ways to do that where it's got the right guardrails and controls that I set for it? Yes. So this is where you define which ones can be done by a Sari agent autonomously. But then there are some of these where you want to be more in control. But let me show you how a Sari agent can help you in the root cause analysis. 
+
+Yes. So we're here, I have this different alert, which is configured the API failure mode. Now this one I've configured to be in the review mode, Jeremy, as you were talking about. Similar to the previous incident, starts with an Azure Monitor alert. 
+
+And if we look through similarly it will go through memory run the runbook instructions and it's pulling through a lot of diagnostics whether it's log analytics 
+
+activity logs configuration data and putting all of these insights together fairly quickly it'll come back and tell me me what's going on with the details logs. 
+
+In this scenario, it looks like a Postgres servers are having some authentication issue. And the mitigation for this is actually we have to go and update the passwords on our backend server. To your point, I don't want SRE agent doing this on production servers. And it is something that I've configured for it not to do. So the agent very clearly tells me I can't do it. 
+
+still goes ahead and creates this GitHub issue. So we have all the logs and traces. So we build the trust on what's happening. Let me show you if I ask the agent to still go ahead and mitigate it, what happens? Even with this specific instruction, it comes back and clearly gives me the details of what's wrong, but it's also telling me I can't fix this part myself because you're not. Okay, so can it give you some code or some scripting to copy in? 
+
+It can always help you. So let's ask it to say, give me the command so I can go fix it on my own. So let's ask SRE agent the commands. 
+
+And to your point, it should give me the scripts that now here. We have the script that I can validate, ensure it's looking good. And then I go and apply on the backend servers, tell the SRE agent, It's done. Now it will take the post steps, but if you see, it's asking for approval for any actions. 
+
+So I need to restart the container images so that it can take the password update. And it did that with the approval. And as you see, now it's mitigated and it's telling me it's all done. And that was a lot more difficult to fix than compared to our first one where it was like reboot a server. 
+
+This one had some identity aspects to it and everything else. But speaking of that let's say I'm an organization I've got a lot of different operators and I trust what they do 
+
+but sometimes there are more people that have let's say more faith in what the agent's gonna do and I might want some overarching controls over that. Do I have that ability to be able to control, like I do now with Azure Policy, for example, for my human operators? 
+
+Can that work here? Exactly. So Azure Policy can actually now work for... Azure agents. These are either custom agents that your developers have created using ARM MCP server or even SRE agent. And to your point, this is where we want to make sure operators can set the guardrails and it's in the platform. 
+
+So let me show you this one. So over here, if you see, I'll show you the Azure policy. This policy I've created for a custom agent that's calling ARM MCP server. And if you look at the definition, I'm telling the agent not to create or update anything in So I went ahead and applied that policy. Now let's see if I try to create a new key vault instance in production, what happens? And that should have some policy on it because key vault's important here. 
+
+Again, identity related. So we just applied the policy to production. Let me now kick this prompt off to the agent. It will call the ARM MCP server and the resource graph queries to understand the live state of the application. But I will also go ahead and say approve all these operations. 
+
+So it's pulling the right commands to go and create the keyboard. So I'm approving the agent to do it. But fairly quickly, we should see Azure policy. Let's approve this as well. So it runs the commands. And we should see the Azure policy coming in. There we go. 
+
+The create was blocked, not because the agent didn't have permissions, but because policy blocked it in the platform itself. Are giving them permissions, or even if they tried to do it themselves, they would have been blocked in that case, so very cool stuff. So, if somebody's watching right now, looking to get started with SRE agent, get this up and running for their site reliability, what do you recommend? My very quick recommendation would be start with an incident or two, something that's a repeated incident that's taking a lot of your engineering effort, something you think is a safe. troubleshooting guide you have. Start with there, build the trust, see how you can put the guardrails in, and go from there. Yeah, and go to aka.ms/agenticops for more information and to get started. 
+
+And there's a lot more to come at Ignite.    
+
+END

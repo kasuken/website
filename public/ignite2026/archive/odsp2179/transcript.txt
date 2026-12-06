@@ -1,0 +1,155 @@
+Microsoft IgniteNovember 17-20, 2026Session: ODSP2179Speakers: Gal Hutmann
+
+Gal Hutmann: And we're going to talk today and we're going to try to challenge today a little bit of why Microsoft Entra ID is not backed up correctly maybe in your organization or what we need to do in order to make it work better or be more resilient. And the first claim that we have when we start to look at resiliency on Entra ID is the fact that we're not restoring an object. When we're restoring something from Microsoft Entra ID or for any identity platform out there, it doesn't have to be Entra ID for this example, we're restoring a graph. 
+
+What do I mean by graph? And that word may sound like a bit of a big word or something that maybe sounds a bit scary. But the word graph here means that me as Gal is an entity in my Entra ID, I'm not living in a silo. I have groups that I'm a member of. 
+
+I have permissions that I belong to. And any other objects on Entra ID that are not living in a silo, they live in a big graph. We have a big graph of connections between object A to object B and object C. And the challenge that we want to see today is restoring one of them, meaning that we are restoring everything we did together. What will we challenge today? 
+
+What will we try to take a leap today? One, we have a Microsoft Entra ID backup. Microsoft shipped that new and exciting thing. So we're good. We're backed up. So let's challenge that notion. 
+
+Let's see why we're not or what we're missing. We have this backup. We have soft delete. So nothing changes. We can always go back. 
+
+We don't need to be worried about so much. So let's also challenge that thing. And if we already pass through those two challenges, we may say to ourselves, you know what? We're doing an export for our entire Active Directory, for our entire Entra ID. So again, we have this whole thing export. 
+
+Why are you guys talking about? What's the challenge there? It's all working. So let's challenge those things. Let's take a bit of a look why. But before we're doing that, I want to start with a story. 
+
+And this is not my story. This is the story of a company, Stryker, that on 11th of March had something happen to her that should keep us all awake at night for a lot of days. And what do I mean by that? 
+
+I want to put you guys in their seat for a moment and use our imagination to imagine this scenario. We have a company, a very big company. That company has somebody hacked into them and sitting there dormant for months. That person has taken their global admin permissions and slowly performing small, legit operations that do not raise any flags, do not raise any one of their systems. And in one day, he sends a command, and put yourself into that IT driver's seat right now. He sends a command to delete more than 80,000 devices by engine. 80,000 devices have just been wiped. So imagine that it all started from an Entra ID compromised account, and this is what resiliency for Entra ID can lead to us. So what do we do when something like this happened to us? 
+
+What do we do if we have that dormant attacker sitting in our directory and changing arbitrary things that we may or may not know what they were? And how can we go back to a last known good configuration when we do find out and we do track those changes? And so I think we'll try to give a little bit of those answers today and try to do a bit of an eye-opener of what a good resiliency platform for Entra ID may look like. And we're not claiming to have all the answers also. 
+
+In this webinar we will show you and present you the challenges and I will try to leave you guys with a little bit of food for thought here about what is the best thing and how not to be in that driving seat. 
+
+It's not a very nice place to be. So the pattern, what do we see? What do we see today? So we talked about the malicious change. Attacker with admin create global admin user and fully supported feature, everything done dormant. Yes, we talked about that, but this is the doomsday scenario. We're not there all the time. 
+
+Where we are there is more in the first one. So resiliency is not just a hacker, a sophisticated hacker going into our Entra ID and causing havoc. It is that junior DevOps engineer that we hired two days ago and gave them a bit of permission, not all the permission, but a bit of permission. And they're using an honest mistake, a fat finger, something changed. 
+
+They made accidental conditional access policy change. And now our entire HR platform is down or entire customer facing application is not working. And as for human error, the problem with those things that we may not know exactly like that malicious changed and it was performed by the hacker. We may not know what that guy changed. 
+
+He's too junior to know that. So we have to be ready for both sides of the spectrum here. And in the middle, there is the fact that everybody is trying to increase their velocity and their speed of development. And they will be using AI. Everybody today is using AI. There's no going back from that. 
+
+And we're seeing day in and day out. We're hearing more and more cases for companies that we're in contact with that an over-permissive AI agent ran an automated with high-velocity action and made changes to hundreds of objects. So this is not that fat finger or human mistake done by junior DevOps. And this is not that sophisticated hacker that was doing. 
+
+This is a pure destructive event of the nature that you just never faced most of us never faced and do not want to face of having hundreds of objects change in the same time. So yes, we may take precautions. We may do a lot of things. And there's a lot of system in place to help us prevent those things. And I'm well aware of it. But what we try to tackle today is how can we go back? How can we go back if one of those things does happen to us? Okay. The good news. There are good news. We're not trying to say only bad things today. So the good news, Microsoft got it covered, more or less. 
+
+They did a very good job. As Alana said, for my past life, I worked a lot with Microsoft. I love Microsoft as a company. And I love their product. 
+
+And they did very well. They listened to their customers. They released Entra ID Backup a few months ago. Solid product. It's always on. 
+
+You cannot turn it off. So a hacker cannot turn it off. It's included within the most common licensing model, P1 and P2. It takes daily backup of your environment. It brings you a report. 
+
+It's all good. But it's not perfect. And this is where this thing starts to change a little bit. 
+
+And why is it not perfect? Let's start challenging those things. So the first thing that Microsoft native backup does, they provide us with seven days retention. But we saw that. We just talked about that within that Stryker case. 
+
+That guy was sitting there for a lot more than seven days. So if I can go back seven days or 30 days, what's happening in 31 days? If I'm a smart hacker, I would just introduce slow changes over the past seven or a few more days. And then I will strike you with it being deletion or whatever, while you don't have the last known good configuration to that one. So yes, Microsoft will give you that, but the limitation of time is slow. 
+
+Now, if we look at a bit of a data, the median attacker will wait 14 days, but sometimes it takes us 180 days until we identify a breach. Imagine that you have a breach studying data 
+
+giving permission slowly in your networking and 180 days later going back is the same velocity as doing that rogue AI agent that we talked about because the amount of changes that they might have introduced into your system is so big that you will not be able to go back that easily right now. So this is one gap. This is one gap that we have, and it's a true gap that we need to look. 
+
+And let's look at the other ones. So one of them, Entra ID, does not cover all the objects. Not all of them are covered within this plan. We're covering users, they're covering service principle, groups, conditional access policies, name location, all of this is covered, and it's great. But they do not cover custom rules, and I want us to think for a moment of what a custom rule means. We worked for months about this custom rule. We fine-tuned that. It's caught on exactly what we wanted to have in our Entra ID, and then somebody did this for us. Not a malicious actor, not a rogue AI agent. 
+
+The fat finger. Somebody just accidentally did this thing. We spent months about doing that. And if we don't have a backup for that, what are we going to do right now? So hard delete, and as I said here, it's a cliff. 
+
+It's not a slope. We can't go back slowly. We can't do this. Once it's gone. Once it's not back up, it's not back up. That's it. It's a true problem that we have right now with a lot of those objects, types that are not there. I know. 
+
+So let's look at a few more. There's a technical truth here. Some of you may already be listening to this webinar and saying, yes, we have export. We can use infrastructure as code. We can do a lot of -- recreate is not restore. And what do I mean by that? 
+
+That goes back to my first comment. We need to restore the graph. We do not need to restore the object. So while we feel very confident of restoring a single object every time that we restore an object we are essentially recreating their object ideas their unique identifiers all those things that come with those objects. 
+
+All the relationships between all the graph is built on those objects. Restoring one of them does not restore the relationship. So I restored Gal as a user, but they did not restore his group. I need to restore the graph. I need to find out what Gal was dependent of and restore that entire thing. Rebuild that entire thing from scratch. And this is why recreate is not a restore always. So we need to make sure that we are tackling that point as well. Otherwise, we're left with a lot of orphaned objects in our directory. Hybrid. 
+
+Yes, hybrid. Hybrid is not gone. It's even stronger than ever. 
+
+A lot of companies that we speak with today are very much still in that hybrid situation when they have an on-premise active directory, an on-premise data center. And they're creating a hybrid solution. The usual backup solution does not backup. When it's hybrid, if something changes, something in your on-prem directory, it's going to circle back into your cloud regardless of what you backed up there or not. So this is the thing. And even if you do an export, again, the problem with something like Entra ID Exporter that Microsoft introduced, it does not support returns. So yeah, you may have an export there for your hybrid. But you do not have a way to go back. 
+
+And the first and last one, I think this is the most -- the one that lands with most folks out there. Almost nobody tests this. Because those are data coming from -- they're coming from IDC by Oracle by Commvault and by Rubric and a lot of respectful companies that we love to work with and are a partner of ours. 24%, and this is a very, by the way, new survey, 24% of the enterprise have documented and tested their Entra ID recovery capability. Only 24%. 
+
+This is where I like to give a compassionate note to everybody and say, you're not alone. Probably, if you're not testing it terribly, other people are not testing it as well. So what can we do? What can we do in order to make this thing better and test and make sure that we have a full confidence that when we are saying to our manager, I have it. I got it. I have that restore. I'm there. Look at the numbers. 
+
+They speak for themselves. So what's your RTO? Ask yourself, stop for a minute and ask yourself, what is my RTO? 
+
+Because do I need an RTO for IDP configuration? I have RTO for data. We all have data backup. We have our RTO for application that might be highly available or have clusters or all those things. But what am I able to do when things go bad? When my application go bad when my identity provider goes bad when this thing stops working 
+
+when somebody deleted my conditional access I might have all this in place but my application will still be down. So identity provider is still a very crucial part of our general RTO. Okay, so let's start solutioning here. So yeah, we presented the problem, we have everything dialed in, we understand why things may not work, let's start seeing things in action. So what do we have? Basically, we have three good options here. 
+
+All of them are good, none of them are perfect. We have native backup, Azure native backup, Entra ID native backup, offer seven days retention, 30 days soft delete. We cannot recreate hard-plated object. But, the good part, the reference between object is it's like object never left. It's the only solution that can actually do something about it. We can export it our own and create our own script, which is great. You folks are very strong, technical person that will be confident in doing that. That's great. Retention is yours. You can do whatever you want. 
+
+Hard delete objects can be recreated, but still, the reference will be orphaned. You don't have any system that identifies the connection between them and identify what needs to come with what object in order to give you a full restoration. Or, you can have a system and I'm alluding to ControlMonkey here. You can have a system that says configuration is code. So you will obtain whatever object you provide will be backed up. You can recreate for everything, but we are able to resolve it to apply. So we can get the reference then and we can get the hard deleted object joining almost everything with the configuration as code. 
+
+So you may be using a system like ControlMonkey to get to the configuration code and you may be doing it completely manually. Your DevOps engineers are going to create everything in code. That is also a very good option. We may see in a minute or two why that might be a bit of a problem, but this is a very good option. You will have everything backed up, everything restored to the exact same point. 
+
+So this is one of the better options out there. But let's talk for a second what your recovery fidelity is. And by that we mean how recoverable things are exactly. So if you do it in code, like I said, you're pretty much dialed in. 
+
+The only problem with doing it in code is the problem of writing that code. It's making sure that code is up to date, is data up to date. And you may ask yourself of what percentage of our identity configuration is actually in code. And I thought experiment that we are doing with our customers and we're asking them and you may ask yourself the same question within your organization. 
+
+Go around your DevOps team and ask them what percentage of Entra ID, AWS, or whatever is covered in infrastructure as code. You will get five different answers because nobody is fully confident of how much code they got there. And this is one of the problems we are trying to solve here at least in ControlMonkey. Again, if we're not in code or we're doing it with some scripts or something like that, the problem is clear. We're able to restore some of it but really not out of it. So yeah, in code is where you want to be. What does that look like? 
+
+So again, what is the cycle? How do we get to that point? So it's a protect, prepare, and recover. What do we mean by that? You need to protect. You need to make sure you have external to your system versions, less known good state that saves every X amount of time and you could always go back to that configuration. You need to prepare. 
+
+You need to make sure that you know that state outside your tenant. So it's the same thing. It's the same text. But you need to prepare that thing. You need to define, you need to capture. 
+
+And lastly, you need to be able to recover. It's not only to back up, not only to protect and prepare. It is to recover, deterministic apply. 
+
+Okay? Not just an AI-generated apply or something that can get you back into the same problem again. What are we doing? 
+
+So to run a real identity DR, what do we need? We need to know what we're running. Right? We need to know the inventory of our config. We need to be able to know what was there yesterday. And we need to know what can go wrong. What will be deleted? 
+
+What was the thing that's not working anymore? But the third point is like, what will we do about it once we find out it's deleted? And did we do it well? Did it restore good enough? 
+
+So let's try to answer a few of those questions. Okay. Closing the bit with how ControlMonkey works. So the first thing we're going to do is going to do a discovery of your Entra ID and then we'll be able to take a snapshot the last known good configuration of that snapshot. Once we have that snapshot, we can recover from that snapshot. 
+
+And this is what we do. And at the end, we're giving you the ability to review and give yourself some good coverage and governance and confident that your backup is there and usable. So let's look at a small demo. Okay. Let's look at a small demo and let's see how ControlMonkey can help us. 
+
+I have here a Microsoft Entra ID. We all have a Microsoft Entra ID sometime. And let's look at something that is even covered by Microsoft backup, but just a very good way to show a bit of a blast radius at this and oh damn moment. 
+
+So my name is Gal. I'm a Junior DevOps Engineer in your company and my company has a lot of name location in their conditional access, governs a lot of applications. And I decided that I need to change a few objects in my Entra ID. So I was asked to change the object connection from Canada because I'm in Canada. 
+
+I was asked to add Canada to this list but I accidentally added Cameroon and not Canada and now nobody in Canada can connect and because I have a fat finger I may have accidentally removed or deleted one of my objects. Okay. Now the problem here, I have no idea what that object that deleted was there. I have no idea what this Canada one may have been a list of IP addresses. 
+
+It may have been a lot of other stuff. So how will life with ControlMonkey look? In ControlMonkey we are keeping an infrastructure snapshot of that Entra ID and you can see that we're keeping a snapshot every day. That snapshot will turn all the objects that exist within my Entra ID into code and this is saved in a safe place in your customer in your version control system so you decide where this thing is saved in and I want to restore it. So for the sake of ease of restore we just assume that I know that the change was in the name location but I might as well do not know where it is and this is where ControlMonkey lands. I have no idea where the change was. 
+
+I have no idea what the object was or what the value was. I would just go on select all. I have 63 objects there. I know where the change was. And I'm going to go to ControlMonkey and say, ControlMonkey, can you lend me a hand here? 
+
+Can you do me a favor? So you have that less known good configuration that you have right now. You have my live environment right now. 
+
+Can you compare the two and let me know what the change was? And ControlMonkey being a good monkey and a system will tell us, sure thing, no problem, let me work on that. So let's wait a few more seconds while this is done. And I want to remind you folks that everything I'm doing now is real time. 
+
+We're not speeding the process. We're not doing anything fast. So from finding out that you have a problem that you don't have any idea what the value was in that problem before to complete fix let's see how much time that thing would take us with ControlMonkey. So ControlMonkey worked that out and it created a plan. We can always go back to that plan and see the changes that were made and what we will recreate. And once we are satisfied with that thing or if we don't know what that thing means 
+
+we may ask our AI agent to sum it up in a human readable language because we do understand that not everybody reads and speaks Terraform. We will deploy our resources and that is exactly what ControlMonkey would do now. So it said, okay, you know what? I found out what was wrong. 
+
+Let me give you another help here and try to help you restore it. Okay, so let's wait together a minute or two and see how that thing restores. So what will happen right now, ControlMonkey will initiate the plan and we'll start deploying those changes back into our Entra ID. While this thing is running, if there's any questions, you may feel free to write it down in the chat. So if we want, we can always take a look here and see what this thing is doing why it's running. 
+
+Let's see if it's running a plan and figure out exactly why it needs to deploy the change. Once this plan is done, we will be asked to approve our next step in ControlMonkey. There we go. Once this thing was planned, we are able to approve it. Once it's been approved, a few seconds later or a minute or later, we're going to be able to see this thing deployed. We can see here in our user interface what exactly are we going to do. So we're going to create that object that was deleted and we're going to update in place that object that was just changed. Once that restore thing is done, we can also check it out here. We'll be able to see exactly the status and go back to Entra ID and make sure that our values have been restored. Remember, we're expecting to see Canada back on the list and an object named Demo2 allowed back there. So another few more seconds and we have this thing restored. 
+
+Okay. There we go. So the apply is complete. Our objects are restored. 
+
+We got a message saying we're restored. So let's see what we have here. So remember we were hoping to see some demo allowed cooperate. 
+
+This is the one that we put in here and we're hoping to see Canada back on the list and this is what we're seeing here. So demo restored, environment restored, sorry, environment restored, not demo. Happy times. Everybody's back on track. We did not have to guess ourselves. 
+
+We were able to get exactly what object is related to what object and restore the entire graph within that thing. So let's talk a bit more about ControlMonkey now. So two approaches out there that we're seeing, and now I'm going to segue a little bit to the general problem and not to the exact Entra ID problem. One thing, we have a very good resilient system that has everything automated, everything is highly available. 
+
+On the other end of that spectrum we may have something that is self-managed by infrastructure as code or may have some problems you know hard to maintain 
+
+drip detection all those things. Anybody who's tried to do those work. And then somewhere in the middle of that thing or in the good spectrum, we have ControlMonkey. So what ControlMonkey says if in one end of the spectrum we have a very heavy system that is very costly to maintain but gives us very good results on the other side we have a system that is usable and great but is very hard to maintain 
+
+we think you can enjoy the best of both worlds. So we can automatically create your infrastructure's code we can automatically map your cloud and third-party coverage and will give you a certainty and I think this is what ControlMonkey says. 
+
+If you can ask me at the end of the day what you guys are doing we want to give you the exact same certainty that you have for your data backup wherever you guys are using 
+
+Azure Backup for instance we're going to give you the exact certainty in your configuration but not only in Entra ID. We want to give you the exact same thing, the exact experience that I just showed you. On any of our 40 plus products that we support Cloudflare Azure AWS F5 any of those products out there 
+
+Cisco Meraki we're going to give you the exact experience that I just showed you. Now, what we deliver, at the end of the day, we are able to reduce because you have everything in code and everything there. Imagine that scenario you have this backup dialed in you want to restore it but you don't have anywhere to restore it to 
+
+so your RTO may be very low in theory but in real life it may be very big. So this is what we're giving you. We're giving you from days to hours. We're giving you 100% cloud and third-party coverage. 
+
+Everything is cloud-to-code automatically and you do not have to do any complicated installations and all those things in your system in order to make it work. Who are our partners? Who are the companies that we work with? Oh, God, so much of them. Just to give a quick shout out there, we have Block, a huge payment company, we have Comcast, a huge company when it comes to broadcasting. EasyJet, a lot of the folks probably flying with them. Viola. Campbell's soups, everybody loves their soups in North America. We have all those companies that are our partners and our customers and many more out there that uses ControlMonkey. So if I have to give you three things to take away at the end of the day, one, the native Azure backup is real. It's working, it's great, but it's only seven days. Hard delete, there's no recycle bin, it's a hard delete, that's it. At the end, please, guys, please, don't be in that 60, 70% who do not test it. 
+
+Be in the 24% who test it.    
+
+END
