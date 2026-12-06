@@ -1,8 +1,13 @@
 import archive from './build2026/index.json';
+import verifiedSlideLinks from './build2026/slides.json';
 
 export const conference = archive;
 export const conferencePath = '/events/build2026';
-export const sessions = archive.sessions;
+const slideLinks: Record<string, string> = verifiedSlideLinks;
+export const sessions = archive.sessions.map((session) => ({
+  ...session,
+  slidesUrl: slideLinks[session.code] ?? null,
+}));
 export const topics = archive.topics;
 export const kinds = [...new Set(sessions.map((session) => session.kind))].sort();
 export const pageSize = 24;
@@ -10,6 +15,7 @@ export const topicId = (topic: string) => topic.toLowerCase().replace(/[^a-z0-9]
 export const coverage = {
   notes: sessions.filter((session) => session.notesUrl).length,
   videos: sessions.filter((session) => session.videoUrl).length,
+  slides: sessions.filter((session) => session.slidesUrl).length,
   transcripts: sessions.filter((session) => session.transcriptUrl).length,
   screenshots: sessions.reduce((total, session) => total + session.gallery.length, 0),
 };
@@ -17,6 +23,7 @@ const searchable = new Map(sessions.map((session) => [session.slug, `${session.c
 export const resourceOptions = [
   { id: 'notes', label: 'With notes' },
   { id: 'video', label: 'With recording' },
+  { id: 'slides', label: 'With slide download' },
   { id: 'transcript', label: 'With transcript' },
   { id: 'screenshots', label: 'With screenshots' },
   { id: 'no-recording', label: 'Without recording link' },
@@ -35,7 +42,7 @@ export function filterLibrary(params: URLSearchParams) {
     && (!topic || (topic === 'Uncategorized' ? !session.topics.length : session.topics.includes(topic)))
     && (!kind || session.kind === kind)
     && (!duration || (session.duration !== null && (duration === 'short' ? session.duration <= 20 : duration === 'medium' ? session.duration > 20 && session.duration <= 45 : session.duration > 45)))
-    && (!resource || (resource === 'notes' ? session.notesUrl : resource === 'video' ? session.videoUrl : resource === 'transcript' ? session.transcriptUrl : resource === 'screenshots' ? session.gallery.length : !session.videoUrl))
+    && (!resource || (resource === 'notes' ? session.notesUrl : resource === 'video' ? session.videoUrl : resource === 'slides' ? session.slidesUrl : resource === 'transcript' ? session.transcriptUrl : resource === 'screenshots' ? session.gallery.length : !session.videoUrl))
   );
   if (sort === 'title') matching.sort((a, b) => a.title.localeCompare(b.title));
   if (sort === 'duration') matching.sort((a, b) => (a.duration ?? Infinity) - (b.duration ?? Infinity));

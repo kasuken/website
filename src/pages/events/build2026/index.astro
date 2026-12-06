@@ -30,7 +30,7 @@ const topicColors = ['#087b83', '#2769b0', '#6851c8', '#aa5515', '#397357', '#a3
       <nav class="topic-spectrum ignite-topics" aria-label="Filter sessions by topic">
         {[...topics, 'Uncategorized'].map((topic, index) => <a class="topic-segment" style={`--topic-color: ${topicColors[index % topicColors.length]}`} href={`${library.link({ topic: library.topic === topicId(topic) ? '' : topicId(topic), page: 1 })}#sessions`} aria-current={library.topic === topicId(topic) ? 'true' : undefined}><span>{topic}</span><strong>{formatNumber(sessions.filter((session) => topic === 'Uncategorized' ? !session.topics.length : session.topics.includes(topic)).length)}</strong></a>)}
       </nav>
-      <p class="conference-coverage">{formatNumber(sessions.length)} sessions · {formatNumber(coverage.notes)} with notes · {formatNumber(coverage.videos)} recording links · {formatNumber(coverage.screenshots)} screenshots</p>
+      <p class="conference-coverage">{formatNumber(sessions.length)} sessions · {formatNumber(coverage.notes)} with notes · {formatNumber(coverage.videos)} recording links · {formatNumber(coverage.slides)} slide downloads · {formatNumber(coverage.screenshots)} screenshots</p>
     </section>
     <section id="sessions" class="session-library" aria-labelledby="sessions-heading">
       <h2 id="sessions-heading">Session library</h2>
@@ -55,7 +55,7 @@ const topicColors = ['#087b83', '#2769b0', '#6851c8', '#aa5515', '#397357', '#a3
         <p role="status" data-build-count>{formatNumber(library.matching.length)} of {formatNumber(sessions.length)} sessions{library.topicName ? ` · ${library.topicName}` : ''}{library.matching.length ? ` · Showing ${(library.page - 1) * pageSize + 1}–${Math.min(library.page * pageSize, library.matching.length)}` : ''}</p>
         {filtered && <a class="conference-text-button" href={`${conferencePath}#sessions`}>Clear filters</a>}
       </div>
-      <p class="ignite-resource-note">The complete schedule is included. Notes, transcripts, screenshots and recording links are shown only when supplied in the archive.</p>
+      <p class="ignite-resource-note">The complete schedule is included. Notes, transcripts, screenshots and recording links are shown only when supplied in the archive. Slide downloads link to Microsoft.</p>
       <div class="session-grid">
         {library.visible.map((session) => (
           <article class="session-tile" data-build-session data-code={session.code}>
@@ -67,8 +67,8 @@ const topicColors = ['#087b83', '#2769b0', '#6851c8', '#aa5515', '#397357', '#a3
             <h3><a href={`${conferencePath}/${session.slug}`}>{session.title}</a></h3>
             {session.speakers && <p class="session-speakers">{session.speakers}</p>}
             <p class="session-excerpt">{session.excerpt || 'No description was included in the supplied catalog.'}</p>
-            <p class="ignite-assets">{[session.notesUrl && 'Notes', session.transcriptUrl && 'Transcript', session.gallery.length > 0 && 'Screenshots'].filter(Boolean).join(' · ') || (session.videoUrl ? 'Recording link' : 'Schedule entry')}</p>
-            <div class="session-tile-links"><a href={`${conferencePath}/${session.slug}`}>{session.notesUrl ? 'Read notes' : 'View session'} <Icon name="arrow-right" /><span class="visually-hidden"> for {session.title}</span></a>{session.videoUrl && <a href={session.videoUrl} target="_blank" rel="noopener noreferrer">Watch <Icon name="arrow-up-right" /><span class="visually-hidden"> {session.title} (opens in a new tab)</span></a>}</div>
+            <p class="ignite-assets">{[session.notesUrl && 'Notes', session.transcriptUrl && 'Transcript', session.slidesUrl && 'Slides', session.gallery.length > 0 && 'Screenshots'].filter(Boolean).join(' · ') || (session.videoUrl ? 'Recording link' : 'Schedule entry')}</p>
+            <div class="session-tile-links"><a href={`${conferencePath}/${session.slug}`}>{session.notesUrl ? 'Read notes' : 'View session'} <Icon name="arrow-right" /><span class="visually-hidden"> for {session.title}</span></a>{session.videoUrl && <a href={session.videoUrl} target="_blank" rel="noopener noreferrer">Watch <Icon name="arrow-up-right" /><span class="visually-hidden"> {session.title} (opens in a new tab)</span></a>}{session.slidesUrl && <a href={session.slidesUrl}>Slides <Icon name="download" /><span class="visually-hidden"> for {session.title}</span></a>}</div>
           </article>
         ))}
       </div>

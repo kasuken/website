@@ -6,6 +6,7 @@ import { chromium } from 'playwright';
 const base = process.env.CONFERENCE_URL ?? 'http://127.0.0.1:4327';
 const route = `${base}/events/build2026`;
 const archive = JSON.parse(await readFile(new URL('../src/data/build2026/index.json', import.meta.url), 'utf8'));
+const slides = JSON.parse(await readFile(new URL('../src/data/build2026/slides.json', import.meta.url), 'utf8'));
 let browser;
 before(async () => { browser = await chromium.launch({ headless: true }); });
 after(async () => { await browser?.close(); });
@@ -64,6 +65,34 @@ test('reading pages, missing resources, social preview and screenshot dialog', a
     assert.equal((await fetch(`${route}/not-a-session`)).status, 404);
     assert.match(await (await fetch(route)).text(), /property="og:image"[^>]*\/social\/build-2026\.png/);
   } finally { await page.close(); }
+});
+
+test('verified slide downloads appear on session pages and can be filtered without JavaScript', async () => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  try {
+    assert.equal(Object.keys(slides).length, 68);
+    for (const [code, url] of Object.entries(slides)) {
+      assert.ok(archive.sessions.some((session) => session.code === code));
+      assert.match(url, /^https:\/\/medius\.microsoft\.com\/video\/asset\/PPT\/[0-9a-f-]+$/);
+    }
+    assert.equal(slides.BRK201, 'https://medius.microsoft.com/video/asset/PPT/c3a80714-e18b-4cd1-b75c-92204129a14d');
+    for (const code of ['BRK201', 'BRK206', 'LAB500']) {
+      await page.goto(`${route}/${code.toLowerCase()}`);
+      assert.equal(await page.getByRole('link', { name: 'Download slides (PPTX)' }).getAttribute('href'), slides[code]);
+    }
+    await page.goto(`${route}/brk209`);
+    assert.equal(await page.getByRole('link', { name: 'Download slides (PPTX)' }).count(), 0);
+    await page.goto(route);
+    await page.locator('#build-resource').selectOption('slides');
+    await page.getByRole('button', { name: 'Find sessions' }).click();
+    assert.match(await page.locator('[data-build-count]').innerText(), /^68 of 461 sessions/);
+    assert.equal(await page.locator('[data-build-session]').count(), 24);
+    assert.ok(await page.locator('[data-build-session]').first().getByRole('link', { name: /^Slides/ }).count());
+    await page.getByRole('link', { name: 'Next', exact: true }).click();
+    assert.equal(new URL(page.url()).searchParams.get('resource'), 'slides');
+    assert.equal(new URL(page.url()).searchParams.get('page'), '2');
+  } finally { await context.close(); }
 });
 
 test('catalog stays usable at desktop and mobile widths', async () => {
