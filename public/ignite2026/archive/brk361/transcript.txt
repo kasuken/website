@@ -1,0 +1,213 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK361
+
+All right. 
+
+Welcome, everyone. Thanks for your time. Thanks for joining the session. With the light shining on us, I was about to ask a question. 
+
+I can't see how many of you will raise your hands, but I'll still ask the question and assume all of you raise your hand. Just a quick show of hands on how many of you have tried Horizon DB or planning to try in the near future. That's it. Good number of hands. 
+
+I can see more, but I'll pretend that I've seen more hands. It's a true honor and privilege to be standing here and representing our entire engineering team, product and design, who have worked tirelessly behind Horizon DB. My name is Rajesh, and I'm a group product manager at Horizon DB. And I'm joined by Sandeep, who is our partner engineering director at Horizon DB. 
+
+Sandeep is one of the coolest engineering leaders that I've ever worked with. Sandeep, his team, and the broader engineering team have been at the core forefront of pulling out the fastest cloud native Postgres database on the planet. And you saw Satya call it out in the keynote, 8x faster. And Sandeep is going to show what it is, and more importantly, get into the design and the architecture that made it possible. 
+
+We are also fortunate to be joined by David. He's a group leader, data platform at London Stock Exchange Group. We have been closely working with London Stock Exchange Group since the private preview, which is almost close to a year now. And they've been helping us validate various aspects of the product, provide feedback, and then real world use cases. 
+
+and we couldn't have found a better partner than LSEC. So Dave is going to come join us and present us about LSEC's bold ambitions and then how Horizon DB fits in their journey. All right. With that quick show of, quick overview of agenda, I'll go over what Horizon DB is at high level. Then I'll give you a whirlwind tour of all the features that you have made available for GA. 
+
+Then Dave is going to join us. He's going to talk about Horizon DB at LSEG. And then I'll hand it over back to Sandeep to go into performance and we'll do a lot more deep dive into the architecture and the design. All right. As Satya announced in today's keynote, we are excited and thrilled to have reached the GA milestone of Azure Horizon DB at Ignite. 
+
+It couldn't have come at a better time for us. HorizonDB is our reimagining of cloud native Postgres that's built ground up and we completely reimagine the service. It's built for enterprises, built for developers, and it's built for increasingly AI agents as well. What it brings to the table is massive scale. 
+
+As you can see the numbers on the far left, close to 3,072 V-cores. 128 terabyte storage. More importantly, it's a performant database, 8 times faster than self-hosted Postgres. 
+
+And we take absolute pride in how we are able to achieve that. And on top of that, we are also able to achieve less than sub-millisecond commit latency across availability zones. So it gives you the resiliency and reliability for your most mission critical and demanding workloads. 
+
+Before we get a little deeper into the architecture of Horizon DB, I want to just go over at high level the evolution of Postgres architecture. So back in the day in the on-prem data center, you used to have Postgres running in one server. Compute and storage was on the same server, so it was slightly coupled. 
+
+It provided limited scalability, a lot of management was on the customer's plate to ensure if you have to set up HA, there's a lot of overhead that you had to take over. Then we introduced Azure database for Postgres flexible server. This was about five years ago, where what we did, we still give you the compute, the same Postgres engine. 
+
+But what we did, we took the storage layer out and attached managed disk. You could still scale compute and store it separately, but it was not cloud native. Let's say if you wanted to add one more compute, you still had to copy the data and then attach compute to it. 
+
+So it was still rigid in terms of what the architecture was. What we completely reimagined with Azure Horizon DB is we completely decoupled storage compute. So what you can do is you can have a bunch of compute. 
+
+All of them share the same wall, which is the right ahead log. and then they share the same storage. So in this case, if you have to add another compute, you don't have to copy any data. So when you need compute, we just scale compute. And when we need storage, we just scale storage. So that's how we are able to achieve the cloud native architecture. Let's go a little deeper into the architecture. 
+
+And I want to go one step at a time so that way you get a feel of how this whole thing is set up. At the core, Horizon DB is a cluster consisting of compute and storage. We'll go from bottom up and then I'll tell you exactly all the places where we did the improvements and then how you get the benefits out of it. So right at the bottom layer for the storage, we use a zone redundant Azure storage. In this case, we are using Blob storage. Blob storage gives us infinite scale across the entire data center. 
+
+So for now, we are starting at 120 terabytes, but there's nothing that stops us to go beyond 120 terabytes. On top of it, we completely rewrote the zone redundant wall storage. This was a service that was built ground up 
+
+fully on Rust heavily optimized for wall writes and that's how we were able to achieve less than sub-millisecond commit latency across zones. And Sandeep is going to go a lot more into detail into how he'll unpack the wall storage and tell you how we are able to achieve that. 
+
+Now, when we store Postgres relation files, these are files that are stored on the Azure storage. Azure storage is very good for durability, but it doesn't give you the performance. So in order to make sure the database workloads are performant, what we do is we cache those files in a bunch of shared data storage. 
+
+Again, these are again zone redundant. So we have a fleet of servers, internally we call them as page servers, where data is sharded and there's something that you don't have have to worry about it. We shard it across a bunch of fleet of servers. And then we cache these database files, the data in the local NVME disk for low latency and high throughput access. And as you can see here, the entire storage stack here, starting from the Azure storage, wall storage, and the shared data storage is fully zoned. 
+
+This is not something that we don't even give you a choice to choose from. This is something that comes off right off the bat. So by default, the entire storage stack is zone resilient. So it's ready for any kind of zone failure events. 
+
+Now right at the top on the compute layer before I get into what we did at the compute layer what I want to touch upon is what we did not do in the compute layer is we still kept it as the regular Postgres that you all know and love. It's the exact same Postgres. Even when you're running it on a VM or if you're running it on a PaaS service like a flexible server, you get the same wire protocol of Postgres, same extensibility. 
+
+We are right now going with close to 70 extensions, but it's right around the corner. We'll start expanding more extensions. So that's the one thing that didn't change in compute. What we did in the compute layer is we kind of grouped a bunch of nodes into a concept called compute pools. 
+
+And the reason we did it is for a couple of reasons. So one, each of these compute nodes are stateless. Now the fact that we decoupled compute and storage there's nothing that's running locally on the compute other than just the query processing and the compute that's need to run the database engine. And as you can imagine here, a cluster comes with one writer node. So that's the one writer node across your entire cluster. You can have up to 15 reader nodes in a cluster. 
+
+And in this case, since the writer node, we group it in a pool called read-write pool, you can enable high availability on that pool. And then you can have the writer node and reader node spread across zones. So which means the reader node is just ready to take over as a writer if something goes wrong on the writer node. What a cluster also gives you is a couple of endpoints. So one, you get a read-write endpoint. So the read-write endpoint will always point to the writer node, no matter which one of the node in the read-write pool is a writer. 
+
+So it will always point to the writer, so you don't have to change the connection strings. What we also give you is each of those pools come with a read-only endpoint. And this read-only endpoint is a load balanced 
+
+connection load balanced endpoint meaning as multiple connections go in we do a round-robin fashion of assigning routing the connections to our reader nodes. And what this architecture also gives us is 1, it gives us the read-write pool where you can benefit from the reader node as well. What it also gives the capabilities, you can add as many read pools as you want. And as you can see in this picture, these read pools can be smaller, bigger. 
+
+We have all the flexibility to go from any varying sizes depending on what your workloads are. So it gives you a massive read scale across the entire cluster. Now when you put all of this together is when we are able to achieve all the numbers that we share for Horizon DB cluster. This is across performance, sub-millisecond commit latency, scalability. Each of those nodes in the compute pool can go up to 192 vCores. 
+
+Each core comes with 8 gigs of memory, and we also give you 32 gigs of local NVMe cache. So your data stays very close to where the compute is. Storage, 120 terabyte. 
+
+Again, that's a click stop. As you can see, the number of read nodes that we can do is 15. Failover time. Since these are stateless compute nodes, failover time across the nodes is very quick. Within A5 second time period, we are able to failover. 
+
+And since we are reliable right from ground up, we are able to guarantee industry leading 4 nines and a 5 SLN. So that gives you the enterprise ready cluster that you need to run your mission critical workloads. Now let's zoom in further into the cluster architecture. 
+
+Let's take a look at a couple of parts. One, as transactions land on the writer node, we write it to the wall storage. And since Horizon DB cluster is a log as a database architecture, once the transactions, once the log records are returned to the wall storage, the transaction is committed. 
+
+That's it. We don't wait for any pages to be flushed, any other storage operation that needs to happen on the compute. All of this is taken care at the storage stack. What we do is synchronously we apply those log records onto the shared data storage in order to catch those pages up to make sure that all these pages all the changes that have happened in the vault records 
+
+they're getting caught up. What we also optionally do let's say if you have any read workloads and if those pages are cached in any of the reader nodes We send the wall records to the reader nodes as well in order to catch them up. 
+
+So that way the pages in memory are also fully caught. And all of this is done automatically without any service configuration. This is something that we take care under the hood. And if the reader node or the writer node, if they have to fetch data from storage, they go to the shared data storage. And then since this is a fleet of servers with data cached in the local NVME disk, which provides low latency, access to data. 
+
+Data is served in roughly less than a millisecond or close to a millisecond range is what you would see from an access point of view. Let's take a quick look at the resource hierarchy. Since, as I introduced in the previous slide, talking about cluster, pool, and node, from a resource hierarchy point of view, you create the cluster. And when you create the cluster, we attach a storage. And this starts as small as 8 megabytes, and then it grows with your needs. What we also give you with the cluster is a read-write endpoint, which I talked about. What you set at the cluster level is authentication, networking, you set your backup policies, you select your Postgres version, 17, 18, and pretty soon 19. So that's all the settings that you could do at the cluster level. 
+
+And then the support for more additional pools are coming right around the corner. And once you're able, once that happens, you will see all the pools within the cluster. Now, within each of those pools, what you get, as the name suggests, these are nothing but a collection of identical nodes. What you get to do at one pool level is you size them in a homogeneous fashion, as in you set the number of vCores for the compute. You decide the number of nodes that you want in the pool. 
+
+Again, decide and you adjust based on what your workloads are. You can set the high availability. Each of these pools, you can customize it based on the parameter group that you want. So that gives you extreme flexibility in terms of how you want each of these pools to be and then network access and firewall settings. And then once you get, once you set up on the pool side, the bottom layer of the stack is the node. Again, this is something that's fully managed by service. 
+
+This is the same Postgres that you know and love. What we give you is a couple of metadata around here is the node, a writer node or a reader node. And then we also give you visibility into the availability zone information so that you can exactly see in which availability zone the node is running in. So pretty much from a hierarchy point of view, you manage the cluster, you size the pool, node is something that's fully managed by the service. 
+
+All right. So with that, let me quickly show you a quick tour of demos. And this is a fast-paced demo. I've tried to pack in as much as I can, and there's still a bunch of features that I couldn't touch in. But let's take a look at how the provisioning and the management experience looks like. 
+
+So let me play this. All right, here I am in the portal creating Horizon DB. This is something that you can do today. Give it a name, select the Postgres version, 17 or 18, depending on what your needs are. Once I've set the cluster properties, then I get to create a redirect pool. And then in the redirect pool, I'm trying to configure how many nodes that I want in the pool. 
+
+And in this case, I've selected 2 loads, but there's nothing that stops you to go all the way up to 16. And then you set HA at the pool level. In this case, I'm setting it to zone redundant. As you saw in the previous picture, reader and writer node will be across zones. We give you a choice of processors, Intel or AMD, and then the hardware generation. 
+
+These map to the Intel Emerald Rapids, and then the AMD Apex Genova series. Essentially, they're back to Azure V6 hardware computer. And then down below, you get to see the memory. As I said, each core gives you 8 gigs. So in this case, I get 16 gigs with two cores. And then you can change the backup retention depending on what your retention needs are. Optionally, you can also enable geo-restore, which helps you to recover from any region in the event of your primary region going down. So that's the idea story that we have. And then on authentication, we support password and Ontra-based authentication, which is much more secure. 
+
+Here I'm trying to select the Ontra admin, set the admin. And then on the network side, you can decide if you want to allow connections from Azure. More importantly, you can enable private endpoints. This has been one of the key Rs that many enterprises have. So wherein you allow connection from a particular subnet within a VNet to connect to Horizon DB. So that way you have full network isolation. 
+
+On the security aspect, you can enable encryption at rest, and then we support customer managed key as well. So you select an identity for the cluster, and then you select the key that you want for encrypting and decrypting data. So pretty much you get full control across the stack in terms of what you want to do. Once the, I'll go through all the steps here. 
+
+review the settings in terms of what I wanted to create, and then let the custom provision. I've sped up this in order to see how the cluster looks like. So once the cluster is provisioned, you get to see the endpoints, the read-write and the read-only endpoints. I don't want to take a pause here in terms of the AA model management. 
+
+I want to spend a minute here. So once you create the cluster, you get an option to enable AA model manager and AA model management feature. This is one of the key differentiator for Horizon DB. What this does is it wires your cluster to some predefined models. 
+
+In this case, we have default chat, embedding, and redacting models right off of the Microsoft Foundry. So you get paid for what you use. What it also does under the hood is it installs a bunch of extensions and exposes AI functions that you can just start using right within the PostgreSQL queries. So which means it makes developing AI applications extremely straightforward. You don't have to context switch. You can be right in the context where you're developing and then use these models and the functions. 
+
+All right. Quick look at the pool that we created. In this case, I've named it as a default pool. You can explore the high availability settings. We also give an option to failover so that you can do a simulation of resiliency. 
+
+On the networking page, you get to see the endpoints again and then review the public access just in case if you want to take a look at what you have enabled. And then on the private endpoints, you get to see the private endpoint connection and what's the connection state, if it's approved or not. And then on the parameters page, I want to spend a minute here in terms of parameters page. What we give you is each of those pools, you can customize it based on the parameters that you want. 
+
+In this case, when you create a cluster based on the Postgres version, we assign a default parameter group. So we assign a default parameter group called PG17. But you definitely want to customize it based on your needs. So what we give you as an option is we let you create a custom parameter group. And these are first level ARM resource, fully tracked ARM resource. So you get in, create a parameter group. You can define the extensions. 
+
+In this case, I want to set up a particular set of extensions. Vector, Azure AI, PGDiskNN. I set those. I also want to change, and you can see a bunch of extensions that we have currently enabled, and there are more coming right around the corner. I changed the particular setting. 
+
+I changed the setting for the track wall. I turned it to on, and then I set all of this on the parameter group. I'm now back at the cluster, and then I'll change the parameter group, assign it to the one that I just provisioned. and then apply it to the default pool. So this applies to that default pool and then all the nodes within that pool will have these settings. 
+
+All right, there you go. Very good to see. I also want to show you about query performance insights. This is a feature that we have been working very closely in order to bring it up around GA time. What it does give you, it gives you deep observability into what's running within your engine. Once you go through the setup which is again pretty straightforward 
+
+enabling a bunch of parameters one of them we showed and then you enable log analytics you get to see a drill down of granularity where you can go all the way from the pool level to the individual node level and even at a role level. So if you have a bunch of nodes with read write and read only, you can drill down to that level. What you get to see once you do the setup is get to see visibility into the queries that are running. You get to see the workload trends the execution times 
+
+the IO statistics the buffer times that each of the queries took all the way down to the wait events that the queries have been hitting and observability even at the query level where you can see all the events. 
+
+Switching gears, since we saw the provisioning in the portal, I want to show the creation and the manage experience on the Visual Studio Code. We have an extension called Postgres extension. It's been extremely popular No matter where you run your Postgres, this is your extension. You can run it on our cloud, on compute cloud, the extension is available. We have seen close to half a million downloads of this extension. And let's go through how the creation and the management experience looks like. In this case, I'm trying to create a Horizon DB right within Visual Studio Code. You provide the same set of details. 
+
+I'm trying to connect to one that is already pre-provisioned. And once I connect, I can get into the dashboard. And then in the dashboard view, you get to see all the metadata of the cluster right within the Visual Studio code. It gives you the Postgres version and a lot of details. And in addition to that, you get to see the cluster topology as well. As in this case, you can see the pool, the number of nodes, the parameter groups, what's the sync status, and so on and so forth. 
+
+In addition just like what you saw on the query performance insights where we give you deep observability we also integrated all the metrics and the signals right within Visual Studio Code. So you get to see that end-to-end view without even leaving Visual Studio Code where you're developing your applications. All right, so that was a quick whirlwind tour of all the capabilities, and this is just quite some of the few ones that we picked. We have released a bunch of other features, as you can see here, across the length and breadth of the product in order to make sure Horizon AB cluster is enterprise ready from day one. You don't have to, we have documentation for all of these features, so you can always learn about it going through our documentation. So with that, let me switch gears, and I'm honored and privileged to have David join us. David is going to talk about background about LSEC and what LSEC's ambitions are and how Horizon DB is a key enabler for it. 
+
+David, over to you. Thanks. Okay, so before I talk about how Horizon DB fits into our architecture, I just wanted to go into a little bit of background about London Stock Exchange Group itself. I think when most people hear London Stock Exchange Group probably they think of trading or stock trading the exchange itself but actually LSEC makes a substantial amount of our revenue from selling data products. And so I wanted to go into just how important selling data products is to LSIG and talk a little bit about our partnership with Microsoft. So we signed a 10-year strategic deal with Microsoft. They made sort of a substantial investment in us. 
+
+They hold a board in our seat. And in return, we made some cloud commitments to them. I think the main benefit from that from an LSIG perspective, it's a great opportunity to do some co-engineering with Microsoft. And we do that across a variety of different products. We do that in the Microsoft Fabric platform quite extensively and recently in Horizon DB. That's been a big focus of this year. 
+
+And from my perspective that's a huge benefit of partnering with Microsoft is the is the opportunity to get to collaborate with the world-class engineers at Microsoft in terms of our data platform architecture and strategy. And here are just some stats on sort of the size of our data platform. 
+
+And I wanted to give people a sense of the level of complexity that we're talking about. We have many petabytes of data. We're getting billions of rows updating per hour. We might have single data products with hundreds of relational tables. 
+
+So we really are talking about enterprise data engineering at scale. And we're dealing with extremely large volumes of data, extremely high update rates, extreme complexity in terms of our data model. And so the demands on products like Horizon DB and the Fabric platform are quite substantial. And this is maybe like the simplest possible architecture slide that I could show without going into too much detail. But basically what we do is we take hundreds of thousands of external data sources 
+
+we curate them we master data in systems of record we manage data quality and then ultimately we compose data products and then slice up those data products into all of the commercial packages that we sell to clients in all of the different distribution channels that we need to support. Sometimes that might be UIs, sometimes that is feed files, sometimes that is distributing to native formats in various CSPs like Databricks and Snowflake. And I think where Horizon DB comes in is our API strategy and in the world where clients want to consume data via AI, in many cases, MCP. And so a lot of our architecture prior to this point had focused on our lakehouse architecture storing in Delta Parquet OpenTable format and distributing that way via feeds UI 
+
+whatever. We don't have as mature A strategic low latency API distribution strategy. And that's where Horizon DB comes in, because we don't want to be serving APIs for an MCP server directly over our Lakehouse architecture. We want something where we can get more performant both in terms of data updates and in terms of query latency. And so obviously we had a variety of technologies that we could have picked from. So what is making us lean towards Horizon DB? 
+
+I think it's really these four things. We wanted standard PostgreSQL, We wanted elastic compute, we wanted storage that scales, and we wanted management to be simple. Like sharding is not part of the abstract, the sharding is happening internally, it's not part of the abstraction that we have to manage with Horizon DB. And so our workloads tend to be pretty bursty sometimes. 
+
+We go through low periods, we go through high periods. We're using capacities that are big enough that the costs are very meaningful and being able to that elastic scaling capability is really important 
+
+both in terms of meeting our customer expectations in terms of performance and also in terms of managing our own internal cost and compute efficiency. And here are just some numbers that we've seen in our testing with Horizon DB. I think the short answer is we're seeing substantially better performance with HorizonDB compared to the Postgres solution that we have in place today. We've been testing it for a while. 
+
+I think we've tested it in anger for real. As we move into next year, I think this is going to be a serious part of our strategic production ecosystem. We're going to put more and more workloads on HorizonDB, and it's going to be a thing that we talk to clients about in terms of improving the customer experience for them. And so this slide is really just to show that this is not a, from an LSIC perspective, this is not a theoretical discussion anymore at this point. 
+
+We've really sort of we've tested it we've tested Horizon DB we've put it through the wringer and found it to be a pretty high quality product and something that can replace our existing solutions. And then. In the back. 
+
+All right. So let me start with a question. What are some of the requirements, core requirements of an agent to get our database? 
+
+I think if your agents are anything like my agents, they are extremely impatient. They want results extremely fast. So you need a database that really performs. 
+
+Agents can also get creative. They can go rogue sometimes, which means you need a database that's secure, that provides a strong level of isolation at all times. As David was describing, Agents and enterprises need a database that always scales. Scales in terms of data, scales in terms of handling higher workload, scales to handle bursts. And lastly, agents just assume infrastructure always works. 
+
+No matter what's happening under the covers, whether there's a zone going down, whether there's a failure, it assumes that infrastructure always works. It turns out these demands are not very different from some of the most demanding enterprise workloads. Performance, scalability, security, and high availability. 
+
+These are the exact same requirements that enterprise workloads always had. And this is the foundation on which we built HorizonDB. So to kick things off, I'll just show a quick demo of a performance comparison of self-hosted Postgres versus Horizon DB. 
+
+Now this is the exact same compute SKU that we are running on both sites, 64 Intel Gen. 6 VMs. And we've set it up in a high availability configuration. And what we are running is a standardized TPCC benchmark. We've loaded about 9 terabytes of data. On the left, you see self-hosted Postgres and right Horizon DB. And we'll start by loading that data. That's about 95,000 warehouses if you're familiar with that data set. It's 9 terabytes, about 47 billion rows. And we'll do a quick sanity check, left Postgres, right HorizonDB. 
+
+Just make sure all the tables are there, all the schema is intact, the rows match on both sides, the tables are all there. And now we fire up the client. And what you see is a graph on the left side showing the transactions per minute with self-hosted Postgres, and you see on the right HorizonDB. And self-hosted Postgres is capping at about 120K. HorizonDB does 900K. And on the exact same compute skew, we're able to perform 8x faster compared to self-hosted Postgres. 
+
+Now that's the kind of foundational performance that we're talking about. And today I want to talk to you a little bit about what's under the hood that makes this possible. So let's start with Postgres that we all love. There's 2 distinct responsibilities that Postgres has. It is running a bunch of stuff related to your workloads and your queries. 
+
+It is running your full text searches, your vector searches, your graph index searches. And then it has a lot of storage responsibilities as well that it needs to take care of. Checkpointing, flushing dirty pages. And all of these responsibilities are being done by the same compute node. So what we did is we pushed a lot of that functionality into the storage tier built specialized services for each of these pieces so that the compute frees up to execute your queries and your workload. This in itself unlocks one order of magnitude of performance. Next, let's talk a little bit about what we did for commit latency. So here again, I'll contrast what a self-hosted Postgres in a zone redundant configuration looks like and what HorizonDB looks like. 
+
+On A self-hosted Postgres configuration, typically the commit ends up being a four-step process. Because each replica has its own copy of the write-ahead log the primary writes to its write-ahead log sends that write-ahead log record over to the standby the standby writes to its own copy 
+
+and then sends an act back. And if this is running in a cloud setup, then these are managed disks. So you're potentially looking at 4 network hops. With HorizonDB, what we have done is we've built a zone-resilient wall storage service that specializes in just storing write-ahead log. And this is spread across multiple availability zones. And when a write happens, it simultaneously gets sent to our storage nodes across the different availability zones. And in one round trip, we're able to commit the transaction. And this we are able to do in under a millisecond across multiple zones in all regions that HorizonDB is available today. 
+
+Now, how do we do this under the covers? Again, the write-ahead log has a very specific access pattern. Writes happen at the tail. Readers, like replicas or our storage paid servers, they read from the tail of the write-ahead log. So we heavily optimize the write-ahead log for this exact access pattern. So we do append-only writes, and on the wall storage node, we directly bypass multiple layers of the stack to write to the underlying NVME disk. And we implemented our own async runtime on top of IO-uring to heavily optimize that stack so that there's minimum context switches. 
+
+There's 0 allocations of memory. All the things that take up microseconds of latency, we've eliminated all of that to get the lowest latency possible and to remove all unpredictability from it. And on the reading side, we know that the tail is what gets read frequently by all the consumers of the write-ahead log. So we've heavily optimized that part as well by maintaining in-memory cost caches of the right tail. And as wall ages, we push it down to geo-redundant storage. Rajesh talked about how we support geo-redundancy. We push it down to geo-redundant storage so that in case of a disaster, your data is protected. 
+
+For folks who have worked with Postgres, you might be familiar with full page rights. Whenever a checkpoint happens, after that, every time Postgres touches a page for the first time, it writes the full 8K image of the page to the write-ahead log. Now, the same full page image gets replicated to the standby as well if you have an HA configuration. Now, if you run a workload for an extended period of time, this can happen over and over, and you can see a certain amount of write amplification. With Horizon DB, we've pushed a lot of that into the storage tier so the compute doesn't have to worry about it. So all we do is a delta write ahead log update. That's what gets to the replicas as well via our wall storage service. 
+
+That's what goes to the paid servers. So as the workload runs, there's a dramatic decrease in the write amplification. And that again, smaller log, less traffic, less burstiness after a checkpoint, and more CPU again back to the queries. 
+
+So these are some of the things that really help with performance on the right side. And then on the reach side, Rajesh talked about our multi-tier cache hierarchy. At the lowest level, we have Azure storage for redundancy. 
+
+At the very top layer, Postgres always had shared buffers. But we've added two layers of caches, one on the compute side where we've augmented the Postgres in-memory cache with an extended on-disk cache as well. And then on the storage side, we cache all the pages, both in the local memory of the page servers and also on the NVMe disks on the page servers. And this is so that if your workload has a data set that doesn't fit in memory doesn't fit in your local cache on the compute it can spill it to the paid server caches and still be served with low latencies. 
+
+So let's look a little bit under the covers on what happens in a write. The write typically comes into a writer node, gets pushed down to the storage And from the WAL storage, it gets pushed to the read replicas. And we also push it to a special service called filtering service which figures out where the pages for the corresponding WAL record are and routes the WAL records to the corresponding page servers. And on the page servers, we apply the write ahead log and update the page images, push it down to durable storage, and keep it ready for compute access. So we talked a little bit about performance. Let's talk a little bit about security as well. 
+
+Rajesh talked about customer-facing security features like customer-managed keys, private endpoints, intro. But under the hood also, we've been extremely diligent about how we protect the data and how we make the system secure. All of the storage services that you see here and the clients of them have all been implemented in Rust. 
+
+Rust eliminates a certain class of vulnerabilities altogether because vulnerabilities like buffer overflows or data races are just eliminated at compile time before even a single line of code runs. And that's what makes the storage layer extremely safe. And at the end of the day, we are replaying write ahead log from Postgres. 
+
+So on the page servers where we replay the write ahead log, we run that replay inside of a secure container using Hyperlight, another Microsoft open source technology. And this ensures that the little piece of unsafe code that we are running on the page servers also runs in a very secure without any cross-tenant impact. On the read side, when a request comes in to fetch a page, it typically gets served up from the caches. But in the unlikely case that there is a cache miss, then the page is fetched from the page server. 
+
+The writer already knows what LSN it has written up to. So it goes to the page servers to fetch a page. Typically, the page servers are continuously replaying the write-ahead log. 
+
+So they already most likely have the page. In the unlikely case that they don't yet have the page, they replay the wall, generate the new page image, and serve it up to the compute. And on the read replica, the write-ahead log is already continuously flowing to it. It is already replaying the write-ahead log for the pages it has in its caches. 
+
+But if it does have a cache miss, it goes through the exact same path. Goes to the page server, waits for the wall to be applied if needed, and then serves the page up. So we talked about performance and security. And then I'll talk to you a little bit about how we achieve high availability. We already spoke about the zone redundant write ahead log storage. We have multiple zones. One of the zone goes down. 
+
+The write still goes through because we do a majority quorum write. On the failover side, I'll contrast it with what happens with 1L Postgres. On the left, you have Postgres set up in an HA configuration, primary in one zone, standby in another zone. And typically, there is an orchestrator involved like Patroni. When the primary goes down, the orchestrator detects it, quickly promotes the standby as a new primary. This part is very similar in HorizonDB. We have our own orchestrator with which we are able to failover quickly. Where it gets interesting is when the old primary comes back up. Now, it needs to synchronize its timeline with the new primary. 
+
+Their wall may have diverged. When that happens, it has to go through a process called pgRewind, which could take long. And it exposes the database to a potential failure in that window. 
+
+With HorizonDB, there is a shared wall storage layer. So when the old primary comes back up, all it needs to do is just join back and start reading right ahead log. So you can fail over, fail back and forth multiple times, and there is no extended outage in the middle. And now that was for compute. 
+
+What about storage? Again, even at the paid server layer, we have multiple zones hosting paid servers. So if one of the zone goes down, the traffic automatically goes to the paid servers in the other zone and the traffic gets served up. And this happens completely transparently to the workload and to the compute itself. And Because the data is durable already in Azure Storage, when the original zone comes back up, all it has to do is hydrate its caches from the storage under the covers. So that was availability. And now we talk about scalability. 
+
+So Rajesh already mentioned the way we organize the data is we take all of the data pages that exist we group them into a collection of shards and we spread these shards across our entire paid server fleet. So your data is spread across multiple nodes so that there is no single hotspot. Now, as you add data, the system automatically determines that it needs to add more shards and it dynamically adds these shards and spreads them across our paid server fleet. And this again is an operation that happens completely transparently without the compute or the workload seeing any impact of this. And our current click stop is at 128 terabytes, but there's nothing preventing us from going further. 
+
+That was size. What about workload? Some workloads can be bursty. 
+
+So if it so happens that we're running the system the paid servers are running busy and there is a workload spike where one specific paid server is receiving more traffic than the others. The system automatically detects this and moves a hot shard from one of the paid servers to one of the other paid servers with their spare capacity. And this eliminates that hotspot, rebalances the system, and the workload is again in a good place. 
+
+Now, you could also end up in this state where One specific shard is so hot that just moving it to another node doesn't necessarily resolve that imbalance. In that case, the system automatically detects that, breaks the shard up into smaller fragments and scatters them across the storage fleet. And we're able to do this because we are running a large fleet of paid server nodes that are constantly looking at traffic patterns and determining how to spread the load more evenly. So we looked at multiple aspects, but going back to the original question that we started with, what does an agent take at our database need? And is that way different from what an enterprise workload needs? Performance, availability, security, and scalability. 
+
+Those are the very same requirements that agentic workloads and enterprise workloads had. And that is the foundation on which we built Horizon DB. That's all we had for today. Thank you everyone for making it to the top.    
+
+END

@@ -1,0 +1,225 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK314
+
+All right. Good evening, everyone, and thanks for joining us. 
+
+Before I start, I just want to have a quick check of everyone here. How many of you have been woken up at midnight for a critical incident? Okay. 
+
+I think it's a lucky room. Only half of them are being woken up. So keep your hands raised if you feel that the issue has taken longer time for it to identify than to fix it. Okay, I think all of you have found the same thing. Our session is all about agent tech incident management and the lessons from production AI ops. It's all about AI agents working alongside our engineers when a critical incident or any outage has hit us. We run these agents in production every day and this is what we have learned. Smart agents aren't enough. 
+
+You have to give them the right facts, control what they do, and measure what they're worth of. Today, we'll show what has worked and what are the challenges which we have faced. So before we start, a quick introduction. 
+
+My name is Manjunath Gururaja. I'm a senior Azure cloud engineer in engineering operations here at Microsoft. I spent most of my time with customers during the most critical moments when something is down and the business is feeling it. And I've been accompanied by my colleague, Sai Tej Nagamuthu, also a senior cloud engineer in engineering operations here at Microsoft. Sai is one of the engineers who has built the agent platform which you're going to see today. 
+
+So between two of us, you would see both sides of the story. What it feels to be whenever there's a critical incident which has landed to us, and the engineering that makes the agent which works. So this is the table of contents here. It's what we are going to look into today. I'll start with who we are, what we do, and the customers we look after when something goes wrong. And then quickly we'll look into the incident challenges we face and what we do for our customers during the critical incident. And then the part I'm most excited about is I'll be showing you two agents, one from customer, one from Microsoft, working on the same incident together from first alert to recovery. 
+
+And then Sai is going to take you under the hood. He's going to explain the architecture how the agents remember what's happening across the long investigation how it runs diagnostic safely and how we know the secure and accurate and actually worth it. And then we're going to finish with the results what we have seen. Three lessons we're going to take back on Monday and questions. 
+
+Let me start who we are. and I are part of Azure Engineering Operations, or end jobs in short. We deliver an engineering-led program called Azure Engineering Direct for Azure's most strategic customers. 
+
+Today, we serve more than 500 strategic customers who together represent about several billion dollars in Azure consumption revenue. These customers run some of the most critical businesses from telecom, retail, energy, financial sector, healthcare, airline, and more. So for them, even an hour of downtime is a very big deal. 
+
+I want to start right in the middle of the slide because this is the heart of what we do. When a critical incident hits one of our customers, we lead the response. We do it through engineering-led crisis management. 
+
+What does it mean? It means the customer is never left waiting in the queue. From the very first minute, Azure engineers takes ownership of the incident and probably drive the case. We directly engage product group if required and the people who actually build this product. And we own the case or we own the incident from starting to beginning. starting to end. 
+
+Good. So, yeah. One team owns the incident from start to finish. That's what, which drives faster mitigation. The right experts working on the problem together from minute 0. Now, we can take such lead because of the work what we do before an incident lands to us. So we capture our customers' critical applications, their business priorities, and we capture it in a structured way or a profile called as Nomi. We monitor the key workloads proactively, and platform alerts gives us early warnings so that when something breaks to our customers, we already know what is most important for our customers. 
+
+Once the service is restored, our job isn't done, we deliver a root cause analysis in 10 business working days. And also, we drive targeted repair items for our customers. And not only that, we build a service improvement plan for the recurring teams which are coming for our customers. Fixing it tonight isn't enough. We want to fix it next time as well. 
+
+So all around the year we give our customers a direct line into the Azure which means the insights from the engineering roadmap has been shared 
+
+a channel for product feedback and we work closely collaborating with our customers to land their critical projects on time. And that brings the challenge what we face. 
+
+Honestly, this is a good problem to have. Over the last year, the volume of critical incidents has been grown by 82% for us. And that growth has come in two places. One, our customers are growing on Azure. Two, more customers are joining our program, which is Azure Engineering Direct. That's great news for the business. But every of those incidents lands on to a DRI or on-call engineer. 
+
+Say for example if you have handled all of this growth traditional way 
+
+say for example if the growth is increasing on a critical incident 
+
+and if you handled it in a traditional way the answer would have been pretty simple. We had to hire 50% more year on year. But hiring more people doesn't fix the real problem for us. Think about what happens when an incident lands to us. So we triage it. We figure out the business impact. We dig in through past incidents. We investigate it. If needed, we pull in the right product team to help us to mitigate it faster. And also we help customer to mitigate the issue. And then comes a long shift And finally, we spent several hours to write a root cause analysis for our customers. This is done every step, done by hand, every incident and its every time. 
+
+So we did something different to tackle this. First, we look at what's causing the incident and fix it at the source. We call that as operational demand engineering. Second, we bring in AI agents to take on the repetitive work so our experts can focus on the big decisions. That's about helping our engineers focus agent take on the repetitive work. To show you what it means, let me quickly take you to a demo, or let me quickly go to a scenario where we see what incident management is all about and what's how we handle it. And now, let me paint you a picture. This story is a made-up story. And if you've been on calls, you'll feel that this is very similar for you. 
+
+Imagine 3 A.m. in the morning in the busy airport, right? A boarding pass scan, usually which takes milliseconds, is taking minutes. So during this time, what happens? 
+
+Passengers can't board, and the queue keeps growing, and the flight does risk. So usually what happens is the airport staff escalates to the airline IT team and the airline IT team triages it and then finds the problem is it's with Azure or cloud and opens up a critical incident with Microsoft. And now our engineers are going to diagnose it and find the service behind the scanner, what is causing the problem, identify it, and going to fix it. And then we are going to work along with Alien IT to fix this issue. But look at the time it took to fix the issue, right? So to identify the cause, it took several hours, but to fix it, just few minutes. 
+
+This is what I was talking about, toil. So, and everyone goes home, and few weeks later, the same or similar incident can happen for you, right? So restoring service tonight It doesn't solve next month. So in just one night, look at the operational challenge what we had. Too many handoffs, facts everywhere, and hours to find the cause. And in this scenario, what I would say is agents could have helped us. 
+
+But building them comes with its own engineering challenge. Till now, we have seen operational challenge. We're going to see what are all the engineering challenges what we faced. 
+
+So here, as I said, the facts keep changing. Checks must run safely, and every answer must be trusted by the agents. That's what agentic incident management means to us. So let's look into the demo. So this demo is all about two agents, one from the customer, one from Microsoft, and they're working on one incident together. No ticket, no phone call. 
+
+Let's watch it. So this is our Caldova online retailer website, which is hosted on Azure App Service. And if you look at this, one of our customers have trying to buy a hoodie and whenever it's trying to check out, for some users, we see the checkout is really slow. And for some users, when trying to check out, we see which means customers are not able to check out whatever they bought. Now, shopper sees it first, but within the same minute, the Caldova's own monitoring catches it and fires A 7 alert. What you see there on the right-hand side is the 7 alert, which is fired by its own Caldova agent. And the question here is, in most of the cases, Is it something within my code or is it something Microsoft which is causing the issue? That's a very common scenario. 
+
+Traditionally, what happens? So we pick up a call, open a ticket with Microsoft, and the investigation continues. But here, what I want to show you is, look at the strip at the bottom, which is what I'm going to explain throughout this demo, where you would see What's happening behind the scenes? 
+
+The 3 parts, and each one solves a real engineering problem. One, the incident memory. So think about incident memory like a whiteboard in a war room where we write what we know, what we suspect, and what we have ruled out. 
+
+And second, the durable execution. Durable execution is nothing but the agent which decides what to check. And the third one is the security evals and ROI, where it talks about only the right people and agents gets in and a person approves it, anything risky. So watch each one of those boxes at the bottom, which gets highlighted as and when the demo flows. 
+
+At the moment, if you look at, instant memory has been highlighted. And there is a source, the first fact is captured, where it says the 7 alert called over agent store where we could see the issue has happened at 2149 UTC. And now, we have two agents here. 
+
+On the left, we have the Caldova agent from our customers. And on the right, we have AD intelligent MCP running on Microsoft environment. And both of these are connected over a secure MCP session with the clear boundaries between those. And now any good agent would probably check its own environment first before going to others. So what my Caldova agent does is it looks at my app service health and errors if there is any recent deployments and any conflict changes, right? And once my Caldova agent has identified, hey, there's nothing has been changed, there's no conflict rep, there's no deployment, there's no code errors. So the first theory, if you look at the bottom left on the instant memory, we have ruled out the Caldova's code, or there's no deployment or no drift. And now what the Caldova agent does is it wraps everything into one message, which is a signal, the resource, and the time. 
+
+And now at Microsoft, at last Microsoft, at our side, what we do is before anything runs, the system checks who is asking whether they're authenticated user or not. And then it confirms whether I need to run the diagnostics on a particular resources or not. And now our agent would open up a Microsoft ticket automatically with evidence whatever Caldova has sent to us. And watch this step. 
+
+Let me go back and come here. Watch this step here, where you can see there's a timeout which happened. If you look at the agent, our agent, it did not go from the beginning and try to fix it. just ran that particular step. This is what durable execution does. And if you look at it, this is what the verdict is. The verdict is the servers in West US 2 are degraded and nothing has changed on Coldover's side, which Microsoft also confirmed. 
+
+Some data center racks has lost some power due to some natural disaster. And we have confirmed it like it's like a platform outage. And the next step is very clear, where the customer has to fail over to a different region. This verdict will be shared across to the customer. And the answer, whatever Microsoft shares, will travel back to the same secure session over the Caldova agent. And now It's an Azure outage. Notice what has changed. If you look at the instant memory on the bottom left, it has confirmed that there is a platform outage, Z123456 is an outage number. The theory changed from Caldova code to the platform outage, and the instant memory now marks it as confirmed. 
+
+The facts never changed here. The response also carries the outage number. If you look at that, it has Z123456. And the Caldova uses the same thing to ask the next question. So the Caldova agent says, hey, this is the outage which you asked us. 
+
+Can you tell me what is the blast radius? So blast radius is nothing but how many subscriptions and resources have been impacted. So Microsoft responds back, hey, these are the three subscriptions which are impacted and around 80 resources have been impacted because of this. And here Caldova didn't guess I asked for the detail by outage number. At this moment, now if you see exactly what we know is the workload to fail over for the first without opening the ticket and searching for a single dashboard. 
+
+And here now what you're seeing is something within the Caldova agent where Microsoft response has arrived with the outage number the region where the outage is happening and the blast radius with the number of subscriptions impacted. and also with the verdict. And here, if you look at it, we also have Caldova agents' own runbooks where it says, hey, what needs to be done during a particular scenario where Microsoft has given us a verdict? So here, the next step is the agent would stop here. The agent would stop because it is proposing A failover. which means it cannot approve one. It needs a manual, a person who needs to take a decision and probably approve that request so that all the subscription and all the resources have been moved. But here we don't trust a green signal. 
+
+We also say, hey, can you check with the shopper if he's able to check out? And now once everything has been migrated, we'll ask the shoppers to go ahead and check out. and you would see the customer would be able to go ahead and check out this hoodie from the website. Now you saw three steps at the bottom of the demo, incident memory, durable execution, and security. Evaluation ROI. Sai is going to open up each one of those and show you how we have built this. 
+
+Thank you, Manjunath. So far, we have seen the story of, how the agents can communicate between each other to run diagnostics and, continue with the investigation. Let me give you, inner workings of the tech that we have built here so that you can take back the same thing, the design patterns. 
+
+Now, on the left, we have evidence. I'm categorizing it as an evidence. You know this contains the live signals monitoring metrics 
+
+any other traditional signals that you get all of that plus knowledge articles that we write internally or scrape from the internet 
+
+or for example your IT system or application engineers or infra engineers they might have written some PowerShell or Python scripts all of those becomes runbooks. Now, we also can learn from past incidents. So What you have now here is this evidence becomes the starting point for an agent to take on a hypothesis and drive that incident. Now, this is a very high-level architecture. Now, if you think about it, in the middle we have agent plus harness. I'm separating these two because I wanted to make sure that agents only reason and harness 
+
+of course we use the Microsoft GitHub Microsoft Copilot SDK which is previously called as GitHub Copilot SDK. So we use this harness to have the conversation control and bringing the tools that is needed, context, and any execution boundaries that it needs to set. Now, whenever an agent needs certain diagnostics to be run, we have a layer called runbook, we have a layer called execution runtime. that execution runtime takes care of the running the runbooks that our expertise must have written. Now we have another component called instant memory. Instant memory is the core piece of a component which gives us the trusted data that the agent needs to rely on, and it's a bounded one. 
+
+It's not like unbounded growing into million tokens context window. Now this contains the findings and hypothesis, decisions, summaries, what's already taken care, where the agent is investigating and all of it. And of course, one of the most important component in the entire architecture is the engineers themselves. They challenge the hypothesis by the agent. They guide or approve a risky operation. Now, throughout this entire architecture, security, evaluation, and observability, this is applied. 
+
+And when I do a deep dive into these three sections, I'll explain more there. So out of this entire architecture, there are three main components we needed to innovate a bit different for the incident management. The evidence and engineer, that's pretty self-explanatory and pretty common. And we have those systems forever. in our software. 
+
+Now moving ahead starting with an agent on the left it decides which diagnostic would help investigation and sends a request to the execution engine with the targeted resource and the required input parameters. Now, execution engine, this is one of the most critical components in our entire system. 
+
+This takes care of querying the data from Azure Data Explorer, query logs or making an external API call or making any sensitive data that it needs to gather. So the agent boundary is separate from the execution system only because it may be processing some sensitive data or it may be processing something that's customer data. which either we don't want to give the data to an LLM or to the end user as well. So, and now one of the interesting things in this execution engine is, let's say for example, you have a VPN gateway, right? 
+
+VPN gateway, so you are troubleshooting an issue where there is a BGP session down between the client and the VPN that you hosted in Azure. and then the agent needs to look at the IPSec logs. Now when you have like 10.000 rows of logs that are being generated from the VPN instances at the back end it is not easy you know you dump all of that into a agent's context and then you know ask it to figure it out 
+
+right? So, at that point, the agent will and fail. So that's why in this execution engine we have deterministically handle where the issue is and try to identify that particular specific response that needs to be given to the agent rather than giving the entire 10.000 rows of records. 
+
+Now you can apply the same thing for you know if you have to look at 10 different systems 
+
+10 different if you combine those 10 different things and then you have to look at 1.000.000 rows of logs agent will not be able to process that in time or it may hallucinate all along the way. So the compute piece of this entire section is kept separate from the LLM context. 
+
+Now execution engine also enforces scope, which resource, which caller has access to what endpoints and also what endpoints are allow listed. Everything is said deterministically without the LLMs or agent's boundary. Agent has no visibility into this. And then the last one is governance and disclosure. 
+
+I touched briefly about it but if you think about governance you know 
+
+it can generate N number of the system can generate N number of details but do you really want to put that data into LLMs context and then take a certain action? That all that governance is in the execution engine, which is a deterministic system. Now, so let's say, for example, you make a call to ADX or APIs and you fetch the query. 
+
+All of this governance is done in the execution layer. The final result goes back to the agent and then it decides whether to follow the, whether to make another call for another new diagnostic to the execution engine. So now, here there is a very important thing here, the runbook. 
+
+What is a runbook? I'll talk about the runbook in the next slide. Runbook is nothing but a set of instructions that your application team or infra team might have developed over the years. you simply turn the runbook of our knowledge into a schema that can be executed by the, execution engine that I have been talking about. So it's just a set of instructions, converting them into a schema in YAML and then giving that YAML to a runbook, sorry, the execution engine which takes care of the diagnostics. Now, if you, there are two types of runbooks. 
+
+One is the reviewed runbooks. These are the runbooks which are developed by the experts in your team, whether it's app team or infra team or some other database team. Now, you can argue with me, Sai, hey, I may not be able to cover each and every scenario that agent may troubleshoot for the issue that it is doing, right? 
+
+That's a fair point. So what agent does is it actually dynamically generates these runbooks on the fly when it is when it is troubleshooting. However, all of those runbooks, either it's an expert reviewed, human reviewed, or agent proposed runbook, everything goes through something called trusted boundary. 
+
+The validation, it checks the structure of the schema that is generated. It checks the scope, it checks the permissions, it checks the limits that the agent may need to the runbook may need to adhere to. So all of this is taken care in the trusted boundary and all of these trusted policies are actually set by the developers, which the agent never sees. So that allows us, agent does not cheat, hey, just because there is a rule, I can override it and then bypass it for my trusted policy boundary that we have. Now let's say agent has generated a schema which has a Kusto query. Now the query is perfect, right? Every value, the structure is good, schema is validated, everything is done. Does that mean that the user has access to run that query? 
+
+No. So if the system the validation system decides that this user or the caller does not have authorization to perform certain or read certain data It basically rejects it and asks the agents to 
+
+hey look at this. person does not have access to it. 
+
+Can you escalate to get the access or come up with some other query? So this loop continues when the agent dynamically generates it. Now, assuming that everything is good and then it goes to the execute, it goes to the execution engine that I spoke about earlier, and then the results are shared with the agent. Now, so in the execution engine, right? 
+
+One of the reasons why execution engine also where execution engine also helps is a failed step should not mean starting over. What do I mean by that is Let's say you ran a diagnostics or you are investigating certain issue with an agent, and then all of a sudden, there is one step or something that failed. Agent should not start over, hey, get me the same logs, get me the data that you have looked at, getting the evidence from different system again. 
+
+All of that is done, right? So that's why we put we made sure that we follow the state that is saved in the execution engine. Now what happens is agents, of course, it selects the right runbook or diagnostics that it needs to run, and then it is given to the execution engine. The first step is resolve the target whether it's the right resource ID 
+
+whether it's the right parameter that is given and then Once that check is followed let's say there is a metric that you are curing let's say VM availability metrics that you are curing from the 
+
+you know the Azure monitor. You have curied the logs and then all of a sudden there is a transient issue where you need to 
+
+where the you know there is a step in your runbook where you basically call certain logs but then due to the transient issue 
+
+you are not able to log. if you think about the scenario, do you have to start again from the beginning where you've resolved the targets, then calling again the metrics from the VM? You don't have to. So this execution engine takes care of the persistent state. 
+
+If you follow the bottom strip here, you resolve the logs metrics after a retry mechanism which is already specified in the runbook. will take care of the retry and then you got the logs. It is sent back to the interpretation. The interpretation here you can use a small LLM because your governance is already taken care of in the previous steps. Here the interpretation will help only to rewrite the information that you have to give it to the agent. Now finally the agent gets the result and then the execution engine basically helps improve the investigation throughout the life cycle of the incident. 
+
+Now execution so that's where we need to we spend a lot of time in developing this execution engine 
+
+mainly to focus on governance aspects sensitive data that we don't want to give and context engineering. Context engineering is mainly because When we have an incident, it's not about one single conversation that you're having with an agent. It's all about how many systems you have, those systems generating the data, and all of the data you need to look at to actually solve the problem. Now, which brings to me next, why do we need to have a memory, separate memory for investigating an incident for agents? 
+
+I have put some questions here, which will make us clear to understand why we need this separate memory pipeline. How can agent investigate when logs, tickets, there are unstructured data between you and me having a conversation on an incident? All of that without exceeding the context. How do we keep the current incident picture clear as the new evidence arrives? 
+
+How do we let the hypothesis evolve without relating source facts? I'll talk about source facts and why it's important. in the next slide. When an engineer challenges a finding, can we trace it back and, understand, where the support came from? Now, how does the next engineer or an agent resume investigation after a handoff or a, restart? Okay, we can debate about, Sai, why can't we add just more context size to the LLM that you have underneath the cover for the agent. Sure, it may help in caching, but it doesn't improve the fact that what is the relevant thing for the agent to troubleshoot in that particular instance. So more capacity, even if you add more capacity, it doesn't maintain that incident current picture. 
+
+Let me walk you through this illustratively. Let's say, for example, there is one of the system identified that there is a change happened at 10 o'clock. Now, there is a bridge chat going on, and then there is a hypothesis saying that, hey, the deployment caused the issue. 
+
+Someone randomly said that in the group chat. Or the agent, when it ran the diagnostics, it find out that there is an external API I'm making, and then that's what is causing the timeouts. Now, out of all this data that you have, what makes sense for the agent to actually tell that, hey, this is where we need to head in order to fix this issue? So that brings me to the question that you see on the right. What's relevant now? 
+
+What has changed in our understanding? And what evidence do you have to support how or where you are leading the investigation? Now, at the bottom you see, imagine you are sending all of this data that is being generated by different sources into LLMs call. There may be a very small new information that may be coming in. 
+
+The green boxes that you are seeing in this turn one, turn 2, and turn 3 is the actual change that is happening. But every time when you make this new call, the context grows unbounded. So that's why we need something called incident memory. Now, instant memory is a bounded working view of the incident at any given point of time in real time. So instant memory contains the two separate data in it. One is the source facts and the interpretation. Source facts are like, your status, you may have your internal IT application where your customers open an incident there, right? 
+
+It has already the that system may already have like fields like what is the status P1 P2 
+
+P0 or whether it's mitigated or when is the engineer acknowledged it or when we move to a different team. 
+
+All of the data is deterministic. We don't need an agent to actually update it, right? And on the other side, we have an interpretation data. This is the data that is being harvested from several different sources. And this is where you have your findings, hypotheses, summaries of the conversation and everything. So If you see the source events here, we never give the source events to the LLMs to say, hey, figure out what's the status and update the status in the portal. 
+
+So you don't have to do that because your system is already deterministic in that sense. Now, at the bottom, below the screen, you see memory maintenance. That's a different maintenance pipeline which maintains the semantic understanding of the incident. 
+
+Now, there is an LLM which takes the new data that's coming in and the current state of it, and then it proposes certain changes into the memory itself. Now, when you are proposing certain changes into the memory, it can be confirmed or ruled out. When it's ruled out, you know, hey, you don't need to update the memory because of someone changed a new thing, because it's irrelevant to this instant memory right now. So that's how you maintain that bounded memory trusted so that the agent is heading in the right direction and resolving that incident. Now, there's one very important component here, which is the evidence history. 
+
+Let's say, I've been telling you guys, this incident bounded view is about, let's say, a 200K context window that you have given to it. But, agent realized that, someone at the 0th minute of the incident, someone said that, there is a deployment change that happened because of that, there is a, we are seeing this outage, right? But we have spent three hours and the direction where we are investigating changed completely. 
+
+But then all of a sudden, someone again repeated it. Now, agent has to recall where that data is, and then it goes back into this evidence history. It identifies a source where it came from. It pulls the data and then updates its current context. So that's where the closed loop of instant memory is completed. So in a nutshell, We kept the instant memory separate from the agent's memory. This instant memory becomes the operational, most trusted, reliable data for the agent to lead into a right direction of the investigation. Okay, that brings me to the security eval and ROI. You know, once we put the agents in the production, there are three main questions I would ask. And of course, our leadership is also asking, are they doing what they're supposed to do? Are they doing it well? 
+
+Or is it worth the cost? I'm trying to use this slide to answer those questions. So let's start with the security on the left. We give every agent its own identity, a limited scope, and guarded approvals for risky actions. follow the flow from the left to the right, the agent, the execution, and then the result. nothing runs just because the model thinks it should, right? And the model confidently can say, hey, run this. Confidence is not authorization. A model being sure itself doesn't give its permission. Now the permission comes from the policies that we set and the approvals that we give from the engineers that are involved. 
+
+At the bottom is the run record. I'm calling it as run record. You can call it as a conversation or you can call it as a session, whatever it is, right? Throughout these three different layers that we have, the run record tracks the actions, output and cost involved in it. So this run record also becomes an input for the evaluation afterwards. 
+
+Evaluation takes the evidence and scores it against a rubric. We use 3 layers. We use code checks, model graders, and human reviews, of course. 
+
+We don't trust the agent because it sounds right. We measure it. Now, finally, value at the bottom. So value that you're seeing at the bottom, we track model cost and adoption. Here is a simple example, right? A 30-minute manual baseline that you identified for a certain output. 
+
+Let's say, for example, we generated 10 outputs of it, right? If you multiply that, it gives us 5 hours of manual equivalent effort. Now, to be clear, this is just an estimate. 
+
+It's not a realized savings to put it in a way. So we say that up front so that the numbers hold up when someone challenges it. Now, to wrap up, security makes it safe, evals make it good, ROI makes it worth it. 
+
+So one record tracks all of these three. Now, so this is very important before you begin your AI journey. When we started ADA, you know, Azure Engineering Direct Intelligent Assistant, we had to ask ourselves, like, you know, where do we even put the agents or where do we even apply the AI in our systems? So for that, we needed to ask a question like, where is the operational toil that our engineers currently are spending, right? When it comes to incident management, we first identified the challenges that we have today in the incident management. Like every incident our engineers 
+
+or all of us might have gone through it we pull case history business impact 
+
+juggling different dashboards alerts tools hunting for similar issues and root causes 
+
+drafting every RCA by hand or preparing an exit briefing during the crisis situation or sending an update to someone in the org. We all know how critical the time is for us to even investigate, and all of this is overhead during that time. There is one important thing that I want to highlight here is quality also depends on who is on the call troubleshooting. Let's say there is an expert from networking team. Just because he has that expertise, he'll be able to drive it to a faster mitigation. Imagine you have a database engineer, but the problem is networking. 
+
+He'll not be able to resolve the incident much faster that a networking engineer would do. So let's say, for example, now what we have done is after identifying these, we also have a checklist of, okay, where can we apply so that we can remove this toil? That's where we have, agentic solutions. What our agents can take on auto agent engagement on every case history impact 
+
+workload in minutes likely root causes from the past incidents customer facing RCA drafts in seconds approved trailer customer updates everything is actually agentified. So in a nutshell, agents take on the toil. So every customer gets the expert level assistance consistently. I'll hand back to Manjunath to talk about the results that we have seen for our customers with this system. 
+
+And Manjunath. Thanks, Sai. So what's the difference we have made here, right? So let me share some of the results. 
+
+So the time to mitigate or the time we have taken to resolve an incident for any high severity incident, we have reduced by more than half, which means the improvement has gone by 50%. And next, for the root cause analysis, what we give for customers, right, that used to take several hours, even by an expert, now it has been drafted within seconds. For a smaller or a low-risk incident, agents are able to automatically resolve by its own, which means the volume is down by 40% at least. And now, we link together all the context at the start of an incident, when I said when an incident comes, the engineer pulls all the context, right? That used to take several hours, and that now has come down to minutes. 
+
+And through all of that, the customer satisfaction is held at 4.92 out of five across the fiscal year 2026, where going faster did not cost us much on the personal touch. This is what the impact which we have bought. And I want to stop in this slide and probably bring everything together here. When we started, we thought the model would be the challenge for us. However, and once we started building, these were the three challenges what we found. 
+
+One the durable execution which Sai explained it well where the agents decides what to check and let it build in a controlled way and keeping the data inside its own boundaries and saving its progress. Second, incident memory where an agent needs the right facts, a clear picture of what it believes right now, and the evidence one step away. And the third, security, evals, and ROI, where every action is authorized by the system, not by how confident the model sounds. Every output is checked against what's good like. And if you remember nothing else, I would say remember these three lines, which is at the bottom. A successful tool call is not a correct diagnostics. A correct diagnosis, it's not permission to make a change, and the generated artifact is not realized value. So my ask here is, when you get back to your office on Monday, don't start with the model. 
+
+I would say start with a repetitive task wherein your engineer does in every incident Every critical incident, I would say bound it, guard it, measure it. Thank you. And we are open for questions. Yeah, please go ahead. I don't have any sample as of today, but I can give you a sample where how can you build the execution engine, because that is the core piece of engineering here. 
+
+I can definitely connect with you and probably we can share the artifacts for the Ignite session portal. Sorry, do you want to repeat the question? Oh yeah, sorry. The question here is about Are there any GitHub repos or artifacts that we can leverage as a starting sample to implement this? Any other question? So to answer your question, we do have some examples where we showed two agents talking to each other. I have few demos where I have done it through our own Azure SRE agent. 
+
+Probably I can share it to you right after the call. I can show you how that has been done. Yeah, please go ahead. 
+
+If you don't mind, can you come to the mic? So hi, I'm from Dynatrace. A question. Are you considering also getting some signals from outside Azure Monitor? 
+
+Because you were telling metrics logs from Azure Monitor, like from Dynatrace or any other observability tools that customer may use. Okay. So the question is, are we going to include any other external vendor data sources for the troubleshooting aspects. 
+
+So the session focused on how can we leverage the design patterns that we have today and build your own similar agents. To answer your question yes we are not personally I mean 
+
+for our team we don't have to check it because our team is completely internal into how do we find an issue for AKS for example 
+
+as quickly as possible. So our sources are completely internal and we don't use Dynatrace in our system. But for sure, when you are building your own agent, you can have any kinds of data sources that you can implement in your execution layer. And when you're building an agent on your side when I talked about the customer side agent probably these are the connectors where you can connect to not only Dynatrace there are a lot of agents which talks about you can connect to dynatrace 
+
+you can connect to any other open source connectors available. That you can do it on the customer side agents. So what Sai talked about is Microsoft side agents where we all show or gather information from internal stuff. I hope we have answered that question. Thank you. Are there any other questions or? 
+
+Any other questions? Okay. Thank you for coming and helping us. We appreciate your time here. Thank you. 
+
+Thanks everyone.    
+
+END

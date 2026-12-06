@@ -1,0 +1,13 @@
+## Short Summary
+
+Microsoft Ignite 2026 session BRK240 highlights Microsoft Foundry as an enterprise-grade platform for building, deploying, governing, and continuously improving AI agents at scale. The session demonstrated building custom business agents locally with VS Code and GitHub, deploying them as hosted agents with robust security and cost controls, and operating them using trace-based evaluation, Agent Optimizer, and automated skill generation. Guest speaker Hiroaki Kimura from Toyota also showcased how their in-car AI assistant leverages Foundry's optimization and EvalOps loops.
+
+## Key Takeaways
+
+- Microsoft Copilot Harness Agents (Public Preview): Enables developers to build robust agents entirely through configuration by combining models, tools, and skills with the Microsoft Copilot harness.
+- Foundry Voice Agents & Dev Pack (Generally Available): Foundry Voice Agents deliver sub-second P90 response times (800ms) with interruption support using speech-to-speech or cascade modes, while the new Foundry Dev Pack provides a single-line installer for the CLI, VS Code extension, and developer skills.
+- Enterprise Governance & Security Controls: Hosted agents feature serverless microVM sandboxes, Entra ID agent identities, egress proxies with URL allow/denylists and dynamic credential injection, Purview/Defender integration via Agent 365, private certificate authorities, and multi-level cost limits.
+- Resiliency and Scalability Updates: Long-running hosted agents support checkpoint and restore for human-in-the-loop workflows, millions of concurrent sessions via shared subnet IPs, fast cold starts using memory snapshots (1.3s P90), and upcoming support for deployment to Azure Kubernetes Service (AKS) and autonomous agents with M365 accounts.
+- Continuous Improvement via Agent Optimizer & Skills Generation: Production traces feed into observability, rubric evaluators, multi-turn evaluations, and Agent Optimizer (with quality GA and cost optimization in public preview), enabling self-improvement through automated skill generation and learning loops.
+- Managed & Program Training: Supports supervised and reinforcement fine-tuning via managed training (GA) or advanced program training (public preview) with reinforcement learning environments, as demonstrated by Alaska Airlines improving ATA code classification by 10% using the MAI-Code-2-Flash model.
+- Real-World Customer Scale: Enterprise customers like Petstock increased task adherence from 60% to 95% using Agent Optimizer, and Toyota implemented an in-car AI assistant ('EvalOps' loop) entirely on Foundry to process complex driving context and destination queries.

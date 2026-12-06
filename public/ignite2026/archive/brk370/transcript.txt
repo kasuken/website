@@ -1,0 +1,171 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK370
+
+So let's talk about how we're actually going to get this right. And we can solve this in four steps. First, we are going to be looking at, for every new supplier profile that comes in, we're going to have that become AI-ready context. Then from there, we're going to talk about search. And we're going to be finding the right suppliers based upon our search capabilities in Horizon DB. Then we'll be moving on to an even more advanced topic of connections in graph. 
+
+How do we actually surface relationships between the entities that we're able to extract from this contextual data? And then lastly, how do we bring this all together end to end into an AI pipeline? We have new evidence come in, We ask the same question, and now we should get the correct answer. And we're going to do all this in one database, in Postgres, in HorizonDB. So let's jump right in. The first question is, how are we actually going to build this? And we have one option, which is that we could make a model call every time the application to request something. And that's going to be on the critical path. And that's going to introduce latency into our application. Option 2, we can look at creating AI pipelines and do enrichment work asynchronously in the background. And once we accomplish that then we're able then to proceed in real time in the app using prepare data that was generated through our pipeline 
+
+reducing latency and responding more quickly. So that's a good start, but what about models? And so here's how we're going to get models into our database. And that feature that we're going to talk about is AI model management. 
+
+So we're really excited to announce here at Ignite that we are moving AI model management from limited public preview into public preview. And this is the feature that we can use with one switch. We're able then to expose chat completion embedding 
+
+across encoder models all available to be used in your applications in your SQL without having to do registration of your endpoints or manage keys. And then additionally, if you still have a model that is in Foundry that you want to register, perfectly fine to do. You can add that alongside and use it concurrently. So let's jump into our first demo of actually how we're going to build this. So here we are in VS Code, and there's been some work done off screen. 
+
+We have two tables that have been populated with a few records simulating our manufacturer example. And we can kind of see the first one here. Here's all of our manufacturer profiles that have been loaded in. And now here is the raw content that's been unprocessed. And now here's the AI context. 
+
+Nothing yet. This is what we're going to be populating and getting right. So how are we going to do this? Well, let's create an AI pipeline, which we can do with one call. of this function that we have available in our Azure AI extension. 
+
+Now the profile for this pipeline has been created. And this has multiple steps. We have an extraction step that's going to extract that unstructured text into entities. And then we have an embed step where we're going to take that and actually generate a vector embedding based upon it. 
+
+And then we're going to land it in that final table. Now we're going to run the pipeline with one line of code. And while it's running, I can actually switch to a visualization of this pipeline by going to a feature that we have built into our VS Code extension for Postgres. This is an extension that's currently available in the marketplace today and we've been making a lot of investments into it in terms of making it in our opinion 
+
+the best place to do development work for Postgres in VS Code. So while this loads, you'll see that the pipeline is found. You can see that it's currently running. And you can see the definition of everything that we just defined earlier is now here, but actually visually available in the actual pipeline here. So this is going to keep running. 
+
+It'll take a few moments. I'm going to switch back. Oh, they're just completed right now. 
+
+Perfect timing. Then we can validate it also completed as well by running a query to see the actual run results. There we go, completed, 20 processed, all good. So now we can actually see what actually happened. Let's actually look at the end state results of that pipeline. Well we had our unstructured text from that legacy system 
+
+land we processed it and now we have a JSONB column that is able then to have the actual findings and metadata of what was processed and available to use in our next step. So let me just put this here and go back to our slides. There we go. 
+
+So what did we just do? We use AI pipelines. We were able then to process this unstructured data. And let's talk about AI pipelines a little bit. 
+
+A pipeline is a one SQL statement to build this definition, and it's able then to live in the database and run in the database. Each step is a durable node and each of the nodes themselves are durable in the sense that if a model call fails for example 
+
+it's able to retry and succeed because it's built on another extension called pgDurable which provides checkpointing and other durability mechanisms that underpin this feature. Additionally, we can run it on demand, or we also can run it as a trigger-like construct such as on a change. So now that we have the context for our app, how do we actually search on what we just processed in order to answer the question that we had originally at the onset? So that brings us to vector search and full text search. 
+
+Of course, vector search, as most of us probably know, very powerful, classic piece of AI architecture, and it's able to search on meaning. And it's very powerful because you have 0 words in common, yet you can find something that effectively means the same thing. And that's great. Alternatively, we have full text search. And so we've been making a lot of investments in the PG text search extension in Postgres and in Horizon DB. And that provides very powerful BM25 full text search. And you can see here that now if you want to search up for something that's more exacting 
+
+like a keyword such as a certificate name we're able to do that and then match that exactly. And that's all well and good, but in many cases, you may want to do both. You may want to do both together and perhaps merge the results together. And that's where we get into hybrid search. So this is actually another feature that we're really excited about in HorizonDB which is that with one function call you can actually take two different searches full text 
+
+BM25 and vector search and actually fuse them together into one result set. So you have heterogeneous search scores coming together into one result. 
+
+And you can see here as an example that on the left we have the vector on the top left and we have full text on the bottom left. And supplier F actually bumped up into third place because it was found in both data sets. Additionally, we can go one step further. 
+
+And we can actually add a cross-encoder to this and then do cross-encoder re-ranking. And you can see here that actually in this case, after running it, A&B swap places in order to have an even higher degree of accuracy. So talking more about vector search, we made a lot of improvements into Disk ANN that we're really excited about in Horizon DB. And so the first I'll mention is that we now have with our spherical quantization capability We've been able to compress the vectors in such a way into RAM that they're very compressed 
+
+but also very performant at the same time for doing throughput where we have 1.7x higher throughput than HNSW. And we're able then to have the latency be cut in half as well. And here's a little more details. This is all available in a blog that we just launched that I have a link to at the end. 
+
+So now that we talked about search, vector search and full text, let's jump into demo #2 and actually show this live. So here's our next demo. So what we just talked about was our AI search capability for vector search. So let's go ahead and do that and run this in one search command. We're able then to do a vector search and get back the 1st result set. 
+
+Now let's do the same search for with full text. And you'll see the results are a little bit different. See F in this case was at the top previously, and now it's at the bottom. So now let's do an actual hybrid search where we can bring this together in one call and see the results. And as you can see, F now moved into 3rd place. It's able then to fuse the results together and give us one result set with an actual single score. 
+
+So this is using reciprocal rank fusion or RF, which is a pretty common algorithm for matching heterogeneous scores together. And that's what we're able then to leverage here and unify it into one single score. And as a last more detail on the re-ranking, you can see here, again, with one line one function call, we can add re-rank true, do a run. And what's going to happen is that we're going to actually invoke the cross-encoder model. And you can see now that we have a slightly enhanced results as a result of that. 
+
+All right. So now that we covered AI pipelines a little bit, we talked about Let's talk about graph and knowledge graphs. This is how we connect the ingested data that we had and actually surface relationships between them. So in the previous demo, we had supplier F and supplier A were some of the candidates that came back. But we can go further than this and we can figure out 
+
+well is there information that we're not fully getting that has important characteristics such as these suppliers have a notion of a plant and then those plants might have a notion of an inspection finding. In this case, supplier F has a finding, and therefore that would disqualify it from being in our result set. Alternatively, supplier A does not, and it's probably certified, so therefore we would want that in our result set. So The key thing here is that 
+
+let's see here we were able to extract the data and we're able then to store it and then we're able then to query it later as well which we'll be showing shortly which we'll show in our third demo right now which I'll switch over to. 
+
+So I'm going to go ahead and set my search path as is needed when you're using Apache Age. And I'm going to give a quick overview of the graph architecture. You can see here. So we have a pretty simple construct here. 
+
+We have a notion of a supplier that operates plants. We have a plant that holds certifications. And we have a finding that is observed at a plant. And so this was constructed off screen, but this is using a new feature that we also are releasing in Horizon DB, which is a new set of primitives for building graphs. So this is what we're calling our knowledge graphs for AI pipelines feature that we're really excited about. And what it does is that it removes a lot of the mundane activity that you had to do previously to construct graphs by giving you a tool set to make it easier faster with a lot less code. 
+
+To give you an example of that is this nest function, AI.NormalizeEntity. So one common theme that we found talking to customers and also doing our own research on this is how you're constantly dealing with things like normalization and deduplication. And so we can see with this step 
+
+I can run this and we have planned 2 in three different ways but we're able then to normalize all that to the same lowercase trimming the white space and having it simplified. So that brings us to our next big block here, which is this is our create pipeline, but now actually using the graph construct inside of it. So what we're going to be doing here is using this pipeline to actually load the graph. So let's go ahead and do that. 
+
+So great. So our second pipeline definition is created. Now we're going to run that pipeline. The pipeline is now running. Now we're going to check to see what the status is. 
+
+Lo and behold, it's already finished. It's been processed. And now what we can do is we can do a quick look and actually see what does this graph look like. And here it is. So this is using our graph visualization technology that we have built into our VS Code extension for Postgres. 
+
+This graph is obviously just an example showing some variety of elements. There's more of a connection point over here that we'll be getting into. This is more of the auxiliary data that we have loaded as well into the code sample. 
+
+But essentially you can kind of get the idea that we started with nothing and now we have a graph now populated with data that was previously unstructured. And now we can do one step further. And now we can actually look at the business problem that we're trying to solve and actually look at what's going on with supplier A and supplier F. And let's do that now. And lo and behold, you can see supplier A is looking pretty good because that has plant 2 and plant 2 is certified with GMP certification. 
+
+However, supplier F is not looking so good because their plant has an incident associated with it. So this is the kind of business intelligence that we need to have in order to make a good decision around is a supplier qualified or not in order to expand our capacity. All right, let's move back to our slides here. So Covering a little bit more on graph is that we're actually pretty also excited with Horizon DB to announce that we have made some significant performance improvements in the age extension in Horizon DB. So merge is a very important operation. That is how graphs are built and refreshed. And we have found 190x performance improvement with the improvements that we've made in Horizon DB. 
+
+Additionally, we've been able to improve memory usage as well by reducing that to 83% reduction for peak memory. So now that we've kind of covered all these key areas, I'm going to give one final demo of the the demo here of the pipeline running end-to-end. So what we're going to do now is we are going to execute a hybrid search. And we're going to see that in this case right now, at the moment, supplier B and A both qualify. And this is the correct data. So we're happy with this. 
+
+And this is kind of the state of affairs at the moment. But now we're going to simulate what happens if we had a new finding come in and therefore impact our data. So we're going to simulate that new profile landing from the legacy system, and that's going to change how we're going to decide what to choose. So you'll see here that here's the new profile. We have a version two. 
+
+That looks correct in the source data. But if I look at the destination data or AI context, That has not loaded yet, which makes sense because we haven't ran the pipelines. So it just kind of shows the current state of affairs. So all we need to do now is we don't need to create a new pipeline. We already created it previously. So now we're going to simply run the pipeline again. 
+
+You can imagine in a real world scenario, you'd want to look at the on change event and actually capture that for this event. In this case, I'm just kind of doing it manually as an illustrative process. So now we're going to do the supplier enrichment, and that's going to take our unstructured data and then generate the JSONB and that pre-stage that we talked about. And we can double check that and make sure that ran. Yep, completed, we're good. And now we can look at the new fact that landed. 
+
+You can see here that here's the JSONB. Indeed, there's an open finding of an incident number, so that all makes sense. And now we're going to run our second pipeline one more time, which was the supplier graph. And so that is the case here of that not being loaded. And then once that finishes, I'm going to go back. You can see everything is completed. And then finally, we are going to look at our graph. You'll see that, lo and behold, indeed, our incident number is there on the plant 2 for supplier A. 
+
+That looks correct. So now if we go back to our very beginning, to our earlier question, and we ask what supplier should we use, this is now the final, everything coming together. you see that supplier A drops out and only supplier B should be included in our search. 
+
+So everything is now working as it should be. So in wrapping up on this, What did we just learn? Before the RAN, we had supplier A and B were qualified. Then after, the same question, and now, of course, it's only supplier B. And that is because we had an end-to-end pipeline that covered all those key areas of extraction, processing, graph creation, and graph refreshing. 
+
+And now we have finally the one at the end. So to kind of recap and bring everything together into one picture, profile versions, they land in the source table, and then pipelines turn the context into usable material. And then from there, we're able then to leverage that material and run search use the extracted facts and build a knowledge graph. And then lastly, our app is able then to use that and do it in real time without having to wait on model latency. So with that said, enough from hearing from me and about a theoretical situation. I'm actually excited to bring Dylan Eddington onto the stage, who actually has been using HorizonDB to solve his company's AI challenges. And so excited to hear his story, Dylan. Thank you, Jonathan. 
+
+My name is Dylan Addington. I'm the enterprise architect at Pediatric Associates Family of Companies and just happen to be lucky enough to meet Jonathan. So I want to show you one last thing. And the presentation is called The Last Interface We Should Have to Teach. And I think this plays a lot on the themes that we've seen throughout the day today as well. 
+
+I'd like for you to think about someone who's worked in one of our pediatric clinics for 10 years. She is excellent at her job. She knows how to register a family. She understands how insurance works. She understands scheduling, referrals, and everything that keeps our practices running. 
+
+Experienced, capable, valuable. Now imagine, as most health care practices do, we change her electronic medical record. For 10 years, she's been operating in the interface to the right, I'm sorry, to the left. Then we switch to this, and Now let's think about what's changed. 
+
+Her 10 years of experience are still there. Her knowledge of registration, insurance, scheduling, referrals are all still there. She's still an expert, but now she's a beginner because we changed the arrangement of buttons on her computer. 
+
+Think about that for a second. We train people to operate software. And then we replace the software. And then we train them again. New hires, new vendors, new versions, new screens, new workflows. 
+
+And we've normalized this so completely that we barely recognize it as a problem anymore. So that has driven my recent thinking. Why are we making thousands of employees learn the internal mechanics of software when our engineers, our very good engineers, can teach the software to perform the work? At Pediatric Associates, we spent years investing in our interoperability infrastructure. We have an event fabric that delivers millions of events in real time. We have a FHIR data store, which holds our clinical operational data. 
+
+And also how I met Jonathan, by the way. We've centralized our APIs and we have scheduling architecture. Scheduling, think of as like orchestration. Our system exchange information. and the systems execute. But with all this great stuff that we've been doing, the employee is still carrying a lot of the burden. 
+
+Which application do I open? Which screen do I navigate? How many clicks and form fields do I have to fill out to get my job done? So even with all the great stuff that we've done, The employee is still doing too much of the integration. What if the employee could simply describe the work? So the architectural direction is not to necessarily build another scheduling application or necessarily another interface for staff to learn. The idea is an enterprise where the employee's intention is the starting point and the applications underneath become implementation details. How do we accomplish this? AI needs five things at least. Which operations exist? 
+
+Which are appropriate? What information do they require? How many steps is it going to take to get this thing done? And then whether or not they're approved governance. 
+
+How do we do this? With skills. We're not just throwing prompts, and praying that this is gonna work. 
+
+What I mean by a skill is something that is an implemented business operation with contracts, validation, dependencies, authorization, and observation. And we do this by making the skills themselves atomic. So we're not packing a very large workflow into a single skill. register a patient, manage the patient contacts, book the appointment. 
+
+Each of these works on their own or orchestrated together. But that creates a new problem in an enterprise of our size and larger enterprises as well. It sounds great when we start small, and right now we've got about 70 in our skill library. But what happens When that scales to hundreds or thousands, how does our agent application know which ones are available? 
+
+How do they sift through them all? And that's where HorizonDB comes in to solve this problem. Traditionally, we all know this, databases tell us what exists, what is true. But what if that database could also maintain an explicit understanding of all the capabilities that our enterprise can do? So building on the things that Jonathan has said, we accomplished this with many of the features with HorizonDB. Discan allows us to break down a user's prompter query to find skills through meaning. BM25 reinforces that with exact terms And then my personal favorite, Apache Age, which actually maps the dependencies between each of these skills. 
+
+And now Murphy's Law happened to not allow me to show you the live demonstration. I'm going to show you the pre-recorded version of this. And demo one. 
+
+Oh, minimize. Here, go ahead. Awesome. 
+
+All right. So what I built here today is an application that's demonstrating all of these concepts. And it's all built on HorizonDB. Things that are real are the database, the skills catalog, the application itself. The things that I have synthesized for this demo are the mock APIs that are supporting it. 
+
+This has been tested on real APIs. So I have a preset list of queries here. And what I'm going to do is select the first one in this video, which is register a patient, ensure her at a guarantor, and book her with a specific provider. 
+
+Now in the background, Horizon DB is going wild right now, resolving all of these queries at once. The skills catalog has been searched. We're reading the instructions within each skill and then getting a plan. 
+
+Let's pause it there. And this part's important, so I want to make sure we stop on it. So in healthcare, we don't just want AI running wild on our enterprise. So it's always important that we have a human decision in the loop, which is why it lays out the plan that it formulated. 
+
+And in this case, we like the plan. So we're going to move forward. In the background, it is now loading each of the specific skills and calling the APIs. Each of these skills is being executed one by one after the other. And finally, we're going to get a high five at the end. 
+
+All 4 steps were completed. That's great. But now, what happens when we want to add new ones? So I'm going to open up the peelback feature here and show you what's actually going on behind the scenes with HorizonDB. Now our goal is we want to be able to add skills without ever having to redeploy. So we have a pre-built, pre-engineered skill, and we are, oh, right here, this skill that we're calling now has not been added to the library. So failure is the right answer. 
+
+It didn't find the skill. So now I've got my magic publish button here and a little background on this skill. So this is a pre-engineered skill that was made to work and we're ready to deploy it to the fleet. And here's a quick preview of our skills catalog. 
+
+Right here is the relationship graph of all the dependencies that need to happen in order for this skill to be executed. And now we're ready to ask the agent to do the exact same thing again. This time it actually finds the skill and is preparing to execute it. Now just as importantly, when things don't go right, we want to be able to withdraw. 
+
+So I've just clicked the withdraw button, and now we're going to try the exact same prompt again. And once again, the agent rejects it. Excellent. So that last piece, being able to publish and redraw rapidly, that's how we control it at the enterprise level. So who's responsible for what in this scenario? The model, Foundry, interprets the language HorizonDB maintains the catalog of discoverable skills. 
+
+The execution runtime enforces the boundaries and authorization, and then humans retain the consequential decision authority. That interface was able to be simple because of everything underneath it not being simplistic. So imagine a situation where a provider can say, get me ready for my first patient. 
+
+What has to happen? Retrieve, identify the work that needs to be done, perform the permitted options within the skills, and then present anything that needs human judgment. So the question is, why do we keep rebuilding application user interface experiences around operations the enterprise already knows how to perform. Again, the vicious cycle, we build the interface, we write the backend, connect the systems, test, deploy, train. 
+
+That's the default that I want to challenge. So my challenge is to stop building another interface for humans to assemble backend payloads. Invest the same engineering effort in exceptionally well-engineered business capabilities, which include skills, APIs, databases, you name it. So back to the 10-year employee. 
+
+She still says, register the patient, verify the coverage, find an appointment. The things that were durable the whole time, regardless of the interface that we changed, are still there. But we move to the back end with our engineers, the vendor-specific implementations. When the EMR changes, that's handled in the back end. 
+
+We don't need to train the employee again. So the idea is when people come to work, they don't have to say, which application do I open? They ask, what do I need to get done? 
+
+Our tenure employee never stopped being the expert. Only the familiarity with the software changed. Now, in this scenario, she describes familiar work and the enterprise handles the machinery underneath. 
+
+We work in pediatric healthcare and no one comes to work because they love navigating an EMR. Nobody brings their child in because they're excited about our software architecture. So that brings me to the final point which is the most ambitious thing that I want to build is not another application 
+
+but instead an enterprise where people no longer have to understand the applications in order to accomplish the work. And that's where I'm taking our architecture. Thank you. 
+
+Thank you so much, Dylan. Really appreciate that. Excellent presentation and amazing demo. Really excited. 
+
+Can't wait to see this come into production. So, but as we wrap up, I just want to share a couple of things to share for the audience here. Sessions that are related. So we have a really stacked amount of Postgres sessions this week. 
+
+We're currently, the one that says you are here is where you are now. This one that I've highlighted, I'm giving a lightning talk tomorrow morning in the hub where I'll be talking about vector search and beyond. So we'll come on by and we can chat afterwards if you're interested. Also, we have a lab going on this week. So if you want to execute some of the things you learned today or some of the code you saw today, The lab is a great way to do that. It uses a lot of the same constructs that we've talked about. 
+
+And otherwise, there's a lot of really great sessions. A common question, of course, is always all the links. So here are some of the QR codes for a lot of the material that we have that we've been talking about 
+
+the VS Code extension of course that I demoed samples on what's called our Postgres Hub which is a content repository of all of our solution accelerators and all of our other code samples. I didn't have time to do a QR code at the very bottom, but that's the demo code repo for what I demoed today in the session. 
+
+And beyond that, here's another list of resources as well. It's kind of blowing through our entire suite here of everything we have. So sorry for there's no QR codes, but hopefully with a photograph, you can capture all those. And beyond that, we just wanted to say thank you so much for coming out today and really appreciate it. 
+
+And we'll be sticking around a little bit if you have any questions you want to ask about. Thank you.    
+
+END

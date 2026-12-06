@@ -1,0 +1,243 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK372
+
+Hello, good afternoon. 
+
+Hopefully you got something for lunch and so now you can take a nap. Please don't take a nap. I'm Anna Hoffman. I'm A principal group product manager on the SQL team. Really excited to be back at Ignite talking about SQL database in Fabric. It's been a really exciting couple years for SQL DB and Fabric. Last Ignite, we announced GA, and the Ignite before that, we announced our existence. 
+
+So it's been a fun journey. We have some fun stuff planned for today to tell you all about what Fabric SQL database is, why you might use it, what's new. We have a really awesome customer, Lumir, from Uniwise coming on. to share a little bit about how they're using it and some tips and tricks and a fun demo that's very themed for the season. 
+
+I won't give it away. So today we're going to talk about, really we're going to talk about SQL database and Fabric. That's hopefully what you came here for. 
+
+If not, there's still time for you to get up and leave. But hopefully you're here for the right session. And we're going to follow a fictional example because I think that makes it a little bit easier to follow. And this fictional example is around a company called Caldova. 
+
+You might have heard of them. They're scattered all over the Ignite sessions. It's one of Microsoft's fictional company names that's hot right now. But this Caldova is, you know, it's an enterprise business just like anywhere else, but they have locations all over the world. 
+
+And at those locations, they have cafeterias. And these cafeterias track menu items and all of the transactions that happen at those cafeterias. Very simple. Now, what's going on at Caldova and globally is we're seeing this proliferation of apps. AI is making it very easy for you to build apps, for you to deploy apps, for you to abandon apps. 
+
+And Caldova's in this situation too. And so we'll take a look at one of the things they're trying to solve with some apps. And they're looking to get enterprise readiness, governance around these apps. Any of this sound familiar of things happening at your organization? 
+
+A couple people, some head nods. All right, cool. Okay, so let's talk, let's back up a little bit and talk about Microsoft SQL. I'm sure everyone, probably everyone in here has a SQL server running somewhere, whether it's ground to cloud or now in Fabric. 
+
+And so I just want to set the stage and let everyone know what's the difference, really the big difference, or what's really the big similarity between these. And at the end of the day, it's all the same engine. It's the same engine running across all these flavors, I like to call them. But the big thing that you need to take away or that you should know is the engine that we ship to the cloud. So Azure SQL Database, Azure SQL Managed Instance, SQL DB and Fabric, we're constantly shipping code, updating the engine, and bringing that to the database. Every couple years, we fork off the engine, we box it up, and that's how you get SQL Server vNext. So that's why you will see some differences. 
+
+But really underneath is the same engine. We have the same T-SQL language, same tools. And that's one of the things that hopefully keeps you guys coming back and keeps you coming to something like a SQL DB in Fabric. 
+
+Why come to Fabric? Now, we've been in Fabric now for two years, so hopefully everyone accepts us there. But really when we first decided to invest in Fabric, Fabric was an analytics platform. And the decision was to bring in your operational or your transactional workloads into Fabric. Now transforms Fabric into a data platform. So that was one of the big things that we did when we announced databases in Fabric. 
+
+Obviously, you've been here this week. You saw on the keynote, they also brought HorizonDB into Fabric. There's also CosmosDB in Fabric. And really the goal here was to provide a SaaS database software as a service database that was integrated into the other experiences and made it so that you really just had one thing one capacity to work with. 
+
+Okay, so let's go back to our friends at Caldova. The scenario that Caldova hit is they have a lot of waste at their various cafeterias and they're trying to figure out what gets wasted and if there's any I don't know efficiencies that they could try to drive. So very quickly, someone spun up an app. It's separate from their core transactional system. They spun up this app really quickly so that at the end of every shift, people could log what food got wasted. So like here, I'm just logging an example where, hey, we had to throw away 100 croissants. Super simple app, different locations. 
+
+I have to log in. all that's good and well. Now this app was built very quickly with Raven. How many folks have been hearing about Raven this week or Fabric apps? So Fabric apps went generally available this week. And I think the really cool thing about Fabric apps is it gave you just like an easy way to govern all this proliferation of especially internal apps. And I know they're also doing some things on the external side now as well. You basically let Raven and your GitHub copilot or your agent of choice work together, help you develop your app using AI. And then when you deploy it, lands in Fabric as a Fabric item. If it needs a database, it'll throw a SQL database in Fabric underneath it. just all works, right? 
+
+It just works. So that's pretty cool. So if we take a look at this example, if I go back to the Fabric site, what you're going to see is this is that app that we published up. And you can see how easy it is to get started. 
+
+You basically just copy a prompt. Gone are the days or a bunch of instructions for you to go do something. We just give you a prompt, and now your agent has all the context to get started. So that's Fabric apps. And underneath, like I said, if you need a database, it uses SQLDB In Fabric, you can also configure it to use Postgres if that's what you would prefer to use. So if we think about SQL DB in Fabric, getting back to that, when we went to build this, we had three pillars in mind. And as we evaluated every decision of what to expose, what not to expose, what to make SAS, what to make not SAS, we thought we want to make it really simple. We want to make it autonomous and secure, and we want to make it optimized for AI. And of course, we wanted to build on that Microsoft SQL engine. So you'll see that kind of come through in all of the experiences but you'll also see that we've toned back in certain areas because people 
+
+probably people in this room have given us feedback that like we don't actually want a completely SAS database. We know a little bit about what we're doing. 
+
+We want some control. So it's been a balancing act of trying to give SaaS by default, but PaaS or platform as a service configurable. So that's what you'll see in some of the announcements we'll talk about today. So what are people using SQL DB and Fabric for? 
+
+Well, a lot of things. I would say the biggest use case that we see today as we've kind of been the newer side of our journey have been in the analytics adjacent space. So If you're doing analytics and you need a database before SQL DB and Fabric you had to go deploy a database and manage it in Azure 
+
+which is fine but it's also just kind of easier to have it all integrated. We'll talk about the way it's integrated with source control, the way it seamlessly works together, the way mirroring is set up by default. 
+
+These are some of the things we'll talk about. But these are some of the scenarios that have come up often, like metadata driven driven pipelines if you're using that framework. Or if you want to do reverse ETL. So let's say you have some need after your gold layer, part of your gold layer, to have high concurrency and low latency. 
+
+What's really good at that? A SQL database. Just a couple examples. Power BI writebacks was really popular. And then now Fabric Apps, of course, is getting really popular as well. I think I was reading some of the stats about Fabric Apps since they announced public preview a couple Months ago, they've had over 100,000 apps deployed. All right, so when we think about having a simple integrated experience, what does that mean? How many of you have deployed an Azure SQL database in the portal? 
+
+Okay, almost everyone. Okay, so you'll know the experience there. You have to make a lot of choices. It's not just like you get a database. You have to make a lot of choices about the hardware, about the tier, about the number of cores, about serverless or provisioned. 
+
+And we want to give you that control because sometimes you do need it. But in Fabric SQL, we just say, give us a name and we'll give you a database. And behind the scenes, we're going to take care of keeping it serverless, keeping it auto scaling, pausing it when you're not using it. And that's one of the promises of SQLDB and Fabric. We're also going to make sure that it's multi-AZ by default. So there's no choice for you to make there, but we think it gives you a more resilient database. 
+
+You're also going to get things like AI assistance with Copilot, but you can kind of get that anywhere these days. But you can get it inside the Fabric experience as well as inside all of your tools. It's going to have T-SQL support. And I think the big thing here, like a big reason to choose SQL to be in Fabric is you want everything to be in one capacity. So you want your reporting and your pipelines and you want all of that to be in the Fabric capacity model. Okay, so let's talk about what are some of the new things that we've done. Well, we made it so you could create them in SSMS. We added support for collation. This was a big ask from folks. So now you can do collation at creation time of a Fabric SQL database using the REST APIs. 
+
+We've made a lot of improvements to the editor over the past year. We've added some SQL database skills as part of the Fabric skills that help you with some of the admin side of creating and managing your Fabric items. And then you'll see a lot of things here that actually are just things that happen in the Microsoft SQL engine. But because you're using SQL DB and Fabric, you just get those too. So this year we launched vector indexing in GA, and that uses disk scan algorithm. And we believe it's really the fastest in the industry that we have today. 
+
+We also introduced new algorithms for fuzzy string matching. So not all search needs AI. And SQL Server Engine has a very advanced, mature search set of algorithms for you to use, and we're continuing to add on to those. And then Regex, we've been continuing to expand on that. 
+
+So let's go back to the demo, and I just want to show you all kind of a tour of the editor. We'll just do a quick tour of SQL DB and Fabric if you haven't played with it before. One, this is part of a Fabric app, so you'll get some guidance like, hey, don't mess with too much stuff because your app is managing this database for you. 
+
+have a query editor. You have some common things that you might be able to do here. But other things that you have that you can take a look at are your Object Explorer, your settings. You can do things like you do in Office 365, like sensitivity labels. 
+
+You can endorse it. You can also do this compute. I'll come back to this a little bit later, but you can set a max VCore amount And this is now GA just this week. And the reason this is important is this is a knob that you all asked us for. You said, hey, we want a little bit more control over our spend. So that's why we brought that. 
+
+You can also open it very easily in your tool of choice. You can take advantage of our performance dashboard. This has metrics from the past 24 hours. It has guidance to help you kind of diagnose which queries are problem queries and what's going on in the database. 
+
+All right. And then lastly, of course, we have this Copilot experience. It has the ability for you to have read only, but also kind of like more of an agent mode read with write approval. So that means if you need some help, you can do that. We'll talk about replication. We have auditing here. Auditing went into general availability earlier this year. 
+
+It's not on by default, but you can turn it on very easily. And that's kind of a summary, a quick flyby of some of the things in the editor. I want to now take you through what are we doing underneath the hood so you have a better idea. And again, because it's a SAS database, you actually don't need to worry about all of this stuff. 
+
+But a lot of people have asked us. So if you think about what you have is you have SQL database. And behind the scenes, we're running Azure SQL database. 
+
+That's what's running behind. And we have something we call Fleet Manager. And Fleet Manager basically has a lot of hot databases ready for you to deploy. So that means when you create a database, we can give it to you really fast. 
+
+We can give it to you in like 10 to 20 seconds. We can give you a new database. But we also have serverless. So that means we'll auto scale you up and down. between 0 and 32 is what we do by default. But again, you saw earlier, now you can set lower maxes if you want. And I actually really encourage this. If you're using metadata-driven pipelines, for example, and that's what your database is for, you don't really want your database to scale up to 32 cores. 
+
+You probably want to keep that on the smaller side. So we have smaller limits that you can take advantage of there. And then again, because this is just Azure SQL database under the hood, you still have your MDF and your LDF files. This isn't like a database running natively in OneLake. But what we do is we mirror all of the data into OneLake. And that enables you to take advantage of things like shortcuts, which we'll show you in a minute. And then like basically the world, what is that phrase? 
+
+Like the world is your oyster? Is that the phrase? Something like that. I don't really understand that phrase, actually. Anyways, then you have everything in OneLake, and now you can do everything that you might want to do in Fabric. 
+
+So on this front, what are some of the things that landed? Well, hopefully you all saw that Database Hub went generally available this week. Database Hub, for folks who haven't heard of it, is not just for your Fabric databases. It's actually for all of your Microsoft managed databases or your SQL Server that are Arc enabled. So if you have SQL Server Arc enabled 
+
+if you have Postgres you have Cosmos DB you have Azure SQL you have Fabric SQL this gives you that one-stop shop to see everything 
+
+and you don't need a fabric capacity for that. So even if you're not using Fabric SQL today, you probably want to check this out. We introduced Copilot in Database Hub and Database Agents which is really the future we're betting on to bring you from being reactive with AI especially when it comes to performance and security 
+
+to being proactive to being completely autonomous. And that's the journey we want to go on together with database agents. For recovering and scaling, we announced point in time restore for deleted databases. 
+
+This is in GA. So If you delete a database for some certain amount of time, you can still go and restore it. We also announced, this is what I was talking about earlier, the smaller max vCore. And we announced more alter database set commands. If you care about alter database set options, then you'll be happy to know that we unlocked that. Initially, we just said, no, people don't need it because this is a SAS database. And you all told us, no, we still want some control there. So we brought that back. 
+
+From a security side, I mentioned auditing, but also workspace level private link is in public preview. Tenant level private link is in GA, but we heard a lot of people asking for workspace level. So that's what we're delivering. All right, so I mentioned mirroring. Are folks here familiar with mirroring already? 
+
+Some people. Okay, so for folks who are not, Think of this as like we're doing near real time replication from your database into OneLake. So now your database is being replicated into OneLake into that Delta Parquet format. And this is what kind of enables you to then take advantage of the rest of everything you can do with data in OneLake, like shortcuts. But when you deploy this database, that's what I want to call out, is you're going to see two items there. That top item is your SQL database. The second item is your SQL analytics endpoint. So that's an endpoint that is on top of the replicated data in OneLake, not the live database. 
+
+So in the editor you can switch between the two endpoints but just know the SQL database is your read-write and your SQL analytics endpoint is more of like your read-read endpoint. However, you can do some write operations around views and other things. in the analytics endpoint. Okay, so let's take a look at what we're doing in mirroring. 
+
+So you can see we have this workspace view of all items in our workspace. And this is our app that you saw earlier. And then it deployed a SQL DB in Fabric. 
+
+And then underneath that, it's using, it's all being mirrored into OneLake. And that's where you get the SQL analytics endpoint. And just by the way, like this mirroring is on by default. 
+
+But if you would like to, you can turn it off. And if you would like to, you can say, I'm going to do selective table mirroring. So I'm not going to mirror every single table. But by default, we will mirror everything. All right. Now if you're using other flavors of SQL which probably I'm going to take a guess that most people here are using SQL Server hopefully only 2017 and higher 
+
+but I'm sure there's some of you on 2016. 2012, probably someone on 2005. Funny story, a couple months ago we got a bug for SSMS and someone was like, can't connect to my SQL Server 2005 in the latest version of SSMS. And I had more concerns for them. But anyways, mirroring is something that you can enable for all of your Microsoft SQL databases. The only difference with SQL DB and Fabric is we do it for you by default when you deploy. We just set it all up and we just take care of it. If you want to do this for managed instance or a SQL Server version that's supported or SQL Server 2025, you can absolutely set that up. 
+
+It actually is not very hard to set up. And you get free storage up to the size of your capacity. There's some asterisks there around there. But basically you can set up mirroring and a lot of that mirrored data that lands in OneLake is going to be covered from a storage cost perspective. Now if you are using other versions of SQL Server or Azure SQL and you want to set up mirroring, I just thought it'd be worth calling out some of the differences. If you're using Azure SQL or you're using SQL to be in Fabric we use a change feed or even the latest version of SQL Server 2025 which essentially just means like SQL is pushing that data into Fabric. If you're using an older version, We're going to use our lovely friend CDC. And Fabric's going to pull data from SQL. 
+
+So in order to do that, you are going to need a SQL Server agent to be able to do that. And you are going to need an on-prem data gateway. And basically, unless you're running with a public endpoint or with SQL DB and Fabric, you will need that on-prem data gateway. 
+
+Like if you're in an Azure SQL database but it's using private link, you'll still need to configure that. Okay, so in our scenario for Caldova Cafeteria, I mentioned that our main system for transactions is not in this database that we created. It's actually in an Azure SQL database hyperscale. So we've set up mirroring for that. It just uses the SQL server mirroring functionality. And you can see, then you get something called a mirror database, and it has a SQL analytics endpoint. 
+
+And it's the same sort of deal. So this is that mirror database. You can see the items that are coming from the database, like menu items. 
+
+So these are the things that the cafeteria serves. But also, like I mentioned before, this is where we keep all the transactions. So you're going to see, based on the location, how many How many of everything did we serve in a transaction on a given day? 
+
+All right. So once we have this, is when you start to get more opportunities with Fabric. Now, because your data is all landing in one place. And this is a simple example, but you could imagine you have data coming from all sorts of places into one lake that you want to take advantage of. 
+
+Some of the things that you can do is then set up a lake house. You can set up a lake house. And essentially what you do for this lake house to get it set up is you just configure shortcuts. Now the shortcut, you don't have to move any data. 
+
+It's just a pointer to where that data lives in OneLake. So here you see our SQL DB in Fabric. And here you're going to see this is from the Azure SQL hyperscale that's being mirrored into OneLake. So essentially now with no movement of data, now we can do things like spin up a notebook. We can create a data agent. 
+
+We can use the SQL analytics endpoint. We can use an event house endpoint. And in this example, we can say, hey, we're going to set up some reporting to figure out what are some of the trends. Where is the waste happening? 
+
+And to probably no surprise to anyone, Friday is where we have the most wasted food, probably because people don't come into the office on Friday as much. And it also seems like maybe we're overproducing certain items on the menu. Now I can look at reports and that's totally fine, but I might also be interested in not using a report. So maybe I want to set up something called an agent. Now, data agents, something probably some of you here have played with, but essentially you give it some instructions, you can give examples, you give sample queries. 
+
+In this case I'm just giving context that I've given you all on how it works and we can start to say things like 
+
+which sites are having the most waste and what is driving it. So in this example, obviously it was pretty simple. We were able to figure it out. 
+
+with just by looking at the report. But this is then going to use AI and use the shortcuts that we created in the lake house to basically give us an analysis of what's going on here. So it'll tell us, Barcelona is kind of your biggest offender. Here are some of the things that are being a problem. 
+
+Again, Friday is the main problem. Other days of the week are better. And then here's some of the information around some of the waste rate of items, especially on Friday that happens. So you can start to get more and more insights here. All right. So that's getting started. Now, the other thing I wanted to show you, I think I actually missed one. We'll try this. 
+
+Nope. Okay, hold on. Give me one second. 
+
+I'll make sure it plays. I want you to see it. Because what you can do is, no, we showed that already, is you can actually then publish this. And once you publish it, of course you can publish it and use it here. but you can also publish it to Microsoft 365. So now you can share this agent with other people in your organization. Again, this is a simple example, but you can share this agent with other people in your organization. 
+
+They can use it in Copilot that they use all the time. Here's where they're finding that data agent, and now they're able to use it here in Copilot. You could also set it up so that you could use it in Teams. Okay, so that's SQL DB and Fabric. 
+
+One of the things if you ask me one of the things that really sets Fabric SQL apart from some of our other offerings is of course some of the things we do by default for you. And one of these things is source control. How many of you would like to have all your databases under source control? 
+
+Good. I know it's harder in reality than that, but that's one thing that SQL DB and Fabric does really well. All you have to do is connect your workspace to a GitHub repo or an ADO repo, and then that's it. We'll sync everything for you when you make changes. We'll give you these So you can see changes. So these are changes that you can commit into your source control, into your code repository. But then if you make updates on your code repository side, you can then apply them across your workspace. And most of the items in Fabric have this source control support. So it really makes it easier for you to, one, just get everything under source control, manage what's going on, then take advantage of things like deployment pipelines. And then of course, all of the tooling you have for SQL source control today with SQL database projects, we've been working on SQL projects for years. So you're able to take advantage of things like SQL projects, SQL package, the extension in the VS code, the MSSQL extension, as well as SSMS. We announced SQL projects GA support just recently, a couple, maybe a month ago. 
+
+Okay, so let's just do a flyover. I won't spend too much time covering that. But here's the code repository. In this case, it's an ADO. 
+
+And if I go into the workspace, I can go into the workspace settings, and that's where I'll be able to see the Git integration. So you'll be able to set it up. Here, I set it up to Azure DevOps. You set the organization, the project, where you want it to be. You can even do branching here. And it really just helps you manage all of that much more easily. 
+
+And again, I think the key here is it's not just a one way. It's if you update the code, you can use it to apply to the databases. And if you update the databases, you can apply it to the code. So I think it's a really nice way that we've done this, that Fabric has done this to integrate source control more easily. 
+
+So in this space around moving data, managing data, making updates, what have we done recently? We built, there's a migration experience in Fabric if you want to migrate to a data warehouse. But we also built an experience this year if you want to migrate to SQL database in Fabric. 
+
+And this uses a backpack and a DAC pack. So, well, it uses a DAC pack to bring in the schema. And then you can move the data a variety of ways. We have ideas of, we have recommendations how to do it with Azure Data Factory. Alternatively, you can, sorry, I shouldn't say Azure Data Factory, Data Factory, Fabric Data Factory or data pipelines. We also announced change event streaming across the Microsoft SQL suite. This is in preview today. This is our modern way of doing data streaming. 
+
+Definitely worth checking out. And if you're in Fabric and you're using things like RTI, that is an option that you can have this flow into a Fabric Event Hubs and then take advantage of that. I mentioned some of the things we've done in SQL projects, but we've added some more APIs for importing and exporting. And we've done some pre and post deployment scripts just to make it a little bit easier for you to incorporate those pre and post deployment scripts if you have them. So you could see a scenario where, for example, you wanted to, for all your dev databases, you wanted to preload sample data into them. You could set that up as a post deployment script. Okay, you've heard a lot from me. Now what I want to do is bring up the Uniwise CTO, Lumir, come on up to the stage, to talk to us about how you're using SQL DB in Fabric. 
+
+Thanks so much. Thank you, Anna. Okay so before we get too far into it 
+
+I'd love to learn a little bit more maybe tell everybody What does Uniwise do and then what's this targety app that you all have built? I'm Lomir, CTO at Uniwise. 
+
+We are based in the Europe, Czech Republic, and we are working with Microsoft. We are Microsoft partner for data and AI. We have been in the business almost 30 years, so we have a lot of experience. 
+
+We started with SQL 2000. In our team, we have financial specialists, developers, and data engineers. We developed our solution targeted, which is for planning and financial reporting. 
+
+Today, targeted platform uses about 3,000 people around the world. So we created a new version of Targety, which is natively built in Microsoft Fabric, and we are using the new feature there, Fabric apps, SQL database in Fabric. This is like a planning application that helps with financial planning, helps with giving insights into maybe what you should do next, right? 
+
+Yes. And we are planning to move this application to Azure Store and also provide this as Fabric workload during this year. So why we move to Fabric? 
+
+Because I like to do things more simpler. Before Fabric, we have a lot of Azure services. Fabric SQL, Azure SQL, analysis services, application services, a lot of services. So we have to deploy them, secure them, care about them and connect them together. But when we move to Fabric, for us, after that is everything more easier because Fabric connect together application, databases, and analytics. So we use only fabric capacity for everything what we need. 
+
+Amazing. I feel like it was probably quite a journey to go from 10 Azure services to just one fabric capacity. And how did you kind of architect this? 
+
+And then how did you give it to these customers as the app? So the current architecture looks like this. The whole solution is running in the fabric capacity. 
+
+We have there two workspaces. One workspace is used for application and the second is for the data. We have also the API layer because we have more clients. We have clients in the web applications and also in Excel. So we are using API to provide the same data to all clients. Then all data are stored in a SQL database in Fabric, and we mirror the selected table to OneLake, and these tables are used for semantic model for the reporting. And over there we have ontology, and ontology described the whole planning process. 
+
+Yeah, I think that's a great example. We didn't really talk about ontology much today, but I want to talk more about that. But before we do, I want to, of course, talk about SQL VM Fabric. So Why did you choose SQL DB and Fabric? 
+
+What are some of the benefits that you saw or what were some of the learnings as well? So the SQL database in Fabric is the main transaction layer for us. We have the plan data, metadata for planning forms and also the audit logs. In Fabric SQL, we are using a storage procedure for the business logic. So our application executes this procedure and every logic is in that storage procedure. And we also use the mirroring for mirror data to one lake. What is important to say, Fabric SQL is the serverless. 
+
+So when it is not using, it goes to sleep. So you have to think about it and your application has to handle the timeout and the retries. And also it's very important to select only tables for the reporting. 
+
+So not mirror the whole database to one lake, but just mirror only the selected tables. Okay, got it. That makes a lot of sense. Essentially what you're saying is like you learn like it's using serverless which means just so everyone's clear like it means that it will pause that compute when you're not using it about 10 or 15 minutes. 
+
+But that means when you hit this again, like it takes a little bit of time to warm up, usually within 10 to 20 to 30 seconds. So you want to make sure you have the right retry logic. And if you needed like a warm-up time, then you could also have some warm-up queries. Cool. Okay. And so when it talks about 
+
+when we think about AI right because everybody's also talking about AI apps 
+
+like what AI did you build into targeting and then how did you use AI? So let's start with customers, what we are providing to customers. Customers or users can create a plan and forecast using the natural language. So for example, you can say increase the actual by 3% or put the new car to March for me and AI agenda prepare the plan. 
+
+and the user can approve or don't approve these changes. We also provide it to customers AI skills and MCP server so it's very easy to connect it to AI Foundry or to Copilot and they can use it in their workflow for working with other applications. And then I guess the next, the follow-up for that is like, and how did you all use AI during your development? So we're also using AI in our development process. 
+
+When I will describe this slide, it will take a lot of time. So I will cover it only in high level. So our work start with a simple task. We define it, describe it, and store it in the repository. And then agent will start coding 
+
+another agent will review it and after that we run CI and do tests and human will approve all the changes or not approve it and after that we release it to Fabric and to other environments. What is great in the We created this application and we are able to deliver it to Fabric or to Azure even on on-premise because we are using the same components and they are running in all environments. And so on that part you're saying like basically AI makes it very much easier for you to kind of shift this based on where your customers are running. 
+
+What did you learn and what advice do you have for these folks? So what we did what is very important you have to measure your real workload because SQL database in Fabric by default use 32 cores and it's very easy to use also use in the capacity and then all items will not have the resources for that. 
+
+So measure it and try to find the best best because what you need. There are options for two, 4 and 32. Also what is very important, you have to mirror only the selected tables and Think about that, mirror data are not mirrored from SQL database. So we have to secure the data on another place, not only in the SQL database. And also we use two workspaces and the reason is because of access rights. 
+
+A user has access rights only to application workspace and not to access to database. Amazing. Makes sense. 
+
+And then this was kind of fun. I know you put together a demo of like how a very special someone might use Targety. Can we take a look? Okay, so let me introduce our newest customer, Santa. 
+
+He just used the Targety one for planning the Christmas 22. There is one night a lot of gifts. So main elf start planning in the web application or he can choose Excel for planning. It uses the same data. So now the actuals is coming from the workshops, from slide and from reindeer and all data are stored in the SQL database. So now we are six hours before the leaving and check how it is going. 
+
+So as we can see, two regions are okay, but some teams are six behind, 6,000 behind. So what we can do? Santa will ask the agents, can we do it? agent answer not, we are not able to do it. But I have the plan. We can move to our shifts to southern and also add 4 slides to run. Agent only prepare it and Santa improve it. So one click change to plan and everything now is green and we are able to apply all the I love it. 
+
+I mean I think this was a super fun example but of course it shows kind of how you've used SQL DB and Fabric and all of Fabric to build the solution for customers where they can do their planning and they can use AI to get help on what they want to do and meet goals 
+
+like in this case for Santa. So yeah, it's just, it's been great partnering with you. I think it's been great to learn from you. And thanks so much. 
+
+Thanks for sharing it with everybody here. Thank you. Okay. I love that. 
+
+Lumir first showed this to me last week, and I was like, oh, this is awesome. Who doesn't want to get into this spirit? We have Thanksgiving next week, and then we're going right on. So Lumir is one of our wonderful customers. We have lots of customers running today in SQL DB. in Fabric. 
+
+Here's an example of some of those other customers. Really the big things they're using this for is getting better at building AI apps and then bringing their operational and their analytical workloads together so that they can get additional insights into those applications that they're using. A lot going on. of everything new that we've released for SQL DB and Fabric this year. And let's see if there's anything that I didn't talk about today. I think we've talked about most of these. 
+
+I didn't mention the Spark connector. This is basically a connector you can use in Spark, pretty self-explanatory. And you can use it for SQL DB and Fabric, but I should also mention you can use it for other flavors of Microsoft SQL. to do things more performantly by leveraging the power of Spark. 
+
+We just made it easier for you to do that. The other thing I didn't talk too much about was skills or ontology. You heard Lumir talk a little bit how they're using ontology and Fabric IQ to build these agents. But one thing you can do is you can get the skills for Microsoft Fabric plugin And it's very easy to do this. 
+
+You can essentially, you can see I just asked a prompt, like go get it and tell me what it's good for doing. So you can see that it took in, it says, hey, we can see what's deployed, and here's some of the things you might use SQL skills for Fabric for. So seeing how things are going, it's really more around the admin and maintenance side today. Whereas then you can use Fabric IQ. That's another thing that you can use through GitHub Copilot or other plugins to bring things that you get from your ontology into the other places that you're working from. So you saw data agents, but there's lots more that you can do in this space. And that's just a high-level overview. Hopefully, if ontologies is something you all are working on or Microsoft IQ, you've gone to other sessions. 
+
+But I just want to give you a taste. Okay so as we think about wrapping up there's one other thing I just wanted to make really clear is if you're using Azure SQL Database today I don't necessarily recommend lifting everything and moving it into Fabric. 
+
+I think you can get a lot of the value by turning on mirroring. So consider mirroring if you're getting started with Fabric. And if you hit a scenario where you're building something new 
+
+like this one-off Caldova cafeteria app or you're in Fabric doing something in Fabric and you need a database Fabric SQL is going to be a great option for that. But Azure SQL database is also a great option. So I don't want anyone to think like, oh, you have to move to a Fabric SQL database. 
+
+No, that's not the case at all. Our plan has always been to kind of meet you where you are and give you what you need. So you can get a lot of the value with mirroring but if you're interested in unifying all in one capacity all in one platform that's more SAS oriented and kind of democratizing this database creation and database use with things like Raven et cetera then I think SQL DB and Fabric is a great 
+
+great choice. As we wrap, A couple things. After this session, I'll hang out in the back. 
+
+I know there's another session, so I'll hang out in the back or in the hallway and take all your questions because I know I didn't take questions today. If you want the deck that I use with all the demos or any of the decks from this week, I'll make sure I get all of them up there from the SQL team. I think the ones I've been in are up there now, but we'll make sure we get all of them up there at MSSQL decks. We wrote a blog about everything new in Microsoft SQL. 
+
+That's the second link. And then we have a YouTube channel, shameless plug. I host Data Exposed. 
+
+We release new episodes every Thursday. I'm always talking about what's new across Microsoft SQL and would love to see you there. Also, feel free to connect with me. 
+
+If you have a scenario for SQL DB and Fabric or you're looking for some more support or you're not sure what to do or you hit a bug or anything like that I would love to connect. partner with you and get your feedback. Folks like Lemire and other folks who were a part of our private preview and public preview we do things based on the feedback we get from you all so please don't be a stranger. 
+
+And with that, I just want to thank you all so much, and I hope you have a great rest of your Ignite.    
+
+END

@@ -1,0 +1,193 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK246
+
+That's fine. Let's roll. Thank you. Good afternoon, everyone. It's first time me presenting in a theater, and I can't see any of you. 
+
+All the front row seats are quite empty, so if anybody is not taking a nap, feel free to be comfortable here. We can make the session more interactive. Yeah, I'm Manoj Babuleshwar. I lead open source model hosting on the Microsoft Foundry product team, and I have my colleague Gulsimo here with me today. Hello, everyone. My name is Gulsimo Osimi, and I am a technical program manager on Microsoft Foundry working on open source model serving. So let's go over what we will be doing for the next 45 minutes. So we will start by discussing about open source models and why should we use managed compute. And then we'll go over how to bring our open source models into our production workloads. Then we'll look into the model customization and how can we bring our custom models. Lastly, we'll hear from our amazing customers, AT&T, who have been using managed compute. They'll share some feedback and some of their experience with us. So our goal would be by the end of the session, we want you to walk away with a clear idea of how are you going to deploy your open source models into the production. Okay, so I still see some of you. So show of hands, how many of you have used open source models? 
+
+Majority. So looking at the data from OpenRouter, you can see that in the last one month, more than 50% of the token have been from the open weight model. That clearly shows the trend is moving towards open source and more people are using those open source models. And from the right hand side, you can see that a handful of top 10 models are actually open source model, with the leading one being an open source model as well. So we can clearly see the trend for usage for open source models. Now what is impacting that and why people are moving towards open source models more and more? So a huge impact in that is the agentic inference. So a lot of the inference requests that are coming now are not only coming from humans but also the agents that are trying to do tool calling 
+
+that are trying to do longer reasoning and also that are sending longer inputs. So that's why now we need to not only think about which model would be the best but we also need to consider what model would be best for the specific task that I'm trying to do and trying to achieve. So we need to think about the unit as what would be the most productive usage given workload. 
+
+And that's exactly where I want to go next. So when you're thinking about most effective model for my given task, there will be different tasks that we would have to do for your workload. So that brings us to having multiple models. So you'll need to operate with multiple models, and that's where Microsoft Foundry comes in. It allows you to select from the breadth of open source models and proprietary models, multi-model and all ranges of models, and use them within your agent. 
+
+Very simply, you can also have IQ tools and safety available out of the box. So it's your one-stop shop for building your applications. building your agents and deploying them to production. 
+
+So I've already alluded to this. There is a breadth of open source models available and also proprietary model. So you can see that on FileReview we have more than 11,000 models at your disposal. So you can choose from direct from Azure collection, or you can choose from our partner models. And you have the choice and the flexibility for the model. And you can easily switch between the models, test whatever works best for you, and build your applications with that. 
+
+So now that you know you have a choice of models, The question also comes about the deployment shape. So when you are thinking about what to deploy, you also need to think about how to deploy. Because depending on your workload type and your workload size, you might choose different deployment options. Here you can see the breadth of deployment options that are available to you on Foundry. 
+
+I'll just highlight So starting with serverless or standard as we call it, it's your easiest way to basically get started. You are paying per input and output tokens, so you can deploy the model, send your request, see if that works for you, and then go ahead and scale. You also have a provisioned, which basically is more suitable for the predictable workloads. So if you know your exact workload size, you can go ahead and select this. And then we have managed compute, which we'll be focusing today. So this is available for open source model serving, for partner models and custom models. And the unit of payment here is GPU per hour. So we'll be covering this in more breadth, in more depth later. 
+
+Okay. So what is managed compute? One takeaway I want you to have here is that it's just an easy way to deploy open source models. 
+
+But let's dig deeper and go into what is behind the scenes, what is happening. So it's our GPU platform as a surface offering, which allows you to deploy the models with just simple deployment in minutes. So you can go from a catalog model, into the managed endpoint very quickly, very easily. So Microsoft operates the entire stack that is behind it. 
+
+So think of it as the random. the scaling, the security patching, all of it is maintained by Microsoft and only the model choice stays with you. So you choose which open source model you would like to deploy and you can deploy it very easily from the base models that we have available on Foundry or you can also bring your custom models and deploy them on managed compute. So now let's see how can we move from idea to prototyping. And I'll hand it off to my colleague, Manoj. Thanks, Gulsimo. 
+
+So how many of you all have used Hugging Face? Great. And how many of you all have actually gotten a model to download from Hugging Face, figure out how to run it on Kubernetes and get it into production? And anybody thinks it takes less than a week to do that, like actual production model? 
+
+If anybody thinks it's less than a week, just let me know. I'd be keen to talk to you. But my goal here is to show you how to can compress that from like a week to about an hour. Let's get started. This is the model catalog in Foundry. You can look at the models available on managed compute with a filter here. And we have all the latest open source models, the Nemotron family, Gemma, Deep Seek, all of those. 
+
+So let me find the Gemma model quickly. And let's try to deploy this. So the deployment type here is managed compute global managed compute but if you want US data residency or European data residency where the GPUs are allocated within that geographical boundary 
+
+you could choose that. This is the meaty part of figuring out what to deploy. We try to strike a balance between telling you where your models are running with what workload and what shape to managing all the infrastructure behind the scenes. Here, if I pick this option of running it on one A100 GPU, This is a 30 billion parameter model, 60 gigs for the model weights, which means 20 gigs remain for the KV cache. 
+
+It's tight. So we cap the context length at 16K. However, if you choose the two A100s, then you see that there's sufficient headroom for KV cache and we give you the full 256K context length. Conversely, there are bigger GPUs like H200 and MI300. So the entire model with sufficient room for KV cache just fits on one GPU itself. So these are the different, like you could optimize for long context, short context, latency, all of those things you have the flexibility to choose. You don't have to select the underlying virtual machine or know which SKU this is being deployed to, which region, what's the SKU quota that you have to go get. 
+
+All of that is abstracted away. You confirm the cost and go ahead and click deploy. Just to save time, I have some deployments pre-created for you. If I come here over to models and look at the deployment step, these are my serverless models. They have like the Foundry endpoint, sure, all of you are familiar with how to use these because you have been using the OpenAI models here. Look at the managed compute deployments. For example, if I look at the Squent deployment, this is also using the same Foundry endpoint. So all the authentication, networking, private networking, if you have enabled it, access control, all of it is governed and managed as the same thing. 
+
+You don't need to do anything more. And you can try this out in the playground or look at the code snippets. So let's go take a quick look at how would I use it with my chat completions SDK. So I have the same Foundry endpoint here. And all it takes for you to switch from a serverless model 
+
+which is GPT-62 in this case to an open model I just need to change deployment name pass it as a model parameter and then inference just works. 
+
+So now I'm asking it here, will it rain tomorrow? And of course, this is a point in time trained model that doesn't have access to real weather data. So it says that I can't tell you whether it's going to rain tomorrow or not. But it is still working with the chat completions API and able to produce an output. So now what if I want advanced agent capabilities like tool calling? We have the stateless chat completions API. You could connect that to the Foundry agent service. I'm connecting that deployment here to my Foundry agent. And now let's try to use this agent in the code. 
+
+Maybe I can just ask it the stock price, and let's see what it says. And you can see here that this uses the responses API, which means you get conversation history to be stored on the service, tool calling, all of those capabilities. Let's switch here and look at the code. I'm doing some multi-turn conversations. In the first message, I'm asking you to remember the session code. 
+
+In the second question, I'm asking it like a very open-ended thing about, again, is it going to rain tomorrow? Now, because I'm using it with the agent service, it has access to web search tool calling and it is able to figure out the weather and it's able to tell us whether it's going to rain or not. So A stateless chat completions deployment is now able to invoke tool calling on the service side with the agent service. 
+
+And then here I'm just passing in the previous conversation ID. I'm not telling it anything else other than like asking it to find my session information and it's able to retrieve that from the previous conversations that were already saved on the service. Again, we enable prompt caching. So if I ask the same question twice this time there was no prompt caching 
+
+but if I ask it immediately thereafter It says that there were a lot of cash tokens and this request was processed in about half the time. That's how you go from picking the open model from the catalog into production back to Gulsimo. Thank you, Manoj. 
+
+So just to recap, so just to recap, oh no, let's see. Yeah. Perfect. Just to recap, you move from selecting your model to selecting a template, selecting the accelerator type, and into getting your deployment endpoint. And Foundry manages the entire infrastructure that happens behind it. So you don't need to think about load balancing, you don't need to think about GPU topology, and you do not need to think about the nitty-gritty details of managing that stack. So what would happen if you would want to build your own solution, right? Let's say I, so Deepseek is trending today, I want to go to Hugging Face, download the weights, and then serve it by myself. and bring it to production? 
+
+that is very possible. Here is the walkthrough of how that will happen. So you would need to download the weights, you would need to check the license, and make sure that this scenario that you are using it, that is allowed. You need to select the runtime, make sure that you size the GPUs, tune the flags, And lastly, test the API. So that end-to-end can take about anywhere depending on your team's expertise. 
+
+It can take from minutes to weeks. And sometimes with the pace that we're going right now with open source models, that time is not something that we can afford because there is a new model coming up every single week. So that's where a managed compute makes it very simple for you. 
+
+have a catalog model that you deploy and get the endpoint that you can work with right away. And with our partnership with Hugging Face, we make the models available to you day zero. So you can start using that model for your production scenario from day zero. 
+
+Okay, now looking a little bit more under the hood. So what does Microsoft do to make these models available to you? So we look at the top open source models that are trending in the industry, and we also work with customers to find out the models that they are interested in. 
+
+Then we screen the license, the safe answers, and we ensure there is no custom code, no untrusted custom code that is running in the model. Then we build the runtime image, we do the security patching, we scan and we move it to staging where we validate the weight again and we publish and make it available to you in production. So we also do a lot of security work on the serving stack that we make available for you. For instance, here I showed some data of the difference between OSS VLM from the Docker Hub versus what the image built by Microsoft has. 
+
+So as you can see, there is 90% less security vulnerability findings in comparison between those two. Okay, so we looked at how to deploy the model. Now let's go into how can we get it into the production scenario and how can we scale. Manoj, I'll hand it over to you. Great, thanks. 
+
+So this is a question I'd asked previously and it did figure out the stock price and you can look at the traces and it should show you that it did a web search as well. So that's the web search. Moving on about how to scale deployments. Here again, you typically start with one instance. So I have this one instance running here that's using 4 GPUs. And as you need to scale, you can click edit and increase the number of model instances to the amount of workload that you are expecting. And this will deliver you more capacity. So I have 5 instance deployment already running here. You can see that it is running 5 model instances, total 20 GPUs, and I can look at all the traffic this model is able to serve. But is this really producing 5x the output of the single instance model? So Let's head over to Azure Monitor and compare the one instance and the five instance model deployments and see how well this is able to scale. Here in Azure Monitor I can look at all the metrics for example total tokens 
+
+and then I can because I want to look at it by the two deployments that I have I can say split by deployment name. And you can see here that the fine instance model, which is in view, is producing far more traffic than the one instance model here in green. You can create dashboards. So here is a dashboard that I have created. I've been running some tests before our session started. So in the past one hour, We have sent around 140K requests to both the one instance and the fine instance deployment. And the fine instance deployment has been able to produce around 450 million tokens compared to 90 million tokens of the one instance deployment. And you can see here 
+
+and moreover because we do efficient routing across multiple instances we take care of rate limiting Clearly when the engine is not able to process more requests 
+
+it gives a 429 which means retry later. And you can see that the one instance deployment had so many more rate limiting than the five instance, which is very few. You can not only look at consumption metrics, but also latency metrics, like tokens per second. 
+
+time to 1st token, how many streaming versus non-streaming requests. All of this zero click available out of the box. No need to configure any additional observability tooling. 
+
+Back to you, Gulsimo. Thank you. So just to recap you can send your requests 
+
+found your routed to does the routing for the instances And we also do the prompt caching 
+
+the prefix and session affinity as well as the load away or spillover for you. All of that is managed by Foundry, and you do not have to worry about any of it. So now moving into the configs, you already saw all this zero config observability is available to you. 
+
+saw it in the demo that was illustrated. So you can look at the latency matrix. You can also look at your usage matrix and then go from there. 
+
+Okay, let's move to the next slide. Technical challenges. Okay, perfect. So we also do a lot of inference optimizations in the backend to make sure that the open source models that you're using in production have the greatest the greatest outcome available for you. So we do a lot of scaling and utilization. 
+
+So think about it as like multimodal replica serving or GPU parallelism. That's all implemented. We do caching and routing, as I've mentioned previously. 
+
+And we also do a lot of tuning to make sure that our hardware is efficient And lastly I want to highlight that we're also making speculative decoding available for you so we can use paired models in order to deploy and get the benefit of efficient serving from them. Okay, now let's go to the custom models. How can we bring custom models on managed compute? So there are two ways you can think about it. 
+
+One you can train your model on Foundry and you can as an output you get a LoRa adapter then you can deploy on managed compute or you can also bring your own weights and deploy them on managed compute. So starting with a training scenario, we're excited to announce that program training is now in public preview. So you can go ahead to Foundry, write your loop, and then Foundry runs the GPUs for your training. So we highly recommend you looking into that. And there is a session later today in this very room that you can attend to learn more about the program training. As an output of this, you get LoRa adapters that you can deploy on managed compute for the multi-LoRa adapter deployment scenario. So what does that mean? The LoRa adapters 
+
+which are the delta weight You can use the same serving capacity that you have for the target deployment that you create and attach multiple adapter deployments to it up to 8 adapters per deployment so that can help you manage your GPU more efficiently. Please note that you need to continue monitoring your utilization, latency, and throughput, as well as quality to make sure that it's suitable for your production scenario. And the bring your own weights model allows you to bring your safe tensor weights that you fine-tuned elsewhere and deploy them on managed compute. So let's go into the demo and see the demo for it. Yeah, so this is again back to the Foundry Studio and I'm now in the training hub. You can use this to train your LoRa adapters. 
+
+The 4 P.m. session today in this same room will walk you through that. But for now, let's assume you have all these LoRa adapters trained. This is a LoRa adapter that is based off the QEN 3.827B model that we were using earlier in the demo. And I can choose to go ahead and deploy it. 
+
+Typically, LoRa adapters are very tiny compared to the base models. They don't need their own GPUs. they are loaded onto the same GPU as which is being used by the base model. So when you deploy this, we ask you what is the target deployment where the base model is already running. You could choose one if you have, or you could go ahead and create a new deployment. This is identical to how we had deployed the base models, which we saw earlier. Just to keep it quick, I have some LoRa adapters already deployed for you here in the project. I'll come back to models in the deployments hub, head over to the adapters. 
+
+So here I have two LoRa adapters. One may be optimized for financial workloads and other for like the legal team. Both of them are sharing the same target deployment, the QN 3.8 target deployment that I have here. 
+
+I can open this and once I look at the details of this, it just feels like another model. You have the same chat completions inference API. You would use it just like a base model and you could try out some inference requests here in the playground. 
+
+It all feels the same. So this was about like you're trained and you're using LoRa adapters. What if you have weights that you are finding on community like Hugging Face or you have trained your own weights in your own organization. So you could choose to import those weights into Foundry. You start by telling us what is the base model. So clicking here on browse will show you all the base models we have in the catalog across Fireworks and managed compute, all of these platforms. So this is the same catalog that we had seen earlier. You could choose one of the base models and then we'll generate the command for you. 
+
+And you can run this command on your CLI, which will import the weights into the Foundry project. Once the weights are imported, they should show up here. We found this interesting anti-dome model, which is a fine tune of OSS 20B, much more optimized for long running tasks. So you could choose to like then go ahead and deploy. I'm just going to click on deploy and the deployment experience is identical to deploying the base model. You select the template and you go ahead and initiate the deployment. So that's how you can do custom rates on Foundry. Let's switch back here. Yeah. 
+
+Can you go to the next slide? Yes. Let's go to the next slide. Yeah. So we shift managed compute in public preview earlier June of this year. And we have been working very closely with our customers to understand their feedback. I would like to ask AT&T team, Miguel and Pawan, who are visiting us today, to come share their experience. It's very valuable to hear from them because they have been doing both open models on their own self-hosted stack on Kubernetes as well as hosting it through managed compute. 
+
+So great to hear from them. Alrighty. Hi everyone. 
+
+I'm Miguel Armenta. I'm a principal engineer at AT&T. And I'll be talking about our journey for the past maybe three years at AT&T as far as open source LLMs that we've deployed and how we are complementing our platform with managed GPU. 
+
+Yeah, so about, yeah, again, like three years ago, I was going to, thank you, make a memory on me now. I think one of the first models that we deployed was like Falcon from like 2023. And essentially, the stack has evolved in that this is what we currently have deployed. It's all based on open source 
+
+CNCF majority projects of course 
+
+on top of AKS Kubernetes as mentioned earlier all the orchestration happens there 
+
+Helm K-native K-serve VLLM 
+
+Triton and Light LLM as our gateway. And just to all the stuff that you guys covered at the beginning, it resonates 100% with what we lived through it. 
+
+Can you go back to that? Where you have to be aware of GPU compute, what features you want, what VLM version you have, Is it supported? Is it not supported? What type of traffic you're going to have? You want to speculate decoding. 
+
+You have the prefix over routing or KB cache-aware routing. Are you managing your KB cache? Are you fully utilized? Are you instrumented, right? Even if you have the right technology, the right stack, but if you're not instrumented, if you're not very aware of all the metrics, you would not be successful. So We have all that here, but we grew too fast and a lot quickly. So the strategy was essentially using a template with Helm and trying to make this thing as effortless as possible. With a small configuration you could deploy any model that you want but that did not take away the burden of having to be aware of who your customer is 
+
+what world is they're going to run how much GPU and capacity you have available. Right now we have a shared pool of about 200, 300 GPUs. And sometimes that is not enough, and we cannot react as fast as with the market and the new demands and the new initiatives. 
+
+So yeah, new products come out every day, and there's always more pressure and more pressure too. to deploy faster and better. One fun fact about our platform, this is more or less what we're pushing through. You get an idea of the amount of traffic and the type of traffic that we're pushing through at AT&T. About 45 billion tokens daily, which is very wild. It tells you more or less the magnitude of the platform and all the initiatives that AT&T is driving with AI. 
+
+One of the recent ones, the iPhone launch, a lot of that depends on AI heavily, which is amazing. And yeah, that's one of the things that we support here in our team. And just to conclude, my section, yes, again, we grew a lot very, very fast, and we were looking for more compute. ways to experiment with different models, different hardware, different configurations. 
+
+And when you have a very small team, it's kind of difficult to do that, especially when you have to do all the instrumentation, all the analysis. Even with AI, it definitely becomes a roadblock sometimes, and we cannot just deliver on time. So when Microsoft gave us the opportunity to preview, it was just something that just made sense for us to complement the platform and explore. And to that, I hand it over to Pawan. 
+
+Thank you, Miguel. So you might be listening through the managed compute experience as well as how we are managing the open source models in the AKS stack today. It is all pretty much manual. 
+
+do everything by ourselves. But when we first see the Foundry manager compute it seems like very easy like few point and clicks where we select the compute firstly select the model select the compute and deploy it and make it available. So what we did with managed compute. So we have an open source telco model, which has like 50 billion downloads out there, 50 million downloads out there. 
+
+And it is the top in the list with respect to the GSMA leaderboard. So we actually train this model with the help of managed compute. So we have used different open source models deployed on managed compute with a scale of nearly, we went up to 530 GPU instances at some point. So the managed compute has a capacity or capability to scale at that level. And I think we are the first ones that to get AMD on managed compute than first on the Azure regular deployments. And we have a whole suite of models that we have tried it in here as part of the preview or as part of our model creation like 5 OSS, Gemma 4, Gemma 4E4B and Nematron. 
+
+So now moving. So how did we build this hotel model on managed compute? So this specifically consists of generation and pre-processing and training. So for all the generation and pre-processing, we use the five model and as well as OSS 120B model, which runs on the managed compute. We have processed around 1 trillion tokens during this period. 
+
+And it is pretty flexible. We can easily scale up, scale down the deployment sizes. And we are able to get the capacity and optimizations with respect to the VLM parameter or the model deployment parameters and configurations that are available out there. And out of all these trillion tokens that we have processed, we used 440 billion tokens of training data and created this model. 
+
+And currently it is one of the best hotel model out there. And now we are enhancing even more which is we are calling it as Hotel 2.0 or 2.5 with more capabilities that includes some embeddings, re-ranker and other capabilities added to this model. We also have a production use cases that runs on managed compute, mainly for our customer care. What we are doing 
+
+we have like a huge amount of calls that are landing from our customers for us and we need to do like a real-time call summarization or transcription or some generating Q&A out of it or intent classifications like that. So we are able to process these transcripts with open source model. Mainly currently we are using like Gemma 4 E4 B model that deployed on MI300 and we are able to process up to 650 K requests per hour. 
+
+And we peaked like 130 to 180 requests per second at that volume. So we did some benchmarking like ANB testing on identifying what is our optimum load for the number of instances that we are running. So we are able to figure it out coming up with like 15 instances of Gemma 4E4B deployed on MI300. We would be able to achieve with this volume of traffic. Plus when we compare the cost, we are saving nearly 50% of what we used to pay on the frontier models to process the similar volume of requests and tokens. So it's a win-win for both. We are getting what we want, plus we are getting the compute too. 
+
+So we no need to if tomorrow if there is some holiday traffic or increase in number of calls or new device launch or new plan launches whatever it is we should be able to quickly increase the instances to process the higher volumes. So we are using this as an addition to our existing open source stack so we can better manage our computes And we don't need to worry about the regions where it is running on. We have some geo-boundary restrictions, so we have that covered in the previous session. We can deploy it within the US regions itself. So it's pretty flexible and easy to manage. That's what I would say. And it scales well from our experience. 
+
+With this, I'm handing over to Manoz. Thank you so much. Thank you, Pawan and Miguel. Yeah, of course. 
+
+50% savings. That sounds very impressive. So let's now go and recap. So today we walked through how to deploy model on managed compute, how to scale it to production, how to bring your custom model or train on Foundry and deploy on managed compute. And then we finished with a great customer story from AT&T where you show a real world application and real world usage in the production scenario for managed compute with huge cost savings. 
+
+So the choice here is yours. You can choose for yourself whether for the given workload managed compute is the right abstraction or not. So you can choose managed compute when you want models that are on catalog on dedicated GPUs 
+
+where Foundy endpoint you are using Foundy endpoint and you want to use it with an agent and you are happy with Microsoft managed runtime and patching. Or you can choose to deploy your own stack, custom platform in the cases where you require a custom kernel or a custom serving architecture. or you want to have more flexibility in terms of how you manage your serving stack and your GPU topology. 
+
+Yeah. So that brings us towards the end of our session. I'm excited to let you all know that managed compute is now generally available, which means you can run it in production with confidence. 
+
+We have shipped more than 150 models in the last three, four months. We continue to add at least 20 to 30 models every week. And now we also have data zone capability, which means you can choose to run your workloads in a geographical boundary like US or EU. All of this wouldn't have been possible without our partners, whom we are collaborating deeply with to make this happen. We work closely with Hugging Face to establish the model publishing pipeline to source all the models and ingest them safely and securely on Azure so that you don't have to connect your corporate environment 
+
+enterprise IT environment to an open domain like Hugging Face. So we do work very closely with them. We work very closely with both NVIDIA and AMD to bring all the kernel optimizations and runtime optimizations they are shipping upstream to transformers, VLLM and SG Lang. And we also work very closely with Canonical to help us secure the runtime. 
+
+We leverage Ubuntu Pro ESM for vulnerability scanning and patching of the runtimes. That's how we are able to ship all of this near day zero availability on our platform. So we are happy to take any questions. You can drop by, chat with us, or if you have any question, you can come over to the mic and we'll be happy to answer them. Yes, we would also like to highlight some of the sessions that you can go to next to explore some of the topics that we have briefly touched on but didn't do a deep dive. Thank you all so much for your time. We really appreciate you being with us this afternoon. And we're happy to take any of your feedback and your questions. Hi, hello. Hey, hi. So my name is Leo. 
+
+I'm from Brazil. So first of all, great work you did with Foundry in general because I think it's one of the best, let's say, products. It's not a product, but it's one of the best suits from Microsoft in terms of UX. 
+
+It's simple to understand, a very simple concept. So great work. So I was hearing your presentation in the beginning and I was thinking about LoRa adapters because the most important use case that I have that I do for open weight models is to take a big model and to generate I have my inputs I generate my desired outputs using the heavyweight models. Then I take those outputs and then I train lower adapters to lower adapters to run, for example, GMA E4B. 
+
+That is a very small model. When it has a lower adapter trained from a bigger model, It works. So it becomes very good and very lightweight. But it was not clear to me if I still have to train my lower adapters and then upload the lower adapters to Microsoft Foundry and run them there. Or if I can, I don't know, if you plan to have a way for me to upload my training data, train the lower adapter directly in Foundry and then use it. My question is what you have right now and what you plan for the future in terms of lower adapters. Thanks. 
+
+Great question there. I'll answer like what we have point in time and what's our roadmap. So today you have to train the lower adapter on our platform using the serverless training capability. We plan to open it up very soon for you to import your own lower adapters. On the other side, if you have full weights, then you can import full weights today. 
+
+But scenarios like you have trained your LoRa adapter, you want to merge it with the base model and get to full weights so that the performance penalty of a LoRa adapter is not there. That's also on our roadmap. So both the LoRa adapter training and inference and bring your own weights, we are announcing that in preview. Base model capability is going to GA and we plan to like make this more all-rounded in the next few months. 
+
+So happy to work with you and get your feedback there. Thanks. Great, great work. Thank you. 
+
+Right now you cannot, but we are looking into what it would take for you to do that. Also, there are like, we have both proprietary and open models. We at least want to consider open model LoRa adapter portability. So something that we are looking at. 
+
+Yeah, we will be here. So, sorry, any questions? Yeah, sure. What is the most important metric performance inference? I saw that requests per second 150 and between 150 and 200. So how many ? Repeat the question. I guess I'll take the first one. 
+
+So the first one is you're asking what is the most important metric for open source models inferencing? Yeah, so I mean, at least at AT&T, what I try to do is keep it generic because we, for Gemma 4, 31B is one that is very popular right now. So it depends. It depends on the use case. That model, I have it with prefix routing, KV cache. offloading, speculative decoding, and tool calling. And I think that's it. Because I'm supporting chat, agentic workflows, and a very specific document parsing use case. So it depends. 
+
+Like for the PDF parsing use case that we have they can take in a latency hit to be up to maybe 5 7 seconds versus like a RAG use case that can probably piggyback off the speculative decoding pipeline and just return something fast. So I try to keep everything generic. So I think latency is one of the big ones because as soon as you have latency, it becomes a failure. You're going to get tickets opened, escalations and things like that. So latency is definitely the first one. and then probably throughput after that. And for the second one, you need to identify what is your prompt sizes. 
+
+If I repeat the question, you are trying to find what is the right sizing for getting the better performance for the volume of requests you are processing. Is it? I think we are out of time, so we'll be happy to talk with you. If you could come down, we can continue the conversation. So thank you everyone for joining us today. And we look forward to you using our product and sharing your feedback with us. 
+
+Do take the survey and let us know how the session went for you. Thank you. Thank you.    
+
+END

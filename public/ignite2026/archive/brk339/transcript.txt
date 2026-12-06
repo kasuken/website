@@ -1,0 +1,219 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK339
+
+Welcome, everybody. This is local agents are here. Can you find and secure them? 
+
+I'm Erica Telly. I'll be joined today by my colleagues, Doreen and Swaroop, who'll come up in just a bit. If you attended any of the keynotes, you heard about us talking about AI insiders. They're working at machine speed around the clock. Today, we're going to bring that idea onto the employee device. Local agents work besides your files in your authenticated context on those machines. And to make that real, we're going to follow a finance workflow. 
+
+Somebody who's just trying to get the end of the quarter closed done. Through discovery, access control, and investigation using Microsoft and also third-party agents to get her work done. Really, our question is practical. How do we use these agents to make our work useful and to reap the productivity benefits while keeping our organizations safe and keeping them bounded in only what they require to do their task? So if you aren't familiar, a local agent is running on somebody's local device that could be Windows 365 in the cloud. 
+
+It could be their machine. What's most important is it's within the authenticated employee environment which means that it's working alongside your files 
+
+your applications your existing sessions credentials. tools, and network connections. So if that agent is operating as the user, they could have access to quite a bit. That's what makes both its usefulness as an agent and its security boundary important. 
+
+This creates really three questions that we want to answer today. First, What can the agent actually reach? Do they have permission to do an employee task on behalf of that employee? 
+
+Or can we give them permission to their own resources? Then we need to be sure that we can set the boundaries that reflect the task that the agent actually needs to do, and not more. Then second, when we're doing the work, we need to understand what actor is actually performing this task. Is it the user doing work on the machine? Is it agent A? 
+
+Is it agent B? Because when maybe things that are unplanned start to happen or they get more access than needed we need to know what identity that's associated with so we can shut it down or reduce the scope. And then third, how do we make sure we're stopping the right things? We can't just block the employee and their entire device. 
+
+That will be really disruptive. So that's why it's so important that we're able to separate those identities on the device. Today our goal is identify the agent, look at its reach, and be able to investigate if something happens. 
+
+So let's start by kind of framing up this problem a little bit more. When we're working with local agents, we're really working within three different security contexts. So first, of course, we have the agent. What is it accountable for? 
+
+Why is it being used? Who's responsible for it? Then we have the user context. What are they logged into? What apps can they access through the browser through what's installed on their machine 
+
+map network drives What authentication tokens are they already logged into on the device? And then third, of course, is the device and the runtime. What processes are running, which files and tools are available to those processes, and which credentials and networks paths are being used during that runtime? A managed device gives us a place to apply controls because it is a managed device in our organization. But we need to make sure that management defines the right boundary for the right agent. 
+
+And these contexts, they interact, but they're not interchangeable. Keeping them distinguishable helps us set the right boundaries, make it attributable, and continue the work. And this is how we preserve accountability. We preserve our trust in the employee. without putting undue trust in the agent, or maybe we could say the right amount of trust. So to do this, especially local agents require a multi-layer containment approach. So first, we have our identity layer, of course, Microsoft Intra. That's going to distinguish the agent activity from the user activity. make sure we scope the access to do the task appropriately, and helps us adjust the right amount of permissions as the risk context changes. 
+
+Next we have our network layer which is intra-global secure access where you can restrict how the agents can connect to things outside of that local device what permissions they have if they are allowed to connect. And then, of course, if their risk changes, you can dynamically adjust what they can access. For data, Microsoft Purview helps identify and protect sensitive data, which maybe you need to treat more carefully. 
+
+Maybe it's fine to have non-sensitive data go to your third-party marketing database. but not customer PII, not some of that sensitive data that's maybe more regulated or that you really want to keep a closer eye on. Then Microsoft Intune, of course, is our endpoint device management layer. That's how we're going to set the policies on the device 
+
+decide what the boundaries are and then work together with Windows and Microsoft execution containers to help with that local device execution and what things it can access in the tasks that it can run. And then of course at runtime, Microsoft Defender is going to look at those tool calls, the prompts, the responses, and make sure that nothing malicious has snuck in. It's going to make sure that it's not directing the agent to do things that are unintended. and that it's not poisoning the rest of your data as the agent does its work. Because oftentimes maybe a human can notice something's off, but you're not going to have that with an agent. 
+
+And then around all six of these layers Microsoft Agent 365 is going to be your observability platform for agents where it brings together the context from all of these layers into one place. so you can see everything about that agent in one view and have the context that you need to be able to make decisions about how that agent can run and what it's allowed to do. So to do this, I think it's really important to use a real-life example. So we're going to use Melissa. She's just a financial analyst trying to get her job done, right? 
+
+She needs to do quarter and close. And IT has approved the use of a local agent for her to do this. There's a lot of manual work she needs to do with reconciling invoices with different databases. And it's just kind of a waste of her time to do that manually when AI could be so helpful. And because it's a local agent, it's able to access files on her machine network drives, and then with the appropriate access, even other outside data locations. So she's doing legitimate work with an IT-approved agent. But the challenge is that IT needs to know she's using that agent, that it's her device and it's associated with her, and know what types of tools that it's using. So we want to enable her to do her task while being explicit about what resources the agent's allowed to use in this sensitive quarter and close process. And in today's presentation, we're going to look at this problem in terms of three different types of admins. So first, we'll start with the IT admin perspective, where they want to discover what agents exist in their environment. 
+
+and assess the risk and apply some containment boundaries. Then we'll switch to the identity admin. We'll look at how we can govern what the agent can use and how we can ensure protections as risk changes. And then finally, we'll look at the SOC admin perspective. How do we investigate what the agent has been doing? 
+
+And then how do we have an appropriate response when something happens that we prefer not to happen. So let's start with IT admin. So first thing that Melissa needs to do is look for her quarter end files on her laptop and flag any invoices that might be missing. So she installed her IT-approved local agent to meet her deadline. And our task is to identify what agent belongs to Melissa and then apply the right security controls so she can continue with her work. So Discovery will automatically assign the agent identity. So when Melissa actually runs the agent for the first time 
+
+Defender for Endpoint will recognize that and it will bring the context into Microsoft Entra which will assign an agent ID. So Discovery is bringing that known local agent into the Agent 365 registry with that agent's identity via Entra agent ID. 
+
+For this supported path, the discovery process is automatic, You don't have to set up extra things as long as you have Defender for Endpoint. Then the administrator can identify that local agent. It knows Melissa's machine number, that it's her, and that she works in finance and things like that. We can also observe what types of MCP servers and other tool calls that agent's doing via Intra GSA. 
+
+over the network. The most important thing is that intra ID helps us distinguish what is the agent versus what Melissa is doing. Because most of the time when we're using these agents, we'll kick off a process, we'll go do something else while we're waiting for it to finish. So we need to know what the agent is doing and what Melissa is doing. So now let's go ahead and see this in action. So in this demo we're going to show how we discover and assess agent risk 
+
+how we give it an identity how we look at its real-time risk as it stands today and then how we can create some boundaries for this local agent. So here we are in the Microsoft 365 admin center where IT admins do their work with agents. 
+
+We can see all of the agents in our environment. If we click into our all agents view, you can see in the agent registry, this is every agent running. It could be Microsoft agents. 
+
+If we've set up our connectors, it could be AWS Google agents. And of course, you're going to see cloud and local agents here. So step one, let's go ahead and look at this new local navigation item so we can see our local agents. 
+
+And then let's look at what Melissa's doing. So I'm going to click Claude Code here, which is the agent Melissa's using. This is the same agent she's running on her machine. And then agent 365 shows it's been detected in our company, Caldova's environment. And that happens when she first starts using the agent. So not when she installed it, but when she first runs and uses it. If I click here on instances, you can see the two machines that are using Cloud code now on their devices. And I can see that every time a new user runs that agent for the first time, every instance has its own risk level here. 
+
+And because this one is marked as high, I'm going to start there first. The Discover agent already automatically has your intra-agent ID. No manual step was required by the IT admin. And then with this identity, we can use that to control the agent's access and its resources. So let's go ahead and look at what data and tools it's using today. So now it can reach these three different tools today without any of these additional controls applied that you're going to see. So you can see a remote MCP server, and then you can see, well, there's all MCP servers. 
+
+Two are local and one is not. And then if I click on security, here's where we can see the initial assessment of risk. So at Ignite we announced our new dynamic agent risk score which brings risk scores from our other layers such as Defender 
+
+together into one single score instead of having a different one for each location. So here you can see that we have our runtime risk, our exposure risk, and together that adds up to the high risk. We can also see any related cases that are in Defender resulting from the risks that went into calculating those scores. 
+
+Now let's go back and look at the activity of Claude code. So here you can see across all the instances what people are doing, what traffic's occurring. And then if I click on access, I can enforce some policies for anybody using cloud code. It could be just for people in finance like Melissa, or we could apply this policy to every device in the organization. 
+
+So a couple choices here. We could just decide to block the agent from being used. But since this one's already been approved from IT, we don't need to do that. We could also decide whether or not it's allowed to access network details. We could use conditional access to mark the device as not compliant if the agent's running. 
+
+Or let's look at this last option here, which is to use a Microsoft execution container and an Intune policy to enforce it running in that contained boundary on the machine. So if I check that box here and apply the policy, it would move forward. But let's go ahead and look behind the scenes at the Intune policy I already have set up. 
+
+to see what actually is happening when I select that choice. So I'm switching over to the Microsoft Intune portal here. I'm going to click on this new endpoint security navigation item. And now I also have this new agent container option. So here you can see I already have that agent containment policy set up, but let's click in and see what we can do here. 
+
+So I can see the properties that are already set up, but I know it's kind of small for the people in the back. So let's go ahead and click edit and see what we have here. Of course, the name of the policy, description, what types of devices it applies to. And then here I can select whether this applies to any agent running on the device or to specific agents that I select. So I'm going to go ahead and apply this to all agents running on the device. Here's where we can turn intra network access on and off. 
+
+So if you just want it to be able to operate with local resources only, you can choose that here. And then this last option is basically, can it run in test mode or with extra telemetry? So you can make sure that the policy is set correctly for the work that needs to be done. 
+
+Here I'm going to look at our policy for your containment boundaries. And we can see what specifically we can do. So in this case, I want the agent to be able to read and write to its local workspace on the local device. I want it to be able to read the information in our finance network drives. And then I want to block it from accessing OneDrive 
+
+files that are synced locally from OneDrive on the device because in my company we can store very sensitive data in OneDrive. 
+
+Like that's our preferred place. So we don't want the agent to access that. So I've set up those boundaries here. 
+
+And I'll click save. So now that boundary is set up, Our agents are contained. And then over time, MXC, actually, if you're a developer, can do a lot more boundary types than what you saw here. This is what we can enforce through Intune policy today. 
+
+It's in limited preview, coming more broadly about in January, hopefully. So please check that out if you're interested in local agents. Okay. So what you just saw, we have a diagram here putting it all together, showing how that data flows around. So these are the elements behind the demo where we started with discovering that local agent on the device the tool calls that it's doing 
+
+We Microsoft Defenders actually discovered that agent and that it was running. We used Microsoft Entra to assign that agent ID. Then it showed up automatically in the agent 365 registry, so my IT teams know it exists and can see it alongside all the agents in their environment. Then Automatically it showed the dynamic agent risk level there alongside the other agent information, which is the aggregated score across those three different risk types. And then we used Intune to create a policy about making sure that agent is running in the MXC container, and we decided what it could and could not access. And it's really agent ID that anchors all of that and makes the rest of this picture work. Now, these are the three of the new features that we announced here at Ignite that we highlighted in that demo. 
+
+And since it's the end of day Thursday, we put a QR code that goes to the session page so you can watch the recordings. And these are the sessions that would dive deeper into each one of those areas. So with that, Melissa's next work, she needs to access enterprise data. And Doreen's going to go ahead and show you how to safely match that least privileged access with the agent's task. Thank you, Erica. 
+
+Sorry about that. I'm going back. Okay. So Erica showed us how local agents now get their own distinct identity in Microsoft Entra. And that's the big fundamental shift. Up until today, a local agent would simply run with the user's own identity. They act with their permissions and An agent activity looked exactly like the user's activity. 
+
+We simply couldn't tell them apart. But now that Microsoft Entra automatically assigns the local agent a distinct identity, this is the foundation everything else builds on. So it enables us to govern and protect the local agent independently from the user it's acting on behalf of. 
+
+So how do we actually govern and protect local agents? Before we talk about the how, there is multiple ways to look at governing and protecting local agents. Here we're going to look at it from the identity admin perspective. We'll first go back to Melissa, our finance analyst. 
+
+She's basically continuing with her tasks related to quarter end. And as the next step, she needs to build a revenue dashboard for quarter end and She also needs to get it reviewed with her team. Now in order to do that, her agent basically needs to access finance data in Snowflake. And that doesn't mean her agent should inherit all of Melissa's access. 
+
+So as the identity admin, I have two goals over here. First, I'd like to give the agent only the access it needs and only for as long as it needs it, just for the task. And second, as a safeguard, I would like to dynamically adjust that agent's access as the security evidence about the agent risk changes. 
+
+So how do we do that? We have 3 new controls to govern and protect local agents. Because a local agent now has its own distinct identity in Entra, We can basically right size its permissions and access. We can continuously assess its risk. And we can adapt its access as that risk changes. 
+
+Let's take them one by one. So right size with Microsoft Entra ID governance dynamic permissions. Here the agent starts with the zero access, not the user standing permissions. As it starts to work on the user tasks, it dynamically gets assigned least privileged, time-bound access just for the task at hand. And that access never exceeds what the user is able to do. So user permissions are the ceiling. 
+
+So think of it this way. We start with 0, and then we dynamically assign the agent the permissions it needs just for the task. And the ceiling is the user permissions. 
+
+not the starting point. Assess with dynamic agent risk. So Erica showed us what this looks like on the agent 365 view. Dynamic agent risk basically combines signals from multiple sensors, including sensors like Microsoft Defender and Microsoft Purview. And it basically provides 1 unified agent risk score for the agent. And that risk score is anchored to the agent identity and not to the user. 
+
+And then we have adapt with Microsoft Entra conditional access dynamic controls. Think of this as continuous conditional access. So it's not just conditional access at the time the agent is asking for a token. 
+
+It's continuous access evaluation right on every request right on the data access path. So dynamic agent risk now drives this access control in real time. As agent risk changes, we have to dynamically adjust and we're able to basically adapt that access as the risk level changes. So we can do things like restricting certain actions the agent can do. 
+
+We can require human approval for some of them. We can block the agent altogether and that all depends on the risk assessment for the agent. And these various controls cover access to both Microsoft and non-Microsoft resources alike. All right, so these are the three new controls. Let's see them in action in this demo. 
+
+We'll start with right side and then move to assess and adapt. And for each one, I'll show you first how it looks like from the identity admin perspective and what kind of policies we're able to set. And then we'll switch to Melissa and see how that plays out for her as she works with her agent. Okay, so we talked about how it's super important to separate what the user can do from what the agent should be allowed to do. I will now show you dynamic permissions and how they close this gap. 
+
+First, as the identity admin, I go to the Microsoft Intra admin center under ID governance, dynamic permissions. Let me explain the problem I'm trying to solve over here. We all know that agent tasks are very dynamic in nature and so predicting every access the agent may need upfront simply wouldn't scale. Too little access breaks the task and too much access creates security risks. So here I've configured dynamic permissions for my target resource, Snowflake, where a lot of our critical business data lives. 
+
+With these dynamic permissions configured, Android can now dynamically assign the permissions and agent identity needs. In that way, the agent only gets least privileged, scoped, and time-bound access for the task at hand, and not the user standing permissions. User permissions basically are the ceiling, so the agent never gets more access than what the user is allowed to do. All right, so with the admin policies configured, I'm going to now switch seats and follow Melissa and see how that plays out for her. So here, Melissa is using Claude Desktop to help her with Quarter End related tasks. 
+
+As the first step, Melissa is asking Claude to build the Q3 revenue dashboard for approved CRM customers in Snowflake. And Claude starts to work on Melissa's request. As it does this, you can see that Entra dynamic permissions kick in. So as you can see over here, it identifies that Claude needs more access to be able to read this revenue data from Snowflake. And here it's asking for Melissa's approval to go ahead and request this access from Entra. So Melissa approves And now she's presented with the various role options that would enable Claude to actually read this data. So she chooses the Snowflake Finance reader role. All right, and then over here you can see the proposed access request that Antra resolved based on Melissa's prompt intent. 
+
+So basically Entra identified that this kind of operation needs a Snowflake finance reader role that's granted to Claude's agent identity and valid only for a limited duration. So Melissa goes ahead and confirms the details of the access request. 
+
+And here we go. Access is delivered dynamically. So Claude basically now has time bound read-only access to approved data and not a broad access to Snowflake. The Claude can therefore build the revenue dashboard and Melissa has what she needs. All right, now what if Melissa decides to go one step further and she asks Claude to view restricted data in Snowflake? 
+
+Let's see if this works. Here Melissa's asking Claude to view restricted customers and commission details. And again, Claude is working on that request. And this time the task needs the higher privileged sales intelligence reader role. And Enter is again asking Melissa to confirm this access request. 
+
+She'll go ahead and confirm. All right. And we can see over here that the request is denied this time. Enter denied it automatically in seconds. 
+
+No one had to review this. And that's because Melissa simply herself doesn't have access to this data. So her permissions are the ceiling and Claude can never go beyond that. So in this case ID governance dynamic permissions was basically able to right size Claude access for the task just in time and just enough access to build the revenue dashboard 
+
+but nothing more. And that's exactly the boundary I set as the identity admin a minute ago. It's only now possible because Claude has its own identity that's completely separate from the user identity and from their own standing permissions. Now let's keep that Snowflake access in mind. I'll come back to it in a minute. Okay, let's go to the next control. 
+
+I'm now back as the identity admin. And we just saw how dynamic permissions were basically able to give Cloud just enough access for its task. But permissions is only half the story. An agent that starts out safe may turn risky along the way. An agent risk is not static, so our protection cannot be static either. And we have to be able to adjust the agent's access as its risk level changes. Let's see how conditional access dynamic controls make this happen. 
+
+So right here, I'm back in the Microsoft Intra Admin Center. And under conditional access, I configure how to adapt an agent's access based on its risk level. So over here, I've configured 2 roles. One for medium agent risk and one for high agent risk. 
+
+Let's look at the medium risk rule first. Restrict sensitive actions when dynamic agent risk is medium. So at medium agent risk, I don't want to block the agent completely. 
+
+I simply want to restrict and down scope its access. So it can do certain things, but not everything. For example, reads would still work, but sensitive actions like write operations for instance would be blocked. So that's my first rule. Now the high risk rule. Block all actions when risk is high. 
+
+At high risk, the line is super firm. Every agent action is blocked. All right, in the key distinction over here that these rules again target the agent identity, which is completely separate from the user identity. So as agent risk rises, its access is restricted while the user working with that agent keeps their own access. Now let's go back to Melissa and see how this layer of defense works in action. So Melissa keeps working with Claude on her Q3 close and she now needs to review the revenue dashboard she just built with her team. Here Melissa asks Claude to create a new security group in Entra for her Q3 close reviewers so they can help review the revenue dashboard. All right, let's see if this works. And it's done. 
+
+Claude created the group successfully through Microsoft Graph. And we added this graphic over here so you can actually see how Claude's dynamic agent risk changes behind the scenes in real time. Right now, Claude is green, agent risk is low, and therefore the right operation through Microsoft Graph was successful. Now what happens if that risk level changes? Let's take a look. Here, Melissa wants to add her whole team to the group. 
+
+She found some instructions online to help her automate that, and she pasted them in. What she doesn't notice is that her prompt contains a hidden malicious instruction. So let's see what happens. And Microsoft Defender catches this right on the device and blocks the prompt before the LLM can act. This is our first risk signal. And you can see over here, Claude's dynamic agent risk goes up to medium, and that risk is again tied to Claude's identity and not to Melissa's identity. So at medium risk, what do you think Claude can still do? 
+
+Let's try it out. So Melissa's still working with her reviewers group, and she asks Claude to show her the members of the group and create another backup reviewers group in Antrim. Let's see if this works. And as we can see here, Claude is able to read the group members successfully, but creating the backup reviewers group is denied by conditional access. 
+
+A minute ago, at low risk, Claude was able to create a group just fine through Microsoft Graph. So Remember the medium risk policy I configured at the start. It adapts access in real time based on Claude's risk level. So at medium risk, Claude was restricted. A sensitive right action like creating a group through Microsoft Graph is blocked. Now what happens when another signal adds more evidence about Claude's risk? 
+
+Let's try that. So here Melissa asks Claude to draft an email to her viewers, but her prompt now contains A customer's social security number. And Microsoft Purview recognizes the sensitive data and prevents it from leaking to the agent. 
+
+Now this is our second signal on top of the earlier defender block. Together they push Claude's dynamic agent risk over to high. So now it's high risk. Remember that Snowflake access that Claude was granted earlier through dynamic permissions. Do you think Claude can still use it at high risk? 
+
+Let's try that. So Melissa asks Claude to query Snowflake again and summarize Q3 revenue by region. And this time the Snowflake request is blocked. 
+
+Even though Claude still has the read access, it was granted through dynamic permissions. That's because at high risk, the admin policy simply blocks every action. And so permissions basically decide what the agent can do. But dynamic agent risk combined with conditional access dynamic controls decide whether the agent can use those permissions right now. 
+
+what about Melissa? Do you think she can still get the data herself? Let's check. Melissa opens her browser over here and she goes to Snowflake, signed in with her own user identity. And she asks for the same data, Q3 revenue by region. All right, and her request is being processed. Let's see if it works. Looks like it does. 
+
+The query succeeds and Melissa gets her data. So Claude is blocked, but Melissa's access remains completely unchanged. And that's because the risk is again tied to Claude's identity and not to Melissa's. 
+
+And that's exactly the key distinction. We contain the risky agent and not the employee. All right. So let's recap what we just saw and how it all fits together under the hood. It all starts with the agent's own identity. 
+
+And every basically control anchors on that identity. So Enter automatically assigns a local agent an agent ID. And this works for any agent, not just Microsoft agents. 
+
+We saw Claude desktop in the demo. We gave it its own identity in Microsoft Entra, and we could govern and protect it just like any other Microsoft-owned agent. So Microsoft Entra ID governance grants the agent scoped, time-bound access to the resources only for the task at hand. 
+
+Now, on the device, we have various sensors like Microsoft Defender and Microsoft Purview. They're constantly monitoring all activity happening on the device. So Defender catches things like malicious prompts. 
+
+Purview prevents sensitive data from leaking. And these sensors basically, all the signals from these sensors, they all roll up into one dynamic agent risk. Now, conditional access dynamic controls takes that risk level and adapts the agent access right on the data access path based on the risk level. It can do things like restrict the agent actions or blocking it altogether, and that covers both Microsoft and third-party resources. So here is the takeaway. Access is no longer a one-time grant. 
+
+It's re-evaluated with every request on the data path based on three things. Who the agent is, so its identity, what the task needs, so permissions, and how risky the agent is right now. All right, all three capabilities you saw are available today. Dynamic permissions and conditional access dynamic controls are in limited per view, and dynamic agent risk is in preview. And the related sessions you see over here go deeper into these topics. 
+
+So at the end of the demo, Claude was left at high risk. So what happens next? With this, I'd like to invite Swaroop on stage, who will walk you through how the SOC admin investigates the evidence about agent risk. 
+
+Over to you, Swaroop. Thanks, Erica and Doreen. So, okay. 
+
+Sorry about that. Yep. All right. So now we've seen how the IT and identity admin were involved in this process. Now let me walk you through the third admin in the lifecycle. 
+
+How do you investigate and respond when some things go wrong? Now all of these are different administrators, but they have a connected view of the agent and its risk. Now the agentic protections that Darin showed us actually held, but that doesn't end where the security teams work because there was some evidence of compromise. Now think about this from the SOC admin's perspective. So the risky agent behavior has now triggered an incident for the SOC. 
+
+This is because a malicious prompt, as you saw, was trying to exfiltrate some sensitive data from the device. Now the SOC has to do two things. One is it has to figure out, they have to figure out like what's the evidence, what happened, was there an exposure or not? And then they need to figure out the right remediation steps and actually restore access if that's the right thing to do. 
+
+So to bring this to life, I'll do a quick demo here. So we'll actually do this in Defender XDR. where we'll open up the case we will connect the alerts that you saw earlier from Purview and Defender and then we will dive into sort of the evidence that helps the SOC make the decision on what they should do as next steps. The key thing here is to watch that the SOC is actually investigating this agent without automatically assuming that Melissa as the user is compromised. 
+
+All right. Okay, so here I'm in the XTR portal as the SOC admin. Now I need to go in and see the evidence that was generated so far. 
+
+I click on cases and you can see that the Defender XTR is already bringing in all the alerts and categorizing them together in the right incident. I'll drill into one of these incidents and This starts bringing together all the rich data that you've seen so far from the activity of the agents and other folks in the organization. So for example, on the left side, you can see all the various purview and defender alerts for malicious agents. 
+
+In this case, there's more than the two that you saw because we were obviously testing this a few times. But on the right side, you can see there is an incident slash attack graph, which shows the relationship between Melissa, her device, and her agents. So you can actually independently look at the activity of these various entities. 
+
+Now I'm going to drill into the defender incident in particular, the one you saw towards the end. And you can see that Defender actually caught this particular prompt injection attack, and it has more information about what exactly happened. And this was before, by the way, it caught it before the model could act on it. But if I click read more and scroll down, you'll actually be able to see that prompt that actually that Doreen showed earlier that Melissa mistakenly put into Claude. Now 
+
+you can obviously this is a lot of rich information that the SOC is able to now see and all of this is being attributed to the agent rather than to Melissa which is the key thing. Now, there is more advanced things that you can do. 
+
+You can actually go and do advanced hunting queries and so forth. We won't have time to cover that today, but that gives all the evidence that the SOC needs to make the right decision here. Now once the SOC has finished all the work of collecting, gathering the evidence, looking at the data, they need to actually figure out what they should do with it. 
+
+Now we have a couple of remediation options for local agents today with more coming in the future. One example of remediation could be, hey, this agent, okay, this protection's held, but let's dismiss the risk. so that the agent can start working again. That's one approach. The other could be, hey, this agent is permanently poisoned or compromised, so let's leave it at high risk. 
+
+In the most egregious case this could be where Melissa has downloaded some agent unsanctioned agent from the internet and has been using it 
+
+in which case you can actually say okay this is something I don't want to see in my organization. and they want to block all usage of that agent. And so you can mark the device as non-compliant. Now these are just a couple of controls. I'm just sharing as examples. There'll be more to essentially remediate actions for the agent while preserving malicious access at the end of the day. 
+
+So quickly to recap the loop here Whenever local agent has activity Defender and Purview is watching that on the endpoint those alerts are flowing both to calculate dynamic agent risk 
+
+but also into XDR. So the same data is being attributed. And then this whole loop with conditional access and right-sizing permissions will take place. 
+
+And once you remediate, access can be restored. So this is how it's working behind the scenes. Now these are the new capabilities which have come together to make this happen. The Defender runtime protection for local agents was released in preview. 
+
+Now it's generally available. And we have previews for the purview DLP protection. And the Entra identity protection for local agents is the place where you would go and confirm compromise or immediate risk. 
+
+That's also in preview. All right, so let's return back to Melissa and what she was trying to do. So Melissa was trying to do her work, and that was critical to her. But what did IT and the organization need? IT needed to identify the agent, make sure that it had the right access. You wanted to make sure that all the agent activity and risks were being attributed to the agent and not to Melissa when it was truly the agent doing the work. You wanted to start with least privilege access and build up rather than sort of giving them carte blanche access that the user would have. And finally, you want to make sure that the agent's access is remediated and are stored just for the agent, while Melissa's access is completely separate. So we kicked off with this slide, and we've actually shown you how these layers come together. So we had the A365, which is the observability platform. We had identity, data, network, endpoint, and runtime come together. And This actually proves that security is not about 1 magic control. And this is where Microsoft's advantage of having all of these layers of defense come together and enabling the admins to work together keep the promise of users using their local agents being productive but giving organizations the chance to have visibility 
+
+controls and an investigation. All right, so that wraps up our session for today. Thank you all for coming. I want to point out a couple of things. One is this blog has a lot of great announcements. And secondly, that QR code is important because we have an entra price draw. You're eligible for Xbox and a chat with an architect. So hopefully that's enticing enough for you to enter. 
+
+So thank you so much, and thanks to Darin and Erica as well.    
+
+END

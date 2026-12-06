@@ -1,0 +1,205 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK373
+
+Awesome. 
+
+Good morning, everyone. Is everyone having a great time at Ignite? Yeah, okay. Saw some nods and thumbs up. Awesome. First off, huge respect to everyone who's here this morning. It's, I know, Friday, really early morning. 
+
+Definitely did not expect so many people to shut up. So thank you all so much. And just wherever you're heading to right after the session 
+
+whether you're traveling back or whatever I hope that you learned a lot of great stuff from this conferences and have a really safe travel. And before we get started, I want to introduce myself. 
+
+My name is Yolei. I am one of the PMs on the Microsoft SQL team. I work on developer toolings and VS Code, specifically the Ms. SQL extension over there and a lot of our GitHub Copilot integrations. 
+
+And I hope you're at the right session over here today. I'll just be talking about how to build AI-ready apps on Azure SQL with GitHub Copilot in VS Code. So what I'll be doing is that I'm going to take a React application with no database behind it and then build it out on the Azure SQL database. And kind of just like step by step all the way to an AI feature that helps you draft customer support replies from our own data in a database. 
+
+And we'll do this entire thing just like the title of this session. We'll do everything in VS Code with the help of GitHub Copilot. And this entire demo is built on a repo, which I'll be sharing the link with you. So no worries if you didn't really understand anything. I'll be sharing the link, so in case you like to go back and take a look at it, that will be there. 
+
+And yeah, let's just get started. First of all, I want to share the final application that we will be building. This is kind of like the end results of how it will look like. I call this app the case desk. What happens over here is that the users are our support engineers. It uses to work through a queue of open customer cases, which talks about the customer issue, its priority, case details, and even suggest ways on how you can reply to the customer. 
+
+So here's a pretty typical case, like field update stuck in pending sync. So the customer support engineer can click on this suggested reply button, and immediately it's able to spin up something that they can review it and send it to the customer. And here you might be thinking like, isn't this probably just like some sort of AI slop? So actually what's happening over here is that the draft will cite actual knowledge articles from our knowledge base. So like here we have these codes like KB3 sending for knowledge base 3 which are our knowledge articles that these responses will be grounded from and engineers can check whether the answers are correct before sending it. 
+
+So this pattern, I'm sure some of you have already heard of it, maybe some of you are even familiar with it, is called retrieval augmented generation or RAC. And we'll just build it later together in this session. And moving on, how many of you here are developers? 
+
+Can I get like a raise of hand? Okay, we have a couple, maybe 10, 15 people over here. So I'm sure some of you work in VS Code or some sort of code editor every single day working on building applications. So VS Code is also where I spend most of my time at work. 
+
+I want to stay there. I want a local database for development and testing for sure. And what I wanted to do is I wanted to turn the applications model and the spec I have into the right database tables, columns, and even foreign keys. And in this journey, I might also want some sort of API that I can use to interact with my database. And eventually, without much effort, again, I want to add rack. 
+
+How do I do that without having to switch between a million different tools, a million different contexts? So Here's how we will handle all of that today in this session without VS Code. So we'll be using a combination of VS Code and the Ms. SQL extension, of course, GitHub Copilot, plus the latest Azure SQL database local container, which just got released this week in public preview. So there's going to be 1 editor, one workflow for all these different jobs over here. 
+
+So like I mentioned, the container just got out this week. And what's really exciting is that it's using the exact same engine as Azure SQL Database in the cloud, but it's running locally. And then later on, what we'll be doing is that we'll use Copilot to turn the front end models and specs into all my database schema and information over there. And then we'll be leveraging this product called Data API Builder to generate REST endpoints directly from my database schema. And for search, we'll be leveraging native vector data types in Azure SQL. So there's probably no separate search service that we have to maintain or keep in sync. And eventually the database will even call an embedding models itself with AI generated embedding. So this is kind of like a very high level flow of what we will be doing today. Oh, and also like at the end, we also want to just like deploy everything to the cloud to use for our production. So this is like a very high level flow. 
+
+I know some of the words here probably doesn't make a lot of sense, might be confusing, but we will walk through each one of these steps over here with you. Okay. And just like there's always a manager who always wants to add AI to everything 
+
+I'm sure there's always some sort of security person staring at you making sure whatever you do with AI is compliant. So super fair concern. Before we get started, whenever we're talking about GitHub Copilot, I always show this slide. 
+
+Here are three things that you should know and you're probably really curious about as well. So GitHub Copilot itself does not know your database schema. However, if you install the Ms. SQL extension today in VS Code, it could be context aware, it could be schema aware. So when you install the extension it comes with a set of agent tools that it's able to connect to your database 
+
+is able to execute query list table understand kind of like what's inside your database. So it's able to generate correct syntax for your query. But this doesn't mean that Copilot has access to the data in your database. It only has the schema like tables, like columns, foreign keys, things like that. It does not have any of your customer data over there. 
+
+I'm sure this is like a fair concern. Unless you're trying to run some sort of query like select top 1000 and you know like by default if Copilot is trying to execute this query, it will have information about your customer data. And also I wanted to note that Copilot has the exact same database permission as you do. So if you only have a read-only permission to one of your tables, so is Copilot. 
+
+It's only going to have read-only permission to that specific table. And if you happen to be like an admin there are multiple different like VS Code enterprise policies that kind of like lets you control centrally like the agent tools or auto approval or agent mode. somewhere just like for your organization. And as for the training 
+
+model training and retention policy I do want to surface that this is like something that's pretty new that got announced in April this year that if you're on a business or enterprise license you don't have to worry about anything. Your prominent context are in use for training by default. 
+
+However, if you are on something like free or pro or pro plus license, then you do need to go to your privacy settings to opt out from that setting. So if you're not aware of that and you don't want to share your data, make sure to go to the privacy settings to turn that off. All right, cool. And we talked about how GitHub Copilot combined with the Ms. SQL extension is schema aware. However, on its own, just knowing what tables exist doesn't really tell Copilot much about exactly what you're trying to build, right? It tells you what exists, but it doesn't tell you, hey, what kind of application or feature you're trying to work towards. It doesn't tell you how your team works. 
+
+Maybe there's a specific naming standard you want for your table. Maybe there's other best practices that your organization want you to follow. So in this rebuild, which again, I'll share with you later, we give it three kinds of context. And the more context, the better the context you give to your agent, of course, the better it's going to perform as well. So first, it has the PRD. Most of you probably know spec driven development is kind of like the standard right now. People normally have a PRD or some sort of design doc before they start building their application. But this is kind of the doc where we actually tell Copilot what exactly we're building the data model 
+
+the technical requirements and just having all of them down so the agent can give you something more quickly and something you want instead of having to iterate back and forth with the agent. And instructions, these Copilot instructions are kind of, you can kind of think of it as like your team's rules. every database probably has some sort of column or table that is named pretty poorly. 
+
+Something like status V2 that maybe only Dave understands what that means, but Dave's on vacation. So these instructions put Dave's roles like at a place where Copilot is able to actually follow them. Like things like snake case naming, preferred data types, things like that is what you can see in the instruction file. And skills, on the other hand, are kind of like these markdown playbooks that allows your agent to have an extra large brain. It helps capture expertise, best practices, and guidances on how to do specific tasks. And when the user sends the prompts to the agent, it's able to load the right skills that it needs and then read through the markdown file and then follow the guidance it has provided there. And sometimes it's even helping with the tokens is like reducing the amount of tokens they use because a task could maybe have 
+
+they can reduce it from 20 calls to 10 calls by following that best practices. So I want to call out that for SQL, we released the Microsoft SQL agent skills this year at September. They cover everything like schema design, vectors, cloud deployment, performance tuning, query analysis. We have a whole lot of skills that are are all generated and reviewed and curated by our product teams. 
+
+And it's continuing to increase every single, I would say every single month. We keep on adding on to those. So that's a really great place. If you're not a SQL expert, or even if you are, but you want to automate things, that's something that you can install to your preferred choice of agent. And also I forgot to call out, since we're a little bit tight on time and I do want to share a lot of content, please, if you have any questions, please hold it till the end. 
+
+I'll be staying here or at the hallway to help answer any of your questions. Okay, cool. I'm going to do a quick background check. Can you Raise your hand if you've used SQL Server Management Studio or SSMS before. Okay, we have a good amount of people. What about the Ms. SQL extension for VS Code? Okay, we also have a good amount. 
+
+These are my people. Okay, if you haven't seen it before, even better, because you'll be kind of seeing what's over there today. So This is the MSSQL extension. 
+
+If you want to install it, you can go to the extension view or marketplace in VS Code to download. We're currently at version 1.48 and we do have a monthly release. So if you don't want to miss out on all the new features, make sure you turn auto update on. And once you have the MSSQL extension installed, let's try to take a look at the new getting started page. 
+
+over here. So under the new getting started page here it gives you all the resources where you can start learning how to use this tool as well as all the resources like the agent skills that I just talked about. We package these agent skills as plugins for you to install to GitHub Copilot. As you can see over here, we have a whole lot of different skills. 
+
+Currently we have 44 skills in this specific plugin like Daven. endpoint, the lock analysis, deploy your app to Azure, all sorts of things over here to make your GitHub Copilot perform better. And here's also like the documents I mentioned before PRD talking about how the case desk application looks like and also the different Copilot instructions that I want to provide to my agent to understand. 
+
+how my team operates, what are the best practices over there? And I know a lot of SSMS folks are here. Maybe you guys are already using GitHub Copilot. 
+
+I know SSMS have this thing called constitution.md file. That is not something that VS code that's something VS code doesn't have but that's kind of like due to the reason that there's already a lot of different instruction files or ways you can establish those properties inside VS Code. There's different hierarchies. So just wanted to flag that there's this difference over there in case you kind of expect whatever you define your constitution might carry over to VS Code as well. Okay, now we have everything and now let's talk about the database. As I said, the new Azure SQL Database local container is currently in public preview. 
+
+Everyone's super excited about it. We've been able to run SQL Server in a container for years. But if your production database was in Azure SQL Database that kind of just means your local development like SQL Server 
+
+and you're kind of hoping the differences didn't It's not going to bite you later on. And this specific container that we just released runs on the exact same Azure SQL engine as the Azure SQL database in the cloud. And it's completely free for your local development. That means all the cloud rules apply, all the cloud rules in Azure SQL DB also applies locally here as well. So You get to have all the new, test all the new AI features as a cloud, like the native vector type, vector distance, external models. 
+
+So everything we built today, you will be able to deploy it to Azure really smoothly using the Azure SQL database local container. And now let's kind of go back to the getting started page. We're going to start spin up the local Azure SQL DB container. 
+
+Of course, you can absolutely spin it up with CLI if that's your choice, that's your preferred tool. But this GUI also helps do the setup for you. It helps detect the engine runtime for you and install anything that you're missing. And here you can choose which authentication type, whether that's SQL login or Ms. 
+
+enter auth that which one you want to use to configure the specific container. And I'm just going to go ahead and fill in all the information I need over here. It could be profile name, it could be like a specific port number that I want this container to be running on. And after I fill in all the information, it will help me pull the container image. 
+
+If this is your first time downloading, it can take a while. And it will just help you set up everything, creating the container. container, setting it up, and eventually connecting automatically to Ms. SQL extension. So you can see that we already have a connection called Casedusk on the left in my Object Explorer. And now I have my container, which means I also need a new database. 
+
+I can use the Create Database dialog over here to just give it a name. Let's just call it Casedusk and immediately we'll be able to spin up a new Azure SQL DB. Okay, so now we have everything over here. I'm going to start using GitHub Copilot. 
+
+I'll right click on my database and click on open in GitHub Copilot agent mode. Here you see this initial prompt. What it's doing is that it's connecting to our SQL agent tool to establish that connection to this database that I've just created. And that's how Kelkopi is able to understand what's available, what kind of schema is available in my database. So here we can ask a question like, hey, can you please show me which database engine it runs? And any query will have to approve it first. And as you can see over here if you take a look at the very first column 
+
+it says the engine addition is 5 which is the exact same value as Azure SQL Database what it returns in the cloud which is really cool because your app 
+
+your drivers your queries all see the same engine locally and in Azure. So maybe you find the cloud issues, some sort of cloud issues on your laptop immediately when you're doing the local development instead of that. sometime like 9.30 A.m. 
+
+on a Friday morning. Cool. Moving on, now that I have an empty database, maybe it's some time to start creating some tables and columns and start just populating some sample data. So I'm going to be opening the schema designer in the extension. It's essentially kind of like a visual diagram of my database schema, but since we don't have any tables over here, it just looks completely empty. So I can click the GitHub Copilot button over here, which again is calling our schema design tool. And I'll just give it a prompt. I'll ask Copilot to read my PRD file and then based on the data model that is written in the PRD to spin up some tables for me. 
+
+So as you can see, it's reading my purity. It's even reading the design Azure SQL schema agent skill that I just installed through the plugin. And in this agent skill, you can see these are all gives us some guidance as to, for example, how many bytes should we use for a non-clustered index key, something like that. And after it's done running, it immediately shows up in my schema designer on the left. You'll see all the tables, columns, and even help me create the foreign keys I asked for. 
+
+And if it looks kind of messy and ugly, it can do like an auto rearrange. And since this is Copilot generated, we do want to make sure that we review it carefully and accept the changes over there. But at this point, note that it hasn't actually published to the live database. 
+
+you have to click another apply changes button to actually publish those changes. And it doesn't have to be just GitHub Copilot. If you just want to do it through the GUI, clicking some buttons, adding tables, that's totally fine too. You can use that over there as well. So it's a really super great feature over there that has these GitHub Copilot integrations. And now I have my tables and foreign keys. I want to start seeing some data, so I'm just going to use some script that I have to start seeding those data over there. And now open it through our edit data table. 
+
+Here you'll be able to see that I have the exact columns I'm asking for. I even have the sample data I have over here. And you're like, maybe I want to do some testing of my application that requires me to change a specific value. 
+
+And instead of having to go through like the rather writing T-SQL query, I can also just directly edit the table value over here. And I can also see all the update statements that it's running under the hood. And I'll save the changes over there. Okay, cool. So now I have my tables. I have my data. 
+
+Next up, my app is still reading from the hard-coded array. Normally this is where a developer will probably spend like an afternoon writing some backend code to expose a couple of tables. But here we can leverage the data API builder to help us skip most of that part. It builds right into the extension and it's able to help you generate. You get to choose whether that's a REST or a GraphQL or an MCP endpoint for your agents straight from the schema you have in your database. And again, it's integrated with GitHub Copilot. Sometimes you have 100 tables in your database. 
+
+You don't want to go and check or uncheck all of the boxes over there. So you can just leverage GitHub Copilot, use some sort of natural language command to ask Copilot how you want that API to look like. And over here, I'm just going to wait for it to run, but specifically I'm only asking for a REST endpoint. 
+
+And I believe I also want it to be configured using the anonymous permission role and only has read-only access. So you can see all the boxes got unchecked over there. So this looks great. 
+
+This looks perfect. Exactly how I want my application to get information from my database. And then I'll be able to deploy this endpoint. I get to choose whether I want to use it from the DAP CLI or use it the local container, local Docker container. 
+
+Here I chose to use the DAP CLI option and here I already got my endpoint. I can test it or view it in Swagger. Let's just try it out right now and open up that Swagger link. 
+
+And here, as you can see, I can execute this account API and I have all the responses here available for me. So it seems like it's working now. I think my application is ready to go. I'm just going to start swapping my hard-coded sample data to that data API that I just built. 
+
+So I'm going to change some of the environment variable over here. Okay. Cool. 
+
+And now we have, as you can see, we went from 2 open cases all the way to 17 open cases. Seems like it's reading correctly on the actual data I have in my database. So a super easy way for you to spin up an API directly from, or you just configure it in your database schema. All right. So these are kind of just like the basic features, what you'll be available to do in the Ms. SQL extension combined with GitHub Copilot. Now let's talk about the suggested reply feature. It's the fun part. It's where Rack comes in. If you, let me do a quick check on time. Okay, nice. 
+
+I think we're doing great. So if you remember the customer from the very start when I was showing you the final application, whose field updates have been stuck in pending sync for a while. I'm just going to be using that exact same case. Like how do we read it? How do we find the knowledge article that's relevant? And how do we send it to our agent so it's able to draft a reply with the citation of that specific relevant knowledge article so our engineers can check. So over here, what we'll be doing is that we'll be doing semantic search. 
+
+So can I get a quick show of hands? How many of you here are familiar with semantic search? Okay, we have like a few hands over there. What about full text? 
+
+Just curious. Okay, a little bit less, but seems like a few of you have seen what semantic search is before. Okay, so this is kind of on the left. Here we have two different examples. On the left is keyword search. things like a plain like syntax or even full text search, it basically just matches the word that you're typing. 
+
+So the customer, if they write something like, hey, the field updates are stuck, why aren't they syncing? This like syntax is most likely not going to return every, it's not going to return anything because our knowledge article is not using the exact phrasing over there. As for full-text search, it's a little bit smarter. Maybe it will give you something, but it's still trying to match the wording instead of the conceptual meaning of the specific customer prompt that was sent to the agent. And as for semantic search, it ranks by meaning instead. So if we use the vector distance function over embeddings and send it the same question it's able to just give you back the knowledge article that probably says something like hey 
+
+data sync is delayed even without exact phrasing over there. So that's kind of what semantic search means. It just being able to rank results by the semantic, by the conceptual meaning. And let's go a little bit deeper into embeddings and vectors. 
+
+And if you're like me and you kind of just like handed everything you learned in linear algebra back to your professor the day after the final don't worry this is kind of like the short version of how it works. An embedding is an array of numbers that represents the meaning of a piece of text, essentially. And the embedding model is like the model that's in charge of generating or converting those texts to our embeddings. These numbers, it's normally like a super long list of array of numbers. So it's not necessarily human readable. But agents, they're really good at it. Once they're saved as vectors in my Azure SQL database table, Azure SQL DB is able to use the vector distance function to measure how close these two embeddings are using cosine distance. So if you look at the graph on the right, it's drawn 2D, but you can probably imagine if it's multi-dimensional, something like a 3D map, which each vector points in a different direction. the word dog and puppy is probably somewhat similar to each other, so they're closer in distance. 
+
+Cat and dog, maybe still somewhat close to each other because they're all pets. But when it comes to dog and exhibition hall water leak, they're really far away from that. And I know some of you all are getting a bit too close to the water leak as well. So real embeddings have far more dimensions. Ours today, the example we're using have 768 over there, but that really depends on the model that you're using. 
+
+The higher dimension it is normally, it means the vector search is more expensive, but that also means the results that it's giving you is probably likely more accurate. So how this work is like when a user asks you a question, we try to embed the question the same way that we are embedding the knowledge articles. So we're able to get the cosine similarity or like the semantic similarity between the customer case and the knowledge articles to see that whether this article is helpful for the specific customer support case. And normally you'd write application code to call the embedding model. But in Azure SQL you can do it completely from T-SQL with mainly these two statements. And of course like you'll both see in the next demo that I'll be showing you as well. So the left we have create external model which you only have to do it once to register the model. It tells where your model is deployed and which credential to use. 
+
+And the key itself will be staying in an encrypted database credential, not in your scripts. And as for AI generate embeddings, this function can be called in any queries, it can be called multiple times. And it takes the text and returns a vector which you can store it in your Azure SQL database. So like a store procedure or data API builder or an agent can just search by meaning with no application code in between. And for this specific demo, I'm pointing it at Azure OpenAI. But in my repo, if you don't want to set up Azure OpenAI because it might incur some additional cost, I also have another Ollama version as well. 
+
+That one's completely free and just like some offline setup So if you just want to do something real quick, you can also look at the Ollama path as well. All right. And before I get into the demo, a question I get a lot from users is like, what about Azure AI search? 
+
+What's the difference? I've been getting this question a lot this week. Azure AI search is great. It would most likely handle this case study as well because we are essentially sending a lot of documents and knowledge articles. It really shines when you have a lot of different types of sources, like documents, PDFs, all of that. 
+
+It handles text extraction, chunking, embedding for you. It also does hybrid search and semantic ranking and all of that. But where Azure SQL gets really good is when your data is already relational. And you want to filter that. 
+
+So say that a shopper is looking for, let's say, like a waterproof hiking boots. And that specific product catalog is already in my database. I can filter it on its column, like price and stock, product catalog, and all of that in the same query as the vector search itself. And also any permissions or row level security, You already have also applied to those and just doesn't require any additional security setup. And since it's like an OLTP database, like any changes you make, like a new order that came up or a new order that got canceled, will also show up immediately. You don't have to wait till the delay between the other AI service that you built. 
+
+So there could potentially be a delay over there. So these are kind of like the pros and cons of both of these different options if you're curious. Okay, cool. So here again, I'm going to be using Copilot chat and again, like ask it to work from the data model in my PRD to spin up that embeddings table for me. And again, you can see like a very small note over there, it's reading skill from my vector search Azure SQL. So yeah, it seems like our agent is actually like doing really well with loading the right sets of skills that we have in our plugin. 
+
+And here, as you can see, it's creating a table using the vector data type. And it's also just being correct with how many dimensions that we want to use, which is 768. And that's because it's getting all the context from the PRD, from the requirements that we have specified. 
+
+So if I go to my OE or my object explorer to verify, seems like that embedding model, embeddings table is already there. And now I want to deploy the model, actually deploy the Azure OpenAI models I have. I can go to Foundry and click on the deploy based model. Here you'll see I already have two models deployed, which is what I'll be using. One of them is GPT 5.4 and the other one is my embedding model. There are a lot of options over here that you can choose 
+
+but They're all like I can always talk a little bit more about exactly what that GPT 5.4 model what kind of role it's playing in the rack whole rack workflow. But now I have it deployed. I have all my endpoints, my keys. Now I'm going to open a SQL notebook. And because I have the Ms. 
+
+SQL extension installed, it has access to the Ms. SQL kernel. So it has my connection profiles to use syntax highlighting or IntelliSense over here. So now I'm just going to do like open up like an existing notebook that I already have. 
+
+Here you can see this is the create external model function that I'm using or syntax I'm using to deploy the model that I have in my Foundry. And over here again, this is where the AI generate embedding appears. This is where it starts generating those knowledge articles into embeddings and then store it in my embeddings table. And here let's actually try it out. 
+
+A user is asking like, hey, field updates from the mobile app have been stuck and pending since this morning. What we're doing here is that we are using the AI generated embeddings with the exact same model on this like prompt from user. as the knowledge article that we have. And once we do that 
+
+we use a vector distance function to measure the cosine distance in between them to figure out which article might be the most relevant to what this customer is actually struggling with. And now we have this data. Let's move on to the next step. 
+
+Let's talk about RAC. All the things I talk about, including creating external model, including AI generated embeddings, those are the R in the rack, like the retrieval of the whole retrieval augmented generation. Now we need to actually turn those into a reply. And that's kind of like where the second model comes in, the second GPT 5.4 model that I was just talking about. 
+
+So when an engineer if we think about the application I would just show you when an engineer clicks suggest reply 
+
+like I said the same embedding model is going to turn that case into a vector and Azure SQL is going to be returning the closest articles from that specific case. Then we pass those articles and then the original case to the chat model. This is kind of like the augment part, the A part of the rack. We pass these additional context and additional input to our AI so it knows what's going on. 
+
+It knows which article is the most relevant. And then I gave it specifically, and then for the generate part, I gave it a specific rule, like, hey, you're using this GPT 5.4 model to draft this reply. So maybe you sound like a assistant and maybe this is like specific format I want you to look like. So that's like the actual generation part of the Rack workflow. And that's the response that our customers or our engineers will be seeing and reviewing and sending to our customers. Okay, let's go through this really quickly. 
+
+I know we only have a couple minutes left. Okay, as you can see over here, and I'm going to jump a little bit forward. Yes, this is the retrieval part of it. Again, we're just trying to embed the customer cases. 
+
+We already embed the articles, but we want to embed the customer cases as well and start measuring the distance in between them. And at the augment part, this is where we send all the ranking of the articles to our AI model. So it knows like, hey, these are the top three most relevant articles we have over here that could potentially help you reply to your customer. You can see there's also some instructions over here, like, hey, you are the case data support assistant. This is the specific format of the articles and the replies that your response should look like. 
+
+And then at the very last part of it, we are basically eliminating all the article. We're basically just saying that if none of the articles are super relevant to the response, don't hallucinate. Just be honest with the engineer to say there's no relevant articles over here, and then they'll just go there and figure it out. Okay. And I know this is like a lot of information. So if you're interested to learning more about RAC, we do have a lab today at 1045 that goes a lot more in depth into this. Like we will talk about a lot more about like, for example, like full text search. 
+
+We'll talk about something like hybrid search using So it's like getting information from both like lexical search and semantic search and then give you a response using this hybrid approach. We'll also talk about like chunking and all sorts of things. So if you want to also just like scan the QR code, like if you're not able to make it to the lab, feel free to do so. You can go take a look and even though you won't have the all the Azure resources deploy for you but you can leverage this repo to kind of look at the syntax of the code and all the information and docs over there to see like how this works and how you can move like a rack like even a step further or maybe even use like a disc and index 
+
+things like that. So now we have the whole rack pipeline built up. This is how our final application would look like. This is something you already see in the very first application demo that I show you. Here it's able to understand that, hey, KB3 is the most relevant knowledge article and I have exact response that engineers can review and submit. However, there is another case when we click on suggest a reply. 
+
+There's nothing because we exactly told our rack pipeline at the generation phase that if the max distance is not within what we set, then just tell the engineer there's nothing relevant. And they probably have to figure something out, look at the knowledge article themselves, or ask other people to help answer the specific question. And last but not least, I want to show you a new feature. We recently just released in our September, not September, like our Ignite release of the Ms. SQL extension to help you deploy that local Azure SQL database container to the cloud more easily. So here in the Object Explorer, we have our case desk local database. I can click on deploy to Azure. And here you get to choose schema and data, schema only. 
+
+It's probably obvious, like under the hood is like backpack and backpack. And my SQL project is helping me to a compatibility check with the Azure SQL database as a target platform. So it's able to raise any warnings or something that's incompatible before I deploy it. And I'll be able to deploy this local container to a free tier Azure SQL database. 
+
+If you have an Azure account, you have a monthly allowance to provision these free tier Azure SQL database. In the future for this specific local to cloud deployment wizard we do want to support other databases something that maybe it's already existing in your Azure account or something new 
+
+maybe like a hyper scale. So these are all within the roadmap. But for this specific preview release, we're just scoping it down to the free tier. 
+
+So we just provide you a really easy way to, starting from provisioning all the way to deploying your local database to Azure. And when you go back to the application, since we have using exact same engine edition, it's literally a very easy connection string swap. And you're able to go from your local host to your server in the cloud. 
+
+And if you remember, I was using a SQL lock-in to provision my local container or local database, but now it's using Microsoft Intra for my database in the cloud. So just making it super easy. And here are kind of like the four key takeaways for this session. 
+
+The first one really super important to give your agent as much context as you need whether that's your repo it's your code base 
+
+the PRD custom instructions or even like I highly encourage everyone to install the SQL agent skills. The SQL agent skills, I think we have a total of 100 different skills, like it includes other things more like other things, for example, like migration. And I know we have a lot of SSMS folks here. Recently also just take out all the built-in skills in the SSMS GitHub Copilot and also the built-in MCP server to a new admin plug-in. So you're no longer limited to just SSMS GitHub Copilot. You can also use any choice of your agent 
+
+whether that's like a cloth cursor anything install that plugin and most likely you'll be able to do a lot of similar data tasks as the SSMS GitHub Copilot over there. And here, as I promised, is the link to the GitHub repo for this entire session. You can follow step by step. 
+
+You get to choose whether you want to use the Azure OpenAI approach or you want to use the free offline Alama approach. And along with all the different links we have for the Ms. SQL extension, if you like to learn more, we do, as I mentioned before, we release every single month. So make sure to update your extension version and you'll be able to see all the new features that we have over there. And I'll just give people like a few seconds to take pictures if you want. All right. 
+
+And last but not least, I think we only have two minutes left. I will be, I think there is going to be a session right after this. So I'll be at the hallway if you have any questions for me. I'm happy to take any questions. The lab, the exact same lab you're seeing on this slide won't happen until 1045. So I have a lot of time for you to just like, I love to chat or maybe even like you have feedback for the Ms. 
+
+SQL extension or feature request. I love to hear it because I know some of you already tried that out before. And this is also my e-mail. If you'd like to reach out to me or connect to me with LinkedIn. Every month we have a blog post. So if you just want to, I'll share whenever those blog posts are out. So if you want to learn more about what we've been building, see more demos, feel free to connect with me and you'll be able to see all the updates. And again, please file your session feedback. I love to learn more from you and learn how I can improve in the future. Thank you all so much. 
+
+I hope everyone has a safe travel.    
+
+END

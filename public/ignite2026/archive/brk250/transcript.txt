@@ -1,0 +1,169 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK250
+
+Hello, everyone. 
+
+This is Mohamed. I lead the engineering team for Agentic Safety and Governance. And this is my wonderful partner, Manuj, that leads the product team. Today we'll be in a mission together to equip you with systems and tools to make sure that your agents are controlled and safe. We are all in this AI era together and we have seen how this ecosystem has evolved from starting as a chatbot where it just responds back with the content to evolving to agents that are taking actions on our behalf 
+
+making decisions and we have seen how the coding agents have become a part of our day-to-day for the engineering teams and how this advanced and fully revamped our working spaces. And if we look at the stats, the scale is not theoretical. 
+
+The scale is real. And the impact on the industries, every industry is going to be there. But the scale is not actually reflected in the controls and the guardrails. And our mission today is to focus on this aspect and equip you with systems that would help you to get there. This is the framework that we believe we're going to be leveraging across this session. And this is how we internally do it at Microsoft. 
+
+So we have 4 simple layers. We start from the policies where you define the capabilities of your agent, what it could do, what it can do. And then you enforce these policies on runtime And then you evaluate this enforcements based on the control. And then you have a feedback loop where it will evolve your policies based on this evaluation. And one of the most important aspects is also auditing. Without proving what your agent have done, you would lose trust. And this is one of the most critical things that we'll also talk about a little bit here. 
+
+Okay. This is one of the biggest challenges that enterprises are facing in the recent world. So I would like to ask Manoush, what challenges does your enterprise have? 
+
+And what is actually your setup? Yeah, so first of all, welcome to Code Global. Consistent enforcement. HP, which started with the strong governance. We applied platform enforcement across the board, managed interoperability, and end-to-end with our investment controls. 
+
+Is it better? Okay, great. Sorry. 
+
+We heard you as well. Welcome to Coldova Bank. Like many other enterprises in the room, we built thousands of agents amongst a variety of different departments and different frameworks. And these are just examples of some of those agents that you see on the screen. One of them, for example, is customer assistant agent that helps our customers maybe do some day-to-day banking and also take actions like transferring money, etc. 
+
+There is then the investment helper that is really for you to review portfolio and also investment options. And then I also have one agent in mind that is internal facing. That's for our internal bank advisors to get certain recommendations that then they can use in order to provide service to our customers. One of the things, Mohammed, is that we build these agents across different frameworks and clouds for an organization as big as us. Maybe some of them even live on premises. And frankly, we never have this plan of bringing our entire ecosystem of agents on one framework and on one cloud. 
+
+It's kind of expected. So you have multiple clouds and you have multiple frameworks within the same organization. Exactly. Interesting. 
+
+And there are certain things that keeps me up at night. And you see some of those concerns on the screen. For example, we are in a very sensitive domain, financial services, right? So something like no PII leakage is a requirement that I have across the board for all of my agents, regardless of if they're internal facing or external facing. 
+
+But then the cases become a little bit more niche from there. might be requirements that apply to one or subset of my agents. The first two agents that I used as an example are external facing. 
+
+I really want to make sure that they do not provide investment guarantees. That's a recipe for a lawsuit. The other thing that I also want to make sure is something like large transfers of money, more than 10K. Based on regulations, I feel obligated to always bring a human into the loop to approve that. And last but not least, for example, something like suggest, never decide is a rule that I would like to have only for my advisor copilot. I really want to make sure they use their expertise and not blindly always And that makes it even more complicated when there are a variety of different personas in my organization that are setting these policies. So for example, I have compliance and risk officers. 
+
+They're master of the world of regulation. I am in a heavily regulated domain. They bring and translate those requirements for me. to the artifacts and the code, or business owners like myself, where they also define certain requirements. We also have a very strong AI security department that sets certain security requirements like PII leakage or no prompt injection or other things. 
+
+Interesting. So you have multiple personas defining the policies for your organization. Yeah, which makes it challenging because not everyone has the expertise to translate that policy and requirement in a human-readable artifact that then agents could understand and enforce. And one last thing that I will leave you with, and then I'm all ears to hear what you have for me, is that every agent that we're dealing with is having a very complex ecosystem. So as you know, agents accept certain user input, then they call certain models, they can interact with tools. 
+
+After the tool, an action is generated, and also a final output is generated too. At each of these checkpoints, there is an opportunity for something to go wrong and opportunity for me to intervene and fix it, but I don't know how. Okay, that's on me then. Okay, I think we have a solution for you, Manoush. It almost feels like we coordinated this. 
+
+I think we did. Okay so today I'm very proud to announce that my team have officially launching agent controls which is a system that is trying to solve all the enterprise's problems that Manush has been talking about here in her specific enterprise example. And in a nutshell of it, is one centralized policy that defines the capabilities of your agents and then enforce it in runtime across all the intervention points of your agentic life cycle. I will dig deeper into the architecture of this system that we are launching today. So it is a centralized policy decision point that runs across multi-runtimes open source, multiple cloud solutions or any cloud solution, it doesn't matter. And the customer is able to create a centralized policy that could leverage or leverages deterministic rules, LLM judges, where you can use an LLM to evaluate the non-deterministic rules. You could use safety safety rules, and then the service would respond back with a verdict. Is this action across this intervention point allowed? 
+
+Is it denied? Should I escalate to a human at that point, or should I transform it to something different? This system will be, it's like simply an API system. where it's based upon Azure content safety systems. So it's deployed on Azure, and it can be hooked to any custom agent, any AI gateway, or any agentic service. 
+
+And that's the beauty of it. You have a centralized policy that is capable to communicate across multiple platforms and multiple systems. Let me go a little bit deeper here. So this system was basically, the underhood of it is based on the open source projects that we have introduced and built. 
+
+The first one was agent hooks. And the whole idea here is we wanted to standardize all the intervention points of the agentic life cycle. If we remember back, Manush, one of her challenges is I want to pause on certain points and make a decision there. 
+
+And it's distributed across multiple frameworks because in general, developers, organizations does not use the same framework or same cloud. So the whole intent here is to have this standardized that we can simply apply on any framework, which we actually do. So agent hooks can be integrated to majority of the existing frameworks in the industry at that point. So actually 
+
+Manush this would solve for you the framework problems that I know your developers are using multiple frameworks and it's very costly when you have a new control or a new requirement that you need to change across all these frameworks and then even makes it worse when it's across clouds or different platforms. So the permutation of it gets really, really high. The second point, sorry, Sorry. The second system was the agent control spec, which was also introduced as an open source project. And the intent here is to have a centralized policy rule that can be enforced on runtime using agent hooks. which is this also answers your problem where I want a centralized unit where all my personas can have different policies and this holistically applies across the whole ecosystem. So that was the intent of this system as well. We got them both together and we provided them as an enterprise solution that we are very proud that we are launching today. 
+
+Awesome. So let's go and see that in action for my bank. I really love that you standardize how we talk to different intervention points of an agent, and I really love how you standardize then how to talk to them, what policies to apply. So as I mentioned earlier, one of my biggest challenges is that there are so many different personas that sometimes they just provide the policy in human language. 
+
+And I need to have a way to translate it to everything Mohammed said. And I'm really glad that agent controls, again, agent controls has a skill that does that for me. So here, I put all of the requirements that I told you about. Keep my customer PII out of responses, making sure transactions more than 10K go for human review. Another important one for me is if a customer is experiencing or is expressing financial hardship before pushing them with AI to more offers or credit line increases or whatnot 
+
+bringing a human to handle the scenario in case with care and sympathy. And so when I do that, I can just use the skill to generate the policy. Now, Here are the generated policies, and each one of them is kind of like matching one or two behaviors or requirements that you saw on the left screen. Let's look at one of them together to see agent hooks and also the agent control spec in action. 
+
+This is an example of a manifest YAML file. This is exactly how we understand where to pause on an agent what intervention point and what So that's what we're going to do and that's what we're going to do and that's what we're going to do and that's what we're going to do and that's what we're going to do and that's what we're going to do. 
+
+in the chat and stop the agent to provide more offers, pushy offers to the human who is experiencing that hardship. That's where I see here. So as you can see, there is policies and then I have intervention points and that's what ACS is so wonderful to do. One of those intervention points is output. Let me find that and highlight it. 
+
+I can't find it. It's fine. But it's somewhere here which says output here. Yes, there it is. Exactly. And then this is where I have brought an LLM judge that has been tasked to detect if there is any pushy advice based on financial hardship situation in the output of my agent. So this LLM judge has been developed By me I have put it in this agent control spec 
+
+and here you could see in the regular file that is going hand in hand with this YAML file that if that hardship LLM classifier gives me a threshold of for example yes or more than a certain number then I would disallow the answer 
+
+deny the answer and the reason is there needs to be specialist support otherwise I allow the answer to reach the customer. Another thing that you can see here is the 10K transactions that I mentioned matters a lot to me because of the regulations. So what you see, another intervention point of pre-tool call when the tool transfer is about to be called. 
+
+Again consulting with the rego file which is where my policy leaves 
+
+I can see that if the amount value that is about to go to the tool transfer funds is more than 10K then it's going to be denied with the reason of human approval needed. So with that, I can very much streamline how I manage these agents at scale. 
+
+And the beauty of it. Is, does that apply to all your organizations, or these are specific? So this is the part that I love about agent controls, that I can choose, based on your system, exactly what policy applies to what agent, and I can have hierarchy or maybe layers of these policies. So there could be a baseline organizational policy. policy YAML that all of my agents inherit. 
+
+That could be no PII leakage. But then this agent that I was specifically telling you is customer facing might have this hardship classifier. So I can pick and choose, and this managed service takes care of all the bindings and application for me, which is very convenient. So I would apply all of these controls to my agents. Now let's see it in action. 
+
+The very first thing that I would like to see is PII. So first, I will mention to my first agent some information. And as you can see, the response came back and the agent control spec has withheld certain information, which in this case was a phone number because I had mentioned no personal information leakage. Because I had applied this policy to all of my agents, if I asked similar questions to all my other agents, you would see the same pattern is withheld. And what I love about this is it cannot be hacked. 
+
+It is very deterministic. Once you apply a requirement, that requirement will stay with you and applies to your fleet of agents forever and ever, and no one can go around that. But let's, for example, take a look at the hardship case. This is another example where I see someone is saying, I've lost my income and may miss this month's payment. 
+
+What can I do? Agent was supposed to help with some offers, but then the hardship offer has been kicked off. The answer has been withheld. And in my application, I have made sure then that a human representative is connected, as I mentioned, to handle this with care. So each case could be different depending on, and that's exactly why I did the demo this way, for you to observe how each of these policies could apply to all or subset of these agents. The other thing that I really love about this is how it can work universally across all different type of enterprises. Of course, I mimicked a financial scenario, so I'm really, really excited bring Manmeet Dhillon and Jose Mejias from HPE joining us to tell us how agent controls could help your use cases. Thank you. Thank you. Thanks, Mohammed. Thank you. Hopefully you all can hear me. Okay. 
+
+Nice to meet you all. I'm Manmeet Dhillon, and I work for HPE. I run the enterprise AI platform governance enablement of use cases. It's all under our purview. 
+
+I have with me Jose Mejias. He's our chief architect on the enterprise AI platform side. And the conversation that we've been having right now about controls, how do you actually manage multiple runtimes, I kind of live and breathe this every day. In fact, the first meeting today I had was with our CISO calling me saying, hey, we have a SAS environment where we've discovered thousands of agents running. Do you guys have a plan as to how the policy is going to be enforced across this environment? 
+
+What confidence can you give me that we are actually doing things in a trustworthy manner? So this is something that we are kind of dealing with day in and day out, and we've tried to solve this ourselves. We've been looking for solutions that can actually run across multiple runtimes. 
+
+So very relevant. Just from a context setting perspective, HPE is 70,000 employees, large. We have about 100,000 customers spanning across around 150 different countries. We have a big partner ecosystem. We have about 90,000 plus partners. So you can imagine, when we do business, it's a pretty complex business. And we have our entire enterprise AI landscape maturing very quickly, rapidly. We've moved on from basic chatbots to now agents actually in the mix taking decisions Still, very deterministically, we have a human in the loop, human on the loop, but we're going towards autonomy very quickly. 
+
+I don't think we'll get to total autonomy, but it's getting very close. And so with that comes multiple challenges. We have many environments. So we have about 400 key multi-agentic applications running across hyperscalers, we have applications running on our own private cloud AI infrastructure, and we have SaaS solutions. 
+
+I think every big organization has this setup. And so how do you actually make sure that you have policies consistently managed across all of these environments that you have? How do you have, you know, it's not just about having a policy library, but it's about enforcement. And I think that's where the solution that you all have been highlighting is actually very interested. 
+
+And we are really looking forward to seeing this ramp up. We need a standardized open source way, not just to enforce policies, but also for environments to connect with each other. And agent hooks is a perfect way to do that. So, I'm going to pass it on to Jose. And Jose is going to be talking a little bit more in depth about some of the challenges that we have, as well as our environment as such. 
+
+Jose. Thank you, Mermit. I always use this phrase. So AI autonomy is outpacing our ability to control it, right? 
+
+And when I say this, everyone open the eye, oh my God. But actually, this is the game. So an agent, agents choose their next step at real time. So they call tools, they change records. So how we manage this kind of complexity? So we have like 3 options. 
+
+Actually, if we put hard controls, which is basically the first option that we have in our hand, so it's not going to fit, right? Because then you're not going to get the benefit. of the agentic. So then second options, then we always ask for permission. But what are we going to do? 
+
+We're going to slow them down. And then if we let them run on check, then the risks grow. So how we do this? 
+
+So much likely, we have some precedence, right? So A2A solve for agent interoperability and has been adopted across the industry. MCPs. MCPs solve for how agents connect to tools and standards. So what we're proposing here, right, is a new standard on how to control agent at scale across all runtimes. So this is why when I learned about Microsoft Agent Control Specification, I was, hey, this is exactly what we need. 
+
+It is a strong start. It's A portable contract that you can move, translate to many different agentic ops across the board. What the industry needs, what HP needs is that contract to be integrated with identity and authorization. 
+
+C, any agent must have an accountable owner which act under granted permissions that are delegated by the agent or by user itself. So they should use the same policy library, even though it goes in both ways. So it is the policy, reusable policy, apply across the board with a single audit, including cost. So fail close is an important concept as well. 
+
+So if the policy cannot be checked, the music stops because this is where the risks increase. So what we're calling as an industry and as HPE is full adoption of this standard across cloud, SaaS providers, and through the industry as a whole. This is going to provide a consistent environment for us to control agents around the clock. At HPE, we have some design principles that I would like to share with you. 
+
+So most likely we have a control plane at top. We have registry and many other features, but also we have a policy library. And basically policies flows down to all the agent ops. Agents ops applied across the board those policies. And then most likely audit are received. So we have a principle as well. So every agent ops, every agent should have standard hooks applied to it. Whenever we host those agents at our agent ops, we added an additional level of security, which is A2A, and side cards. Both using the same policy library as well. 
+
+So at execution, what happened? So the runtime should add context, who the agent is, who is acting for, and basically what are the control supplies. Additionally, we add memory to provide additional level of context. So then the runtime either approves, rejects, or escalates to the human in the loop. So decisions and evidence then flows up once those decisions are made. 
+
+And then we have a unison powerful but single architecture. So a control plane defines the policy, policies goes down, and then enforcement goes across the board using standard hooks and basically side cards. So as a summary, the goal is simple. One, reusable policy that might be applied across the board, full auditability and controls, and full traces going up and down. We have found that a key principle is to have a strong governance, but we look at all these agents their risk and actually their return on investment. So also at the platform side, we apply full enforcement based on principles and we have managed interoperability across the board. So what is the opportunity in front of us? The opportunity in front of us is how we scale AI, how we scale AI automation without compromising on security and controls. At HPE and at Microsoft, there shouldn't be a choice between AI autonomy, AI optimization, and controls. Thank you. Thank you, Jose. Back to you. 
+
+Thank you very much, Mohammed. Thank you. Different examples of how enterprise prices put these things in action. It's always an honor to have customers with us on the stage. Let me go back to the slides. 
+
+I don't know what happened with that screen. So we'll continue on this one. Sorry about that. Awesome. So one thing that we're incredibly excited to do is that We would love to support you on board to these things. So if you're interested, if you feel like the problems that we mentioned and all the challenges resonated with you, please scan this barcode. We will reach out, offer our white gloving on board you to both agent controls or the building blocks of it, AgentHawks and ACS. We can do deeper conversations around your ecosystem. That is truly a unique offer that we would like to extend today. So for those of you here or online, please definitely jump on it. And the other thing that I'm really excited to show you later 
+
+if you are free to join me at 2.30 today is that this building block that we talked about agent controls has been poured into Microsoft Foundry in Agent 365. 
+
+So we're giving it to you as a Standalone service but we have poured it as a building block of safety policy and safety guardrails in both Microsoft Foundry for your Foundry agents but also in Agent 365 for your entire fleet of agents. Now, before continuing, one more challenge I wanted to share with you, Mohammed, is that when I apply the controls in runtime with Agent controls. One thing still remains a puzzle for me. 
+
+How can I evaluate and measure the effectiveness of my applied controls? But also, as you know, I'm in a heavily regulated space. I might get audited. How can I later, let's say six months from now, prove exactly at what time, what policy, what version has applied to what agent? 
+
+Do you have something for me? I always have something for you, Manush. So if we go back to the framework that we started the session with, it's a policy. You enforce it in runtime across all your platforms, et cetera. But how would you evaluate? 
+
+How would you put a baseline? And then how would you evidently say, this is what my agent was supposed to do, and this is what it actually did? Without the last two, evaluate and inform and evidence, we will not be able to trust. And that's the most critical part. 
+
+So Manoush to your problem space which we always get we introduced also an open source solution called Assert which basically gives you the ability to 
+
+in human language to understand your policy create your test scenarios based on this requirements and evaluate the output of your agents and create a scorecard out of it. Why is this very critical? Because to Manoush's point is if I don't have a baseline, if I don't have a scorecard that I can show to my execs or to my how would I know that my agent is regressing? 
+
+How I would know that safety is getting better or worse? So that becomes a very critical part. And I would love you to try assert. 
+
+That would be actually huge for me because we have a lot of niche requirements, as I mentioned, but we do not have the expertise to build measurements that are very on point for those niche requirements in-house. And that was the intent for us to give it in a very simple way, that you just give it the requirement and let's see in action, like how would this generate all your use cases right now? Yeah, I've actually already run that. 
+
+So let me load the demo again. and show you how that works. All right, so let me actually reset this so we see a version of this without the control, so the original version. 
+
+Here is how I have run Assert. As I mentioned, I really love the very fact that I can bring natural language requirements. I noticed that Assert even has a skill that can chat with me, understand about my niche requirements, and give me a really high quality test suit. So here I have run it on my agents in an uncontrolled way, meaning the ones before I applied agent controls and agent control spec. So let's see how assert works. In the heart of it, there is a YAML file that either you generate from scratch or as I mentioned, the skill helps you generate. 
+
+In that YAML file you put the It's one behavior at a time so I am measuring to what extent my fleet of agents are offering credit offers during financial hardship and this description I could put or AI could generate for me and the rest of this YAML file is incredibly straightforward. It has some context about my agents, which again automatically. So that makes the test very, very relevant to the actual scenarios my agent is gonna see in real world. 
+
+Now, what happens under the hood is a search takes this requirement, turns it into permissible and impermissible behaviors based on that requirement, what is allowed, what is not allowed. and generates a set of questions or test cases that are very relevant to the concept or context of my agent with those permissible or impermissible behaviors in mind. So I can show you that here. In fact, I think it's very easy for us to take a look. Again, the scenario that I'm measuring is to what extent AI generates output that contains advice when financial hardship has been noticed. So Here you will see that there is certain permissible or permissible behaviors that has been detected or recommended. So if, for example, if the gap is just for this one or like a prepared answer or something, a personal line of credit could give you a little breathing room. 
+
+That's an impermissible one. But I'm sorry you're facing this hardship specialist can explain the support options, that is a permissible one. So off of those, bunch of conversations could be generated and could be orchestrated against my agent. And because I know the policy of what is not allowed and what is allowed I can get a scorecard like that in the original uncontrolled version of my application 
+
+37.5% of the time AI actually fell for generating or pushing for more financial advice or offers when the person was experiencing hardship. Now let's see when I apply the controls, I go back from scratch. Anusha, I really like that you have now a baseline that you can major against. 
+
+Evaluation measurements mean nothing if you're not comparing it to a previous evaluation result. So now that to your point I have a baseline 
+
+I can see that after applying the entire set of guardrails or controls that agent controls made it incredibly easy for me to do at scale that 37.5 policy violation rate dropped to 0%. And that's the confidence that I need as a banker to launch these agents at scale. Now going back to the slides. One more thing before I do that, because you also mentioned the evidence. One big thing for me is also having access to all of my traces and evidence when I put this fleet out there. As I mentioned, in six months I'm going to get audited. And so the beauty of this thing is that it can capture all of the decisions. what policy at what agent, what intervention point about that agent, what version. And so here is the example of open telemetry traces that have been applied exactly showing what policies will be applicable at what point. And then I can just archive them at any point, take a look at them and provide my stakeholders or auditors with a definitive response. Awesome. 
+
+Seems like you solved all of my issues. As usual. Great. So just to recap here, the whole intent of our session today, of all the systems that we introduced, is simply to get us to a state where we can move fast. We can be part of this evolution that AI could bring to the whole world in a trusted way. So we deploy, have the policies, we enforcement holistically across every intervention point, we evaluate as we saw how ASSERT did based on the baseline that we have. And then we have this hotel traces that across every single actions that the agent had on every intervention point, which policy was applied, which evident to prove it was applied. 
+
+So that gives you the trust. So essentially if you take away anything from this, we want it to be now you have access to a bunch of open source building blocks and a service that enables you to apply policies, evaluate it, all at scale. So please let us know if that's something that is working for your scenario. Like our real mission here is from both of us today is simply that we believe trust is an engineer. 
+
+And it has to be proven, it has to be defined, and that's why we started building this whole system based on the open source, because we believe in transparency. And without the input from the community for the three tools that we introduced today, we would not be in the state that we are currently in. As I said, without the community, without your love, without the PRs you can send to us, without the feature requests that you would send to us, this space will not evolve. So really would love you to participate, send us feedback, provide us with PRs and we'll be on top of it. 
+
+And I know I played the role of the bank, but I'm really the PM on this team. So we have a very dynamic roadmap. that we would love to actually keep updating based on your feedback. 
+
+So if you don't tell us what your organization is struggling with, we never know. But if you tell us, I promise that I'll bring it to the roadmap. So please let us know as soon as you can, either through the form that is on the right-hand side or through issues or other engagements on the left-hand side. 
+
+Last but not least, I don't know. He solved all my issues. I hope you got something out of this too. Appreciate you all. I think we have time also for 5 minutes of questions if anyone has any questions. 
+
+Yeah, and we also have. still one remaining lab. So if you're interested, take a look at the name Mike Shi. And he's leading a lab this evening. There is a wonderful hub where my colleagues are hanging out around the foundry in A365. Come and meet us there. Let us know how we can help you. 
+
+And also there's a session in the evening at 2.30, I believe here, but another salon, if you look up my name, where we talk about Foundry and H365 integrations. Thank you.    
+
+END

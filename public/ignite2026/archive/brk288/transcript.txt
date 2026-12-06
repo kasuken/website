@@ -1,0 +1,153 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK288
+
+Can you guys hear us? All right. Welcome everyone. 
+
+Thanks for joining us today and it's nice that we are getting out of the rain a little bit. If this is your first time in San Francisco, welcome. So thank you for being here and hello to everyone joining us online. Welcome to you too. My name is Tina Shropfer, and I work on the core Visual Studio platform, which includes acquisition and extensibility. In everyday terms, that's how developers get Visual Studio, keep it current, and add the extensions that help them do their best work. This is my 12th year working on the Visual Studio platform, but I've been a Visual Studio customer for a lot longer than that. 
+
+Praveen? Hey, everyone. I'm Praveen Sethuraman, and I'm really excited to be here at Ignite. I work on the Visual Studio Copilot team, and I also lead security for Visual Studio. I've been a part of the Visual Studio team for about 15 years now, and it's exciting to see how much software engineering has evolved over the years. 
+
+All right. Thanks, Praveen. We're really excited to be here with you today because this is about what you and your teams can achieve together. Whether you're building software, supporting developers, or helping your organization adopt AI, We want you to leave with practical ideas that you can put to work. For 30 years, Visual Studio has helped professional developers build the software their organizations depend on. A lot has changed in that time, and Visual Studio has kept evolving with the way developers work. 
+
+Now AI is changing development again. That's exciting for individual developers, but what does that look like across a whole organization? How do developers get the benefit of these tools while the organization keeps the control it needs? 
+
+We're going to work through that in three parts. First, we're going to start by talking about installing Visual Studio. Different teams need different tools. We'll look at how to help those teams install just what they need and keep Visual Studio up to date. We'll also share a few areas we're exploring to make rollouts easier to plan. 
+
+Then we're going to turn to extensions. We'll show how private marketplace lets organizations choose which extensions developers see when they browse. And we'll also share how we're looking to extend that control into installation and use. 
+
+Finally, we're going to talk about AI governance. That includes which models developers can use, what AI can connect to, and what it can do on developers' behalf. As we go, we'll be clear about what's available today, what's in preview, and what we're still working on. 
+
+Yes, I am aware that we are only on slide 3. We haven't taught you a single thing yet, and we are already asking for feedback. And I know that so far the only feedback you can give us is on our introductions and our choice of font. But please bear with me because there's a valid reason for why we're doing this. So first, today's session is about Visual Studio Platform, which extends beyond developers' tools. And that platform includes SQL Server Management Studio as well. A lot of the content we're talking about today carries over to SSMS. 
+
+Some of it does today, some of it we're still exploring. So if you support SSMS and see gaps you would like us to close, tell us on developer community so we can keep track of them. Second, there's also no single way to manage the Visual Studio platform. Your network, security requirements, and the teams you support all play a part in what works for you. So as you go along, think about which approaches fit your environment best and where you need more from us. 
+
+We like to hear both. We like your help in shaping where Visual Studio platform goes next. So scan the QR code or open up the link on the screen and leave us your contact details in the survey and share your input there. The survey also lets us invite you to our regularly scheduled Admin Champs call. where we'll work with you directly to address your pain points and resolve your issues. 
+
+I promise there's actual content right after this. So let's imagine you're an IT admin managing Visual Studio across 1000 machines. You've got several development teams to support. How do you get everyone set up and keep their installations current? 
+
+Now, those teams don't all need the same tools. One team might be building.NET applications while another works in C. But you don't want to maintain a separate deployment process for each team. And if your developers aren't local administrators, you don't want every installation request coming back to your support team. Without the right setup, a developer missing an SDK may not be able to build, and a machine that skipped an update may still be missing a security fix. So rather than installing everything everywhere you want to manage one deployment process where you have one full set of approved files that you keep current and a configuration from each team that tells the installer which tools to install. So how would you approach that? 
+
+We're going to break it down into four steps. First, you want to prepare the files and make the approved content available. Then you want to enable developers to use the installer without needing an admin password. With that in place, then each team can provide its own configuration and developers install the tools they need. And once the installations are up and running, you want to keep that approved content current and let developers apply them. So let's start with preparing the files. So to prepare the installation files, we download them into a folder called a layout. We're not installing Visual Studio just yet. 
+
+Now you can create a partial layout with just the workloads and components you select or a full layout with every workload and component available for your chosen edition and language. We're recommending a full layout here because your teams may need different tools. You don't want to find out later that a team needs a package that you've left out, especially if you've blocked your developers from installing directly from the internet. So think of the CDs or the floppy disks that software used to come on. They held the files for the whole product, and you chose which parts to install. A full layout works the same way. Everyone uses the same source, but each team installs just what it needs. 
+
+To create a full layout, you first want to download the bootstrapper for the version of Visual Studio you want, which you can then use to download the full layout content. Now you can see on the screen here the command to get that download going. Now creating a full layout initially does mean a bigger download and more disk space than a partial layout. 
+
+When we ran our test, we took about 30 minutes and that came out to be around 86 gigs. So do plan for that. Once that's done, your IT team can then run a security and compliance checks, and once those files are approved, you publish that folder for your teams to use. So the files are ready. How do developers install from them if they aren't local administrators? Here's a setting that makes that possible. Allow standard user control. 
+
+On the slide here, we've set its value to two. That lets standard users install Visual Studio, add or remove workloads and components, and update or roll back their installation through the Visual Studio installer. Your IT team rolls out that policy centrally through Intune or Group Policy using the Visual Studio ADMX templates. So nobody has to set the registry value by hand. With that in place, The developers open the installer and install their team's tools from your approved layout with no admin password needed. 
+
+They're still standard users. We're giving them control over their Visual Studio installation. We're not giving them admin rights to the machine. So we've made the full approved set of tools available in the layout, but that doesn't mean every machine should install all of it. That's what the VS config file is for. Each team provides one, and it tells the Visual Studio installer which tools the team actually needs. So picture a team building.NET desktop applications. The team lead would open the installer and export their configuration. Now they can export the configuration as it is from their working installation, or they can adjust the workloads and components first. 
+
+You don't actually need to hand write the JSON file. Now, have a quick look at the two short snippets on screen. One is a VS config file for.NET desktop application development. 
+
+Another is for C. It's the same format, but they serve very different needs. Once the team lead has reviewed the selection, they check that file into source control right next to the team's projects and solutions. From there, everyone on the team installs with the same setup. So your teams are up and running, and the next approved Visual Studio update is available. You don't actually need to download the whole product again. 
+
+Instead, what you want to do is you want to keep the full layout we created earlier current. So think of this as a loop with three steps that repeats with every update. First, you want to update your layout. You get the Visual Studio Bootstrapper for the version of VS you want to update to and when you run it checks the packages already present and download the content needed for the new version rather than downloading the whole package set again. Then you run your security and compliance checks and publish the new content. Existing installations are configured for approved sources for updates. Finally, you want your developers to apply it. At a good stopping point, they save their work, close Visual Studio and choose update. The installer pulls from the approved content and brings the installation up to date. 
+
+With the standard user policy we've configured earlier, they don't need an admin password. Then the loop starts all over again when the next approved update is ready. So now let's talk about what we're investigating. First, choosing content. What have your developers installed and what do they actually use? 
+
+And what does that work depend on? We like to make that easier to see so a missing dependency doesn't surprise you in the middle of a rollout. Second, repeatable rollouts. You may have one team building the packages, another running security checks, and another handling deployment. 
+
+Where does that process break down for you? That's where we think better guidance and testing enterprise environments could help. Third, virtual desktops. Many developers work on virtual machines. We've done some early testing with FSLogix for user profiles. And we'd love your help in hearing how you manage these environments. 
+
+Do you update them in place or do you swap it into fresh image? And what has to carry over so developers can get back to work quickly? And remember, what we walk through today is just one way to deploy Visual Studio. 
+
+Maybe your developers download straight from Microsoft Maybe you support developers in an air-gapped environment or maybe you automate it all with scripts or systems management tool. 
+
+Which one fits depends on your network, your security requirements, and how you manage your machines. The admin guide linked on the screen here covers those options in more details, so that's a great place to start. But for now, we're going to move on to governing extensions. So we've seen the deployment tools you can use today and the questions we're investigating to make rollouts more predictable. Now let's turn to what developers add to that foundation. Specialized tools through extensions. How do you make approved extensions available and keep that approval through installation and use? 
+
+In the deployment walkthrough, we saw how each team could choose the Visual Studio workloads and components they needed. For most developers, that covers what they need to be productive right out-of-the-box. So there's nothing extra for you to vet, install, or keep track of. 
+
+But choosing those built-in tools isn't always the end of the story. Some teams need customizations or specialized tools that we don't provide in the product. Our ecosystem partners help fill those gaps through extensions. So developers can build on that foundation. Those additions become part of the environment you're supporting. So just as you need a repeatable way to deploy and maintain Visual Studio, you need control and visibility over the extensions your teams add. Through surveys and conversations with enterprise administrators, we've heard three recurring needs. Control which extensions can be installed. decide which can load, and understand what actually runs. Those 3 needs shape our extension governance work. 
+
+Let's get into it. So let's start with what your developers see when they open Extension Manager. You want them to find the tools your own teams have built alongside public extensions you've approved. That's the experience we're bringing with the private marketplace, which is in preview today. 
+
+If you use a private NuGet feed, this will feel very familiar. You can host your internal extensions and then you can connect to the public marketplace as an upstream source. Then you can choose which public extensions are available when your developers browse. Along with private marketplace, we're also bringing cooldown support. 
+
+The public marketplace already scans every incoming package from malware, using the same technology found in Microsoft Defender and other leading antivirus engines. And it keeps rescanning published packages as threats evolve. But on top of that, you might want a new extension or update to sit for just a little while longer before your developers see it. 
+
+Cool down lets you decide when new public content appears in your marketplace. The next lever we're working on is authentication. If you're hosting tools your teams have built for your organization, you want to say and who can access them. Authentication will let you share your private marketplace with just the people it's intended for. For developers, it's still the same familiar extension manager you see here. And all of this can be configured through group policy that's managed by IT. So I'm going to bring Murphy onto the stage here and show you what Private Marketplace actually looks like in practice. Murphy is actually one of the engineers who worked on bringing Private Marketplace to Visual Studio. Murphy, take it away. 
+
+Hey everyone. So I'm Murphy. I'm an engineer on Tina's team. I'm going to give you all a quick demo of private marketplace support here in Visual Studio. So for the purposes of this demo, I have a private marketplace set up with three internal extensions from the Contoso publisher. So let's take a look at how this works with Visual Studio. 
+
+So to connect Visual Studio to the private marketplace, we'll go to tools, options, search for private marketplace. We'll enable this here, and we will put in our endpoint. In this case, it's just running locally. So Visual Studio will validate the endpoint that I put in here. If it doesn't return the expected service configuration from private marketplace, it'll raise a warning so that we can fix it before continuing. And as Tina noted, this also supports Intune configuration. 
+
+So if that were applied here what I would see when I went to the settings page is that the box would already be checked the configure endpoint would already be in there and this would be read-only. 
+
+So let's fix this. And now that our endpoint's configured, let's reopen the extension manager. So instead of the public marketplace, I now see just three Contoso extensions that are on my private marketplace. 
+
+And you'll also notice a couple visual differences. So extensions coming directly from the private marketplace are indicated to developers through the lock icon and they also lack some of the public marketplace information like ratings and download count. So that's sort of the basic private marketplace experience, but I also want to talk about three other capabilities that are available to you. 
+
+Upstreaming, allow listing, and entra authentication. So first is upstreaming. An enterprise may want to host its own internal extensions without losing access to public marketplace extensions. Upstreaming is what allows the private marketplace to proxy those upstream public marketplace extensions. 
+
+So here with upstreaming enabled, I can see the three private Contoso extensions from my marketplace before, alongside extensions from the public marketplace. So from the developer's perspective, they're all available to the same experience in Visual Studio. So the second thing I want to talk about is allow listing. With allow listing, administrators can define which extensions developers are allowed to install with rules based on the publisher, the extension ID, and the version. 
+
+So again, in this example, I've configured the marketplace so that only the Contoso extensions are allowed. You'll see that the other extensions are visible, but Visual Studio will mark them as blocked and prevent install. So this gives administrators control over extension usage without removing access to the marketplace. So finally, there's Entra authentication. This isn't released yet. 
+
+It's still in preview, but it's coming very soon. In this case, administrators will be able to protect private marketplace using Entra ID. So access can be restricted to authorized developers. In this example 
+
+if I try to access the private marketplace without authentication I'll be redirected to sign in and then Visual Studio will use my identity to authorize me at the right server for this private marketplace. Once I'm approved, the marketplace would show up and I could see the extensions just as before. 
+
+So to recap private marketplace gives enterprises a way to provide their own internal extensions optionally bring in extensions from the public marketplace to control which extensions can be installed and then lastly to protect using entra authentication. 
+
+That's all I wanted to show today. Thanks, everyone. I'll hand it back to Tina. All right. Thank you so much, Murphy. So that's what developers see when they browse. But what if a developer still gets an extension some other way? 
+
+Maybe they have a direct link or maybe there's a file that someone sent them. Controlling what they see is only half of it. So the next lever is controlling what can actually be installed. And that's what we're working on right now. First, installation governance. We want you to decide which extension your organization allows. And if someone tries to install one you haven't approved, Visual Studio will block it. Second, provenance. Remember those malware scans on the public marketplace? Well, we want you to get the benefit of them at install time too. 
+
+Visual Studio will check that the V6 is the same package that the marketplace scanned and stop the installation if it's been tampered with. We are starting with extensions that are fully within our ecosystem. That means they're packaged as a V6, hosted in either the public or private marketplace and installed through Visual Studio. 
+
+Now, we know that's not how every extension reaches you. Some are hosted elsewhere and some come as an MSI or XE rather than a V6. For those, we're working directly with our ecosystem partners and you, our enterprise customers, on a shared way to verify them. Looking further ahead, there are a couple of areas we're thinking about next, and they line up with the last two needs we heard from admins. Knowing what actually runs and deciding what can load. Once extensions are on your machines, you may still be asking, what's actually being used? 
+
+Is anything installed that shouldn't be? Auditing would help answer that. Then there's a question of what happens after install. Even with installation controls, an extension might still end up somewhere it shouldn't. Runtime governance would let you stop it from loading as an extra lever on top of installation controls. We believe these controls could make a real difference for enterprise customers, and we'd like your help in testing that. 
+
+In the meantime to try out what we have today for extension governance you can check out the instructions for setting up a private marketplace of your own using the link on the screen. And if you'd like to help shape what comes next, please come find us after the session. We'd love to hear from you. Now we're going to turn over to Copilot governance. 
+
+Praveen, over to you. Thanks, Tina. All right. Cool. So far we've talked about how to get Visual Studio installed on a developer's machine, keep it updated, and govern extensions. But with AI, it goes a bit further than that. It's no longer about what's installed on the developer's machine. It's about what capabilities, models, and connections are available to the agent. So how do you give developers the benefits of AI while your organization stays in control? 
+
+Cool. So we've heard a lot of questions from customers around when they try to adopt AI and scale adoption within their organizations. First, you want to be able to protect your IP. You want to know where your code and your prompts go. You want to bound the agent's actions. You want to know what an agent can access and how it executes. And lastly, you want to also govern across your teams and your tools. 
+
+So how do we turn some of these customer questions into practical decisions that you can make for your organization? First, you want to be able to choose your AI path. Then you want to be able to deliver your guardrails to your developers. You want to set boundaries for your agent around the capabilities, models, and connections that we just spoke about. And lastly, you want to also be able to share org expertise within your organization. 
+
+So let's jump into a few of these. First, choosing your AI path. Until recently, the only way to bring AI to Visual Studio was if you had a GitHub Copilot subscription. And we believe that is the best platform for AI-assisted work. But if your organization works in a sensitive industry like healthcare or banking, you would not be able to sign in with a GitHub account. 
+
+In those cases, you can bring your own key. You can either bring an API key from Microsoft Foundry which gives you model choice 
+
+vendor choice as well as you can fine-tune your models and bring that to Visual Studio or you can use an API key from Anthropic or OpenAI or even an API gateway like Open Router. 
+
+Next If you want to keep your code and your prompts just within the boundaries of your organization or you work in an ag-apped scenario that's where organization-hosted inference comes in where you have your own infrastructure and you host an OpenAI-compatible custom endpoint. And you can bring inference to Visual Studio. 
+
+You can also bring local inference on your developer's machine using tools like Ollama or LM Studio. Now let's talk about the new latest version of Visual Studio stable version. The new version of Visual Studio builds on a common Copilot foundation and it is the same foundation that other Copilot surfaces such as VS Code 
+
+Copilot CLI and the GitHub app are also built on. What this brings to administrators is that it gives you a common administration and governance layer. Now let's talk a little bit about how you would deliver your guardrails to your developers. 
+
+There are a couple of options here. So one, if you're a GitHub Copilot customer, those applicable policies that you configure on GitHub.com will follow your Copilot account and reach your end users. But if you're using some of the other options to bring AI to Visual Studio, like BYOK, then you can use device-based delivery. 
+
+where IT delivers supported settings and restrictions to the device, and that's done by the policies that you already know of like MDM or Intune. Now let's talk about the capabilities that you might want to give your agent within your organization. First, if your organization is not ready for agent-driven execution, you can disable agent mode. So your developers can still use ask mode, but the agent would not be available. Next, we have preview features, which you can disable so your individual developers don't need to opt in to those preview features. Next, your organization might be ready for agent mode, but you don't want the agent to make connections so it can access information or take actions that are outside of the editor. 
+
+In that case, you can disable MCP. And lastly, you can also disable bypass permissions, which enables the agent to bypass the normal permission checks and run autonomously. So now let's take a look at a quick demo where you can configure something on github.com and make it available in Visual Studio and what that end user experience looks like. So here you can see that I am an administrator on a test GitHub organization and I have a configuration file called manage settings.json. 
+
+And I have a key here that says disable bypass permissions mode set to disable. Now let's look at what the experience looks like in Visual Studio. So this is the latest version of, Insider's version of Visual Studio that supports this key. So you can see that I have agent mode available in its interactive mode with tool permissions set to manual. But allow all and autopilot are disabled by this policy. So we're not taking the agent away from your developer, we're just preventing it from running in an autonomous fashion or bypassing some normal permission checks that it does. 
+
+All right, let's move on here. Next is model policy. As an organization that has a GitHub Copilot subscription you can approve models that are permitted for use within your organization and you can default new models to be off so it's not available. And you can require administrator approval for new or unconfigured models. 
+
+Visual Studio also supports Fusion and Auto, which automatically select models based on your task that's running and it works within the administrator restrictions. Next, let's talk about connections. As an administrator, you might want to approve MCP servers for use within your org. In that case, what you can do is you can publish an approved catalog, which we call the organization's private MCP registry. And that's similar to the private extension marketplace that Tina was talking about. 
+
+And once that's configured on GitHub, Visual Studio will only allow developers to browse, install, and run MCP servers that are from that registry. So far, we've talked about controls. Now let's talk about sharing organization expertise. Your most experienced developers already know your architecture, your testing practices, and your team conventions. You as an administrator can centrally configure these and make it available across your organization by using custom instructions which are team conventions or custom agents 
+
+which are reusable specialists. Now this is not an enforcement, this is guidance that is available to the developers. Now let's talk about what is Visual Studio investing in over the next few months. First, we want to broaden the adoption, we want to expand the managed settings that Visual Studio supports. so your organization can govern consistently across all Copilot tools. One example is plugin governance. So plugins are packages of skills, MCP servers, custom agents, and hooks. 
+
+So you as an administrator can centrally configure plugins that are allowed to be used, and those would be automatically installed and made available to all your developers. Next, we want to invest in enterprise connectors. Enterprise connectors are GitHub verified MCP servers which support shared authentication and consent. 
+
+So that way if you authenticate and consent a connector on one Copilot client that would be made available and ready for use without needing further authentication on all Copilot clients. Next we want to support sandboxing and that's actively in progress which is giving boundaries to the agent in terms of its disk access 
+
+network access as well as credential access. And lastly we want to also support GitHub administered BYOK 
+
+which if you're an organization that wants to use GitHub Copilot as well as BYOK there'll be a central place that you can configure both and make it available to your developers. All right, next steps. If you want to learn more about the new Copilot experience in Visual Studio, I have a lightning talk at 5.05 P.m. 
+
+at Moscone South. And you'll learn more about what that entails from a developer's perspective. So highly encourage all of you to attend that talk if you can. Also, you can take the session survey, which will enable us to connect with you and learn more about your organization's needs. You can also connect with Tina and myself after the session, or you can connect with us on LinkedIn. 
+
+I've also added some documentation below for some of the topics that we've discussed. That concludes our presentation. Thank you. If you have any questions, we'd love to hear them. 
+
+There's a mic here on stage or you can just shout them out and we'll repeat them. All right, well thanks everyone for coming. Thank you.    
+
+END

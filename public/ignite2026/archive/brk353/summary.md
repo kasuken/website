@@ -1,0 +1,13 @@
+## Short Summary
+
+Microsoft Ignite 2026 session BRK353 highlights how Fabric Data Factory unifies, transforms, and operationalizes enterprise data for AI workloads through three core pillars: AI-powered integration, enterprise readiness, and multi-cloud support. The presenters demonstrated advanced capabilities including automated mirroring with security roles replication from platforms like Snowflake, petabyte-scale data movement via Copy Job with real-time event streams, serverless dbt Fusion transformations, and business action integrations. Additionally, the session showcased Fabric Unified Copilot for agentic workflow generation and troubleshooting, alongside migration paths from Azure Data Factory using 'View in Fabric'.
+
+## Key Takeaways
+
+- Expanded Zero-ETL Mirroring & Security Replication: Introduced new mirroring capabilities for Google BigQuery, SharePoint, OneDrive (GA), and Dynamics 365 Business Central, alongside extended mirroring that automatically replicates database views and security roles (demonstrated with Snowflake) to enforce permissions in OneLake.
+- Advanced Copy Job Capabilities: Showcased Copy Job updates including fast delta and native Iceberg cloning, native SQL change feeds, Horizon DB reverse ETL integration, and seamless event stream bridging into Fabric Activator for real-time VIP alerts.
+- Dataflow Gen. 2 & Mapping Data Flows GA: Highlighted performance enhancements, multi-cloud data destinations (Amazon S3, Google BigQuery, PostgreSQL), the new Power Query editor in Power BI Desktop with query folding indicators, and general availability of Spark-scale Mapping Data Flows (MDFs).
+- Serverless dbt Core & dbt Fusion: Announced general availability of native dbt jobs in Fabric supporting Lakehouses and variable libraries, plus the public preview of dbt Core v2 with the high-performance Fusion engine for accelerated parsing and compilation.
+- Enhanced Pipeline Orchestration & Business Actions: Detailed pipeline updates including lakehouse maintenance activities, exponential smart retries, human-in-the-loop and agent-in-the-loop approvals, pipeline-level dependencies, and business actions activities connecting to over 80 external systems (such as Stripe).
+- Agentic Workflows with Fabric Unified Copilot: Demonstrated Fabric Unified Copilot and Fabric IQ operating in autopilot mode to discover, author, validate, and automatically troubleshoot Power Query MQuery definitions when schema mismatches occur during data preparation.
+- Azure Data Factory Upgrade Path: Outlined the migration journey to Fabric Data Factory via the 'View in Fabric' feature and readiness assessments for 1-click pipeline upgrades, supported by the Microsoft Certified Partners program for free assessments.

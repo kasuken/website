@@ -1,0 +1,217 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK368
+
+All right, can we have the title slide? Thank you. All right then, I think we're ready to get started. 
+
+So thanks for finding this room and thanks for joining everyone who's joined online. Maybe a very quick show of hands, who's using Postgres in production anywhere right now? Okay. About half people who's thinking of or planning to use Postgres in production in the next few months. Okay, so our goal here really for this session is that you walk out of here with some useful information that you can act on. And our main goal for this session is about how to save costs and be more productive with some of the new features and also by thinking about architecture design. So that's the goal. The focus really is Azure Database for Postgres Flexible Server. As you see, we've got a new icon. 
+
+It doesn't look like a Magneto helmet. I'd like to point that out. And with that, that's a quick introduction. So I'm Guy. 
+
+We've got Daniel. We're in the Postgres on Azure product team. And we're also very happy to welcome Sven Hubert from Walters Kluwer. So what are we going to be talking about this morning? I'll start by really just describing what we mean by fleet modernization why it's something that's very important to think about if you're running production workloads in the cloud. 
+
+Then Sven is going to go through their customer story just their journey from self-managed Postgres on-premises through to using Flexible Server and a deep dive into the architecture they chose based around Elastic Clusters. Then we will talk about new announcements for Azure Data Postgres, also known as Flexible Server. Sometimes we might just say Flex. 
+
+this week. We are heavily investing in Flexible Server. HorizonDB's in the news a lot this week because we went GA with HorizonDB, but we're also making massive investments in Flex. So we'll talk about some of the new features and they key in very much to the fleet modernization journey. So we'll explain how that connects. 
+
+So with that, let's get started. And maybe I'll start by just what do I even mean by fleet modernization? So fleet is really the Postgres servers that you're managing. It doesn't really matter whether it's one server or thousands of servers. 
+
+You need to, the fleet is really that view you have of your servers. And we'll also be looking at ways to manage larger number of servers as well. But yeah, in terms of using features, this counts for one as well. 
+
+And then by modernization, I really mean how to get the maximum return on your investment and the maximum productivity in an environment that's changing around you. That's the key point here. So let's start with that. You're going to hear some version of this a lot from any kind of managed Postgres PaaS providers. which is the message about that you can get a higher return on investment with a fully managed Postgres service. So if you look at Azure Database for Postgres for example 
+
+I'm not gonna read out all of these but you could kind of think of it in terms of categories like reliability and performance security 
+
+integration managing upgrades. All of these things are potentially very expensive to manage yourself. So particularly if we look at reliability or disaster recovery 
+
+with a managed service we have services built to automate things like automatically failover if there's an issue detected. Also kind of features to enable you to easily scale out if you need to change your architecture, for example, elastic clusters. When it comes to security, I think that's the most obvious case of it's expensive to get wrong. If you get security wrong, you're probably going to be in the news in a bad way. 
+
+So to me perhaps one of the features that really stands out is Entra ID integration with Flexible Server because there you get to define a security perimeter based on authentication. which can be very important when network perimeters tend to be very, very porous with bring your own device, for example. But also having a team of engineers working on, for example, compliance so that you don't have to do as much work on compliance. It's also useful having a worldwide team of engineers in every time zone if something goes wrong. 
+
+because then there's always someone on call to help fix it. In terms of integration, I think to me, again, it's worth calling out things like automated integration with fabrics. So you could separate analytics from OLTP, but there's a good range of integrations. And then another really important one is upgrades and automation 
+
+because you don't want to if there's a maintenance update that's fixing security vulnerabilities you need to fix that quickly. So having automated maintenance updates can be very important there. 
+
+So again, it doesn't have to be the thing that's on you. It gets done for you. So with that, I'll get to the kind of the modernization. 
+
+Basically, the journey doesn't end there. You can be saving money by leveraging A managed service, but there is continuing optimization that you can do if you want to keep reducing costs. and keep increasing productivity without extra costs. So this is an ongoing process. 
+
+And I'll just briefly go through, kind of remind ourselves in a way what's changing. And then we'll relate back to this when we start to talk about some of the new features that we're introducing this week. So for hardware, the technology keeps improving. So storage technology improves. So yeah, IOPS, one of the features we're announcing this week, Ultra Disk, 400K IOPS. 
+
+If you use SSDV2, it's no extra cost than SSDV1, but you get ATK IOPS, increased throughput. So paying attention to what's available can help you save costs. Every generation of CPU technology gets better, and we'll look at that. 
+
+You can reduce connectivity latency with new Azure regions. Software is really important for Postgres because you choose the major version that you're using. So every new major version, and it's PG19 day-to-day. 
+
+It's not just GTA that comes out today. Postgres 19, the community edition is generally available. A whole load of new performance features. So paying attention to major version upgrades. And also, if you're, say, using Postgres 13 or less, you're now paying for extended support. 
+
+And you're going to stop getting security fixes. So this is really important as well. And then new features potentially change the architecture to get the best use of them as well. 
+
+Security is becoming more and more scary because there's more scale from AI driven security attacks. So it becomes more and more important to pay attention to the latest CVEs, make sure you know when you're getting them for your server. And then Lastly, I'll talk about the application itself, because your application doesn't stay in one place. The number of users, the amount of data tends to go up. So therefore 
+
+at some point you have to make decisions about scaling about increasing the scale or say the CPU that you're using maybe increasing the storage type to cope with increased demand. And then looking at the architecture. And here it gets potentially a challenging problem because do you scale up? Do you go up to AMD v6 with 192 vcores? 
+
+Or do you scale out? Do you leverage Elastic Cluster to shield and partition your data? And we're going to double click on that scaling out. So Sven is going to go deeper into their architecture decisions and how they selected Elastic Clusters and some of the lessons they learned along the way. 
+
+So I'll hand over to you, Sven. Thank you. Thank you, Guy. Yeah, before diving into the technical details, let's talk about the business drivers that actually are the cause of our pressure onto the database. So my name is Sven Ubert. I'm responsible for the AppOps team in Germany for Walters Kluber Tax and Accounting Division. 
+
+So Walters Kluber is now 190 years old. It transitioned from being a publishing house for tax experts, health clinicians, accountants, and lawyers into a complete software vendor. So we are, if not the one biggest software vendor for expert solutions for these kind of professions. 
+
+Tax accounting accounts for 1/4 of the revenue for this clue, 1.6 billion last year. And in Germany, we serve roughly 20,000 tax advisor firms and small-medium businesses. We do 15% of all German financial statements and process 2.5 million payslips per month, roughly. And with that, we're amongst the top five inside the tax and accounting division. You can imagine with all the applications like payroll accounting 
+
+tax firm management You get a diverse set of data schemas ranging from graph-like data schemas with a lot of relations to wide tables for payroll because you have roughly 1000 properties on an employee in a payroll system in Germany and to long tables with small entries for accounting. 
+
+Each booking you have to keep for 17 years approximately, So that creates some pressure you might think of. So as many cloud startups or cloud projects start with, we also wanted to be cloud agnostic at the beginning, and that is kind of 12 years into the past. So this is why we started with a self-managed Postgres on VMs. And by the time, over time, this grew to a 2 terabyte storage size in the database. But that alone isn't a problem in Postgres, right? The problem was that single tables grew over 100 gigabyte threshold, and that puts pressure on the maintenance of these tables in Postgres. 
+
+At the time we also had to hire a third party service provider and the budget was a high five figure number per year to do security help us with upgrades 
+
+all the topics that Guy just mentioned. So that led us to evaluating several managed services for Postgres and we, by the time, decided for the relaunch basically of Azure Postgres, which was the flexible server offering. So we ended up with that. 
+
+migrated here, got rid of the service partner because the maintenance jobs inside Azure work well. The connection pooling we got for free. But we still had some things to do inside the Postgres data schemas and also the maintenance of the large tables. 
+
+So that wasn't going away due to only being able to vertically scale. So you can add VMs, but your tables basically cause IOPS bottlenecks, which you can solve easily. There might be some solutions in the future, as Guy will point out later, but at that time that was a real bottleneck. 
+
+So last year we started to evaluate options and we already kind of chose Citus as the extension we want to go for. And the most prominent kind of managed service with Citus is the Azure Postgres Elastic Cluster. So we chose that and then migrated into that over the past 12 months. And I want to share a bit of the lessons learned we drew from these past 12 months in the next slides. So let's take a step back and ask why again did you choose Azure Postgres Elastic Cluster? 
+
+So there's a couple of drivers here. First is we had a compatible sharding model in our application. So we already kind of separated or had the tenant ID of all of our 20,000 customers inside the primary key. And not only that, we also have organization IDs, kind of the sub-organization, the customers of our customers, which you can count by millions now. 
+
+inside the primary key. So it's a good prerequisite to choose the tenant-wise sharding. We were familiar with the Azure Flexible Server offering by the time. We got the backups right, we got Terraform provisioning, and it was also compatible with PG Partman. Because you can imagine the accounting tables you need to keep for 17 years, You better partition them by fiscal year or quarter or what have you to not have them grow so much. 
+
+So we wanted to introduce that and luckily Azure Postgres Elastic Cluster is compatible with pgpartner. You have to read the fine print but we get to that. Also cost efficiency. We have kind of a concurrent stack, the initial cloud data exchange platform we built, and that runs on top of Azure SQL elastic pools. 
+
+So really large elastic pool. And we compared the costs running Azure Postgres Elastic Cluster to that. And there's a high factor of difference in between, not only licensing costs, but also operating costs. due to the nature of the services. And we also had a low migration barrier as we were familiar with the tools, pgcopyDB prominently. Now there's also a disk swap option to go from flex server to elastic cluster. 
+
+We did kind of the hopping through a strict rehearsal. Speaking of which, so in the past 12 months, we needed to work on that migration. And we did that in close collaboration. between the developers, DB admin, and the operations team, and also the Microsoft product team, as we were one of the early adopters of the services. And that really was the key for success. Because in parallel, we could start designing the application for the time series partitioning. We had a good prerequisite 
+
+a good starting point with the primary keys but we had to introduce the partitioning really well into the data access layer distributing it across all the 12 application teams that worked on that by the time. And this ended up to be a six-month effort to introduce that well. So that was the introduction of pgpartman and the database schema changes we needed for the sharding to do. 
+
+In parallel, one of the ops guys from my team kind of rehearsed the migration again and again. So what we did is we automated the restoration of the production data into a test server actually a test cluster in the end and we applied the schema changes that the developers did every time we launched that test cluster and started to launch the application. 
+
+And then bit by bit, we kind of learned what the problems were, fixed them, got to the next cycle. And we had verification steps in place. So testing whether the application starts, obviously, but also checking kind of table count and size so that we got all the data onto the new cluster. So some of the lessons learned. First, going back to the migration, rehearsing the migration was key. 
+
+before the cutover. You have to define checks, make sure you update statistics. So one time after the restore, we forgot to run the analyze command. You might be familiar with that. basically updates the statistics on your data inside Postgres so that the query planner can actually efficiently plan your queries. When you don't do that, you run into problems because the queries are planned wrongly. And so they kind of never end probably. 
+
+You should size for speed. So just go for a larger skew. If you do the migration, then scale back. Make sure to involve the Microsoft support because scaling back includes having a support ticket. 
+
+And be really aware of the costs. So because traffic and kind of these test clusters, although you might shut them down kind of after your test, they still add up to your bill on a monthly basis. And one more important thing, keep the stages equal. I mean, that's true for development practices and lifecycle, dev test, staging prod, whatever you have, keep them as equal as possible. 
+
+Once we forgot to enable the high availability in the previous stages and had that on production, and fair enough, it caused the problem during migration. So as I mentioned already, better read the fine print, PG Partman and Elastic Cluster are compatible. And here, let's get back, you see that on the left-hand side in the diagram, let's get back to what sharding and partitioning is and what's the difference. 
+
+So sharding is basically you take a large table, you have one primary key column which is for instance, the tenant ID. And then you have a number of buckets. In our case, we started out with 128. 
+
+Soon enough, we figured out that should not be the number, but let's get back to that. You have these buckets. You put all the 20,000 tenants into these buckets, kind of doing a balancing operation, and then you run these on worker nodes. And as another dimension, to the shards, you have the partitions. And this could be monthly partitions. 
+
+So we have January, February, March. So every shard table will get its own partitions. So you can do the numbers. So that will be a large number of tables. And there's things to keep an eye on. One that caught us really late in the process, interestingly, is the table name limit. Sounds like a detail, but the limit is usually 63 characters for a table. 
+
+The problem is the sharding and the partitioning adds a suffix with a hashed ID. So you lose 20 characters of that limit if you do sharding and partitioning at the same time. So better make sure you have your own limit tested and verified around 40 characters. 
+
+Then another lesson learned that hit us some weeks into production operations. You see the lower diagram, which is the memory consumption of the cluster over time. And you see the daily peaks, like 5 peaks across kind of one of the first work weeks. And that was kind of in the range, in the threshold of our alerting system. So no alerts going up. 
+
+We thought, yeah, that's kind of a normal line to see. And then we went into the weekend. Problem was on Monday, we hit an out of memory in the whole cluster. 
+
+Why was that? If you run pgpartman, you have to schedule creating your partitions ahead of time. So then, for instance, there's a new month, November. If you want to insert data into November and there's no partition for November, it goes into the default partition and you end up with a gigantic default partition table. So you have to make sure to accommodate for that. And so if you create partitions for every shard, there's the partitions created. 
+
+We created three at one time. And then your Citus metadata cache grows because of all the metadata of all the tables that you add. And that caused our cache to grow from 40 to 80 megabytes. And that's a thing that's instantiated per connection. And fair enough, doubling the cache size kind of exploded, let explode the cluster. Interestingly enough, there's a large frontier model lab that had the same root cause for a global outage in the early days, if you might remember that one. 
+
+That was caused by partitions and Postgres being created, and then there was some problem here. Lesson learned #4, there's also internode connections you need to accommodate for. So you do not only count the application connections for every connection to the cluster And the cluster itself needs to connect the different worker nodes because it cannot tell from the beginning whether your query is only hitting one node or maybe 2 
+
+three or whatever. So that is also a thing you need to consider. And that's still a thing that can be improved. We are working with the Microsoft product team as one of the early customers again to really kind of think of new solutions of increasing transactions per second in the end and having the connection pooling being as efficient as possible. Last but not least, in terms of operations, if you miss the primary key on one of your partition tables, you can have thousands of tables in the data schema. If you miss that in one, that leads to a blocking rebalancing operation. So from time to time you want to rebalance. 
+
+You can imagine the buckets you have. You want to rebalance in terms of 1 tenant grew faster than another. So you need to kind of shift between the buckets. That's for rebalancing. If you do that right, you can do that during your unusual application runtime. You don't need a shutdown. However, if you miss something, as we did, and we last weekend, we kind of scaled out to 8 nodes. 
+
+You have to shut down your application and run this process, which can take hours. There's some black magic here, unfortunately, around kind of parallelizing the rebalancing. And that still remains kind of a black box. So that might be an area of improvement also for Microsoft to make it more transparent. maybe improve documentation and something. Then we are working with the product team to do that. So they were on standby the whole weekend for us to do the rebalancing. 
+
+It was a success. And then one lesson from the developer part. So maybe one of the last code samples you see, right? So who did see a code sample during at night? Not a prompt, a real code sample in the editor. 
+
+No one. Now you see one. You should take a photo. So that is a fluent interface of our data access layer showing the sharding configuration. So basically what you do in your application code to initialize the database schema. 
+
+And just some examples here. So you can configure system management table, reference table, time series table. And that is easy to do for developers, right, to write that. 
+
+That's type safe. And you get the decent and right options, for example, the time series table to partition by quarters here of three months. It's still necessary that you coach and consult your development teams, depending on your setup and how large you are. But we had like 90 developers working with that data access layer and that solution. And you have to tell them also share them with the lessons learned so that they can actually do the right decisions 
+
+when to use a reference table when to use a partitioning and so forth. Yeah, and finally, 12 months later, we are here, and the outcome is incredible, I must say. So we had like a single node contention for the last months before we hit the cut over. And the support tickets were basically closed within the first week as not reproducible anymore. We got average statement time of below 20 milliseconds. 
+
+And what is more important, the 95 percentile kind of went down by factors. So that is not a problem anymore. We don't spend so much effort in manual query optimization anymore. That is really a great improvement. So we can work on new features instead of doing manual optimization. And also with the new SKUs, the burstable SKUs, it was even cheaper to run elastic cluster in dev test stages other than having a single server, flexible server option. And that is an important part, as I said, that stages should be equally configured. 
+
+It's not the end of the journey. I mean, the estimates are still that we continue to double every two years inside this solution. So there's high demand and there's even more demand as we introduce agentic workloads more and more into our products. As you heard, that's driving data load specifically. So if you're interested, join us to work on solutions to scale out the elastic cluster? And Guy, what is Microsoft doing to help us scale? 
+
+That's a fair question. I'm glad you asked me that. Let's talk about what we're doing. But firstly, thanks for that. I really like the detail that you went into and appreciate the partnership. 
+
+It's been fun working with Walters Kluwer on this. So yeah, let's talk about some of the new capabilities. Partly the theme for this session, when I look at the features that we've been driving, we're really, it's our work with customers that really kind of focuses our priorities. 
+
+And they really do have a focus on fleet modernization. So I'll start with some of the new compute SKUs. Now, every one of these delivers better value in some way, depending on your workload. So again, it's worth thinking about And we'll start with, Sven was saying they use a lot of burstable for dev tests and it's cheaper. 
+
+There's a new burstable family called Burstable V2. So these are based on AMD EPYC processors. And the summary is you get faster CPU. So you get faster CPU for your money. And if you're using a burstable SKU with faster CPU 
+
+generally you use fewer bursts or you complete your work with fewer bursting credits so then you get improved bursting behavior. We'll actually be shifting all our V1 to V2 at some point, but I would definitely recommend getting ahead of that. You'll start to see, starting today or starting this week, you'll see burstable V2 available as an option and will gradually spread around more regions. Now, to me, this is really big news. 
+
+Cobalt 200. You may have seen in the hub, there's a Cobalt 200 board. So Cobalt 200 was announced this week. And it's an Azure SKU based on reduced instruction set computing. So it's an ARM-based. And we've done some early performance testing with Cobalt 200. 
+
+And it's really spectacular performance. So particularly if you've got a workload that particularly if it doesn't spill out to disk so you've got a mostly like memory-based workload 
+
+you'll see phenomenal difference and incredible price performance with Cobalt 200. So definitely worth kicking the tires on this new ARM-based SKU. Another area is confidential compute. So confidential compute is already GA. And here's where, as well as protecting your data in transit and at rest with encryption, you can now encrypt the data in use. 
+
+So if there was, say, some kind of compromise and a VM memory was dumped, your data's still not visible. So confidential compute, we now support AMD and Intel V6. So more scale, faster performance with confidential compute. I'll also talk about the diskless SKUs that we have. And I'll include a complicated graph, which I apologize for in advance to kind of explain what we mean by diskless. But the summary is these are SKUs that are available without a temporary disk. And because of that, they are significantly cheaper. You can see them in the pricing page now. 
+
+I think it was at 20 to 30% cheaper for these SKUs. And again, if your workload fits in memory, you'll see that you don't have any performance hit. If your workload does spill out with like join spilling out temporary files, then Without a temp disk, it will use the IO from the attached managed disk. So you would then take some performance hit. But for like OLTP or for analytic workload that fit in memory, you get just as good performance for less cost. So we're supporting V5 and Intel and AMD V6 for more scale. 
+
+And there's more coming soon. So in the next few weeks, we'll be supporting Intel and AMD V7. So if you need to scale to 372 VCPUs or 2.8 TB, you now can. And again, they come with faster networking and generally better performance as well. So let's get to this diskless versus temp disks. 
+
+This is kind of a new concept for us. So we've just done some initial HammerDB Tproc H testing. So basically testing an analytical workload that doesn't really need to spill out to additional temporary files. Now, if you look at this diagram, it's divided into the CPU generation. So we've got V4, V5, V6. V4 doesn't have a diskless SKU. 
+
+So if you see DS, it means temporary disk, or the light blue means it has a temp disk, the traditional SKU. And one thing you can notice is that the performance goes up with every version of the CPU SKU. That's worth paying attention to because it's why you generally get better performance. If you're running a workload using V3 or V4 SKUs, you're kind of leaving money on the table. 
+
+You can get better performance by upgrading to a later version. And then within V5 and V6, where there's both with disk and without disk, you can see V6 is faster, but between disk and diskless, it's within a margin of error. There's no real difference for running a workload that fits in memory. And this is scale factor 10. This is like 10 GB of data, 16 vCPUs. 
+
+If we increase this to 30, you see the same pattern. v4's managed to do a little bit better on this run, but you still see the same step up v4, v5, v6. And again, not enough difference to notice in terms of the disk versus diskless. And if we continue this to much larger SKUs like 64 CPUs, we really see the same thing. We see the step up in each generation and we see comparable performance. So again, this means it's worth looking at your workload and understanding, is it configured so that it mostly fits in memory? If it is, you can save a very significant cost for using a disk with SKU. 
+
+So I'm going to leave that there. Obviously, there's a lot more we could say about these SKU options, and they're definitely worth paying attention to. So with that, I'll hand over to you, Daniel, and you'll take us through some more features coming out this week. 
+
+Yeah, of course. So as important compute modernization as so is storage modernization. Earlier, we had SSDv1, which supported up to 32 terabytes with 20 KiOps. And then we announced SSDv2 earlier this year that did 80 KiOps. And now we're proud to announce Ultra Disk, which is for most complex workloads that supports up to 400 KiOps at 10 GB per second throughput. And these are designs for your most complex workloads. And for a lot of you guys, SSDv2 might be the right storage layer. And for that, we're proud to announce today that we're also announcing storage auto grow. So with this if we figure out that you 
+
+based on the threshold that you set like let's say 90% of the storage is filled then we auto provision the storage so that it grows elastically rather than you having any downtime on your application side. 
+
+Now I want to take a different step right now. As important modernization is, so is compliance and resiliency and ransomware attack. That's why today we're announcing immutable backups in public preview. And what this does is it isolates your backups from your server lifecycle. So if a ransomware actor came in and they deleted your server, you have immutable backups configured and your backups are separate in a different subscription. You can only increase your retention. 
+
+You can never decrease it. And if the server is deleted, then you can restore to any point in time and you don't have to worry about your data ever being lost. This is extremely important for compliance. A lot of European countries with DORA compliance need this feature as well. And to go into DORA compliance and other features, LTR, V2, long-term retention, We're announcing V2 is now in public preview. 
+
+Previously, V1 had a one terabyte limit, and you were only able to do up to weekly. We're changing that today by allowing you to do physical snapshot-based long-term retention. What this does is you set up long-term retention. The first backup is a full backup, and the following ones are incremental, which helps you save on cost. We transport that snapshot to a backup vault, which is completely isolated. 
+
+You can set up immutability for it. And if you ever need to do a restore, then you can restore easily with one click. Talking about database engine updates, in the previous years, we made sure that we tried to get you every single latest feature as soon as possible. Last year, we announced Postgres. 
+
+On the day it was released and today we're also announcing Postgres 19 on Azure Database for Postgres SQL Flexible Server today and we're taking it a step further by allowing you to do an upgrade to Postgres 19 today as well. As people that host open source services, it's really important for us to also contribute upstream. Microsoft has about 20 committers that's committing to Postgres 19. 
+
+About 16% of the commits made to Postgres 19 were by Microsoft employees this time around as well. So it's really important for us to talk to customers, figure out what issues they're running into, and then help make some of those fixes into the upcoming features as well. Now, while we talk about all these modernization, it's also important to be able to monitor your fleet at scale as well. 
+
+That's why today we're announcing Database Hub in Fabric as generally available. What this allows you to do is monitor your whole Postgres, Azure SQL, and Cosmos DB fleet in one place. You can see your whole fleet. 
+
+You can drop down into specific Postgres servers. You can also see the performance views for all these servers as well. So we're moving away from just monitoring to actually making actionable insights from this as well. 
+
+Let me do a little demo on this as well. So over here, we are in Fabric Database Hub. This is the estate page where you can see all the servers that you have. We're limiting this to PostgreSQL for now. Over here, as you can see, it lists everything in your subscription based off the scope that you choose. It also lists any issues that we're flagging, whether that's security based, whether that's performance based. And you can order them based off these issues as well. 
+
+This is a really rich table that helps you just see everything at a glance. If you scroll down, if you tap on this section over there, you can see everything that we recommend, and you can press on the top to see more details up front. And we also allow you to open this directly in Visual Studio if you need to do any sort of testing. And if you ever decide that you need another instance, then you can easily provision within this landscape as well. 
+
+Just fill in some information. And if you believe that you need to go more advanced, such as setting up your CMK, you can always review it in Azure, and it's a direct link that takes you over there. There's also a performance section as well over here where you can filter to Azure SQL, Postgres, or Cosmos. It tells you on fleet-wide how your disk IOPS are going, how you're performance, your memory, your storage is. And a good thing about this is we also highlight if there are any particular servers that are at risk and you can drill down directly into them as well and figure out what exactly is going wrong with it. And of course, then we have the overview page where you can see your whole fleet. A lot of customers aren't reliant on just one particular database. 
+
+They have a whole fleet of it. And over here, you can see our recommendations. What are we flagging for security, what we recommend for performance, what we recommend for optimization. So this is a really great spot. Since we announced public preview back in FabCon, we've got a lot of feedback. We're constantly adding more stuff. We announced alerting as well, which helps you look into a lot of these things as well. And today we're also announcing the Database Hub agent skill. So we have a predefined agent, a skill that we have. It's called Database Hub CLI, which is in this skills for Fabric. 
+
+You can ask any question in plain English, such as show us the database, like how many Postgres servers I have that are on Postgres 13, which is going out of support. It gives you easy answers. And again, since it's a downloadable skill, you can use it anywhere. You can use it in GitHub Copilot, CLI, Cursor, everywhere. And our goal is to make it easier for database administrators to do their job easier. 
+
+And rather than investigating over time we want them to be able to make actionable we want to give them actual insights so they can make quicker decisions and make sure their application isn't down. 
+
+That's why today we're also announcing Database Agent in preview, which is currently available in Visual Studio and will be available in Fabric Database Hub soon. The database agent checks whether there are any issues that are going on. It has all your server information, your metrics and everything. It opens a GitHub issue. If there's anything going around it automatically assigns it to GitHub Copilot which then creates a PR for you that you can just easily review in the moment 
+
+rather than having to rely on hours on hours or a lot of investigation. We're really excited about this. And putting it in the central landscape of Fabric Database Hub will allow you in the future to just see all your metrics as well as any recommendations that we offer as well. So to give a summary of what we announced at Ignite, there's a bunch that we've already covered with compute and storage. I want to quickly call out some of the stuff that we didn't cover. We announced Chaos Studio Zoned Down scenarios. So if you ever want to simulate scenarios where you want to make sure that in the scenario that if your zone is down, what happens to your application? Now we fully offer that. 
+
+You can go into Chaos Studio you can set up a session where you have a Postgres instance you simulate a zone down scenario and an HA failover occurs so that you can see that there's no downtime on your application site and how the connections seamlessly flow. We also are announcing Oracle as a data source for DMS to migrate to any Postgres service, which is Azure Database for PostgreSQL Flexible Server or Horizon DB. 
+
+For a lot of customers with their internal compliance and security, they might choose to use a different networking. So currently a lot of customers that use VNet, if they ever want to go to private endpoint, that was a really complex migration. We're now offering that as a feature as well. And for elastic clusters that we heard a lot about, today. We are today also announcing in preview Elastic Cluster CDC which is the logical replication of Elastic Clusters 
+
+all the horizontal shards to any other logical any other base that you wanted to take it to. Here's some other resources for Postgres. One thing I want to call out is that we have AMD that made a game with Postgres. I would invite you guys to check it out on the booth. 
+
+If you are in, I believe, one, two, three, then you are in the lottery to win an Xbox. So we'd highly recommend it. And then another thing that we're announcing today is for you guys to view our engineering roadmap. So this QR code takes you to a spot where whenever we are designing a new feature, we publish it with an ETA of when we plan to deliver it. And this will help you shape our roadmap as well. For any feedback, please sign this QR code as well. And if there are any questions, we're more than happy to take it right now as well. 
+
+I might have to get away from the light so I can see. So do feel free to come up and ask if you have any questions. And we're also happy to hang around afterwards as well and chat. And if you missed any of those QR codes and want us to wind back, we can. Certainly, I'm really happy that we're actually publishing our engineering roadmap now, making it available. 
+
+I think it's really important to to be able to kind of develop in the open as much as we can. But with that, yeah, thank you very much. And we're also on our booth still, so please come check it out until 7.30, I believe. We have hand sanitizer too, if you want that. 
+
+But yeah, pitching it as hard as I can. All right, thanks. Thank you.    
+
+END

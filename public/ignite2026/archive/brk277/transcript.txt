@@ -1,0 +1,237 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK277
+
+Hey everyone, my name is Patrick Nikoletic and I am the PM on the Copilot SDK. 
+
+Hello, I'm Steve. I'm a developer on the Copilot runtime team. Yesterday, we announced that we officially released 2.0 of the Microsoft Copilot SDK. If you haven't been paying attention, it was previously called the GitHub Copilot SDK. But as we've scaled adoption up across all of the corporations and divisions We've decided to rebrand it to reflect the broad adoption across our organization and how we're building one cohesive set of agentic experiences and empowering all of our partners and customers to develop on top of our harness and integrate and build agentic applications on their own. If you're curious about what's in 2.0 and some of the advancements, we're going to talk a little bit about those today. There's also a very handy link here to a post that me and Steve wrote covering some of these advancements as well. But if you don't feel like reading, don't worry. 
+
+We're going to show you a lot of good stuff today. In terms of what is the SDK, it is the default programmatic interface to the Copilot harness and runtime at Microsoft. What that really means is that we have three separate bits of technology that we like to talk about when we talk about the SDK. The SDK being the programmatic interface into the runtime allows it to modify 
+
+configure and extend the core runtime that is the engine that powers all of the agentic experiences underneath the Copilot brand. When you think of the harness itself, it is the default configuration built into the runtime. It's what we run evals on. It's what we benchmark. It's what we improve across the domains within our business. But ultimately, with the runtime, you can customize our harness completely strip it out, rebuild a new harness inside of the runtime itself, and develop a wide swath of agentic applications. What this also means is that you can run it anywhere. It's portable, self-contained, whether it's local, in the cloud, combination of the two. 
+
+It is designed to run just about anywhere you need agents to actually operate. And so if you look at the Microsoft portfolio you'll see it across all of our developer services integrating our developer tools You'll find it in air-gapped government clouds with no internet connections 
+
+private enterprise VNets a wide diverse range of environments that mean you can use it with or without Microsoft or GitHub applications as well. On top of that, it can be used with any inference. 
+
+Our goal in portability was to not constrain you to GitHub Copilot inference, Foundry inference, or any inference that necessarily comes from Microsoft. It supports local models, third-party providers, and just about any other inference provider that accommodates the standard specifications that providers put out there for supporting inference. One of the real key innovations in SDK 2.0 is that it introduces true multi-tenanted support. What this really means is that you have more optionality to answer the question of where does an agent run and how should it be orchestrated? In 1.0, we really only focused on isolated container-based technologies. What this means is you can get really simple setups, you can run them securely, you can run them in the cloud, you can run them locally. 
+
+It did not matter, but ultimately it came with cost and complexity over time that required new architectures to be introduced. And when you looked inside of Microsoft Teams covering both GitHub and the Microsoft side, started, for the most part, in this place. Products like GitHub sandboxes are isolated container-based setups. Boundary-managed agents are currently isolated container-based setups. But ultimately, that's not good enough to survive the journey that agents need to go on as you take them from POC to production, like we're going to talk about today. 
+
+So what did we do? We introduced it for the first time, a shared runtime. where you can ask, when does an agent actually need a sandbox? What this means is that the runtime can be run as a purely shared process without a container virtualized in its own environment secure on your operating system and it can dynamically choose to spin up sandboxes on demand 
+
+locally in the cloud depending on the context your infrastructure choices and your performance and cost trade-offs that are required. And so no matter what type of agentic solution you look at on the market, whether it's one that comes from us or one that comes from a third party, they will all follow one of these patterns. And our runtime is able to support the complexity that's required to meet orchestration demands across all of them as well. And Steve will demonstrate a little bit of that soon enough here. 
+
+If you didn't attend Breakout 276 we actually covered the wide range of applications you can build with our runtime by showing how you can interconnect multiple applications to support a launch on top of it. For this session, we're really going to take it in a different direction and only focus on maturing one application through the natural evolution. 
+
+Many times as you build a POC you'll hit a point where you need to scale that POC and immediately start running into business and other constraints that force you to adjust what it means to operate that runtime. We're going to start with basics and then scale it up from there together. All right, so let's talk about how we are going to demonstrate this to you. We're going to go through a whole range of different architectural options that you get when you deploy and run your agents locally or in the cloud. And to make that easy to understand, we've got a set of samples available. These are open source samples on GitHub with a project called Manage Copilot. SDK. 
+
+This is a nice library that helps you to deploy agents in different locations and even migrate them between different locations dynamically. And that's what we are going to be using as we go through this. It's designed to be familiar to people who've worked with Copilot SDK already. So you don't have to have seen this sort of thing before, but just in case you have worked with Copilot SDK before. This is how it is normally. You instantiate A Copilot client. That's an instance of the runtime. You can then create sessions inside that. 
+
+You can configure them with whatever model you want. You can then send prompts into that session and get responses back from your agent. Okay, now all of that is still available with Managed Copilot SDK, but we've also. upgraded it to allow you to run those agents in different environments without having to change very much of the code that you write. So you can see with this sample it's still more or less the same code. 
+
+The only thing that's different is these highlighted lines. You still create a session with the same options as before. You still interact with it in the same way. The only thing that's different is how you actually start it up and define where it runs. But I'm going to show you loads more about that as we go through this talk. So we're going to need an application that we're going to build, and we'll take that on a journey of maturing our understanding of how to run agents in a secure and scalable way. 
+
+But what kind of application should we build? Well, I'm going to let our business guy make that decision for us. So What do you want me to build, Patrick? I think we're in a state where we constantly see organizations looking to tie together context, deploy agents, and make sure they can operate tools that manipulate the business. So why don't we start with the basic staff assistant? Oh, a staff assistant. It's a classic case for your agents. 
+
+So what are the requirements then? We need a product that employees can use to get their work done. And they're going to be able to do sophisticated tasks that involve running scripts and manipulating files. And it has to be very fast to start up, it has to be cheap to run, and obviously it has to be secure. So we've got a lot of requirements here 
+
+and I'm not sure I'm going to meet them all on my first go but I've done a prototype and we'll have a look at the prototype and then we'll see where it runs into issues and how we're going to have to mature our architecture. 
+
+as we go. So here is our prototype. All right. So I'm going to log into here. And when I log in, I end up in this incredibly boring, predictable kind of chat interface that we've all seen 1000 times before. And I can start talking to the assistant in here and ask questions about business data, like, you know, where are our officers? And because it's wired up to our data and it's got it in its prompts, it can answer that sort of thing. That's fine. It works without any trouble. But I can't personally tolerate looking at this kind of UI for one more minute. 
+
+It's so gray and boring. And so even though my boss didn't ask me to do this and is probably going to be furious when they find out, I've decided to invent an entirely new UX that our users will be subjected to. So our staff will interact with the agents through this sort of interface, which I think is a little bit more fun for them. 
+
+So if they want to talk to the staff assistant, they'll go over here and say something like, list the officers in alphabetical order. And it's going to use exactly the same Copilot SDK and prompts and so on behind the scenes. And just to show that it really is, you can see my session is also available here. All right, now that doesn't really make any difference to the demo. 
+
+It just makes it slightly less boring to look at text for so much. All right, so let's have a go at getting it to actually do something and let's think about how this is running right now. Like where are these agents actually running? Well because this is set up using the Managed Copilot SDK libraries which is a sample as I've said 
+
+that you can look at and extract ideas from We can configure different environments that our agents can run in and by default I've set up just one environment called Staff and this is a shared environment and this is using the shared multi-tenancy feature that Patrick mentioned a minute ago. This is optimized for speed and cost, so all of your users are going to be running in the same runtime. instance here, which means you don't have to wait for a new instance to start up. You don't need to pay the memory cost of new instances for every user. They're all going to be bundled together, gives you very fast time to 1st token. It does have some restrictions in terms of what is actually safe to do, and we're going to have to think about that as we go through. 
+
+So I've configured my models, and I've got this unsafe host tools false. Now what is that? Well, let's just ignore it for a minute and start trying to use our application and see what kind of problems we get into. So the first thing our business users are going to want to do is process some data. And business users have spreadsheets, right? They love these things. So I've got this spreadsheet here 
+
+conference leads where our marketing team went to some conference or other and they got loads of information from people's badges that they managed to persuade to scan. So we got loads of this stuff. 
+
+And most of it's but there are some real rows inside it where people actually fill things out properly. And our business analysts are going to want to process this. So what they might do using the staff assistant is they might drag that file in here, go and pick it up, and then go and ask one of the agents to help them with it. So they might say something like, Hey Dave, what's in this file? And we'll see if Dave is able to answer that question. And the answer is no. Actually, we've got a problem. What's this? We've got an error. 
+
+Quite hard to read. But what it says is, this session runs in a shared environment. It has no sandbox files or artifacts. 
+
+Use an isolated environment. Okay, so the system is giving us an error. We can't actually transfer a file into a shared environment. And in fact, if I ask Dave to just say, run a minimal Python hello script. Okay, what's Dave going to do? Let's see. 
+
+It says I don't have a way to execute code. Now that's not just because I've prompted Dave to say that. It's because the agents in this system literally do not have a way to do things. things like write files to disk or read what's on disk or run arbitrary code because it wouldn't be safe if they did. But you know what? 
+
+I'm a bit of a maverick and I just want this thing to work. So I'm going to go over here and I'm going to say use unsafe host tools true. Sure. 
+
+What could go wrong? All right. So I'm going to stop that now and I'm going to start it back up and we'll see if our agents are able to actually process our spreadsheets this time. Okay. So that comes back up. Reload, just like before, let's throw this file in here. Go grab that, we'll talk to Carol this time, and we'll say, what's in this file? 
+
+Count the rows. Okay so we send that over to Carol 
+
+and this time because we've nowed the unsafe host tools even though it's running in a shared environment it's just happily running bash commands and loading a skill and it's doing some Python stuff and it all works fine. Okay, so I can make all this kind of stuff work. I can even say things like make a new spreadsheet containing just the first five rows and then it can actually start processing the data 
+
+transforming it into different formats and giving me back some useful results. Okay, so it's produced this new file here. I could download that file. 
+
+I can open it in Excel again, and you can see we do have the first five rows. Great, it all works. Now, as I said, that's all running in a shared environment, and I'm running these tool calls here locally. 
+
+If we want a nice visualization of this architecture, here it is. So here's our application here. Each agent starts up inside the shared runtime, which is super fast to start up, very, very cheap, fast time to first token. Everyone's just running in the same environment. And I'm not really too scared about this unsafe host tools thing. 
+
+I don't even know what it means. I think you're okay with that, aren't you, Patrick? We can just ship this like that. I think. It's a wonderful demo, Steve. But I just want to confirm a few things. 
+
+Sure. You started in a shared runtime. Yep. Ideally, multiple users, I would assume, since we're rolling out to the staff. Yeah, thousands of users. What happens if another user logs in? 
+
+If a user logs in, it works fine. It's just going to add them to the same shared runtime. And there's no ability for me to see what other users are doing. 
+
+I mean, technically, you might be able... So one of the drawbacks I suppose to the way that I've cheated my way around this problem is that these agents can in fact just run arbitrary code on the server right now which is not necessarily a brilliant idea. So let's just check out if we can actually reproduce a problem. 
+
+Let's say I log in as Patrick now and I'm going to start a new conversation. I'm going to say what sessions are in this directory. And because this has got all of these unsafe host tools by default, it's able to just read all the files on disk. And you can see it's able to see the sessions from other users here. And it would be able to actually even modify their data or download their files or whatever. 
+
+So great for a POC, not great for deployment. Yeah, that's definitely one of the drawbacks to this sort of thing. So I guess we're going to need a solution to this. 
+
+All right. But I've got a solution in mind. So the solution is going to be that we're going to run each session in its own container. 
+
+Now, is that going to be difficult to set up? No, it is not, because within this managed Copilot SDK sample, you can easily change where your environments are set to run. So I'm going to just swap this over to a different version of that, where we are now got our staff running in isolated environments. And what that means when I'm running locally is it's going to create a new container for me locally. 
+
+If I was doing this in the cloud, it might be an ACS sandbox or some other kind of isolation mechanism in the cloud. But let's run that like that now, shall we? So I'm going to stop that. I'm going to start it back up. And we're going to see if our sessions are now running in a safe, isolated way within containers. 
+
+And over here I've got Docker Desktop. And you can see I've just got one container running right now. It's this Manage Copilot Relay. That's an internal implementation detail of Manage Copilot. 
+
+We'll just completely ignore it. It's how things talk to each other, but you don't need to worry about it. It's not a per session thing. So now we've set things up like that. 
+
+I'm going to go back into this cool 3D world and I'm going to talk to Dave again. And I'm going to say something like, Hey, it's a good way to start a conversation, I think. And now just by simply sending that single word to Dave, I'll have created a new session, which is itself a sandboxed container. Now, when it's in this environment, it can run arbitrary code very safely. So if I wanted to get Dave to do some processing of this spreadsheet, I can throw that in here, take it to Dave, and say, how many rows? And then I'll ask Dave that question. Dave obviously does have access to any tools that he wants to run. 
+
+He's inside a container. He can install his own software or whatever. I'm anthropomorphizing this a little bit, but obviously it's an agent. It's got tools. It can do things like invoke shell to install software and that sort of thing. Okay, so it's come back with a 10,000 rows. And if I actually look inside this container, we'll be able to see that our session is actually running inside here. And to prove that, I'm going to go and have a look look at what's in this workspace, and you can see that conference leads file was in fact transferred into this container when I just did that. And if we even want to see the session itself running, I need to find the magic path where it is. 
+
+It's hard to remember, but I think it's here. All right, so manage copilot, runtime, session state, this session, and then here, all these files, that's... These files are the actual contents of the session. So this events.jsonl, that's where the agent is building up all the events that have occurred in the session and is able to construct new requests to the inference backend. All right, so that is going to be very, very safe now. We can have people run arbitrary code in their sessions and it's all going to work fine. Now you might be wondering how long is this session going to stick around for? 
+
+And the answer is for as long as you want, right? I might exit this session, I might come back and I want to continue it. So we don't want to throw these containers away, right? That would prevent people from continuing with their work. But ignoring that point for a minute, I think we've made everything work fine. It's safe to use and it's using this kind of architecture now. So we've got our application running and every time a session is created, it's going to spawn a new container and it's able to do absolutely anything it wants in there. So are you satisfied? 
+
+Maybe. We put everything in a shared runtime to start. We did. 
+
+No file system access. We gave a file system access. By doing that, we've now exposed all users leaking data across the boundary that we wanted to keep them within. I did apologize. We brought in containers, which are environments on top of environments. 
+
+I'm worried about money, cost. What is it doing to the finances of our infrastructure? All right, so let's imagine that we've run this in production for a little while. We've collected some data on what it's being costing us to run this. 
+
+And it might look a little bit like this. I mean, it's a really simple relationship here between amount of usage and the amount of cost. Every user is contracting a container when they start a session, and those containers just stick around forever. So yeah. 
+
+Suboptimal is what you're telling me. Yes, absolutely. All right. What are we going to do to improve that? 
+
+I don't think our leadership team is going to be happy with that kind of scale. OK, well, while I was working on this, I did have an idea for a way that we could significantly reduce the cost of doing this. And the observation I want to make is that not all of these sessions actually need a container. So if I just go up to one of our people over here, Bob. All right, Bob, you say you're a programmer. So why are you dressed? 
+
+as a cop. Okay. All right. Now that session does not need to run any tools. All I've done is I've just talked to Bob and it's just answering directly from context. But did that create a new sandbox? Well, if I go over here and look, we can see, yeah, we're now up to two sandboxes. So the optimization I want to introduce at this point is let's not actually create the sandboxes until we strictly need them. And that's a different architecture that we refer to as promotable. And in this architecture, each time a session is started, it starts very fast on the shared runtime, which is cheap and it just comes up straight away. The user can start talking to the agent. 
+
+But it can't do anything that involves any dangerous tools like shell or file system. And if the user asks the agent to do something that would require those tools, then the system can automatically promote that session into a sandbox. So we only pay for the sandbox if we actually need it. Now, is that difficult to set up? 
+
+No, it is not difficult because it's one of the features that we've baked into this sample managed copilot SDK. So let's switch over to that version of the application right now, stage three of our demo. So that's changed my code a little bit. Now you can see I've actually got two environments. I've got the staff environment, which we're still using, and that is set up to be promotable. And it can be promoted into a sandbox. So that means that we've got an API that we can call to transform this session from one environment into another environment, and it will retain all the contents of that session. And we set it up so that it will automatically promote as soon as it tries to do any tool calls. 
+
+So hopefully we'll get the best of both worlds now. Let's see if that is the case. Let's restart our application. All right, I'm going to talk to Carol this time. 
+
+And I'm going to say, hello. And is it going to start a sandbox yet? Well, actually, I'm going to have my sandboxes from earlier, aren't I? So I'm just going to delete these sandboxes to avoid confusing anybody. So we've got no sandboxes again. And I'm just going to go and talk to someone else. Right. 
+
+Hey. Has it created a sandbox yet? It shouldn't have, right, because it didn't need to create a sandbox. 
+
+And you can see it hasn't done. And I can ask, like, where are the offices again? And it's going to be able to answer directly from context. But as soon as I start doing something that requires running in a container, like I'll send this file in here and say, what's the first row? Then at that point, the act of doing this upload and the agent starting to trigger tool calls means that this session will automatically be promoted into a container. So let's see if that happened. 
+
+Yes, it did. Look, you can see the sandbox got created there. And if I look inside there, then just like before, we're going to see the spreadsheet file is in there. And if I looked in all the other directories, I would be able to see that the runtime is literally inside that container safely running all of its arbitrary code right now. 
+
+Okay. So I think that's a significant improvement on what we were doing before. I'm hoping that when we run this in production for a little bit, we're going to find that we've made it a lot better. 
+
+So what do you think? I think it looks wonderful, but I'm a little confused about the performance of the shared runtime versus the container. Can you talk to a little bit about some of the innovations that we did there to make sure that you can help balance the costs a little bit more efficiency with the performable model? 
+
+Good, point. All right, so we didn't really explain this fully yet, and you might be thinking, okay, so you've got these two different versions of things. You've got shared runtime, you've got sandboxes, and you keep claiming that the shared runtime is really efficient, but is it really? Why do you say it's so efficient? Well, because we've done a lot of work on that. If you go back six months in time, the Copilot runtime, which we use across all of our coding agent products and make available through the SDK, was itself built on Node. It was written in TypeScript, and running in a Node environment. And it worked well, it had a lot of features. 
+
+It was getting industry-leading benchmark scores, and that was wonderful. But it was also quite expensive to operate, because Node is not exactly the fastest runtime to start up. And it was taking up to about 5 seconds to start up and consuming quite a lot of memory for the sessions that are running inside there. So we did what every software team wants to do these days. 
+
+We rewrote it in Rust. We translated 2 million lines of code using our agents into Rust, and the results were pretty phenomenal actually. So the time to start up has gone down by two orders of magnitude. It's down to about 50 milliseconds if you want to start this in process in your own application. The amount of memory use has dropped by a factor of 10 or 11 or so as well, and the throughput is massively up as well. So we are feeling pretty good. about this shared runtime, which you can now host in process in your application in any of the six supported languages, which are... 
+
+You remember them. TypeScripts, Go, C#, Java, Rust. Finish it off for me. Did you say Go? Yes, I did say Go. Someone else help us. What is that? So we got TypeScript, Rust, C#, Ithon. 
+
+That's the one. All right, cool. So yeah. All right, so whichever language you use, you can host the runtime in process and you get these superb fast startup times. 
+
+Okay, right. So we've got this promotable architecture set up now and hopefully that's going to reduce the costs. Previously in the isolated model, it was creating a session or creating a container for every single session, which meant that they were just growing over time. Now what's going to happen with this promotable architecture? Let's see if our sandbox is still around right now. The answer is yes, it is. So what would cause these sandboxes to go away? 
+
+Well, the user might explicitly delete the conversation like that, and then it's actually gone, right? But users usually don't delete stuff. So sooner or later, all your users are still going to create containers anyway. So the amount of containers you've got is still going to grow. 
+
+over time and just in a kind of unlimited way. It'll grow less fast now because not all the sessions need containers, but it's still just going to keep growing. So I'm not actually sure we've solved the problem. 
+
+We've deferred the problem. And ultimately, one of the best parts about the promotable architecture is it allows for a lot of drive-by questions. Users can come in, ask quick questions, get quick responses, and only elevate up to a sandbox when it's absolutely required for the workload. So we've been able to defer some of the complexity in the content, but we haven't actually eliminated it so far along our journey. All right, so let's try and think about a slightly more sophisticated solution still. So how about we make these expensive sandboxes disposable? So you can create them when you need them, but they automatically go away, or you can just safely destroy them at any time without losing any state. How can we do that? How can we discard these things without losing state if that's where the runtime is actually running? this leads us to another architecture, which some people call brain-hand split, or we just call direct drive. It's got different names, but let's not worry about the naming of it. The important point is that we're separating where the agent loop runs from where its tool calls run. 
+
+So traditionally the brain of the agent the thing that is actually maintaining state and doing inference calls and deciding when tool calls should happen all those kinds of things 
+
+runs in the same place that the hands the tool calls run. So when we start up in this alternate model, we split these two things apart. We start the session off in a shared runtime very quickly and cheaply, but we only have the brain there. 
+
+We don't actually have the hands there. So all it can do is just abstract reasoning. When it actually tries to do something against the external world, at that point it will start up a container to do its tool calls inside, but we don't move the session into it. 
+
+The session stays outside the container and it just directs its tool calls into them which means that as soon as finished with those tool calls and it gets the result back it can just discard this sandbox completely and carry on happily. And if it needs another sandbox later, it will create another one. We don't have to keep these things around over time. Now that is pretty straightforward for us to set up with the way that these samples work. 
+
+So I'm going to switch again to that. Just have to wait for it to shut down first. So we'll look at the code now. You'll see now this time it's set up as an orchestrator. An orchestrator is capable of spawning other agent environments. In this case, we set it up with the ability to spawn instances of the sandbox type, which are isolated containers. And then we've said that whenever it tries to do tool calls, we're going to direct them into this sandbox over here. Okay, now I hope you're following that. I know it's quite a lot to get, but I'm going to demonstrate it and then hopefully it will feel reasonably clear. So let's just make sure we've got no containers running. We don't. 
+
+I'm going to go over here. I'm going to do the same thing again. All right, so I'm going to talk to Alice now. 
+
+I'm going to say, hey there. And at this point it should not have spawned a container because you know it didn't need one. So it hasn't done. But then I'm going to get it to do this data processing task again. 
+
+Count the rows. All right. And because it now needs to use these tool calls, it will have created a sandbox. And as you can see, it's created the sandbox. And if I go in there and look at the files, I'm going to see the conference leads thing that's been uploaded into it. But if I was to look through these directories over here, if I can remember how to do that, then if I look in this runtime directory, you'll see it's actually empty. There is no runtime inside this container anymore. 
+
+It's literally not there. The runtime's outside it. It's just using the container to do tool calls and it gets its result back. And this means that we're not dependent on this container sticking around. If our resources are low and we want to just blow away these idle sandboxes, we can just do so. I'm going to go over here and I'm just literally going to delete this sandbox right now, even while the session is running and it thinks the sandbox is there. And then I'll go back and I'll say, are you sure? And the session just continues. 
+
+Okay, so it hasn't lost any context. It will be able to carry on just like before. And in fact, it's redoing its tool calls, which means that it will automatically recreate another sandbox in order to continue executing inside. Okay, so that helps us to put a lid on the costs here. 
+
+We can still got the flexibility. of running arbitrary code. But if we are running low on resources or if we just want to place an overall cap on how many of these containers there are, we can do so. We can destroy them at any time and our sessions will not be affected. 
+
+So I think we're good now. Do you feel our users are going to be happy with this product? I think we've resolved the overall cost concerns, scale concerns within our business. But I am concerned users aren't happy. Okay, well, I did a survey and I found out what our users are thinking about this. Here's some of the feedback that I've got. 
+
+Are you happy with this? I think now that we've reached the limits of that singular session view, how do we help them parallelize more? How do we really unlock the true compute power that we've put in the market and made available? to our customers and internal staff. 
+
+Yes, all right. So this is the thing that many of you are going to run into when you deploy these kinds of systems, is that the more power you give to your users, the more power they're going to want. When they get a taste of what they can do with agents, they're going to demand more and more of it. And they'll start saying, I need to be running overnight jobs. 
+
+I need to be running expensive computation in parallel. They'll start developing all sorts of complex things they want to do. Just having a single sandbox is not going to cut it anymore. 
+
+So why don't we give the agent even more power? And this introduces another architecture that we call delegation. And in this architecture, again, we might run an orchestrator session in a shared runtime. So it's very cheap to start up. 
+
+I keep saying that. I hope you got the point by now. And when it wants to run work, complex workloads that involve running arbitrary code, we give. the agent the power and the tool to spawn as many worker instances it wants. And each one of these workers will actually contain another independent agent that can do its own decision making and its own tool calling. And then the coordinators and the agents can speak to each other and they can organize their tasks among themselves and the coordinator can decide how much resources it needs to get stuff done and when it can safely clean things up. 
+
+I'm going to show you that working as well just now. And that is the fifth stage of our demo. Right, let's see the code that we've got now. So we've set it up again to be an orchestrator, but it's not direct tool execution anymore. Instead, each one of these workers that it creates is going to be a fully fledged agent in its own right. And the workers here, we're linking the staff to the sandbox workers. And the orchestrator will be able to create as many of these as it needs in order to get its job done. So let's see how this behaves in practice. I'll delete the old stuff from before. And now we're going to give it a slightly more complex task. 
+
+All right. So as a user, I'm not just going to process one file anymore. I'm going to process quite a few files all at once. I'm going to throw these all in here. 
+
+Just go and collect all those. And then we'll say, hey, use parallel, sorry, not going to spell it right, sandboxes to count rows in all these files. Okay, now because this agent has got the power to spawn as many workers as it wants, it will hopefully do that. So let's see what happens when it's uploaded these files into its workers. 
+
+Not sure what's going on with this one. I'm just going to quickly do that with a different one because I think I left some state behind from the previous demo that's going to spoil it. So let's grab all our files and we'll talk to Carol again and we'll say use parallel sandboxes to count rows in these files. And so this agent should hopefully use the tools that are available to it in order to create multiple sandbox instances and then run all of those in parallel. So you can see, oh, it's not been able to start workers for some reason. 
+
+Okay, so I've obviously done something wrong. I'm going to just restart that. And what you can imagine that you were seeing right now if my demo was actually working is that it would have spawned 5 separate containers or however many were allowing the agent to run. And then it would be uploading whatever combination of files it wants to into these and then starting all of that up. 
+
+So tell us more about that, Patrick, while I fix my demo. What's wonderful is we're showing off a lot of the new hosting architectures because when you look at various solutions across GitHub Foundry Azure 
+
+even areas such as M365 they all mirror these patterns and this journey itself. And so if you use products like Cowork as an example, it actually uses a promotable architecture today. So it can give you that fast time to 1st token, but allow you to do complex calculations. And then multiple teams across our organization are moving to a mixed delegation model in a split brain hands model as well. And so when you look at software factories and GitHub in particular, they fully self-orchestrate. They're able to spawn environments. 
+
+They're able to directly drive containers. They're able to take inputs from a lot of other systems that are delivering context. And so when you get to the mixed architectures and the delegation architectures that Steve is showing, they're very much on the tip of where we're going. as an industry in terms of agentic orchestration. So not surprised it's so cutting edge that that's where the demo has struggled a little bit here today. 
+
+Yes, so I've certainly messed something up. For whatever reason, it's decided to only start one worker. But it did start a worker. So it generally did use the start worker tool, which is able to spawn a sandbox. And then it's genuinely copied the files into there and done the task. 
+
+And if I say I'm done, clean it up. Then hopefully it will use the ability that the agent has to get rid of that sandbox. So you can see the agent itself has decided to clean up the resources that were there. And it can do this in parallel across multiple workers if you do your demo in the right way, which I did not, but never mind. All right, so you get the idea. 
+
+So let's recap what we've done. So we have gone through a bunch of different architectures. We started by looking at a shared architecture where all the sessions just start up in a single environment which is very cost efficient to operate 
+
+very fast but it would be insecure if you allowed people to run arbitrary code in the shared environment. So we then looked at isolating things into containers And that's great, but there are costs associated. So we went through a series of improvements to avoid paying those costs and allowing ourselves to remove those containers from the equation as soon as possible. Now, you're not limited to just this particular 5. 
+
+It's possible in fact to extend this and generalize it to the idea of a mixed architecture where you give your agent even more powers to decide what kind of resources it wants to create at runtime. So when a user assigns a task 
+
+to one of these agents it can decide which architecture is relevant for that task and then spawn up different environments to meet the needs of the user in that specific situation. So yeah, I think that covers it for the architecture. 
+
+Why don't you finish us off? What's important about today is we actually showed a lot of key investments across our organizations internally at the company that are leveraged to deploy and support modern agentic applications. When thinking of Copilot SDK it sits at the core of many platforms apps and services today 
+
+where teams bind custom tools skill providers memory systems to them that make them specific to the domain that they operate within. The other aspect that's really important is that all of these samples share the same powerful Copilot harness which is built from the GitHub Copilot coding agent originally which is designed to operate within a digital world with as much power and flexibility as possible. Coding agents are very capable on their own since they can generate code they can test multiple things 
+
+they can try different paths and ultimately engage with network resources and other types of tools and contexts that are available to them. When you combine that with our multi-tenant runtime, Shipton 2.0, that key innovation is actually what unlocks all six architectures. 
+
+Like I mentioned, we were trapped in isolated containers up to a few months ago. Because we have an ability to run our runtime now outside of a container it opens up maximum optionality to all of you to actually build agents integrate them into your infrastructure 
+
+exactly how you see fit based on your business needs as well. And most importantly, we don't restrict you to a certain type of inference. So we use Foundry inference, but today we can also use GitHub Copilot inference. But there's also alternative models and types of models that you can actually connect up to the runtime to further optimize cost and performance as well. And so if you check out Breakout you'll actually see us use a decision model where we compare a traditional LLM against new classification models designed to optimize the performance of the results where you'll see some exciting advancements. 
+
+I think the speed up was 5, 6x just on a basic classification model being brought in. And then ultimately, being able to run all these models locally on your local dev loop on your machine is all made possible by Aspire, another stack of technology that we use. What it allows you to do is model distributed systems that can run locally and in the cloud. Everything that we showed today can actually be deployed to Azure with a simple Aspire deploy command meaning you can actually run all of these complex orchestrators in the cloud 
+
+not in Docker but in alternative services such as Azure Container Apps things like that we have available as well. So maximum flexibility, maximum options, and ultimately The runtime and the SDK are designed to be as extensible as possible. So don't feel constrained to a certain market or industry. 
+
+It's designed to generalize across them all as much as possible. In terms of next steps, if you're interested in checking out the Managed Copilot SDK, there's a link in the bottom left. It is open source on GitHub. Again like Steve mentioned we share it as a large representative sample for the types of applications you can build and everything you saw is in there as well as everything from our previous breakout session as well. We also have solutions from GitHub, like our GitHub Copilot sandboxes. 
+
+Foundry has managed agent hosts as well. And then we have a few other offerings coming that will help unlock paved paths for all of these types of agent solutions for you in the future too. Thank you all. Appreciate your time. 
+
+Thank you.    
+
+END

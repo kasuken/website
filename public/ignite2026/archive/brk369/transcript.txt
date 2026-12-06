@@ -1,0 +1,339 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK369
+
+Era needs a foundation from humans to agents, from ideas to action. Mission critical starts with Azure SQL Hyperscale. Bob Ward and Anna Hoffman live at Microsoft Ignite, the next era. On the big screen. Today, 3 P.m. Pacific. 
+
+AMC Metro Level 3, Theater 15. We should just leave now, right? Do we even need to do the show? 
+
+I mean, that was a pretty good trailer, I think, don't you think? I feel like hopefully everybody has some popcorn. We're going to have some fun. What a wild thing to be in. It's crazy. 
+
+In a theater. Exactly. Yeah. It sounds like a movie too, our title, right? Sounds like a movie. Yeah. 
+
+I'm Anna Hoffman. I'm from the SQL team and also joined by Bob. Yeah, I'm Bob Ward, an architect on the Azure Data team. 
+
+Anna, it's always great to be with you. Normally we're on Data Exposed like halfway across the country, but now live together talking a little hyperscale. Yes, and we're gonna be talking about from humans to agents. This isn't like an iRobot thing. It feels that way. We're going to be talking about Azure SQL Hyperscale. 
+
+Before we get started, just a quick poll. How many folks are using Hyperscale today? I'm going to look through the list. I got somebody right here. 
+
+Yeah, I got a Hyperscale fan right in the 2nd row. That's awesome. Great, awesome. Okay, so before we get started. I just wanted to kind of set the stage because we're going to talk all about Azure SQL Hyperscale but you're probably wondering how does it relate to everything else in the Microsoft SQL space? So when we think about Microsoft SQL, we think of this engine that we have and we surface it from ground to cloud to fabric. 
+
+So think like the key things I want you all to know is for Azure SQL Database, Azure SQL Managed Instance, SQL DB and Fabric, we use this one engine code base. And we're constantly shipping that out to these platform as a service offerings. And that, of course, includes hyperscale. And then every couple years, we box it up and ship the next version of SQL Server. So what you need to understand is across all of these flavors of Microsoft SQL, it's one engine. And that really gives you the consistency for what we call the era of AI. But that being said, today we're going to be talking about Azure SQL Database Hyperscale. 
+
+And we say reintroducing because Hyperscale is not new. Like we've been investing in Hyperscale. We started this project in 2016, actually, and it launched in 19. So it's been around for a while. 
+
+So it's been around for a while, but it's having a resurgence and we're really talking about it a lot more. And so today we're going to tell you all about it. We're going to get hyper-focused. We're going to get hyper-focused. And then I'm going to pull Bob out of that. 
+
+We're going to explain why first, like why would you even think about this? Then some basics. Then I got to get hyper-focused at some point, right? But we got AI coming in a little bit. We got a great customer story. We have it all. Absolutely. 
+
+So sit back, relax, and enjoy the show. Yeah, exactly. So I think to get started, probably a lot of folks here are working with Azure or thinking about their modernization journey. And so before we get into it 
+
+I really want Bob to get your perspective on when it comes to customers in those situations or partners in those situations why should they think about Azure SQL Hyperscale in the broader Azure ecosystem? Sure, yeah. So if you think about it, Azure itself is an amazing platform for so many different types of workloads, applications, virtual machines, whatever you want. And Hyperscale, which is a cloud-native database, it's using SQL as a cloud-native database. 
+
+It's not possible without Azure. I thought it'd be interesting for you to kind of hear my perspective of why it's so important for Azure to power Hyperscale as a database. So if you look at the control plane, it's an amazing infrastructure of a resource manager, entre IDs for password lists, monitoring policies. Every Azure resource can take advantage of this. It really provides us incredible consistency for anybody deploying anything they want in the cloud. 
+
+I'm going to go kind of reverse clockwise, if that's okay. Look at something called the AI plane. I call it the Microsoft Foundry AI plane for a very, very good reason. 
+
+This is why. This is not just a series of AI models. I have worked on AI hosting services, you name it, on-prem, across all clouds. I'm being serious. This is the hands down best AI cloud service in the world. Why is that? It just doesn't not work. 
+
+Every time I use it, works. It has all the models I need. I can host agents on there. I have a model catalog that is really world renowned, content safety built in. It really is the AI plane of Azure. At the bottom is our platform, storage, networking, and availability zones. 
+
+Hyperscale could not exist without that. But the cool story is that other workloads, even virtual machines, can take advantage of those technologies. And on the left is our app plane. Did you know you can easily take a local web service and put it in Azure very easily? 
+
+You can build a function and just run a function anytime you want. And you can help with things like change event streaming to Event Hub. In my mind, Azure has everything a database needs like hyperscale. In fact, it's only possible with our Azure cloud. But it is such a great way for any resource that you want to deploy to use in the cloud and Azure provides that power. Amazing. 
+
+I love it. Okay so moving forward 
+
+we're going to talk a little bit more actually a lot more about Azure SQL Hyperscale but it's great to know how it fits into the Azure ecosystem and how it's really just such an integral part of using Azure. 
+
+All right, so first, we've been saying this a lot these days, start here, stay here. So let's talk about why we think you can start here and stay here with Azure SQL Hyperscale. First, I want you to consider this. What we did back in 2016 when we were talking about building Hyperscale is we said 
+
+hey if we took SQL Server apart and rebuilt it to be a cloud native service what would it look like? How would we architect it? And I'm going to let Bob talk about that later, but I just want you to keep that in mind. Like that's how we kind of started with Hyperscale. And if we think about starting here, you can start really small. This is not, despite the name, just for large databases. 
+
+They can be large, but they can also start at 10 gigs, and then you don't have to do anything to manage that storage or provision. What's crazy is you don't even say how much storage. We just give you 10 gigs to start with, exactly. Yeah. And then you can start with a minimum of half a V core. keeping that cost low if you need it. 
+
+You can actually scale it all the way down to 0 with auto pause if you want that. We'll talk a little bit more about that. You can have no HA replicas if you really want to save on cost, no geo replicas, no name replicas, and you still get a pretty decent SLA with that. 
+
+But if you really want to push this thing, man, can you push it. can go up to 128 terabytes, 192 V cores. You can have HA replicas, lots of them. We're going to talk about how that works, how that helps keep you highly available. geo-replicas, you can have 30 named replicas. You'll learn later why I call this read scale on the fly. 
+
+And then 4 1/2 nines availability. And I encourage everybody to look at your existing estate and figure out what is your SLA and just how impressive this number really is. A couple other things I want to mention is these named replicas and Bob will tell you more about them but you can spin them up as you need and they can be different sizes from the primary. 
+
+And they only take a couple minutes to spin up. And in addition to that, we can give pretty good throughput. It's 150 megabytes per second today, and we're only working on increasing that as much as we can. This is a big one that I think a lot of folks don't realize is there's no license fee associated with Azure SQL Hyperscale. That's what makes it very unique from the rest of our SQL offerings in Azure. 
+
+What we did is we just priced it at open source. So we're competitive with something like Aurora Postgres. And then The last thing is we have options for you around cost efficiency. And so I want to talk a little bit more about those cost efficiency things. 
+
+And the first one is elastic pools. I think we might be the only cloud provider who offers something like a pool. So think of it like this. Let's say you have a lot of databases or you have several databases. And what you end up doing is you over provision each of them because you want them to be ready for the peak. What if you could say, hey, all these databases, just let them share a box of compute and share. So here you can cost optimize and you can make sure they don't take over all of it, which Bob will show you in a demo later. The other thing we have is serverless. So let's talk about serverless. Serverless is really good for if you have intermittent or unpredictable workloads. So a scenario here is like, let's say we have this application And during the day, it gets used, spun up in the morning, people log in. 
+
+But then in the evening, maybe no one logs in. So what you can do is you set a min and a max compute. And what we'll do is we'll scale you on a per second basis of the max of CPU or memory that you need. And then when you don't need it anymore, we implemented a really advanced cache reclamation system. 
+
+You don't need to worry about it to bring you back down. And then we'll only bill you for the minimum until you reach that auto pause delay if you choose to opt in for it. And then we'll separate the compute from the storage entirely, making it so you only pay for storage at that point. You aren't going to pay for any of the compute. It's a big deal because we offered auto pause with serverless in general purpose, but not with hyperscale. 
+
+A lot of people told me they now are not blocked by going to hyperscale just because auto pause is part of it. Totally, yeah, and we've seen huge adoption just in the time that it's been in preview just a few months. We also have a really big announcement. 
+
+First time ever. Yeah, I think in Bob's trailer, you saw something you've never seen before, ever, anywhere. And what we're gonna show you is cross-database querying. For folks who maybe don't know as much about Azure SQL Database 
+
+I would say that this has been a challenge for customers who move from SQL Server to Azure SQL Database because they oftentimes have these cross-database queries between databases in a given instance. And so what we've announced yesterday at Ignite is cross-database querying and hyperscale elastic pools. So this is really, really exciting. 
+
+And I think now that we've talked a little bit about it, would be awesome to see all of. This in a demo. serverless pools and cross-database query in one demo. Yeah, let's do it. I can do that. 
+
+I can do that. Let's start with this Caldova company that has like a patient scheduling system. So what I've done here, Anne, in this app is showing how scheduling's working, not the app that they're using to schedule, but just like the operations of it. So on the left-hand side, you see here appointments booked, paces being checked in, and staff signing into the system. On the right-hand side, I've got metrics to show cores being used. As more staff signs in, it's serverless, cores are just increasing and going We're just handling the load until we get to like a peak during midday. Then what happens as staff signs out, we naturally start scaling back our cores. We are literally scaling up and scaling back automatically, only charging for the cores you're using per the demand and load of the application. That's kind of the power of serverless because at some point, the staff has kind of signed out. 
+
+Like in this particular business, they all sign out maybe for lunch or for the day or something. And so after an hour, this has become paused. and I'm not getting billed during that time, but they need to come back in, right? So what we can do is as soon as the staff logs in, we resume the database. Not just gonna take maybe under a minute for them to come in and resume the system, but that's okay because normal operations will just occur. 
+
+To them, they don't really see any of that. It's like a staff all using the system things have paused for overnight or during lunch or whatever it is 
+
+then all of a sudden they start using it again and guess what? We start auto-scaling those cores once again, to whatever needs of the business are. So this is the power of why Caldova chose serverless. They all want to pay for the compute they use because it's not regular. It's not like they use 8 cores all the time. And serverless is giving that option to them. 
+
+Now this is great. And look at here, I've got the billing chart. Just like you showed in a chart, this is an Azure monitor. The bars that are even, those are the min cores being used. That's what I'm minimally being charged for. 
+
+The big ones are the spikes. And then right there in that gap, that's when we were not using the system. We were built for no compute. 
+
+We don't have a license fee to build. We were just built for storage. That's pretty cool. Now I'm not built for using a system that I'm not even using, right? 
+
+I wouldn't want to have that actually happen. All right, now there's another story to show you here though. Caldova has acquired some other clinics. They need to keep those names separate because of like known brands within the community. However, they want to become a network. And if you look on here, you've got serverless for Caldova Health, but the other ones have hyperscale that are provision cores. So they're not always in the same number of cores. So what I would kind of like to do is bring them together in a system which naturally fits towards pools. 
+
+Now what I've done is I've built an elastic pool that shares 8 cores across all three databases. But the max is set to 8. Now the problem with this though is that one database could take over the pool and no one else would have cores to use. So that's not really going to work for this business anymore. But what I love is the fact that they're not all using the same. So I'm going to scale it to 24. Now by hitting this button, I'm doing a control plane call to just change our scaling up to 24, but notice that the cap is 12. Now watch how we use the system here. Not every clinic has the same number of cores being used per the needs of the patients that are being scheduled the staff signing in and it's uneven 
+
+which is exactly what pools are meant to happen. But at some point you'll see here that one of the Caldova Health in fact goes to that max of 12 but there are other cores still available within that pool of 24 for other clinics to actually use. And in fact, I call this hands-free storage. We never said how much database size we need. 
+
+Look at Caldova Health. All of a sudden now, you got to 20 gig, we just allocated up to 30. We just grew their database automatically. So all of these systems are now part of a healthy network, automatically being scaled and using and sharing cores to save costs. So Anna, you asked me about CrossDB queries. 
+
+Here's the problem for this business. They want to book people, but they want to be able to book them across clinics. So they want to go into Caldova as their base database, search the network for openings for an appointment. Now, if it was just Caldova Health, it would take like 2 weeks. But because we have this network involved, it'd only take a day. 
+
+We could pick another clinic and our provider. So you could do this in the application. You could actually, the app query these different databases. 
+
+Why not do it inside Caldova's database? So let me show you some of the code behind this. is a view we built. So in Caldova, we're querying this view for our patient appointments, possible across our network, which is great. what does that view look like? Anna, this is beautiful. Joins across databases in Azure SQL. 
+
+People are crying in the aisles. I can see them right now. They're rolling over because we've never had this. A #1 request for a database for years, man. And then look at this. I can do a remote transaction. 
+
+I can be in Caldova. I can do an update and an insert in a separate database from Caldova. This is what we're providing now for Caldova for their network to make things more efficient. Patients get scheduled faster. And I think the world is just going to be overjoyed that we have cross-database queries. 
+
+No, totally. And I think it's a great example of just this start here, stay here. Like you started with one clinic, you weren't really sure how it was going to operate, you serverless. 
+
+Then you grew as a business, in this case with more clinics. So you scaled up, you took advantage of elastic pools to still get the cost savings. And then as your application grows, now you need kind of insights across these databases. 
+
+And then also to update, you didn't update any. That's exactly all across all the hyper scale. Yeah. Pretty cool. Pretty neat. And it's not just about delivering these capabilities that people are asking for. That's of course very important. 
+
+We also have to think about how does it perform? Exactly. Right. I think you have something to show me. Yeah, and I think, I'm not sure how many folks have seen this benchmark study that we did recently. 
+
+Actually, we didn't do it. The way the benchmarks work is we work with a third party and we tell them hey we want you to compare in this case Azure SQL Database Hyperscale and Amazon Aurora Post And they go figure out how do we do as close as an apples to apples comparison between those things from a performance perspective. And in this case, it's basically measuring the transactions per minute that they're able to do. And they just compare. 
+
+How do we compare? And you can see, I think it was actually like 51 or 52% faster performance. So pretty cool. We like to go faster. 
+
+Faster is good. But what if I could say it was also 50% better price? This is how we cut our teeth in the industry. 
+
+We're not just known for being fast. We're always doing a great price performance story. This is great. Yeah, no, I think this is really exciting. I think a lot of people don't realize 
+
+like the number of times people will come to me and they're like oh but you know Azure SQL database hyperscale is expensive and it's clearly not with the lack of the license fee and things like this performance benchmark. 
+
+I think it really competes. Absolutely. All right. 
+
+Should we do it? Yeah, come on. Let's get hyper focused. 
+
+Do you think we should let Bob get hyper focused? Come on, yeah. Don't you want to see some detailed geek stuff? Let's geek out a little bit, right? 
+
+All right, so pause eating all your popcorn. You're going to want to pay attention. Okay, but this is, just to be clear, this is only level 200. 
+
+Like, there was a level 400 version, but I didn't get to show that. So, okay, you see that yellow line right there? This is the key part of the story. It's separated compute and storage. We don't throw everything on the primary compute anymore. 
+
+There's no separate, there's no transaction log there. There's no IO to do. We do everything below that on our log servers and page servers and then stored underneath. The primary compute can scale as they need as we talked about and it has separate caching layers to make things very efficient. So we've got a great separation of storage and compute which just allows us to do the story we're talking about. Now you want high availability? 
+
+We got it. So you can spin up a HA replica without copying data. And look at this, we keep hot pages primed on these servers by knowing what's going on in the system. So read queries from the HA are very fast. And then if the primary fails, we automatically failover, even across zones if we need to. 
+
+The new app just starts running with the rewrite app, and then the old primary that was down can become an HA. So quickly we've got this great availability story. And we have servers and pools, as you said. Now, one thing I want to point out, Anna, on the right side about these pools. 
+
+Yes, they share cores, but they serve separate page servers. They have separate storage layers. They have a common log service, but the storage layers are separate because they're separate databases. 
+
+So we're able to make sure that they can grow as they need to separately, as I showed you in that demonstration. And then finally, you mentioned read scale. You can, whoops, one back here. There we go. So you mentioned read scale. We can spin up these named replicas, which are not HA replicas. 
+
+They're read scale points. And they're different cores in the primary, but again, no copy operation. So these things can be used for reporting and read applications scaling out things like maybe vector search or something of that nature in a separate way 
+
+not affecting your primary. And they use the same storage layers as our primary to make things consistent. So finally if you think about it 
+
+to me you can start here and stay here because we have the separate layers of compute and storage HA built in 
+
+pool serverless rescaling the fly 
+
+no software to purchase. It's a pretty good story. I know that was really 100 level, but I will come back and do 400 level next time. 
+
+I don't think it was 100 level. I think everyone's going to be like, wait, what was that? It was 100 level. But I will use this moment to tell everyone I forgot to mention at the beginning like We have put the deck out on our MSSQL deck site so I'll put a link at the end of it. Yeah, we got a resource at the end, right? Exactly, and we have a GitHub repository, and I think the HTML or whatever you use, everything's there, everything's there, and there's even a deeper version. 
+
+There's a 400-level version, yeah, and the code's all there too, so yeah, which? Is pretty cool because then it gives you this interactive. You could click through it, yeah. You got the architecture, so you can go as hyper-focused. 
+
+I need a 3D version, I think now. I think a 3D model version. I need a 3D version, yes. What do you think? Stay tuned, yeah. You got the gist, right? Separate compute and storage layers, that gives us the ability to scale what we're talking about, how IO sufficient. Imagine this, there's no checkpoint anymore that affects your primary compute. 
+
+The checkpoint's down in a lower layer, right? No lazy rights affecting your application. And then you get HA built in, read scale on the fly, you call it read scale on the fly, right? Name replicas, serverless pools. We have everything we need to make sure you start here and stay here. I love it. 
+
+I love it. Cool. Okay, so let's switch gears slightly because everyone's talking about AI. So we have to talk about how Azure SQL Hyperscale has AI built in. And it's not just about building an AI database, right? We've always been about developers in SQL Server and Azure SQL. And now it's really about building the database for the developers and the agents. Okay, so what are some of the things that we've been doing in this space? Just a quick flyby in case you maybe haven't kept up to date with what we're doing. We released a native JSON data type with an index with functions that are actually really performant. 
+
+Absolutely. If you're a JSON developer, you need JSON. It's all built directly in the database with like 4 gig per row. 
+
+Yeah, it's pretty amazing. And then we, I should say finally, supported Regex with T-SQL. And that's unlocked a bunch of other things like fuzzy, like dynamic data masking with Regex. And then we've had this world-class searching engine with things like BM25, full-text search. But we're expanding, adding two new algorithms around fuzzy matching, so you can deal with typos. So you don't even maybe even need AI for some of these searching scenarios. 
+
+We have a vector index and a vector data type. We should show some of that vector stuff. Okay, I agree. 
+
+I think we should. And then things like change event streaming. Well, that's big time. You know, maybe tell us a little bit about that. 
+
+Well, that's big time. Change data capture, everybody uses it, they love it. However, it requires IO, both on write and reads. An IOS version of streaming. How about a streaming engine in SQL Server that can push streams to like Event Hub? You build now event stream-based applications. This is groundbreaking for anybody that needs to offload event processing from the engine, no more IO required. Yeah, it's pretty powerful. And then just to give a high-level overview 
+
+but I also want to plug tomorrow there's a session called Azure is the Best Cloud for SQL done by Pam 
+
+who's in the audience as well as our VP of SQL. So definitely check that session out for more. But things like the Azure SQL database container, we have a public preview. We've always needed this free offline version of Azure SQL. 
+
+Now we have it. We have the developer hub. a set of Microsoft Agent skills. 
+
+We'll show you some of those. We have plug-in support if you're not using VS Code or SSMS, an MCP server. I'll show that, I think. You are going to show that. 
+
+I'll throw it in there a little bit. I think like REST endpoints, we delivered this sort of procedure that allows you to call REST APIs. And at the time, we didn't really know it was going to unlock all these AI scenarios. It's ragging the engine. Yeah, so maybe we just take a look at some demos. 
+
+Let's do it. So this first one is we're going to take a look at how vector search scales. So this is a biomedical evidence explorer. 
+
+It's a pilot. It has about 4,000 rows of articles, but every article is chunked and then we create embeddings and then there's a vector index over it all. So we're going to take a look at how the search scales as the workload scales as well. 
+
+So we can ask a detailed question around sleep disruption, insulin resistance, or glucose regulation. And we can also do things like filtering. So maybe we only want to look at peer-reviewed articles. And when we do this search, just remember, it's the meaning that's getting searched. And so we get our results and the surrounding passages are there as well, so everything reads in context. Now you might be wondering, like, okay, how are we actually doing this? Well, this search is hybrid. So we use vector search. to find the meaning and we can use filters inside that as well. 
+
+And then we're using a full text search to actually find exact drug names or gene codes. And then we use reciprocal rank fusion to merge it all together. And this time that you see, this is the vector index time measured in the engine. So this pilot is using hyperscale serverless. You do the serverless. 
+
+It's really small, it auto scales like we mentioned, and I set up the auto pause delay to be one hour. So this means while I'm working on this pilot and we're just getting a little bit of usage when I'm not using it again like you saw earlier 
+
+I'm not going to get billed for that. Now, scenario fast forwards, and I needed to scale up, and it's no problem for hyperscale. We scaled up to 192 vCores around 8 terabytes in size 
+
+and if we come back now we have a billion rows we can run the same search And it's still happening in milliseconds in milliseconds. Yeah, I just made that up. 
+
+Is that a real thing? It's a real thing. It's a real thing. Okay. And because we're using HyperSCL, I can take it one step further with the named replicas that Bob mentioned. So what I can do is I just say what size I want I give it a name and I can spin these up really fast like I was saying Reed's here on the fly 
+
+and I can have up to 30 of these. Now, because it uses the same primary, so same page servers, like you were mentioning, it's just spinning up another compute. Now I can run the same search, and it's just as fast. And by the way, to our knowledge, this is the fastest vector search in the future. 
+
+I use vectors all the time, but I've never seen anybody do a billion in milliseconds. That's pretty. So you did like, what was it like 4,000 rows for the first one or something like that in 6 milliseconds? 
+
+I went to 12 or 13 milliseconds with a billion, but you didn't affect my primary because you ran it on the name replica and data's being synced. It's pulling synchronized changes. Okay, so vector search on the fly on a name bug. Okay, that's pretty impressive. But you know, Bob, I've seen you do things with Copilot Studio, with Foundry, with Microsoft Agent Framework. And search is great, but let's see an agent. Can you help me maybe turn this into an agent? Well, I do like to use AI technology to do various things. 
+
+And what you did was great. Terrific, terrific presentation. However, it's a manual search. So I thought to myself, if I'm somebody who does this research here, what if I could build agents to help me do the searching for me? 
+
+right? maybe in a parallel way or concurrent way. So I built an agent interface on your app. You click on agent, you go here, it's a new interface, it's an investigation agent, almost like a research assistant. So you put in a prompt, here's what it's doing. It's taking multiple vector searches on your name replica in parallel running those pulling and synthesize and summarizing the information 
+
+bringing it back and then giving recommendations of what to do next. So instead of you doing the manual searching and then your brain going, going, okay, what do I kind of maybe need to do next? It can go automate this for you like you would have an assistant do that for you, right? So when I run it, I get back a really set of rich results. 
+
+It's not just seeing the actual vector return, it's like a summary of what I got. And I love the fact that you actually get even a suggested follow-up. It's an agent, so as a follow-up, we need to go and maybe chat with it and go, it knows my context of what I just did. So let's go click here, and then now all of a sudden it knows the context of what it did before. It can do another set of parallel searches and come back with rich information. 
+
+Here's the kicker. I am using a SQL MCP server and a Foundry agent for this. I offloaded the code from my app in the Foundry agent. It's doing all the work, talking to my MCP server, talking to Hyperscale to power the vector search. I've built secure, reusable software for your agents using a Hyperscale. Pretty amazing. What do you think? 
+
+I think it's pretty good. And I think it's pretty cool that all that code is up on our... All available for you to try yourself. Yeah. 
+
+Try themselves. Yeah. All right. So I think we've done enough talking. We've done it. I do a lot of talking. What we're going to do next is we're going to bring up a customer called CDW. 
+
+Just a little bit about them. They're A Fortune 500 company, one of the largest IT solution providers. They serve about 250,000 businesses, government, healthcare, education across the US, UK and other places. 
+
+And to do that, I'm going to invite up Anurag and Michael. Anurag's the Head of Enterprise Architecture and AI, and Michael's the Senior Manager of AI. So please join me in welcoming CDW. Thanks, guys. So I lead the enterprise architecture practice at CDW. We capture a lot of enterprise architecture information in Excel spreadsheets like application data 
+
+business capabilities business processes what applications support which business capabilities which applications are going to retire when which applications are going to what are their predecessors 
+
+what are their successors who is using them all that metadata we capture this information. 
+
+And right now we were capturing prior to this application development we were capturing this in Excel spreadsheets 
+
+which is obviously very suboptimal inefficient and not scalable. Besides this data, we were also capturing some of our governance processes as well. So we have, we run an AI governance, we capture that information, we have API governance, We also capture that information in RPAs as well. So we decided to build our own enterprise architecture tool. 
+
+The rationale being that we have certain set of requirements that we want this application to be able to do. We want to take control of our future so that in future, if you want to enable additional capabilities in the application, we can do that. We want to also enable AI native capabilities, which I'll talk about a little later. 
+
+And I want to customize this application as well for the CDW needs. And there are different parts of the CDW organization. So as an example, enterprise architecture looks at an application from an enterprise architecture lens. 
+
+Our security team would look at from a totally different security lens, whether it has SSO or not. And then our infrastructure team would be looking at it from a totally different lens. Who is using this application? Is it a tier 1 application? And so on and so forth. 
+
+So we started planning and it was actually in a coffee shop. Michael and I were sitting in a coffee shop and said, let's make a new application by ourselves. We started our development in January and it took us about six weeks to build this application from soup to nuts. And then by April 1st, we were able to launch this application. And this application has been running since April 1 till now. 
+
+without a single failure. So how did we build this application? So the first thing first was we used GitHub Copilot. We're an Azure shop, so everything is hosted on Azure. 
+
+We used GitHub Copilot, and one of the business rules that we came up with was, thou shall not write your own code. So we made sure that every single line of code is written by GitHub Copilot, and we were just provided commands what to do with this thing. Azure being the place where the application gets deployed. And then on the storage side, we wanted to ensure that we have a scalable architecture. So we said, let's use Azure SQL Hyperscale. 
+
+Thank you very much. So on the surface, this is a pretty canonical architecture. But I want to take you through it just so you can kind of see this. And as Anurag alluded to, this was completely built with agents. 
+
+No one has written a line of code. That means the interactions with the database, the code, et cetera. It is all agentically driven, including the deployment model. But as you can see here, we've got the users up top. We're going through APIM. We're using intra to secure it with OAuth. 
+
+We've got a front end that's built in React and a back end it's written in C#. There's also a Microsoft Agent 1.0 framework built into that, and I'll talk about that a little bit more here in a second. As you can see, your data storage is Azure SQL Hyperscale. We've also got data logging using things like Datadog. But if we come to the little left again, you'll notice the developers interacting with the coding agent. 
+
+It is GitHub Copilot using GitHub EE, Azure DevOps Pipelines. Again, all of this is being driven by the agents. and then deploying this into our AKS cluster. So this truly is a completely native AI, native Azure solution. 
+
+So the CDWEA tool so the data storage and intelligence layer is built out because we also wanted to make sure while we do have a user interface that people can come to and work with it we also wanted to think about this not just being something we develop with AI but the tool needs to be AI first. 
+
+So the CDWEA tool agent is built within this system. And so it keeps all of our business facts in one place. So you've got your standard type of relational database 
+
+but I'll be honest there's a tremendous amount of JSON that's actually stored in that specifically surrounding our custom fields because it's an enterprise architecture tool capturing a bunch of attributes. 
+
+There's A tremendous amount of differences that you have to add in there. So it's done in a way so that it can quickly change and move up and down. So the other thing we have built into it is we do have vector embeddings built in along with a graph that we built because the nature of the data is very graph centric. So what this allows our agent to do 
+
+and of course any other external clients because there is an MCP server hosted on this that the agent self uses is it allows them to really quickly find that data. So like in the demo earlier very similar to our tool 
+
+it's going in there it's reaching and it's grabbing that information and it's making a determination whether the embeddings or the graph is a better way to facilitate that. And it's a richer memory enterprise, so hyperscale enables all of this. It allows us to build out these technologies, and it also has given us the ability to grow, because we're looking to expand this beyond just our group. We have a lot of people within the organization and of course it's enormous that want to utilize this tool and as such 
+
+we want to make sure that we have effective segmentation. So we started this application development just very simple focused on looking at from an enterprise architecture perspective. And then we started understanding that there are different lenses of looking at this data and there are maybe additional attributes like Michael talked about. And then you could expand this capability to other customers as well. You could share this capacity and flexibility use this technology flexibility to hyperscale to be able to say in case you have a limited number of users looking at this application you can scale it up to say 10.000 users. So right now, at this point of time, every CDW employee has access to this application. And we have the infrastructure and the scalability in the application already built that if all the 10.000 people which is not going to happen 
+
+but if possibly happens if they hit this application can the application scale and meet their needs? 
+
+Yes, it can. And then what we want to do is also want to restore the tenant independency. So we want to make it a multi-tenanted architecture as well. So that if we want to create a separate tenant for our security team and then one for our internal team enterprise architecture team or infrastructure team or any other team 
+
+can I have a separate multi-tenanted architecture hosted in a single one-based application? And the answer is yes. Yep, so it's done. Wait, I think it's fine. I think we're ready. We're in trouble now. 
+
+Yeah, we are with a brief intermission. So I'll tell you about the key findings. The next slide is about key findings. So what did we learn by doing this application development by ourselves over the six week period? One, whenever you're doing the development for any application, stay with the same model family. 
+
+And the rationale being the way you write your prompts for a particular model family may not work similarly for another model family. Two, like I talked before, let the model do the development for you. We didn't write a single line of code, but having said that, can we as a human being support the code? The answer is yes, because it's very well-structured architecture. The way the code is written it's very legible for any developer to look at it understand 
+
+and if there's any bugs in it they can understand the code and very quickly rectify the issue. Three, which was very fascinating, which was the most biggest learning experience for me, was that models have inbuilt knowledge. So when we started off saying that hey 
+
+GitHub Copilot build us an enterprise architecture tool the model had an understanding of what is needed to build in an enterprise architecture tool. It had the understanding of the nuances from an enterprise architecture perspective, what is needed, what information needs to be stored over there. 
+
+Number 4, context is super important. The richer the context you provide to the agent, the better it is for them to be able to develop exactly what you're looking for. So I think some of the context are about four or five paragraphs long our prompts were initially 
+
+and then slowly slowly it started to trickle down to one or two paragraphs. And 5, scalability is a must. The moment we developed this application 
+
+we actually started getting requests from our consulting services arm as well for their internal usage from our security team from our infrastructure team. And if you have a pre-built in thought about scalability in your architecture, it helps. 
+
+because then you don't have to change the architecture or modify the architecture to accommodate the new set of users. So finally, by building this application, I think we have a complete portfolio visibility. What we've done is in a traditional application 
+
+you have a click-through way of going into logging into the application clicking through each and every different parts of the menu to look at the data that you're looking for. We have not just built this application, we've also built an agent that sits on top of the application. So instead of you clicking through the application 
+
+you can basically ask the agent can you tell me what is the number of applications that are going to retire in the next quarter? Can you tell me what are the three applications, key applications that we are using in finance? And based on that, I think that gives us a very big visibility and ease of use of how future we see about how application development should be like. 
+
+Two, like I talked before, we control our own destiny now at this point of time. And what that means is if as we develop additional capabilities that our users want to see in the application, we can manage it. We're not adding additional columns to Excel spreadsheet and then making changes into some sort of a metadata and so on and so forth. 
+
+Number 3, fast time to value. And what that means is it took us less than six weeks to build this application and less than three months to migrate all that data that we had which was close to about. 5,000 records with a tremendous amount of data in those records. So it was a tremendous amount of information. Around 20, 25, 30 gigs of data. 
+
+I don't remember the size. It was substantial. And then #4 like I talked about it needs to be scalable because the moment you build this application you'll understand that yes 
+
+there is your perspective and there are other people's perspective. And then it builds the AI native capability into the application. Amazing. Thank you guys so much. Thank you. Amazing. What I love about CDW is if you really think back about what you've seen for Azure SQL Hyperscale, they're using a lot of the things we talked about today. They're using things like JSON, vector, graph. They're using things like elastic pools. They're using things like scaling up and down. So I just really love that example and really grateful. for that partnership. 
+
+So we're not going to cover all the ways that you can move to hyperscale today, but I want you to know that when you're ready to move and modernize, you have options. And with AI, it's getting easier to do that. What's this? I didn't think it was going to be possible to throw this in here. 
+
+Yeah, I did get the last second. Yeah, Bob's hidden gems, right? That's what we do in talks. 
+
+So what are these? OK, just real quick here. Just real quick. 
+
+Optimize locking, get rid of lock escalation. Automatic indexing, indexes created easily for you. Abort query execution, don't have Power BI guys bring your server down anymore because you can just go put a query hint on and make their query stop. Great store statistics, but automatics index compaction. Anna, you told me in your app you had trial data, but you had problems with performance. Not vector indexes, normal indexes, right? What we did is we turned on automatic index compaction. 
+
+We turned a really poor performance story into a great performance. Your dashboard could be super fast a lot of times, right? But unfortunately if a lot of changes are made to the database where you grow and shrink your updates of text in these trials 
+
+all of a sudden things get a little bad right? All of a sudden the index is very sparse. 
+
+The same set of data, but a very sparse index. And then it gets slow. Well, I don't know. Let me show you. If you refresh the dashboard here, you're going to see. Like a minute. 
+
+It used to be 300 milliseconds. I have an answer for you. So what we're going to do is kind of reset this baseline that we showed here. We're going to turn on a feature called automatic index compaction. It's a database setting. And as you make changes, we keep your fill factor index maintained from a density perspective. So instead of that sparse index, when you make these changes, we now keep things compact along the way. It's a background. 
+
+process, doesn't block your application. It's pretty nice. Just turn on a database option. Beautiful. And we go refresh the dashboard. 
+
+Remember, the baseline is like 383 milliseconds. If I refresh it, I'm hoping I'm going to get something close to that. I know my index is better. 
+
+I've got less reads to do, less physical reads, and there you go. Nice. So by turning on automax index compaction, a database option, we have kept your dashboard healthy and fast. 
+
+That is Bob's #1 hidden gem of the day. Yeah, I mean, like. Yeah, it rocks. I mean I think people are applausing because they might be turning these wheels in their head because some people are saying like this is the end of index maintenance maybe. 
+
+Some have said, maybe Bob Moore said, maybe this could be a scenario for you where you avoid a lot of index rebuilds. We're kind of excited about it. Pretty cool. Pretty cool. Okay, so as we wrap up today, we've talked a lot about Azure SQL Database, HyperScale, how you can start here and stay here. It's a lot of things we've been working on across all of Microsoft SQL but you can see a lot of things things happening in the hyperscale space whether it's starting here 
+
+whether it's making it from both ends of the spectrum successful. And then, of course, like all of the resources, Bob just wrote a book on hyperscale and veiled just came out last week. You did a big book signing last night. We have a couple extra books at the hub when the hub. When the hub opens, we have books for you. Thursday, tomorrow morning, hopefully, yeah, exactly. And then the hyperscale mechanics video that just went out, MSSQL, oh, it should say MSSQL decks, that's a typo on my part. MSQ decks, MSQL decks, yeah, okay. That's where you can find the deck for this. It has all the demos in it. 
+
+We announced this public roadmap yesterday, so you can find the public roadmap at aka.fs.sqlroadmap. Watch our YouTube channels if you like Bob and I talking about stuff, because we talk about a lot of stuff on our YouTube channel. And then that last link is a link to the blog that I wrote that has all the updates across Microsoft SQL. And the code's down there, too, at the bottom. Oh, yeah. That's the GitHub code, the Azure SQL Foundation. With that hyperscale, hyper-focused architecture thing. Yes, exactly. 
+
+So you can spend some free time on there. Yeah. Cool. 
+
+I think this is our last slide. We want to just thank you all so much for joining us today and braving the weather. And thank you CDW also for being a great partner for us. Thank you. Have a great rest of your conference. Thank you very much. Thank you. 
+
+Appreciate it.    
+
+END

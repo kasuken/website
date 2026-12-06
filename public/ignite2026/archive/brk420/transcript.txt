@@ -1,0 +1,223 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK420
+
+I got a clicker, and we're ready to go. All right, welcome, everybody, and thank you for coming on, I guess, short notice, because we just announced the session, what, an hour and a bit ago? Yes. 
+
+I'm Brendan Burns. I'm corporate vice president in Microsoft Azure, focused on cloud native, Kubernetes, open source, Azure Linux, and a variety of other things. With me is George Palma, who's doing a bunch of that as well. So I'm going to do the intro and then George is going to walk you through the product and I'll be back at the end. In the meantime, if you get bored in the middle of the talk or if you just want to do it at the end, there's a survey on the chairs. We would deeply appreciate your feedback about a variety of different topics related to AI and applications and cloud native applications and things like that. So if you have time, and a pen, I think, because I don't think we supplied you with pens. 
+
+We'd love it if you could fill that out. All right, cool. So I think that all of us have experienced the fact that agents are rewriting the rules of infrastructure. The agents themselves are an interesting workload. 
+
+They're generating definitions of workloads. There's a bunch of primitives that you need to have in order for the workloads to be successful. You need to be able to have high speed access to compute storage networking for real time responsive content, all of the context that you need into the agent. You want them to be in a variety of different places. In general, you would like them to be near the process or near the data that they're operating on top of. 
+
+And then I think what we're also seeing is a real desire both because people want to have those agents and inference happening in a variety of different destinations but also just from a cost control and just control in general perspective people are looking for open source and open weight solutions for developing this entire portfolio. And so it is this really interesting, wholly new class of workload that we're starting to see land on AKS. 
+
+And it's also changing how the applications themselves are built and run. So a bunch of the money that's being spent that might used to have been spent on CPU is being sent on GPUs for inferencing. What we've also seen is that while Kubernetes was sort of becoming the foundation for modern applications before sort of the AI revolution or whatever we want to call it is now the absolute foundation for AI applications. 
+
+So the vast majority vast vast majority of applications that are being built that are AI applications as well as the innovations in agents and inference are all happening on top of the Kubernetes platform. 
+
+But there's also some similarities I think to the early days of the container ecosystem which is that there is constantly changing technology landscape of new projects new models 
+
+and everything that supports them that is at times even tiring to keep up with. So we're seeing this sort of churn three different projects and then a movement towards open weight models. And then I think because of the needs of these larger and larger models and of the sort of decentralized nature of the agentic workloads, distributed systems is the model of execution, right? 
+
+Whether it's a distributed inference to be able to run a large model across multiple GPUs, or it's a fleet of agents running in parallel to execute on jobs that they're being asked to do. The distributed system is really becoming an incredibly important part of how these workloads are built and really the way they've been built from the scratch as opposed to sort of some of the monolith to microservice architecture changes that we saw in the past. So there's a lot of different reasons why people are choosing Kubernetes for these AI workloads. And in many ways, they're reminiscent of the reasons that people were choosing Kubernetes for modernization. Obviously, portability, both across clouds, but also between in the cloud and on-prem is a big one. Everybody knows that GPUs are hard to find, and so there's a real value in being able to take your workload to wherever there happens to be capacity. 
+
+The ability to rapidly iterate, I think everybody has seen the degree to which Your ability to change applications, change the way things are running quickly is key to success in this era. Having scalability, resiliency, and an infrastructure that understands GPU at its heart, these are all critical capabilities that you need in order to develop AI-ready applications. But the truth is that Producing an AI application, while great sort of in theory, and maybe there's a Helm chart that'll get you part of the way there, is actually really, really complicated in practice. And this is a laundry list, and there's probably even more of things that you need to be thinking about as you're starting to think about deploying a production AI application today. And as a way of teaser, this is a way of saying this world that we want to deploy our applications into is very, very complicated. And ideally, we'll be making it simpler for you. And so for the rest of this talk, we're going to talk through the ways in which we are making it simpler. But we'll start out with a little bit of a demo video of where we're trying to go. 
+
+And I will hope like heck that this thing will start playing. All right, and so that's an intro to the AKS AI manager, which is connecting the dots from the Foundry managed service all the way through to the Azure Kubernetes service. And we're really excited that we're building this one continuum that can take you all the way from the easy button deploy a model as a service all the way through to managing open infrastructure and open weight models on top of your own infrastructure. 
+
+And to tell you more about that, I'm going to hand over to George. So yeah, there's a lot that we've been working on in the past year to make this possible. There's a lot that you've been already using Foundry for. 
+
+At the same time, we've seen a lot of our users have overlapped a little bit. They were users, they were Foundry users, and they've started to ask us We already have, in many cases, our infrastructure vetted. We already are deploying applications, as Brenda mentioned, all the way from the modern application side. And now we're starting to deploy AI applications and GenTech applications. Can we develop those together with Foundry and AGS? And this is exactly what AGS AI Manager for Foundry actually allows us to do. 
+
+Now, what are some of the things that we are able to surface through this integration. First, as Brendan mentioned, is AKS AI. There is the ability and API that allows you to deploy models all the way from Foundry to AKS through this intermediate API that 
+
+as Brendan said you don't have to go in and install 10 different Helm charts and be able to figure them yourself and understand what would happen. It is still a fully open source stack that you're installing with AI Manager, and you can actually run it from Foundry and leverage it from there. 
+
+You can run all the open weight models that are in the Foundry catalog today. You can also bring your own key if you want, run it from your own hugging space account if you want to. We typically recommend our force government and supply chain security catalog. And you also are able to deploy agents from there, leveraging the sandboxing capabilities, the policy and security capabilities that both ground and. AKS are going to deliver to you. 
+
+Now one of the key things they want to make sure that you're still able to do from the two products is the ability to continue to do fine tuning to continue to do training and to continue to do security and policy from Foundry all the way to AKS. But we also want to make sure that everything that you do is observable, it's auditable, and it's leveraging the infrastructure that you already own today. There's a couple more things that we've been doing on the AKS side to make that infrastructure even more flexible and more powerful. Before I go into that, I want to walk you through the scenario that we're going to demo. You might have seen some of this company before today. So just to recap, this is Caldova Pharmaceuticals. This is a fictional company. 
+
+They are a pharmaceutical manufacturer, so they go on and build meds across the world. They have 4 plants, 120 lines, multiple shifts A day. And as you might expect if you're in any of this kind of business when you have a lot of production lines there are often micro stops that make the line either stop halt have an issue 
+
+trigger an alert have to have a technician go in and fix it. And this ends up costing a lot and hundreds of hours a day, millions of dollars at the end of the month. So Carlo wants to turn to AI and see can we actually reduce the amount of stops or reduce the time that it takes for us to go from a stop to restarting the line altogether. And they're looking at agents and models to do faster troubleshooting. 
+
+Now there's a few important points. The first is because they already are a regulated company that is running their applications on AKS, they already have that infrastructure fully vetted, fully compliant with their needs. It's already approved by the regulators. So it's one of the aspects of this new announcement is very important is that they can leverage that existing infrastructure. The second point is because they're in a regulated industry, they have a lot of concerns with their data and their infrastructure. So they want to have full control over that data and over that infrastructure. And the third is they have a very heterogeneous infrastructure. 
+
+They are, as I mentioned, across multiple plants, across multiple geographies in the world. They're a global company. They run multiple clusters, some things in the cloud, some things on-prem. So they're very heterogeneous and they need a lot of flexibility to make sure that as they deploy any solution, it operates well across this. So let me now go into our demo. 
+
+Hopefully you got the gist of what Caldova's issue is. And what you're seeing right here is Caldova's production line application. There's multiple production lines you already see on screen. 
+
+There's some issue happening with line 7. And so we as the VP of manufacturing operations are going to try and troubleshoot what's going on. And usually that implies going into the specific line. And we actually have a pretty advanced system here. So we can go on and check the signals. You can go on and see any readiness checks for this application. You can even have direct links into the equipment manual for the specific equipment, see what's going on, have the different processes that we need to do in order to provide an RCA. 
+
+This is very, very long. And in fact, it can take over 40 hours to get into a fully resolved situation. In best cases, it takes at least 20 minutes to even restart one of these equipments. So with that said, what I'm now going to show you is how Caldova is going to turn into their AI engineers and say, can you folks build us an agent that speeds up this troubleshooting? Their first step is actually going to be creating a founder resource. This has been the technology they've been using until now, but they haven't been really able to land this into production because of all the constraints that I mentioned before. 
+
+But now something changed. They're able to go in and still create a Foundry resource, select the region where they're going to place it. But as they go into connected resources and they add on the typical monitoring capabilities, Key Vault, there's something different. As you go into agent hosting, you're now able to see not just foundry managed compute, but actually AKS compute as well. So every new agent in this case that you get to deploy, you can pick AKS as its target. 
+
+Furthermore you can continue on you configure storage you can have an identity that is going to be able to operate across this cluster So you can bring your own identity you can have the system have its own. And once you're ready to go, you are now the proud owner of a new Foundry resource that has already pre-attached a cluster for agents. So if any of you has used Foundry before, by the way, how many of you have used Foundry before? Okay, so this might not be what you're familiar with, but you might be more familiar with the next portal, which is the Foundry portal. 
+
+So this might be more familiar to you, right? So now we created this Foundry resource and you're back in the Foundry portal that probably a lot of you that raised your hand are used to. And from here, you can also add clusters. So we just added an agent cluster for our agents that we're going to deploy for Caldova. But you can go in and add your inferencing clusters as well, your training clusters, if that's what you want. So you can just go to compute clusters, add cluster. You already see our agent cluster right here that we just added at the creation time. And we're going to go on and go to attach a second one, which is our inference cluster in West US. And from now, we can go on and deploy things to either of these clusters. So using the typical Foundry workflows, What we're going to do now is we're going to pick an open weights model. 
+
+We're going to pick our Lama 3.37DB instruct model. And we're going to deploy it into the cluster that we just attached. So as you can see, we have multiple compute types. 
+
+We're going to pick the AKS type. We're going to select the cluster. Here's our inference cluster. And right here, you see already a lot of that integration working. You see that both between Foundry and AKS, we're able to pick the right GPUs for you, the right replicas. 
+
+You can auto scale. We have capabilities such as model streaming that are going to make the serving and inferencing much, much faster. We have capabilities such as image caching and image streaming, they're going to make pulling the container that has the model much, much faster from minutes to seconds. 
+
+And none of this is something you have to configure or take care of yourself. You just went here and the only thing you do is click deploy. From that point onward, you can go on and you can train this cluster. you can train this model, and you can add your own data. 
+
+Because the problem with this is if you just use this Llama 70B, it's not going to have the best success rate at fixing your problems at your plants. It doesn't know that much. It's a good model, but it doesn't have the right context. So you could go on and you can train them in these clusters as well. Now, the training is probably something that's going to take a bit too long for us to stay here and wait for. So we already had this model trained, added Caldova-specific data, and you can actually see how the learning rate and how the failure cases that it goes through goes down over the time. We have, I think, a 70% improvement. 
+
+So that means that it started pretty poorly but then as it trained more and more on our data it became pretty capable of diagnosing almost immediately every production issue that we get through our lines. And so now that we have that trained model, that tuned model, we can go on and deploy it as well. 
+
+Same thing, same flow that you just saw. We pick the cluster. and we go on and deploy it. So you saw a lot of the Foundry side. So this is how you'd very easily go on, deploy a base model. You can then go in and run tuning on it. You can go and train it, post train it. Now what does that look like on the AKS side and on the Azure side? So now the flip question. 
+
+How many of you are running AKS today? All right. So we're probably quite right about being an overlap between the ones that are running Foundry and running AKS. So that's great to see. 
+
+And this is now getting a bit more familiar. You might not know this exactly because this is a new portal screen right here. This is our AI manager screen. 
+
+And you see our deployments that you already saw. So here you see both of our deployments. and the models and the GPUs that they are using. So that's the base model and our train model deployed in this cluster. And you can also deploy from here. So there's something very interesting. I told you there were some surprises that you might not be aware of today in the flexibility that ACAS provides you. 
+
+And one of the things that Caldova actually has is because they have four plants across the world They have these production lines fully recorded in their CCTV where they have cameras and they actually would like to use that information for the troubleshoot because you can see if there's anything wrong physically with the equipment or with the quality of the produced meds etc. But they don't want to send for multiple reasons, both technical as well as compliance reasons, they don't want to send that images, that information into the cloud. So what could you do? So with AKS, we actually launched something in September called FlexNodes. 
+
+You might have here, Satya mentioned it this morning. And FlexNodes allows you to connect any machine from anywhere into an AKS cluster. And with this integration between Foundry and AKS, you can also deploy into those machines that are running anywhere. So what you're seeing now is the ability for you to deploy a model into one of these machines running in one of the plants. So what we're going to select is we're going to select our QEN3VL. So this is essentially a image to text model. So what we're going to do is we're going to process those images. 
+
+We're going to serve them all the way in the plant. And then our agent is just going to talk to that model endpoint. from the cloud. So the images and the information, the data never goes to the cloud, but the agent can still ask questions and use that in their workflows. So here's basically the ability for you to go into either deploy this into this A100, which could fit this model, or you can go and deploy this into Flex. And what we have in our plans is this Nvidia Jetson AGX store, could be any machine, of course, they have available. 
+
+This is the one that literally was in our desks back in Redmond for this demo. And we're going to go and deploy it right now. As you see, this is not actually built by Azure. So these are not cores that are running in Azure. 
+
+They are running in the plants. We have a management fee from the Azure side to have these nodes basically managed by AKS at this point. And once this is deployed, we can go in. And from here, just like any other Azure node, you can inspect this node. And you can go in and even see the auth that this model has. So both of our models here, you're not leveraging API keys and static tokens or anything like that to go and have the agent access our models. These are all going to be secure by Microsoft Entra ID and identities. so that you use short-lived tokens and answer ID authentication to make sure that everything is secure. So now our agent has two models at its disposal. 
+
+It has our tuned Llama 30B and it has our Quen vision model. And it can make use of both of these to take care of our investigation. When you look at our cluster, You see, for those of you using AKS, a typical site here. You see a few node pools, system node pool, a GPU node pool, the train node pool, and our edge node right there, all in the same place. 
+
+You can see some of these are right now in auto scale at 0, as we're done, like training is not happening. You can see some of the serving pools are available, and of course, our flex node at the very end serving our model. The other thing I mentioned to you is you can now have full observability and auditability of what's going on. So from a foundry perspective, and we're going to take a look at that as well, you can check your metrics. We saw the training results. Same thing for agents. We're going to check that in a second. But you can also see that from an infra perspective now, because infra is now at your disposal. So you can see things, for example, what's the latency? What's the state of the infrastructure? 
+
+What are the cluster metrics? How are my nodes? How is my infrastructure? And then you can start to combine them. 
+
+You also have things like GPU utilization, GPU performance, memory utilization, the efficiency. And you can now have your platform engineers and your AI engineers work together to make sure that for example you tune models 
+
+your GPU choices your reserved instances all make the most efficient AI yield that you can for your company. Right here, you see, for example, the average latency, the average throughput, and our performance mode, which in this case is fully balanced, but you can actually configure it. And all of that, as I mentioned, allows you to have, and as Brenda mentioned at the beginning, a very predictable cost that you see. So in this case, you see the whole cluster, but you can even essentially break this down. You can go into each different resource. So for example, if we go into our GPU base pool, you can see exactly how much, for example, our base model serving is, how our tuned model is, and how much their cost is going to be. 
+
+And importantly, you can make this a very predictable cost for you and have full control over it. All right, so we did quite a bit on the model side. But our business goal is actually creating an agent that speeds up troubleshooting. So that's what we're going to do next. We're going to use these models that we did. 
+
+We tuned the models. We deployed one all the way in our plants. How we're going to go on and use them now. And we're going to deploy an agent, an investigation agent specifically. We have some instructions for it right here. 
+
+This is going to be Python-based, so you're going to have some tools for it. You're going to be able to do things, as I mentioned, of course, call the models, specifically process images and request for them. So there's going to be quite a few tools that we're going to give to this agent, access to, of course, a lot of our internal systems, such as that API that serves the equipment manual and things like that. So the agent is going to have access to all of our internet components. And now how are we going to deploy this? Well, now we're in VS Code, so we can go on and use the VS Code deployment flow into Foundry. So this already exists. 
+
+Nothing that I'm showing you here is net new. There are some new things, however. When you go in and you pick a subscription and a project name, all very standard. This is all very standard, but now there's going to be the interesting part. You got to pick the agent, and in here, of course, you pick the language. You're going to deploy to our Foundry workspace, but remember what that workspace was attached to? It was attached to an AKS cluster. 
+
+So once we actually open this hosted agent in Foundry, and we're back at the Foundry screen, you can see that our hosting target is our AKS cluster. And remember, this Foundry workspace was using AKS compute, so this agent got deployed automatically into the AKS cluster. And importantly, this is now, of course, observable by you, and it just didn't deploy a simple pod. 
+
+with no isolation or anything like that. No, it's actually deploying a sandbox. This agent is running in its own micro VM, isolated with a lot of security policies in place, networking security policies in place, and more. But you can inspect all of this and you can even add your own. You can now go on and add your own specific policies if you want, as you can with any application that runs in Kubernetes. So what does our experience look like now, but much better. Whereas before we had many, many hours. 
+
+Now we just click the button and we kind of went down to 4 minutes. We can go on and see exactly what the agent did. You can collapse all different workflows. 
+
+You can see the image right here from our plant local vision. So you can see there are some issues happening with how the lot is displayed. You can see it right there. You can see it. So this is the type of information you can get right there. 
+
+And you can check what the issues was for the specific sensor, temperature, what's the issue that happened with this specific line. And when you go back to Foundry, I mentioned to you that you can use this in tandem. So back in Foundry, you can go into the traces for the agent specifically. And you might be familiar with this if you have deployed agents and found it before. You can actually have all the timeline of everything that the agent did. Pretty neat. But I want to show you something that it did automatically. 
+
+And that is deny a specific remote URL. I told you that the agent should have access to our internal data in our internal system, internal APIs. Of course we don't want this agent to go and call wildly to the internet. And actually it was trying to do something smart. It was trying to go to one of our suppliers and ask for some more information about a specific error code it saw, but we can't allow for that. 
+
+We can't allow for any data exfiltration. And this was done automatically by our network policy traffic control, which is called agent grid, and that controls agent traffic. across AKS. So this was what it looked like on the Foundry side. 
+
+Once again, there's always done this mirrors. Let me show you what that looks like on the Azure and the AKS side. When you open Agent Grid, you can see all the policies that you have. So you can see all the allow maintenance, allow telemetry, all the different APIs that we're doing explicitly. and we're allowing explicitly. 
+
+You can inspect exactly what happened. So that line that you just saw in Foundry, you can see it live here in the Azure portal as well. You can see a nice graph for all the different calls that this agent is doing and all the different APIs. So you see our records is called over internal. You can see our tracing internal, but you also see a red one right here. 
+
+This red one is the one that you just saw blocked. So we went to support and that was blocked. All right, so is that about it? No, you can actually do a lot more. So one of the things that you can do with Agent Grid is not just do FKDN filtering as you just saw, but you could also allow or deny specific MCP calls. You can also discover specific MCP servers. 
+
+And in this case, we actually have one. So we have two MCP servers already from 2 applications that we have deployed on AKS. And it's our maintenance and our inventory. So we want to allow our MCP maintenance to be called by our agent, specifically for gets. So we add this and now we have access to this brand new, much more efficient MCP server. And as I mentioned to you, can still use every single capability that AKS has. This is just AKS, as you already know. 
+
+So things like policies that probably a lot of you are using for your enterprise that control, say for example, the allowed images. You can deploy into this cluster, what can be done, these all still work the exact same way. There's one final step that possibly some of you have faced. 
+
+There's been now a regulation change in Caldova. And they are now forced to actually bring this application down into their on-prem environment. Typically, this would be pretty tricky. Now you have to migrate all these things, figure out what happened. But because they actually have all this application running on AKS, they've done this with Foundry and AKS. 
+
+It is now very, very simple to actually move this down. You already know that they have some hardware down in the plants. We're now going to deploy a cluster in it, not just join a node, but we're going to deploy a full cluster in that hardware. We're going to put it in plan 2 where you saw that that hardware before. We're going to pick a version. 
+
+It is running on Ubuntu. And once you create, you actually get an AKS cluster running at the edge in that plan. Not just a node as we connected before, but a full cluster. And from there, we can go and say, okay, so I now have a cluster there. can I move my app, everything that I just did, into that cluster at the edge? And the answer is yes, but we need some changes. So we go into Copilot and we ask, hey, what does it need? 
+
+What does it take for me to bring this application fully down to my cluster? Copilot is going to answer, there's not a lot of differences between AKS, the cloud, and at the edge. There's going to be very small differences that you need to put in your manifests. You can check all the differences that you need to do. You can apply them right here. 
+
+decide to keep them, put a PR, and submit it to your Git repo. And once that's done, you can go to your GitOps workflows and just sync it across the two clusters. So you had your application fully in cloud, you now synchronize, and you get a full replica on-prem. And once that's done, you can access your application, and you'll see a key change where at the very top You now have plant 2. 
+
+So in, I don't know how much time passed, probably 15 minutes, something like that. We deployed models in AKS. We tuned it, even though we skipped the actual training time. We deployed an agent. We connected those two. We deploy policies. 
+
+We deployed a model all the way in a plant. And we finally actually moved the whole application all the way to our on-premises. So pretty big set of steps that we did right here. And all of it powered by this new capability of connecting Foundry to AKS via the AKS AI Manager for Foundry. And you see a lot of the steps that we did here. We connected that vision inferencing on flex nodes. 
+
+We moved everything to bare metal. We used agent grid to control FQDN and MCP server access. So let's recap. 
+
+Some of you are taking some pictures. Let me give it some more time. So let's just recap. First, we ran models from Foundry and AKS. You can use the same Foundry APIs and UIs as you do today. Second, we created and deployed into Flex nodes running in the plants. You can join any machine from anywhere into an AKS cluster, including GPU machines. Third, we ran a hosted agent on AKS as well, leveraging all the security and isolation capabilities that AKS provides. 
+
+Micro VM, Kata, agent sandbox, and agent grid to control the networking capabilities. And all of this is set on top of an evolving Azure core for the agentic era. You can see all the different primitives that we've optimized for AI. I mentioned sandboxing. 
+
+You can see context cache. You can see the ability to have sandboxes on both AKS and ACI, all from the same AKS control plane. Brendan mentioned the importance of being open by design and being able to run anywhere. You saw here on-prem, but you could technically use these same primitives and leverage them anywhere. And you can even add to this and really leverage agentic operations to manage these clusters and to manage what's going on. 
+
+You can connect Fleet Manager across them, you can use SRE agent, and you can make sure that your day 2 is really close to nothing. I'm going to call Brendan back up to talk a little bit about all the things we're doing across Azure to make it ready for AI. All right, cool. Thanks, George. So yeah, I wanted to talk and riff a little bit more on what George was saying, which is that the capabilities that we're building aren't just capabilities within the This thing's animated. It's supposed to be fancy. I don't know. My timing is not good. They're not just capabilities within the Azure Kubernetes Service, but they're capabilities within Azure itself. 
+
+I want to stay in that slide. I need to be able to pause. And they're really in service of this one connected journey from Microsoft Foundry through the Azure Kubernetes Service. I think in previous eras when we were thinking about containers and opportunities on top of Azure one of the challenges that we heard from a lot of people was this notion that you had to make all these different choices and that once a choice was made 
+
+it was maybe difficult to figure out how to move from one choice to another. And I think with the work that we're doing today whether it's with Agent Grid or whether it's with the context cache or the integration with Foundry or all of the agent runtimes top of AKS we're really trying to build a unified platform that has a bunch of modular components. And you can take and put in the pieces that are necessary for you to deliver an agentic application success on a platform of your choice. That connected journey is a critical part of how we think these applications are going to be built easily on top of Azure. But Azure is just a piece of the broader landscape that we're seeing in terms of AI and AI applications. across the entire Microsoft portfolio of products. And so I think you've seen how Azure is the foundation of this frontier transformation that connects from Copilot 
+
+which is now doing the standard things across your Word documents as well as having code integrated into it to the Microsoft IQ platform which focuses on Foundry and Azure and your data and Fabric. And obviously security has to be across all of those systems. 
+
+And then connected speaking of security to Agent 365 so that you understand exactly what those agents are doing and can put the right guardrails and the right controls in place in order to ensure that the agents that you're deploying into Azure and that you're accessing through Copilot are operating in the ways that you expect. All right, so I hope that gives you a tour across the connections that we're drawing between Foundry and AKS. Here are some related sessions that you may be interested in checking out. Again, if you haven't had a chance to do the survey that's on all of the seats, please take a chance to do that. 
+
+Here's some of the resources, whether it's AKS AI Manager, FlexNodes, as well as our hands-on labs. And we quite intentionally left some time for questions and answers about, honestly, just about anything. So we have about 10 minutes, a little under 10 minutes to answer any questions that you might have. So With that, there's a microphone in the middle, and please shout it out. So thank you so much for attending. All right, what questions do people have? 
+
+How does this sound? Does this sound like interesting stuff you guys gonna use? All right, see some nods. 
+
+You have to run the 30-second timer. It makes it feel awkward, and then they'll ask questions. If you could, we appreciate your first one. Yes, we appreciate you being first, for sure. So I understand that you build out these agents and you can deploy them in rather interesting and intricate ways, how they talk to each other. The big problem is going to be managing cost and data between things, right? Because you can build all of the security around the agents themselves in context and sandboxing, right? But I assume a lot of that involves tokens between different things talking to each other, right? How do you maintain constrained cost as well as keeping security in mind? 
+
+Does that work and what does that look like? Take a sec. I'll start and then I can pass it on to you. So there's a few different points about kind of how to maintain the governance and security across them, you know, and the cost down. So one of it, of course, is we mentioned it here, and I show a little bit on the cost side, you're able to keep everything in the infrastructure you're already paying for. So it starts there because you know exactly what you're paying for that infra. And you can define how to scales if you want. 
+
+You can define how to do things like reserved instances and savings plans across the border. You can even leverage infrastructure you own with things like Flex. Then in terms of governance you have things like Agent 365 and the capabilities you've seen this morning already plugged into this that allows you to observe that cost and also see like hey 
+
+this model is not working well. Let me actually go to Foundry and then change the model I'm using. Maybe Llama is not the one that I should be using here. the new cool MAI models that we announced today should be the ones that we were doing for cost saving purposes, then you're able to change that all through the flows that I showed you today. So these are the two things that I would start by mentioning. Well and I think the other thing that I'd mention is that one of the beauties of being within the AKS ecosystem and having a lot of this either in AKS in the cloud or AKS on-prem is you have access to a broad ecosystem. And so when you look at tools like OpenTelemetry, You can use that to monitor token usage, to have an understanding of where things are going. 
+
+Obviously, you can use governance in agent grid to just literally shut off the network. It might not be perfect. But you have a range of options from shutting things off all the way to ensure that there's no network egress or using various observability toolkits to understand and monitor and alert on that as well as the cost management stuff that you showed a little bit of that helps you understand where the costs are going. 
+
+My conscious thought especially when I was looking at how that works and how that was calculating things is when you do inferencing and start pulling in data through GPU 
+
+that's going to be the expensive part right? It's always going to be when you attack it on and start having GPU cores start looking at what you're doing at a large level. The more you add to it, the bigger costs go and expand very quickly. And there's a very powerful thing on some of this because in some cases you're going to be, I jumped into the, because it's what we were announcing today, into saying, it's great. You control your GPU, you have your GPU, you put savings plans on it. But there's the opposite case. 
+
+Like maybe you're not running and serving the model all the time, like we were doing in this example, and you're doing it just for a short period. You might actually be beneficial from something that is much more serverless, like the foundry managed compute. and you're actually able to just get some tokens and be done with that and then you go. 
+
+This now allows you to slide that or write that slider a little bit. So you can say oh actually we started like that and we did some tokens 
+
+but now we went through a threshold where it actually makes a lot more sense for us to own the GPU and pay for it month over month than actually running in that model. And you can actually use the same model, deploy it back and forth exactly as you were doing before. Yeah, and I think there's also a degree of what he was talking about, being able to be on-prem with a local model. One of the stories being told was around privacy of that image data. But there's also a cost control aspect to it, right? 
+
+If you run an image to text extraction at the edge which is a model you pretty easily run at the edge well then the network that you're shipping 
+
+text is much smaller to ship across the network and also processing that text in a more complicated LLM is cheaper than processing the image in the LLM to begin with right? So I think there's also ways to build these architectures to build efficient architectures. Makes sense. Understood. I don't want to take anyone else from... I don't know. 
+
+No one is behind you. So, you know... The important thing there, especially from the security aspect, right, is when you're looking at differences, you start turning that down, you now lose context, right? to some degree. Yeah, I mean, I don't know if you'd say lose context. 
+
+I'd say abstract or semanticify. I mean, I don't know, in some sense, is going from pixels to text losing context? Well, it depends on whether a pixel is important or not. Yeah, well, obviously, right? I mean, that's the challenge, I guess. But I think that we would, that's part of the trick of the system design, I guess. But in general what we see is that there's value in doing a certain amount of sort of data curation at the edge and then shipping that data up both from a cost and from a network and from a honestly 
+
+application performance perspective. Understood. Okay. So then when you have everything sandboxed and you decide what to allow and what you don't allow, right? Because especially at the edge, you want to be very specific about what you allow to talk to and what not. 
+
+How do you make those decisions? Typically, regulators do that. No, I mean, a little bit of that. And then I think also, I mean, I guess it's not that different than the things we've talked about before, which is you start with least privilege, right? 
+
+Like, you start with a sandbox that doesn't, can't do anything more or less, and you see how well it works and it probably won't work. And then you sort of say, well, I need, you know, maybe I need access to this. Explicit is going to be a lot better. And that's how, especially for Gentic systems, we'd recommend that you start, is be explicit. in the demo that I showed, every single, that wasn't a allow all except. That was a just allow for these people. Yeah, and I think we strongly recommend that, right? Like if you look at some of these security cases that occurred from agents breaking out of sandboxes that made the news and things like that 
+
+they're all sort of of the form like we let it have access to everything and we missed this thing that we tried to block rather than starting from a like let's block everything and allow things in only incrementally. And that would be my big worry, keeping me up at night, right? 
+
+Is if you give it access to an API and it uses it as a proxy to everything else, and all of a sudden it now has... Yeah, I mean, that's obviously a challenge, right? And just something that we're all reasoning through. Absolutely. OK. 
+
+Well, I can keep going, but I figured I'd probably. Yeah, cool. Thank you. No problem. 
+
+Who else? Any more questions? I want to mention that tomorrow on, not tomorrow, Thursday, One of the sessions that you see on screen, at least, is going to have one of our actually local customers right here. 
+
+It's going to be Harvey AI. Just across the street, in fact. I don't know, it's very, very, I saw their building. 
+
+I saw their building. And they're going to come in and talk about their journey of running agents and Gentic systems on AKS as well. So we're going to do a bit of a different approach to this session where we kind of showed you all this integration. 
+
+And I didn't purposefully show a lot of the building blocks that we wouldn't have time. So in that session, we're going to talk a lot more about the building blocks that you have. So that's going to be Thursday at 530. 
+
+And free LLM legal advice, right? Yes, absolutely. Any more questions? Cool. Oh, that's our sound guy. 
+
+Does the sound guy have any questions? No. All right, cool. We will be up And at the stages are up here for a little bit. 
+
+Also, thank you so much for coming, and. Have Earth to Great Ignite. Have a great Earth to Ignite. 
+
+Cool.    
+
+END

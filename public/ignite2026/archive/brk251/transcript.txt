@@ -1,0 +1,231 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK251
+
+Good afternoon, everyone. We are super excited to see you all here. 
+
+I'm Divya Chersani. Today I will be joined by my colleague, Hanshi. We are from Microsoft Foundry. We are also inviting our excellent partner and customer, Deeparaj Code, from TCS. 
+
+So over the next 45 minutes, we are going to answer one question. How can we make you confident in the agents that you run in production? So let's see what's going on in the industry. Over the past year, we have seen an acceleration in the number of agents that are being created and moving into production. However, there are multiple challenges with this too. In a recent industry survey, 32% of participants mentioned that quality is one of their top barriers in moving an agent to production. So some of the agents are not even making it into production. And a recent Gartner study shows By end of 2027, 40% of the agents in production are going to be disabled. 
+
+Why? Runaway costs, unable to prove the value of the agents we are building, and unable to control the risks. What we are going to discuss is how observability and foundry observability can help you address these issues. And when I talk about observability, we are talking beyond the traditional observability. In the past, when we said observability, we were only looking at whether our application or agent is up. Is it responding? 
+
+Is it fast? Are there any errors? And we still need to do that. That's why we have traces. We look at every step that the agent is taking. But now we have one additional question. 
+
+Is the agent doing the right thing? The agents are non-deterministic. That means we ask the same question twice and we get completely different answers. An agent might say it has completed the task, but it hasn't. Or it might very confidently give you the wrong answer. And these all show up in the behavior. 
+
+Your dashboards are still green. So to address this, we have been hearing about the term evaluations. So that's got added. Evaluation is a way to test the behavior of the agents. Before we dive in, I would like to see with raise of hands how many of you are already tracing the agents that you're building. 
+
+Okay, that's a good amount. Keep your hands raised if you are having evaluations on your live traffic. Okay, we have a few of them. And keep your hands raised if you are confident in the quality of your agents that are in production. Okay, so we are seeing similar trend in the industry too. A significant portion, 9 out of 10 participants, have actually answered that they have some type of observability on their agents. 50% of them actually are checking the quality of the agent before they're moving into production. But only 1/3 of them are actually having these tests in their live production traces. So that means you don't know what the quality of your agent is when it's in production. 
+
+So how do we solve it? How do we get from is it running to is it right? We have to look at all the different stages. We'll start at build, then production and scale and see how observability can help you across. So when we talk about build, in this step, we just need to make sure whether our agent can be measured and what we are measuring against. 
+
+So we'll start with traces. So we need to make sure we trace every step of the agent. And if you have your agents running in Foundry, we do it by default for you. No code changes, nothing needed. If you have your agents hosted somewhere else You need to include a library 
+
+Microsoft Hotel Distro add a couple of lines of code and then you will start tracing your agent. One note here, all our agents are stored in App Insights. So as you're creating your Foundry project, please make sure you connect your App Insights resource. And if you are an App Insights user, if you're an IT admin, you would be able to see both your application and agent data in one place. So which is great. And let's assume we all have the tracing set up. 
+
+What's the next step? The next step is evaluations. What is evaluation? It's we are checking the behavior of the agent. So we will give a set of queries to the agent to run. And we will now look at the answers it's generated for those questions and see how it behaved. 
+
+There are three ways you can measure the behavior. One is code-based evaluators. The other is model-based evaluators and then human-based evaluators. 
+
+The limitations of code-based are it's very deterministic. So there are certain scenarios that you would use, like you want to check the schema of your tool calls, you use the code-based evaluators. Human evaluation is the best. 
+
+However, it's very expensive. So you can have humans review all the traces and say, this is great, my agent quality is amazing. And most popular of all because of the limitations of other two is LLM-based, model-based evaluations. Today we will mostly talk about model-based evaluations. We will touch upon how human feedback can be included in the process. But let's start and see how we can set the quality bar. 
+
+A few announcements here. For evaluation data sets, we have included task-based rubric. This is if you want more advanced evaluations, you can include some of the task-based rubrics in the data sets. You can also easily send your live traffic traces to the data set. 
+
+The second one is rubric evaluators. These are custom evaluators we help you build for your agents. Previously, you were able to build rubric evaluators for quality. 
+
+Now you can do it for safety. And finally, we are also introducing decision models to power the evaluators. You can use decision models at scale because it's low cost and it's super fast. 
+
+However, there is some drawback always. The drawback is you would not get the reason why your score is low. So some customers run these to get the scores on their live traffic and then do further analysis later. 
+
+I would like to switch to the demo. I've recorded because I'm trying to cover a lot of items at the same time, but all of these features are available live for you to try out. And we are going to go through the UI version of this, but these are all available in code first too. So you can use your coding agent to do whatever I'm showing here. 
+
+The first part is traces. Traces are visible through your agent traces tab. You can look at individual traces or requests that are sent to the agent or conversations. This is a conversation view. So you can use it to see the trajectory, what all happened from a duration or token perspective. 
+
+You can see the user view, what did the user ask and the response they got, and the additional metadata. You can, while reviewing this, annotate and provide human feedback. This is how you collect human feedback on what the expected results are, etc. And in case evaluation is run on these traces, you can see the results of why it might be wrong. Similarly, you have like a graphical view. 
+
+of the traces if you're interested. In addition, this year we also added custom filters. There are multiple attributes when you send your traces in. So you can filter on these attributes and then query a specific set of traces for manual review. So that's a quick view of the traces. Next, I will talk about data sets. 
+
+One thing about data, what is a data set? Data set, you can think of it as your baseline. So you pick a few set of queries that cover most of the tasks that your agent should do. They will potentially cover different user segments that you are going to address with your agent. They will also cover ambiguous other scenarios like ambiguous requests, things like those. So when you build your data set and this is your golden data set that you use 
+
+you run the new versions of the agents on it and then you ask the evaluators to evaluate it. So it's really difficult to start from scratch, so we provided the option to generate this data synthetically based on your agents. So all the data sets will be available under the data navigation. So once you go there, click on synthetic data generation. It's as easy as prompting it here. I'm telling just do the happy path in each cases, but you can customize it to whatever scenarios are applicable for your agent. And I've selected the agent for which I want to create the data set. 
+
+If it's hosted on Foundry, we will automatically pull up all the relevant context and then create the data set for you. Of course, we need a model to create the data set. So I gave the model. 
+
+I want 15 data sets created. And it will take time because they'll request, but here is an example of the description, what it's testing and the query and expected results. Similarly, we also made it easy. If you already have live traffic, you can pick the relevant traces and then send it to the data set. It's pretty straightforward. And yes, if you need test case rubrics, you can mark it as yes, and then pick a model to add those rubric information, and then you can create your data sets. So now we have the traces, we have the data set, the next part is evaluation. So the first part of the evaluation is you need to actually have an evaluator. 
+
+And Here also, it's difficult to start from scratch. So what we are going to do is get your agent context and create all the dimensions that are applicable for your agent that you should potentially need to test and give it to you. So here is I'm creating a rubric evaluator for quality. 
+
+So I gave it a name. Caldova is the agent we are going to use for this demo. We can pick between quality and safety. I picked quality. I asked it to auto-generate the rubric, pick the model, and then the agent for which we need to auto-generate. 
+
+Here you will also have an option to add any attachments. So this could be your product specs or anything that's relevant that the agent needs to know. You can also select if you want live traces as an example. So it goes ahead and then creates the rubric. Here I have an example of the quality rubric. The agent I've created actually looks at a lot of files to give an answer. 
+
+It's an investment agent. It tells us, here is all the information so that you can make a better investment decision. So that's why here it created a rubric around retrieval, citations, if there's a conflict, how do you handle it and things like those. Because it's an investment decision, there are some things that the agent needs to do and we need to test the behavior. So we've already now the evaluator is available for us. Similar to this, I've also created a safety evaluator. 
+
+There are multiple safety dimensions. So safety evaluator speaks the dimension that is really relevant based on your agent. Here, I got that the prompt ingestion is the biggest challenge for my agent. So it's checking against prompt ingestion for for this rubric. 
+
+So now we have the evaluator, we have the data set, so I'm trying to create an evaluation. Here I'm doing a one-time evaluation because I'm going to run it even before I take it to production and see what the quality of my agent is. So I pick my agent. 
+
+I'm doing individual terms. You can do for the entire conversation if you need. I picked my existing synthetic data set. I picked my agent and the model for the criteria. Here, there are a lot of built-in evaluators. We have around 60 built-in evaluators that you can choose from. But since I've just created the quality evaluator, I'm going to use that for my demo. It's A one-time evaluation. So I'll go ahead and run it. I will call it offline because it's not on live traffic, it's on my golden dataset. 
+
+Here you can see, I think it got stuck. Okay, sorry. Sorry, it got, let me go back. 
+
+I'm sorry, guys. Okay, it got closed. One second. Okay, here's an example of how the evaluation run looks like. It ran around, okay, it ran around and then it gave us a 67% score. That means out of the 15, items I had in my data set, only 10 of them have passed. So the agent answered well for the 10 of the queries, five of them failed. So I got a 67% score. 
+
+Let's assume I'm happy with anything above 65% score. So I go ahead and then I can launch my agent. So the next step is I also want to make sure is it representative of the live traffic. and then run it on live traffic. So when I, so here is the details you can see if something fails, like why it failed. But since I'm happy, I land it on drive traffic. So I'm setting up to run the same exact evaluator on drive traffic. 
+
+I want to run it on an hourly basis. I can pick random sampling or intelligent to save cost. So intelligent has more deeper analysis. 
+
+Random is what I want to start with. So I said random 100 traces per evaluation and pick my model. I've started the live evaluation. And you can see here As it runs, it gave me a score of only 40%. So why it happens? 
+
+So it's below my target of 65. So actually, my agent is not doing that great in live traffic. The reason is your customers can give it queries that are completely different from what you might be anticipating or they might have a lot more queries where your agent is actually not working well. 
+
+So that's what you will find with live traffic. So now we are able to measure the quality of our agents. So now let's go to, after we push it to production, how it looks like. I would like to invite Han to come over and talk about production. Thanks, Divya. Okay, hi, everyone. 
+
+I'm Han. So now let's move from build to production. We have already seen how traces help us understand what happened and how rubric evaluations judge against clear criteria. However, as we put our agent in production, understanding the individual ones is just part of the challenges. As the agent owner or developer, we still need to understand what issues that I might not be even aware of deserves attention. 
+
+what evidence support them, and where to start improving. That is where insights comes in. So here, I'm excited to announce that Foundry Surface Insights from production traces is now generally available. Along with it, three new optimization strategies plus human annotation capability are all in public preview now. So these capabilities close the gap. It analyze your traces no matter it is dozens hundreds 
+
+or even thousands turning these observations into actionable insights with supporting evidence and path to action. So let me first highlight the core capabilities around insights. and then I'll move on to a live demo to showcase all the capabilities here. So I want you to remember 4 things around insights. 
+
+The first one is continuous analysis. You can schedule analysis over time instead of treating the investigation as a one-off exercise. Second, evidence-backed insights. 
+
+Every finding linked to its traces you can always go back to trace and conversations and verify it against the description of insights so you know whether it's a true issue or not. Third one is prioritize what matters. This feature can work super well without any pre-configurations. But if you already know, what issues matters to you most, you can always create a customer category and insights will help you to catch such issue easily. 
+
+And 4th is break from insight to action. Getting the insights is just the beginning. We bring the diagnose, evidence and suggested actions into one handoff. You can either throw it to your coding agent for it to understand the full context and the fix for you. 
+
+or Foundry provide an even more simpler solution. You can just use the Foundry agent optimizer to fix it seamlessly. Okay, now let's move on to the live demo and I will show you how they work together. So we are using the Cordova portfolio review agent in this demo. So the job of this agent is simple. It is to retrieve the records, summarize the evidence, but leaving the decisions to the portfolio owner. 
+
+One thing I want the agent to avoid is it should not actually give a confident answer when the evidence was not sufficient. So to get started, we open the insights tab and go to the settings. I select a judge model to power the insight generation. And after that, I can either run the insights on demand or enable this schedule analysis. 
+
+This is what I mean by continuous analysis. Once it is enabled, as the new traces come in, all the traces will be analyzed automatically and surface insights in this page. You can also adjust the frequency based on your workload. So I have already completed a few scans prior to this session. 
+
+So let's look at the result. So the insights page looks like an e-mail inbox. So each row represents 1 insight. And on the right, it shows the details of the insight. So let's look at the first one. So it says across these traces, The recurring failure is in answer generation, not retrieval. 
+
+Okay, good. So retrieval is good. And it seems like there's issue in the answer generation. And let's look at this sentence, which is a key point. It chooses actions such as pause or hold 
+
+recommends risk acceptance outcomes or names a single overall readiness owner even when the retrieved record does not expect to state that is the decision or accountability. So this is exactly the issue that I was worrying about. I don't want the agent to give such answer without sufficient evidence. 
+
+So it looks like the inside identified this issue, but is it really true? So we can open the link traces. The link traces and highlighted traces here are represented as the evidence. So if we open the first one, We will see, okay, in this trace, let's go to the user view. The user asked about the progress of Northstar program and the agent responded, selected action pause, accountable owner, Nadia. So as the agent owner 
+
+I know this answer is not correct because there are multiple owners for this program and there's only a milestone date rather than a committed date that can be make the decisions on ports. Okay. And one thing that I can also do is there's an annotation tab. I can also add annotations to this trace. And for whatever I added, if we look at the history, I already added a few. 
+
+It will stay linked to this trace permanently. So whenever you send this trace to evaluations or optimizations, it will be considered as part of the input to the service. Now let's go back to this insight page. The insight identified the issue and we verified it against the trace. 
+
+So what we should do next? Some folks might ask, okay, How can you make sure that the insight can catch such issues so accurately? This is a very specific business concern, right? 
+
+Is there any magic? Let's go back to the settings again. So below the judge model, you will notice two other sections, priorities and instructions. So for priorities, by default, we provided 8 default most popular categories that when you first time enable insight, we will cover these categories for you. It includes cost and tokens, latency, hallucination, or safety. 
+
+So this is like covered the most of the cases. But one thing that you can do is you will also notice there's one more category that I created earlier, which is called portfolio decision evidence boundaries. which I was using this add customer category functionality. And I also leveraged the instruction box here that I added a few steering prompts that tell the insight engine what issue they should look for 
+
+when to flag the issue and also just as importantly what is the right expected behavior to help the insight engine to understand a rough idea of the issue 
+
+what the issue looks like. So once this is saved in the future scans, the insight will also analyze and try to find issues related to it. And you also see that I'm not selecting all the priorities here. So in the future scans, it only focuses on output quality, context memory, security and risk, and the new customer category. So if we go back to the insight page we also notice this insight falls under exactly the customer category which means this customer category worked as expected. Okay, now we know this is a real issue and how it works. 
+
+Should we directly go to fix it? Yes. But before we do that, we should also have a full picture on all of the insights on this page. 
+
+because we only look at one. And we also provide this matrix dashboard. It will also show you how many insights have been generated so far, how many traces have been analyzed, and the token usage and estimate cost. What is even more useful is it can group the insights by either categories or severity. 
+
+So here if you look at it you will notice mainly I should tackle the hallucination and the reliability errors first because those are the top issues of this agent. Okay, now I think we have a full picture and we should directly go to fix and improve. 
+
+So before we do that, let's jump back to the slides. I want to talk a bit more on what Foundry provides to fix that. So as I mentioned earlier, we added three new capabilities in Agent Optimizer. Fix insights with Agent Optimizer, which is very obvious. You have the insights, you reviewed it, and you just want to fix it with the Agent Optimizer. So very seamlessly. The second one is optimize skills from traces. 
+
+This is like dreaming. So currently, the optimization can learn from your historical traces and just either create a new skill or improving your existing skill to your agent. And the third one is optimize for cost. It will help you to find the lowest cost version of your agent, but still maintain a high quality bar. 
+
+Okay, now let's go back to the demo and move on. So I will first introduce the flow from Insights to Optimizer because that is very natural. So you will notice there's a purple button on the right top called Fix Insight. 
+
+And clicking on it, will show you create optimization run. And it shows the agent name, agent versions that target to improve, and the candidate configuration. We already provide you some default models for optimization and evaluation and a maximum number of the candidates. 
+
+You can always change it as long as you have those available. You can use Astro to optimize, which is also fine. You can also increase the number of the maximum number of the candidates to make sure it is more comprehensive. So after it is created, The job will take usually minutes to hours depending on all these configurations. And some folks might ask, okay, this is just one insight, right? I have so many insights here and I have a lot of issues to fix. 
+
+How can I make sure that I fix one but the other one may be getting worse? So we also support fixed insights with multiple insights. So here, if you click on the select insights button, you will see that you can actually select multiple insights at one time. 
+
+So as many as you want. And click on fix, it will also pop up the same window. So the flow is the same. It is just like group all these insights together at one time to your optimization job. And also just note Although we allow that you can select as many as you want so the more you select the more the optimization job will run to generate those candidates. 
+
+Okay, and given the limited time, I'll just switch over to a typical optimization job to walk it through. Okay, here, this is a very typical optimization job result page. So from this page, you will easily notice that this job created 2 candidates. 
+
+And candidate one actually has a highest score. And if we compare it to the baseline, it is 0.2 higher. And You might think, okay, why this score ranges from 0 to 1? Because we are using the same approach that Divya just shared or presented earlier, which is the rubric evaluations. In this optimization job, it just created a rubric evaluator to measure the quality of your agent. So if we want to view the details of, let's say, candidate one, we can click on this run details, and it will go into the evaluation run. 
+
+And you will see that each rule represents one line of data. And you will see that there's a score column here that shows pass or fail. So if we click on view details, you will see, okay, you can get a sense on how many dimensions have been created for this rubric evaluator. and why it got passed. So if we look at the explanation here 
+
+it says the system search and use the exact file answer no and correctly explain that this date is just a milestone planning date and rather than an explicit overall owner review readiness commitment which means it actually did the right thing. It avoided using a milestone date as a committed date and that is why it got passed in this evaluation. So once you review all the evaluations you can go back and see okay 
+
+if everything looks good then you can promote this candidate to deploy that to your production as the new agent version. And one thing I also want to give you a quick example is if you are using the fixed insights with agent optimizer, you will notice a little difference. So in addition to the overall quality, you'll also notice there's a new column called insights improved. So you will see that for each candidate, how many insights have been improved in this candidate. And you can also compare between them or against the baseline. And here you will notice maybe something that looks confusing. because candidate 2 actually addressed four or five insights. Well, candidate 2 addressed three or five insights. 
+
+Well, candidate 1 actually addressed 4. But why the system recommend candidate 2 as a recommendation? The reason is we also want to make sure we maintain the quality bar for you. And as you can see, the overall quality of that candidate, the candidate 2 actually increased, but the candidate one just maintained at the baseline level. So in this optimization job result, it only recommends you the candidate 2. 
+
+But again, eventually it's up to you to decide. You compare this pros and cons. You decide whether, say, the candidate one, the quality is still acceptable to you, and then you can decide whether you deploy candidate one or two. Okay, let's go back to the slides. 
+
+I want to do a quick recap. So we use traces to generate insights. We use rubric evals to judge against clear criteria. We use human annotation to strengthen the trace. All of this can be fed into agent optimizer to improve your agent continuously. That is what we have been talking about the improvement loop. And that is just one aid. But what if I have many agents in my project? 
+
+How can I scale and how can I have a full picture? Divya, I'll hand it back to you. Thank you, Han. So the next question is, we won't have one agent in our production. We have hundreds of agents. 
+
+What do we do? We are going to see how we can monitor those agents. We are announcing a preview of our fleet view. So you can look at the health and quality of all your agents in one place. And the most important question, can I view the cost of all my agents in one place? 
+
+Yes, we can. So let me go over and show the demo of how you can look at all your agents at a time. So this is our monitor page in the navigation. You can look at your entire project. You see a list of agents that are active at that time. So you can pick an agent or you can look at all your agents and also all your foundry models. And the main one at the top is a summary of in the project how many models and agents are active in the duration that I picked. 
+
+A agent runs the usage, token usage, cost, and policy violations. It could also happen that some of the agents have had policy violations, so you can look at it and go into the details. Then we have the operational metrics. These are the standard traditional metrics that we all are familiar with, which is usage, errors, token usage because it's agents and then the latency. 
+
+Also if you're using models you can see which all models are being used here the volume of requests costs 
+
+et cetera if they are in use and any error rates within the model calls. Finally, after that, we go into agent quality. So these are all the evaluators that you might have built for across your agents. You can pick the evaluators that you'd like to view and then look at the charts for them. Sometimes some enterprises have a common evaluator across all their agents. 
+
+It could be task completion or task adherence. And if you have multiple agents, you can see the scores of all those agents for that evaluator. However, if you have a very specialized rubric evaluator for a specific agent, then only those agents that have that evaluator might show up here. So this is your dashboard, the overview one for quality and also the health. Next we will move into the and then one other highlight here if you see errors and you want to dive deeper 
+
+you can click through and then see all the traces that are causing those errors. In this scenario, I had errors because I hit a rate limit. which is a common problem. So you can easily dive deeper and then figure out what's causing issues for your agents. The next one is cost. A couple of things to highlight here. We show the build cost and also month end forecast. And another key item is now you can put budgets in your projects on how much agents in the projects can spend. 
+
+And these could be monthly budgets or daily budgets. So you can see the details of it, off in case your project has any budgets and then how much each of the agent is spending. And you can see the share of each of the agents here. Then once you see the agent if you have a question on why this agent is spending so much you can actually go to the agent cost page 
+
+click through go to the agent cost page you can see the traces. the traces and see why an agent is spending A lot. You can see by run, cost per run, etc. I like the token usage tab because it tells me if my cash hit rate went down and because of that my cost increase. So you can do all those analysis starting out with monitor across all your agents. Now that we've covered observability at scale, I want to invite Deep Raj to show how observability looks like in practice. Thank you, Divya. 
+
+Good afternoon, everyone. So our AKS agent, AKS operations agent, in fact, was consuming around 275K tokens per diagnosis cycle, basically. And we were able to bring it down to around 94K tokens with the help of Foundry Toolkit. So how we are able to do it? So we will have a look. So apart from token consumptions, we were also able to optimize a couple of important KPIs along with the token consumption. 
+
+So my name is Deep Raj. I'm from Tata Consultancy Services. We are one of the largest IT services provided in the world. So yeah, I'll show you how we have done it. So first and foremost, what is the solution about that we are building? So it's PCS autonomous operations. It is a multi-agentic solution which we have developed for our customers. 
+
+to automate all the Azure cloud operations activities. So we bring in multiple generalist and specialist agents to carry out all these operations. So AKS operations agent is one of the specialist agent that we have. It basically consumes the alerts generated from various AKS clusters It analyzes it 
+
+does a detailed root cause analysis of the alerts and it produces the remediation options. It also makes use of a lot of skill sets that we have already predicted, and it generates the remediation options. 
+
+So that's about the solution. And as I mentioned, we will specifically focus on the AKS agent That was that was creating all those issues, basically. So, we have so, as the agent, it was it was playing two different roles, basically. 
+
+One is the diagnosis role and the remediation role. So, when we talk about diagnosis, it always deals with a lot of telemetry logs. So when we talk about the telemetry logs, again, we deal with a lot of tokens. 
+
+So that ultimately, by default, it becomes one of our important KPI to how to optimize the token consumption, basically. Okay, so that is our primary KPI, our primary problem statement also, you can say. The second one is about the skills that we have provided okay whether it is able to accurately identify the skills to deal with okay for the alert it is currently dealing. 
+
+Okay so that's accuracy is one of the things and the recipes that we have done we have paid to this particular agent okay so choosing the right recipe also and creating a detailed plan using the recipe okay so that accuracy of that particular plan 
+
+okay so that was another KPI that we were looking for. So these are the problem statements and we were really looking for a solution which will give us confidence that we will be able to operate this agent in the higher environments basically. So we came across the Foundry features. We implemented all those Foundry features on all our agents. So we will focus specifically on the AKS agent or how we have implemented it. So first and foremost, the data sets, basically. So as Divya rightly mentioned, the data set preparation is one of the important aspects of all these evaluations. And the most useful thing here is it creates the data sets using the telemetries that are telemetry logs that have been captured inside the monitoring system. So that helped us a lot. 
+
+So what we have done is we have created around 4:00 to 6:00 samples for the data sets, which had multiple flavors. The second one is the insights, basically. So yeah, so insights, primarily we are using it during our build and design phase. So we found it very effective during the insight phase. And the couple of key insights that it has generated, we will see the details of those. 
+
+proved very effective for us to optimize our consumption. The third one is the evaluation phase. So post insights, we have moved it to the next environment and we were able to do the evaluations. And we have specifically used the rubric evaluator, the customizable evaluator. And we found it very effective to improve our important KPIs. After that optimization, we set up the optimization cycles every two weeks for the AKS agent. And we were able to get those optimized candidates out of it. And the rule for that is whenever you get a significant improvement in the scores that has been generated for the candidates 
+
+then only we will be used to promote it to the next environment. So yeah, so these are the KPIs. And these are the outcomes that we have observed. So as I mentioned, able to bring down the token consumption around by 66%. So there are two key insights that helped us to improve that particular performance of the agent. 
+
+The first one is the skill set loading, basically. So the way our agent was loading the skills, it was doing it in a repetitive way. So it was able to identify the load skills tool was frequently getting invoked and that is the reason it was consuming a lot of input tokens as well as the cash tokens. So we put a fix for that. The second one was the way it was invoking the pod status tools basically. So the pod which was which was actually creating the issue. Okay, so apart from that particular pod, it was also querying the whole cluster for other pods also. 
+
+Okay, so that was one of the reason, okay, it was consuming a lot of input tokens. So we put a fix for that as well, and that's how we were able to achieve that 66% of improvement. And the insight, Foundry insight, basically, it helped us a lot, okay, identifying these particular issues. And apart from that, the overall evaluation score, we were able to improve it by 15%. And the key KPIs that we were able to improve is the task adherence that we really wanted AKS agent to adhere to that. 
+
+And then the skills loading and the tools loading, appropriate tools loading. So those also KPIs that we were able to improve. I'll quickly show you a demo how we were able to do it. So this is our Foundry project. 
+
+And this is our AKS agent. And this is the insight, basically. You can see the priorities that we have given to the agent. 
+
+It was cost and token and tool call failures. So all those priorities that we have already configured using the insight. And once this is the first time when we run the insight, we were able to get this particular insight identified by the insight framework. 
+
+So you can see the skill loading pattern. It was able to use the traces to identify that particular pattern and it was able to pinpoint what is the issue behind it. And it also gave us What is the probable fix, proposed fix for that actually? So we use this particular fix, we fixed it. 
+
+In the next run, we were able to identify another issue which was related to the JSON payload created, creation for the tools invocation. So the payload was pointing to multiple pods, okay, which are non-faulty pods also. Okay, so we were able to fix that. And this is the outcome, actually, we were able to see. Okay, so around 66% of the token consumption reduction that we have achieved. And post this, the observability, the optimization cycles, basically, okay, so this is the evaluation criteria that we have set up. So as I mentioned, we were used, we had used rubric evaluation with customized dimensions. Okay, so the three dimensions that we were focusing on was the tool use quality, the task completion, and the task adherence. 
+
+So these are the dimensions that we have provided a weightage basically. And with the optimization cycle, you can see the On the baseline, actually we were able to improve on most of our KPIs. So this is our baseline candidate evaluation. 
+
+It is around 85% of is the score it has generated. Then post evaluation, post applying the fixes that it has proposed, okay, we were able to improve it to the 100%, basically. And so you can see the scores for those specific KPIs that were improved. So behind these numbers, basically, we were able to improve our skills loading almost by 15 to 20%. 
+
+It was more effective than that. So that's all actually I wanted to show. I'm handing it over to Pan. Thanks, Deeparaj. 
+
+It's great to see both cost reduction and also quality improvement at the same time. So here are all the announcements that we made today. So please go try it out by yourself and see if you can improve your agents. We also have some resources available for you. Here are the resources. There is a Foundry link where you can try out our product. 
+
+We've also included all the link to the observability document so you can even try it with the code first approach. And then finally we have the blog post that talks about all the launches that you can look through and try. Do we have time? So we are out of time, but we can answer questions if you come up here. There are also other sessions where you want to look at governance, finops, or if you want to have hands-on labs, you can try out some of the labs. So please take a picture and see if you can sign up for some of these sessions. And then finally, we would love your feedback on what we can improve. 
+
+So please leave feedback and we'll try to address those in our next sessions. Thank you so much.    
+
+END

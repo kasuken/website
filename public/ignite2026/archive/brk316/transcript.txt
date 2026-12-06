@@ -1,0 +1,201 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK316
+
+Good morning, everybody. Hello, welcome. Thank you for coming. 
+
+My name is Raviv. And my day job is running a team of engineers whose responsibility is basically to run data platforms, detection, and protection engines for everything that either has Defender and Sentinel in its name. And I'm here to talk to you together with Noam about sort of something that we're really passionate about in the last couple of months, a year. So this is an ongoing journey for us, which started about five years ago with something called attack disruption. 
+
+Anybody here, E5, knows what I heard the term. So if you're not familiar with that, we're going to mention it and you want to know more. At the end, there's going to be a slide. There's still sessions that are going to describe that feature and what it does in Defender. But essentially, this is all about we're on a journey of how to deal with attacks in an autonomous manner. And the reason we want to do that is because what you see in this slide here. We are living in a really interesting time in terms of blue teams that are trying to protect customers. And we're seeing what we thought is going to happen is happening, and it's happening at a really rapid pace. And two of examples here for that. One's the one on the right, which is time to compromise. So if in the past 
+
+distant past of a few months ago we would talk about the time to reach exploitation being measured in days for the same actors With or without all of the new agentic frameworks we're seeing it shrink down to ours. What that means for us, as I'm looking at it from the point of view of the detection and protection engineering team, is that we lack time. We need to operate super fast, which means we need the data to be available faster. 
+
+We need to reason over it faster. We need to understand the scope of the attack, where it's coming from, where it's going. We need the graph technology to understand where it's projecting to, what are these assets. And we also need to make sure that we get humans involved in that loop when we have the necessity to get them to intervene. And if we can, we should act first to block the attack. And then if need be, we can revert we can take remediative actions, but the pace in which things are going are like, what's the phrase, shoot first, ask questions later. 
+
+So that's kind of the world that we have to go to. The second thing that's like typically when you talk to blue teams and engineers and SOC engineers, we talk about post-breach. We talk about the things that happen once the attack has started. But the other thing that's happening with all of these AI frameworks and frontier models is the discovery of vulnerabilities. 
+
+So if you kind of move into that realm and you look at the numbers, it's staggering. So I don't know if this graph is actually represented that well, but if you compare just Patch Tuesday, just Microsoft stuff, you compare a year ago to now, a year ago, Patch Tuesday on average would have about 200 things to fix. It is now around 1,200 things to fix. And patching has always been complicated. There are a lot of moving parts there. are a lot of things you have to verify. There are a lot of things that you need to check on the network before you even try to patch or fix something. 
+
+And you don't know what's going to break. It's a slow, tedious process. It needs to operate faster. 
+
+We need to get that crank moving faster. And people are working on that. But at the end of the day, it remains a relatively slow process. So the question is, what do we do? 
+
+What's even the exposure? So if we look at the numbers, and this is kind of analysis that we've done on what we can see from the point of view of all of the Defender sensors that we have available today, it's not a good state. So if you look at kind of patch Tuesday, on average, five days after the patch Tuesday has been released, almost 30% of CVEs with CVSS 8 and above are still unpatched. And kind of contrast that with the fact that all of these new CVEs and new ways to exploit we're kind of moving into 
+
+how did Hayat call it negative time to exploit which used to be in the past it would get released and then it would take a couple of days for malware to pick this up or for attackers to pick this up. We're now in negative time, which is like they're already using it even before it's disclosed. So that's not a good number to start with. 
+
+If you look at third party apps and OS, 65% over 30 days old. Again, CVSS 8 and above. Open source, even worse. So we kind of look at this problem and you say, okay, yeah, we'll try to patch faster and we'll work on mechanisms to do it. But then on the other end, like, when we get to a point where there's like 1000 agents running in my network trying to patch things, like how would we even control it? I think we're still a bit further from actually getting to good solutions on how to do that. So as we kind of look at this problem and we kind of say, what do we do in the meantime? 
+
+And I'm not going to try to sell you snake oil. The way to solve vulnerabilities is to patch them, and the way to solve code vulnerability is to change the code. That remains sort of the ground truth. But there are things that we can do in that time in the middle. So when we look at kind of what we now call vulnerability shielding it's us trying to look at what can we do in that period of time between the time that you apply the permanent fix 
+
+which is the patch to the time that the vulnerability is out there and available. So what we're going to introduce today, and Noam's going to demo this in a few minutes, is we're going to introduce something we call vone shielding. And the idea behind that is we can't patch, but can we find all these vulnerabilities, understand where they are, I think we have the telemetry. 
+
+The short answer is yes. Can we prevent selectively, surgically, can we prevent attackers from abusing it while an attack is in motion? We have the machinery. And this is back to, if you don't know what attack disruption is, this is what we've been doing for the past five years. We've been looking at attacks, building the graphs of attack progression in real time. and then intervening surgically, selectively in the places where we see the attack is going to stop the attack. The other nice thing about this mechanism is we don't do a one-off in the sense that we don't just look at something and say, oh, there's an attacker. 
+
+It's on this box. He's abusing this process. Shut it down and we're done. 
+
+Because you're not done. The attack's not over. It was just one artifact of something more complex. We reason over it to try to understand where they're going to come back with. So yes, they now know that we know they're there because we just blocked them on an endpoint. They're going to pivot. 
+
+Pivot how? They're going to use a different identity. They're going to use a different IP. They're going to try a different destination, but the attack is far from being over. 
+
+And as long as you don't understand where it came from or what's the destination that they're going, That's hard. So we do that. And could we apply kind of the same principles that we learned over the last five years in trying to block these attacks? 
+
+We block, by the way, around over 150,000 of these day after day after day, right? Like this is kind of the thing that we run automatically. Can we apply some of this to the vulnerability to existing vulnerability. 
+
+So the goal, screen there. So the goal for us basically is to try to shield in the period of time between discovery and patching. So we ran the numbers. Here is an analysis. We looked at the entirety of all of the state that all defender assets have today on basically crunch the telemetry. And in that we saw currently, this is think of it as sort of 30 days back. 
+
+I'm sorry, it's 180 days back. So we looked at 180 days of telemetry and our customers currently have an aggregate of 17,813 open vulnerabilities. on their assets. This is just snapshot current state. And then we asked ourselves, okay, how many of those can we potentially shield until the patch? So what we did, we kind of divided them by source. And you can see of those vulnerabilities, how many of those are covered by patch Tuesday? 
+
+How many of those are basically third party? applications, OS, other things that exist, and open source. And of those, we kind of bucketed them into what types of vulnerabilities are out there. And there are four types of vulnerabilities which seem to be, we care about most. and also have the tooling in place to actually go do something about it. 
+
+And those are server-side RCE, client-side RCE, authentication bypass, and local privilege escalation. Those are ones that we already have a lot of tooling within the Defender stack to actually go do something about those. Those are roughly 70% of the open vulnerabilities that exist out there today. And it's also the majority of what you will find if you look at like three months back of Patch Tuesdays, it's those kind of vulnerabilities. So our hope in starting building these mechanisms and starting to run this is that we can address a large portion of this problem. 
+
+And that's kind of what the data shows us. So we're kind of optimistic on where we can take this. And essentially we are thinking of this in kind of two solutions. One, attack disruption. You're already being attacked. 
+
+There's an attacker in your network. They are progressing. and they are on path to get to an asset that is vulnerable. 
+
+Can we block them? We call that attack time shielding. And this is the first thing that's rolling out today. 
+
+It's rolling into public preview. It is based on a lot of work that we've done to audit, again, using the telemetry that we have. We actually audited using this telemetry to see where would we actually take action, what would be the impact. And we use that to kind of gain confidence to kind of see that if we enable these mechanisms, they're actually going to do their work and to also understand what is going to break if we do that. So once we reach really high confidence level, which today is about four nines, then we take action. 
+
+Does that mean that there's some things that we're going to miss? Yes. But on the other hand, we only take action where we deem it to be like positively an attack and not something else. And this is kind of again carrying over a lot of the things that we've learned over the last five years doing autonomous protection. The second thing that we're releasing today is something that we call routine time shielding. 
+
+There are some places in which either an attack has not yet happened or other places where we might not have enough tooling to take an action what we will do there is we will give tools for you guys to basically run the same evaluation on top of your own network using the same signal and the same data and understand what kind of policies can you put in place to prevent these things were happening. And we're going to use perception technology to basically propose policies and then serve these policies for the humans to review and understand what they want to deploy or not. Anything that we could do will be helpful in order to shield while again waiting for the patch. So both of these things are things that we're going to release today and now I'm going to show you. 
+
+in a second. This is part of, again, as part of this journey, it is built on a stack that we've been working on for a long time. This is like when we talk about our kind of agentic stack and how we're building it, this is part of the context layer. So context layer think of it as how do we take all the data that we can consume through all our sensors that we can consume through Sentinel connectors from third parties all the data that we have that we can reason on 
+
+how can we organize this data how can we enrich this data and how can we prime this data specifically for those kind of tasks like specifically for security tasks. 
+
+So if you're using E5 Sentinel Defender today, you're using advanced hunting. This is what we've been doing for a long time. We've been priming data. In the past I'd say couple of months 
+
+year we've been priming the same data to be specifically honed for agents which is what's kind of the layer under perception that powers a lot of the things that are in the perception agents that are released to GA this week. And we're also priming the data exactly for these outcomes. How do we protect from attacks and how can we shield? And that's kind of the layer that we're working on. And it's based on the richness of the signals that we can get. And its outcome is using basically whatever we can get in terms of hammers. I do want to address, let me go back for a sec. I do want to address like, again, I don't want to promise you the world and say this is like the perfect thing that's going to work out-of-the-box and it's amazing and will solve all your problems because it's not. 
+
+It's going to try at least. But there's still some things that to get this to work successfully over time, there's still some things that we are investing in. that are kind of in the beginning of the journey. And one of those is we have your organization and signals and of course we always want more and we always try to get more sensors and more data available for security purposes. You've got a lot of threat data that we're using and there's a lot of things happening around how do we weaponize more of the internal Microsoft threat data that we could get from our network from other networks 
+
+from whatever customers are willing to share what would stay out there in the industry. Business context. And business context is really, really important. And I feel that this is one of the places where the industry as a whole needs to improve. And when I say business context, what I mean is like, think of it as how do we take your risk in your business knowledge and map it onto your IT systems and understand what that means. If I'm thinking of a world where I want to have agents running taking decisions taking actions I want all these green agents to go and tighten and secure things 
+
+then the first thing I need to know if I want to do if I got blue agents that want to take remediate actions or block things I need to understand what is the asset I'm looking at. How is that connected to the business? 
+
+I can take a really aggressive action on that asset. That one might help, but it can also take down the business. So that knowledge base of understanding how the business is mapped onto IT systems is crucial. In the same way that it's crucial to understand if there's an attack going on and the CISO asks, okay, they've reached this Key Vault, they've reached this storage account. What's in it that they want? 
+
+It's kind of the same question. We need to understand that. This is somewhere where I feel we still have ways to go. When I say us, it's not just me and it's not just Microsoft. I think us as a whole need to work on that. And we definitely need a lot of help because The amount of people understand what the business is like. 
+
+He's like, you guys understand it. I don't understand your business. But we need to find a way of putting that into some structured data set so we could use that. will unlock a lot of the good things that a lot of the automation and AI can do for us in the future. 
+
+So it's definitely a place of focus. And hopefully when we meet again in a year in the next Ignite, we're going to share a lot of interesting things about that. But it's definitely a place where we're investing. So if we've got the right data and if we've got the right tools to actually go do the job, that's sort of the key as to how to serve autonomous protection. It's essentially most of the work that we do is trying to collect more data and trying to find more hammers to hit it with. So I want to invite Noam. To kind of walk you through what this thing looks like when it operates. 
+
+Thank you so much, Raviv. So hey, everyone. So I think Raviv did an amazing job walking us through a bit about what is vulnerability shielding. And I'll do my best over the next, let's say, 10 minutes to actually demo what it is that we're actually doing. 
+
+So hey, everyone, my name is Noam. I lead our product team related to autonomous protection as a whole, related to both predictive shielding and automatic attack disruption throughout the last two years. And as Raviv mentioned, we very much anchor vulnerability shielding in two main constructs. One, we want to be able during an attack, an ongoing attack, to not only wait and see whether you patch, whether you fix, we want to make sure that during an attack you are protected. In a sense, whatever vulnerability you have in your network is in a sense another attack path that adversaries can leverage can exploit and continue on operating your network. And those are exactly the point in time we want to leverage our understanding with high fidelity that there is an ongoing attack and to be able to protect you in real time. 
+
+So let's see how it actually looks like. So many of you, I'm assuming, have already heard earlier today from Rob and Kim a bit about what ISOC is. And this is exactly one of those points where we are able to leverage the power of ISOC to give you better clarity, better understanding, and most importantly, better explainability into exactly what is happening. And the first thing we're so happy to announce is that we're starting vulnerability shooting, and we'll expand it over time to the entirety of attack disruption. We're presenting our new explainability, what we call the attack story graph. allowing you to have full understanding as to what happened during an attack. What do we assess the impact is having a more robust attack graph that we will see in a bit letting you have an understanding not only as to what has happened in the attack 
+
+but not less important but even more importantly what can happen. What are the attack paths? What it is that we've shielded? 
+
+Why, where, and how? What exactly was implemented? Secondly you will now have a new timeline at the bottom of the graph because we fully understand that while we all want to see more alerts it is even more important to understand what were the actions taken in your environment and seeing it all in one clear view. Seeing what has happened, what were the activities that were done, and what was blocked. And lastly, because we really heard the feedback across the board that you want to better understanding around, hey, what were the disruption actions that actually took place? All of that will be visible as well. And we're taking the same construct around auditing, logging, and keeping you in control that we've done over attack disruption throughout the last few years. And we're bringing it into vulnerability shinning as well. Everything that we will implement in vulnerability shinning Everything that we block in vulnerability shielding will be automatically logged into your advanced something 
+
+not only showing exactly what has happened and what is currently being blocked but even the exact device and the exact policy that allow that. So how exactly it is that we're doing that. So as Raviv mentioned, we are anchoring this on the element that we already know that is working for all the last five years, enabling us to protect our customers at scale, which is attack disruption. And the construct in the bedrock of it all is first be able to detect that something bad is happening in your environment. Those 4 nines that Raviv mentioned earlier is something that we are working time and time again to make sure we are maintaining that 99.99% fidelity. 
+
+So yes, we will miss some attacks. But this is another cool innovation that we're now adding and announcing that for the first time, we'll enable you to create and connect your own custom detections to attack disruption. So not only you will be able to enjoy all of the native out-of-the-box attack disruption on by default, but we also acknowledge that you know your environment better than anyone else. And there's going to be cases whether you want us to act in lower fidelity or you assess that in your own environment, this is a 99.99% attack. So you will be able to connect those custom detections to attack disruption, enjoying all of the different capabilities that we have, starting with our ability first and foremost to contain. We want to be able to anchor and understand where the adversary is 
+
+what are the root assets that are now enabling them to continue on the attack and to be able to contain them midway stopping the attack and buying you time to react. 
+
+And then afterwards given the understanding that we know today that over 70% of all different attacks are multi-wave attacks meaning attacks that will time and time again the attacker will pivot 
+
+they will try to move to other assets We understand that while we will continue on doing this whack-a-mole approach we want to find that next compromised asset. We also need to think ahead. We need to leverage the Microsoft Graph, understand what are the attack paths that enable the adversaries to operate and to be able to shield and to stop the attack midway. 
+
+Again keeping you in full controls so every element that we're acting Every action that we're taking any attack path that we're currently blocking 
+
+operates in seconds in your environment and can be removed in hours and days where you feel the attack is remediated. And we're doing this at scale. I'm so proud to announce that we've now reached 150,000 incidents a month that we're disrupting. Literally last year when I stood on this stage, we've talked about and we're celebrating the fact that we've reached roughly 30,000 incidents. 
+
+We 5x'd that in one year, maintaining that 99.99% confidence rate. But this is where I'm going to do, but I have one more thing. And that is, as Aviv mentioned, that we're not stopping and we're taking the same lessons that we had and anchoring that both in routine time. So we've heard the word perception so much for the last couple of days. And this is exactly what it is that we're anchoring it as well. We're announcing the risk reduction agent, allowing you to leverage that agentic flow to create your own vulnerability shielding plan tailored to your environment. So let's take an example of a server, some of those most crucial, most critical assets in your environment. You want to make sure that while you continue on doing the operation, you work to make sure that you are able to patch, you also need to buy the time and take that immediate steps to be able to protect and shield those assets. 
+
+And this is exactly where perception comes into play. So you will be able to see now in public preview, in perception, the risk reduction agent. that once you are able to actually initiate that plan, specifically for a server 2025, the agent will create a tailored plan to your environment. 
+
+It will enumerate all of the different servers in your environment. It will assess what specific vulnerabilities are there, what can and should be shielded. And lastly, and we'll see it in a bit, will actually audit. 
+
+So it's not a simulation, it's not a what if. It will audit real network data from the last six months from your environment to see what can be shield. And once it's done, it will create a full scope shielding plan for your environment. So what is that shielding plan? 
+
+What does that entail? First, we want to make sure again that you feel in full control. So we're actually explaining what it is that we're doing. In this case, we're taking on the most dangerous of the bunch of vulnerabilities, which is server-side RC. Over 37% of all experts worldwide are based on server-side RC. 
+
+It is by far the most dangerous. So we're taking network accurate capabilities and stopping the attacker from getting to those machines And we're creating auditing before the attack begins to stop them as well. Leveraging the auditing data for your environment, as you can see, we're actually able to understand what is the baseline business needs in your environment and automatically create exceptions for those behaviors. Understanding that environment. 
+
+And lastly, and again, something new for the first time, directly from perception, this is not a recommendation plan. You can directly from perception approve the plan and we will automatically deploy it across your environment, creating a tailored shielding plan for each asset, for each device, for each network. And lastly, the agent has full understanding as to what was deployed. So while you can go and we will see it in a bit into the portal itself, see whatever and have full control, You can also ask the agent, what is the current status of the deployment? 
+
+And by the way, this is a real-time video. So the time that it takes for it to deploy is literally seconds throughout your environment, completely deployed, and you are shielded in minutes. Now, exactly as we've just seen in attack disruption, we also understand you have a ton of elements and regulation and policies in your environment. So we want to anchor that same auditing capabilities that you are so familiar with in ISOC and bring it into that autonomous shielding mechanism in perception. So everything that we will do, each and every action on each device will show up in Action Center. Not only, as you can see here, you will be able to see exactly what is the source, So you've seen in the past manual actions, you've seen attack disruption, and now for the first time, an action directly from perception. You can extend that action and you can undo that action. 
+
+No need to call support, no need to open ICM if you need to, directly from the portal. And again, the reverting takes minutes exactly as the implementation does. And lastly, the same construct around auditing and keeping you in control is maintained here as well. So everything that is currently being deployed via perception, every blocking event in your environment because of the shielding plan in perception will be audited in advanced hunting. And the last thing that we're adding, which is super cool, is that each one of those blocking events will get associated directly to the perception plan that deployed it. 
+
+So you can go all the way back, understand what exactly caused this block and why. And the last thing that I'll say is that this, of course, is anchored around our ability to understand your environment, audit your environment, get real data from your environment, and tailor it. So each device and each customer will get a different shielding plan tailored for your needs balancing between the ability to shield and maintain business continuity. So you have full control. 
+
+You have full visibility. You are able to undo everything that we've done. You are able to audit and see everything that we've done. 
+
+And lastly, this is a per device kind of construct. So the shielding plan is dedicated for each one of your machine based on what it is that we're seeing. So we've talked about attack disruption at attack time. We talked about perception at routine time. But importantly as Raviv mentioned the end goal for us in all of this is to buy you time give you the relaxation to be able in the end of the day 
+
+which is the right fix to do in the end is to be able to patch and complete the cycle with autonomous patching in the end. 
+
+And if there's one number that I want you to take away and remind yourself each and every day is that when we look at our real data each and every customer on a weekly basis has over 217 CVEs that can be exploited each and every week for each and every customer. Those are exactly the CVEs that we want to make sure that are being shielded at attack time, at routine time, and eventually being patched. And with that, I will hand it back to Raviv. 
+
+Thank you so much. When is this rolling out? Starting today. So as Noam said, starting today, this is rolling out. And again, it's like Scary, but part of our passion to start doing something immediately about this problem and to start taking actual actions that are going to start, hopefully, solve this problem. 
+
+For the last section of the session, I want to invite on stage Ken to kind of give you slightly outside-in perspective. Perspective. Too much perception. Ken. Good to have you. want to introduce yourself? Sure. 
+
+My name is Ken Robb. I'm a security architect with EY and Everything you've seen here for the past six months has been my life. So my teams were set and we were given access to these tools early on to help to be a design partner with these functions. 
+
+And really excited to be here and talk about it. So what's kind of your view of this world of vulnerabilities? What are teams doing today versus where we should be going? So kind of tying this in with Perception, with MDash, with the different tools that we're seeing announced here, it's the vulnerability wave. It's the ability to address the amount of vulnerabilities that are being foisted upon us by different vendors, right? So what we're seeing is an overwhelming display of trying to deal with that wave so that you can get the tools like Perception 
+
+so you can get the tools like so you can figure out how shielding works so you can move towards those models. The volume of vulnerabilities is at this point overwhelming for a lot of firms. So how kind of you see the change coming? 
+
+Like you've seen this feature you've had the time to kind of play around with the functionality and kind of the whole agentic movement like how do you see this being embedded into what customers are doing today and what's the shift that they need to think about? So I think the shift is thinking more about augmenting your SOC, augmenting your ability to respond. When we first saw the tool, we thought, how's this different from Security Copilot, right? As it turns out, it's agent versus agents. 
+
+and how it acts across your data state. Tying that in with attack disruption, tying that in with MDash and code scanning, and then giving the context. And that's really important. That's a very important part that we deal with as a GSI. We deal with a lot of different clients in a lot of different industries. What's important for one isn't important to the next. So that business context is really, really important. 
+
+We saw a little bit of that in this prior session. talking about application ownership, tagging of resources. So all those things come into play with this as we talk about that wave and try to get over the hump, it has to be agentic. There's no other way to address the volume that we're dealing with now. 
+
+So I see these tools giving us the ability to do that in the SOC layer, which is a pain point for us now in terms of vulnerabilities. One of the things that I've kind of learned over the years in this business is there's a very big difference when we as the vendor who's trying to protect in the level of confidence of how we operate. Like a lot of the times we will crunch all the data and we come to a conclusion, but at the end we're going to serve it to the SOC. 
+
+We're going to serve it to an admin, somebody who's responsible for the process and understands the customer's environment. That kind of sounds like it makes sense, but in a sense, it's also kind of a transfer of responsibility in which I knew and I was certain about something that I can take action on, but I'm involving the human in the loop. And then the human would naturally go and say, well, if you're not sure about that, you're transferring the responsibility for me. How am I sure about the thing that you're sure? And it creates this kind of delay or backlash, or it stands in the way of actually being able to react fast enough. 
+
+So for me it's all about also how do we gain enough confidence to go and do these things automatically or autonomously still being governed 
+
+still being overridden when needed still with approval where you need to but where like the responsibility is on me right? I'm the vendor, I'm supposed to protect you. 
+
+Can I actually go and protect you with high confidence? And sort of that mind shifted that mode is what's enabling a lot of these things where we're trying to get like Norm said the 99.99% confidence that we should take the action and then just take the action and then let the customers fix in the rare cases that we get it wrong and we will get it wrong to fix it. But otherwise, we won't be able to meet the size, the scale, and the speed of the things that are coming at us. 
+
+Agreed. I think if you saw the one slide where we're trying to burn down and do things faster If the system is defining resources that aren't defined well 
+
+if application ownership is not defined well if you have bad naming nomenclature for your servers how is that SOC analyst at 3:00 in the morning going to know what's important to do? So that time starts pushing out. 
+
+So you're not really solving the problem, right? So being able to identify and giving that context to what that thing is, what's that repository, what does this mean to the business? All those things help solve that problem. As you inject the human into it, you're going to look at those servers and say, should I do this? And you're going to get into that analysis paralysis that I do not want to negatively impact the business, so I'm not going to take action. But those things just build up, just like the vulnerabilities. And it's really contrasted with sort of, I tend to say, We're in this era of attackers using AI, whether it's Artex or all of these AI-based attack frameworks. 
+
+And you just see them in the wild now. And if you think it's kind of the distant future, no, it's now. And the distant future is 3 months from now. And think about us as IT or security people. the rate of progress that we need to do in three months. 
+
+That's really hard, like to double things or quadruple things in three months. And it's sort of a tsunami that's sort of coming, which we all kind of see. We're already waiting in the dirty water of the tsunami, and it's going to engulf us. So this passion for What would we do then? How can we automate things faster? 
+
+What would happen when this hits neck level? And what would we do then? How would we choose, pick and choose the things that are important and not important? So when it's not 1,200 vulnerabilities in each past user, when it's 3,000, what do we do then? How do we adapt to that kind of reality? And I think the reality is too, because we work events. So we were client events. Everything that we're seeing is AI assisted at this point. So it's either a group of humans using AI in a rudimentary fashion or you're seeing sophisticated attacks with agents. 
+
+They're not biased by any platform. They will use whatever they can to attack your environment. So if you don't pay attention to it, they will. 
+
+And they don't have to abide by compliance. No, they don't have to abide by compliance or worry about somebody calling them from HR and telling them they're doing the wrong thing, right? So as we see those things, you have to start thinking about how do we respond faster? How do we respond more accurately? How do we take action with shielding across our environment, regardless if it's a code repository, a device, whatever it is? and how do we shield that so that buys us time to start thinking about patching, that ultimate thing that's got to get us where we need to go. So if you had to give kind of 1 advice to people here who are either in this journey or want to start, what should they do? I think I would think about your assets. Are they well-defined? Will A SOC analyst understand what they're looking at or who to assign it to? 
+
+Who owns that repository? Are these critical applications? What does it look like from a business continuity disaster recovery perspective? Once you know those things, you can start addressing those vulnerabilities from a shielding perspective. 
+
+So you can start burning those down. And what we want to do is we want to shield. We want to get shielding in place so we don't have to keep going back to an increasing rate of vulnerabilities. We want to address those. So understanding out of state, understanding of the context is what's going to get you to that decision point. 
+
+If without the context, it's going to drag on. That's the one thing we realized very early on. As we tested it, we realized we had tribal knowledge of our environment. 
+
+I had tribal knowledge of all the things in my labs that we were testing with. But what happens when we took the next global admin and put them in there, they had no context to anything. So they had to start calling people to figure out, hey, maybe we should patch this, maybe we should shield it. 
+
+And then you called an application owner and they said, I didn't even realize we were running PHP. So how do you continue to shorten that down? So understanding your environment, what is it? 
+
+Where is it? It's the same in the data space. Like what is my data? Where is my data? 
+
+Who's touching my data? it comes down to that as well, so that you can move on beyond that wave and use these types of tools. And I think it's like a little bit like these are complex big problems to address but you got to start and start with your critical assets because again to my tsunami metaphor we're going to get to a stage 
+
+all of us we're going to get to a stage where we're going to just have to pick and choose if we get overwhelmed where do we focus? So I think prioritizing and knowing where to focus is super, super important. And again, the more this information also flows back to us, the more that we can help with that. So documenting all these things is really helpful. 
+
+Anything else that we missed? I think the point you made there with the agents, as you run them, as you give them more context, they learn over time. They start learning what's important to you. They're not going to forget what's important to you, right? So it becomes a critical part of your security operations and the functions there. 
+
+And I think once that happens and you get into a good flow then shielding becomes a real offensive weapon that you have where you can ensure your environment is being taken care of and you can allow patching to follow its normal process of testing and deployment. We do need to get patching working faster. Absolutely. 
+
+You still need to patch, unfortunately. Thank you very much, and thank you for your joining.    
+
+END

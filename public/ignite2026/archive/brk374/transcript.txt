@@ -1,0 +1,241 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK374
+
+All right, welcome everyone. My name is Shruti Pathak, and I'm one of the product managers for Azure Managed Redis. Today, Justine and I will be talking about how to build production-grade hyperscale applications using Azure Managed Redis. I will be covering some aspects of how Sitecore leverages Azure Managed Redis. And Justine later on will be talking about some practical design patterns of how to use Redis with databases. 
+
+So before we get into the side core story, just some quick introduction for those of you who are not aware. Azure Managed Redis is first party fully managed in-memory data store, which is built on latest Redis innovations and It's designed for the hyperscale. You can have 5 nines of availability and it is very cost effective from a TCO perspective. You can build scalable apps which may or may not use databases and it's also great for AI applications. But what does it mean for the apps that you are building? Usually we see customers who are using Redis, their apps fall into one of these four buckets. It's the database apps where Redis sits alongside a database and helps accelerate the app. The second one is the app state where Redis is used to store ephemeral data like a session state or application metadata. And then there's real time and messaging applications which leverage PubSub mechanism, PubSub capabilities and streams. 
+
+and are great for industries like IOT devices or finance industry. Those are the real-time messaging applications. And last but not the least, obviously AI apps, right? Redis is great for AI apps as well. You can do RAG and generative AI kind of apps as well. But for today's session, we'll be mostly focusing on the database apps and the app state. 
+
+So that's how today's session will go about. So now that we've framed what type of applications usually use Redis, let's talk about what exactly Redis has to offer for these applications. The first is the accelerating data performance. So Redis is a low latency, high throughput memory store, memory data store, in-memory data store, which can help scale your applications to millions of requests. 
+
+With active-active geo-replication, you can spread the data across five different Azure regions. If your users are distributed, so can your data be now. And with flash optimized, you can have your hot data loaded in memory while the infrequently accessed data can be shifted onto a cheaper NVMe storage kind of a disk. So it is a great cost efficient way to have large caches. 
+
+And the bottom row here is all the modules. These modules essentially extend what you can do with your Redis caches. So the Redis search module actually transforms your cache into a search engine and can power semantic caching and vector similarity search kind of scenarios. 
+
+Redis time series is great for high throughput time series capabilities. Like I said, it's great for IOT, telemetry, finance industry, stock prices, those kind of scenarios. And Redis JSON module lets you store, query, and search JSON data very efficiently. And Redis Bloom is for the probabilistic data structures. 
+
+Last but not the least in addition to all of these things that I mentioned here you do get the latest Redis software with Azure Managed Redis and it comes with automatic updates and online scaling. 
+
+And speaking of latest Redis software, we are thrilled to announce that Redis 8.2 is also available with Azure Managed Redis now. This is the latest version of Managed Redis on Azure. It comes with real performance improvements. The modules are integrated or pre-built into your Azure managed Redis 8.2 caches, which mean you don't need to plan ahead of time. 
+
+All these modules are available. You can start using them any point of time without having to pre-configure them at creation. And in addition to the integrated modules, it comes with expanded vector search and APIs and vector sets, which are great for AI applications. All of this goodness is available with newly created Azure Managed Redis clusters. 
+
+Now moving on to the Sitecore story. Sitecore story, this is a great example of using Azure Managed Redis for building a scalable, content-heavy platform. So before I start talking about it, let's hear directly from Sitecore on what they think about how Redis plays part in their applications. 
+
+Hi, I'm Thomas Duck. I'm director of engineering at Sitecore. Sitecore helps organizations create digital experiences. Content Hub helps their teams manage content and digital assets behind those experiences. 
+
+Think about a marketing team creating a campaign. They need to find the right images and content and understand what is available and get those assets ready. Content Hub brings that work together. Let me show you a quick example. Here we're in Content Hub. 
+
+I'm looking for an asset to use in a campaign. Rather than searching across folders or asking another team to send a file, I can find the content here. When I open it, I can see the asset alongside the information that marketing teams need to work with it. That context helps people identify the right content and understand how it fits into their work. Behind that experience, our platform is hosted on Azure Kubernetes Service and Azure Managed Redis is an important part of that platform. One important change with Azure Managed Redis means predictable performance. Having dedicated resources for each customer gives us more manageable and governable structure. It helps us align resources with individual customer needs and reduces the need for planned downtime or investigations into use of spikes. For our customers, that predictability matters. For our engineers, it means control over how we support the experience. 
+
+It has also changed where our team spends most of its time. Previously, we handled tasks such as cluster balancing, operating system updates and password management. With Azure Managed Redis, routine management and upgrades are automated. That has freed 2 dedicated operational resources to focus on higher value work. including customer requests and innovation. The benefit isn't just fewer maintenance tasks, it's having more engineering attention available for improving the product and responding to whatever customers need. 
+
+We also improved our security. We adopted Microsoft Entra ID with managed identities, removing the need for applications to store passwords or for teams to rotate them. We also added private endpoints, a private network path between our applications and Azure managed Redis. Those connections are encrypted. Together, these changes give us identity access and network isolation while reducing operational work involved in managing credentials. 
+
+We also achieved significant cost savings. The flexibility in terms of provisioning right-sizing it towards the customer making sure that we can handle larger cases 
+
+smaller cases and we can do it in a cost-effective way and in a secure way. Those savings give us room to reinvest in our offering. Ultimately, adopting Azure Managed Redis gives us more flexibility, visibility, and control with less infrastructure management overhead. That lets us put more of our efforts into what matters more, making ContentHub better for our customers. 
+
+As Thomas mentioned, Sitecore is a provider of digital experience and content management platform. And the content hub software itself is the heart of the story. It is the asset management and content management part of the overall software. This is a shared workspace where teams various teams across the company can come together 
+
+create and organize assets manage their metadata and relationships between the assets 
+
+collaborate on the review process approval process and then make sure they are able to distribute the content across various channels. So think about images, videos, PDFs, documents, everything that come along with these products. And then also the aspects like access permissions, versioning, rights, approvals, and then some background work that come along with these products. So to make this understanding a little bit more concrete, imagine a retailer is using Content Hub for managing their assets. For example, this is a fictitious product that they're selling. And as you can see, this product has a lot of images that are taken from various angles. 
+
+It would have videos, documents, sometimes instructions for use, and a lot of other things that go along with this product. And then there's multiple teams that need to work together around bringing all of them together. So asset here, like I said, is more than the file itself. It also has metadata, annotations, and additional context along with these assets which make it useful for the teams. So Content Hub helps bring all of this together, help the team, author, curate, and manage all these digital assets as well as the workflows around these assets. But organizing this content is just have the job done. 
+
+What happens when your library of content grows so much and you're not able to find the right thing when you need them? So Content Hub also lets you do search and filter based on attributes, metadata attributes when you know exactly what you're looking for. Or it also offers AI-powered search where you can find relevant assets based on images or some other description of what you would like. So in general, even for the assets to be searchable, there's a lot of work that goes on behind the scenes. So even if you already have the image to make it searchable, Behind the scenes, you have to find the right version, check the rights, permissions. Are you able to use that in your campaign or not? 
+
+Get the right approvals, make sure that the image is created in the right format. There's a lot of background tasks that happen for this. And imagine doing this for thousands of assets across multiple teams. 
+
+All this becomes quickly complicated. That's the complexity that the Content Hub software handles for Sitecore. So it's not just about storing the files, but also managing the content, the relationships between them, the workflows around them. 
+
+So behind the scenes, there's actually three main challenges that the Content Hub application faces. So it's managing this connected data, coordinating background processes, and making this content easy to find. So let's peek under the hood and see how Redis helps in all of these challenges. So this is a very rough, very high level architecture diagram of how Content Hub is architected under the hood. Sitecore uses different services for different jobs. 
+
+The Azure Blob Storage holds the original files and their renditions. And Azure Managed Redis holds the entity data. That's essentially the data or the records describing the assets and their relationship among those assets. Elasticsearch holds the denormalized projections which supports the search and retrieval of these assets. So there are three different representations essentially 
+
+the original file in the BLOB storage the entity or the description of it in Azure managed Redis and then the search index to help users find it. Each of them serves a different access pattern. And then there's another important point is the search index in Elasticsearch. 
+
+can be rebuilt, will have to be rebuilt sometimes. So there's scenarios where the entire search index has to be rebuilt. So that's another scenario that Redis will help and we'll look at it a little bit later. So all in all, Redis is not just a disposable cache in front of a database here. 
+
+It's doing a lot more. It actually holds the entity data which is the core of the application. And so, and then in addition to all of this, there's also asynchronous workers here that are hosted on Kubernetes, Azure Kubernetes Service. So that's the high-level architecture. So Redis in general, in this, even with this diagram, it plays three different roles. And we'll see how those three different roles fit together to achieve what site core needs for their customers. 
+
+If the slide would move on. Okay, so here's the first role. So we've been seeing a lot of examples, right? Sitecore supports flexible schemas, taxonomies, and models of how customers want to have relationships between their products, assets, et cetera. So all of these relationships or schemas could have been dumped into a data store as with a JSON document. 
+
+Like all of these could have been just JSON. But instead Sitecore actually uses Redis' native data structures like hashes and sets to relate assets with each other. So these relationships are actually represented as sets which can be accessed from both directions And then one product could be related to other products as well. So basically it's set operations which need to happen whenever there's a change in relationship between the products or anything needs to change. It's essentially changing or doing operations on these hashes or sets. So that's how Redis is leveraged here for its for its core native data structures. So we're not saying that every application should just replace its database with Redis. 
+
+That's not what we're saying. This is an application level relationship model that has been built with Redis data structures. The lesson here is to basically consider what kind of data objects your application needs, what kind of interactions need to happen with the data object. So for sidecore, Redis hashes and sets fit into the kind of operations they want to do on their data. 
+
+So that's why they went with this kind of model. So all in all, they are literally going beyond the caching scenario that Redis is most commonly known for. The second scenario is, so the second scenario is where Redis is just used as a low latency, high throughput data layer. So when anyone talks about latency, we quickly imagine a user trying to load a web page. 
+
+So basically we think about latency being important only for interactive experiences. But in this case, latency for site core actually translates into how quickly can the search index be rebuilt. So imagine as a retailer, I want to update all my products. So changing or making any changes to products meaning changing every asset entities relationships 
+
+every set everything that's concerned with that product everything needs to be changed. So that means there could be thousands of thousands of data operations that need to happen on the Redis data set. And if you're changing anything on the entity data set, that means all the denormalized projections and the search index, those also have to be rebuilt. So for Sitecore the rebuild essentially means pulling a substantial amount of entity data and relationships data from Redis 
+
+reconstructing the index and then exporting it back to Elasticsearch. And when an operation happens repeatedly, retrieving data through a large workflow, even a tiny change in latency or throughput will be visible over the total processing time. So in this scenario, they needed a low latency, high throughput data store, and that's what they got with Azure Managed Redis. So that's the second scenario that Redis gets used in. So like I said, it's not just interactive experiences where latency matters. Latency matters for background, non-customer facing, non-user facing scenarios as well. 
+
+The third one, let's look at the third role. This is the scenario where Redis plays the role of a message broker here. So let's go back to our retailer scenario. 
+
+Like it's holiday season, the retailer wants to add thousands and 10s of thousands of seasonal items to their inventory. Each item that they add, it's not just like one asset that gets created. Every product will in turn create a lot of entity relationships and assets along with it. So this will create a large burst of work that needs to happen. So it's not just creating new entities in Redis. There's a lot of background work as well that needs to happen for every asset. There's metadata enrichment, renditions, there's external calls, there's a lot of things that happen every time a new asset gets added. 
+
+So there is, so for Sitecore, what they have done is they've actually built a custom message broker based on Redis to handle this scenario. So the detail here that matters is it's a priority-based messaging queue that they've implemented. What happens is essentially it's a sorted set behind the scenes and each item of work that gets added will have its own priority as well. So the workers process the item, when they pop work items from the queue, the highest priority item gets popped, and that's what will be worked upon first. 
+
+In this scenario, the workers are essentially worker pods hosted on Kubernetes. So in the previous scenario, we saw that they were using sets for representing relationships and models. And in this one, they're using sorted sets for doing priority-based work. So essentially it's the same Redis instance, just different data structure, and it resulted into a whole different scenario being solved for Sitecore. So this message broker is 1 aspect of ordering the work that needs to happen. But how does the application know how many worker processes are required to process this work? So Redis-backed queues have this outstanding message count that indicates how much backlog of work do we have to process. Sitecore actually takes that message count exposes it as an application metric through a custom endpoint 
+
+and then KEDA which is essentially Kubernetes event-driven autoscaler picks up that message and does horizontal scaling with it. 
+
+In this case, horizontal scaling amounts to changing the number of worker pods on the Kubernetes cluster. So when there is a longer backlog of work that needs to happen, there will be more Kubernetes workers or worker pods doing the work. And then as soon as there's no more outstanding work, the count goes to 0, those pods are shut down. So this means there's an elasticity or auto scale kind of application behavior that has been automatically added to the application which is based on the Redis based Redis backed cues that they have. So all in all, there's like one single campaign, three different roles that Redis plays. 
+
+Let's quickly summarize what we've we've heard so far. The original files and renditions are in the BLOB storage, the entities and relationships are in Azure managed Redis, and search is an elastic search. All of these assets produce a lot of coordination and background processing that needs to happen. Redis also coordinates that work. 
+
+It could be the same Azure managed Redis instance just being used in three different scenarios. It just highlights the versatility of how Azure managed Redis can be used in different scenarios. So Sitecore has Sitecore uses Redis for a lot of things that like we just mentioned it uses it for a low latency high throughput data store 
+
+main entity store priority aware data queue 
+
+messaging queue. And all of that just highlights the versatility of Azure managed Redis. It's not that we are saying that Sitecore added Redis to their application and that just made their application faster. 
+
+No, that's not the moral of the story here. Redis is just a very integral part of their application and It represents how the system interprets work and coordinates work and data across different applications. So that's the main story here. And the other lesson to look at it here is it's not that everyone should just copy the same kind of stack that Sitecore has. their choices of using Redis for all of these responsibilities, it comes from their requirements of having a flexible entity model and whatever their processing requirements were. So chances are that your applications may have different requirements and your primary data might very well belong to a database. 
+
+But there's some open there's questions that you can take away from it on whatever kind of application you're building whether it's a transactional store 
+
+content management whatever application you're building there's questions that you can definitely ask yourself is what kind of data object you have what kind of interactions with the data object does your application want to do 
+
+what kind of signals your applications want to generate so that it can have an auto scaling aspect. So those are some of the questions that you should definitely ask no matter what kind of system you are building. And so to move along for the next part of the slide, this is a type of an architecture where there's no relational database or no database in the picture. But there are very different types of architectures which have a database. Most applications would have a database, which is the core of its data. And even in those scenarios, Rediskin will still play a very critical role, which will help scale your applications to millions of requests. And to cover that aspect of the applications, I'm going to call over Justine to take over. 
+
+Thank you, Shruti. So we just saw how Redis is extremely useful in a lot of different types of applications but as Shruti mentioned some applications do already have a source of truth data store in their database 
+
+right? So let's take a look at how Redis can be used as a cache in front of these database applications and how we can improve performance and reduce costs. So for the rest of this example, we're going to use a sample retail e-commerce website. 
+
+Now I've got my website. I have a front end here. I have some APIs that are serving various functionality in my application. I have a cart API, an orders API. But really the API that we're going to focus on today is the products API. And the products API is responsible for serving products to my users. 
+
+As they're browsing my site and clicking on a page, we want to be able to send that data back to them so that they can view products and hopefully make a purchase. So as we look at adding a cache, I've been getting some feedback from my users that my product pages are loading kind of slow. And I noticed that during peak hours, my database CPU is really high. The database that I'm using in my application is Azure SQL. But a lot of the methodologies and concepts, caching patterns that talking about are broadly applicable to a variety of databases, whether it's Postgres or Cosmos DB. And when you think about analyzing performance, you really want to look at the same types of things no matter what database you're using. So before we just jump to adding a cache in front, let's take a look at some other things that we can do first. Adding a cache can definitely improve performance, but it also increases complexity a little bit. So you want to start by optimizing the database access itself. You want to look at the queries. 
+
+Are they written efficiently? Are they able to efficiently use the indexes that you have defined on your database? Did you define indexes on your database? Are you using composite indexes where you need them? 
+
+Are you using the appropriate configuration for the database that you've chosen? For example, in Azure SQL, there's a buffer pool, which can be used to reduce storage reads. There's also a plan cache, which can help reduce query compilation. Especially if you have a parameterized query, the plan cache can be extremely useful and able to work across many different types of queries that fit that parameter set. In Postgres, There's a shared buffer cache, which caches frequently accessed pages and avoids disk IO. 
+
+The buffer cache in Postgres is actually configurable, so you can tune the allocation based on the needs of your application. Now, you might not want to tune it too high because it does share memory with the rest of the database operations. So in some cases, maybe you've optimized the database to the best of your ability, and it's still slow. 
+
+So what else can you do? Maybe you can pre-compute results. You can use things like summary tables where you're storing results of complicated aggregations and just storing them directly in a table to be used. 
+
+Maybe you're using a materialized view, which gives you similarly a view over your data with a slightly different schema. And maybe if you've done all of these things, maybe you do need a cache in front of your database. And this is where it really will allow you to reuse these results and serve reads without another database request. So you don't need to use the CPU, the memory, the IOPS of your database. And you can use something like Azure Manage Redis to continue accelerating your application. 
+
+Now this does come with a trade-off. As soon as you're adding another service, you now have to think about consistency across the two. You have to think about expiring your keys and refreshing them. So as you think about adding a cache into your application where you already have a database 
+
+you may want to think about a couple of things to determine when and how to add that database. You want to look at, will these results be reused? In order to maintain another copy, you want to make sure that you're actually going to use that copy a significant amount of times. Now, if we think back to our retail storefront, there are many places where we have a high opportunity for reuse. 
+
+Consider product pages, really popular product pages. We want to be able to cache them so that we don't need to do an expensive database lookup every time someone wants to go load a product. I know Black Friday is coming up, so I really need to implement this before I have that huge traffic spike, right? I don't want to overwhelm my database. I can put it in my cache instead. You also want to think about freshness. 
+
+So as my products are being updated, I want to make sure that I don't have a cached old value. I want it to be fresh so that I can always serve my users the correct data. But does freshness have to be the same for every type of update? Consider something like a price update. 
+
+You probably want that to be extremely fresh all the time, right? But there may be some other things where asynchronous refresh is a little bit more acceptable. Maybe an inventory number where the exact number is not as important as the overall idea of where your inventory is going. 
+
+Are you increasing, decreasing, things like this? We've talked a lot about using a cache to improve writes, but caching can actually also help you on the right path. Do you need to write everything into your database as soon as it happens? Or can you defer some writes and write them as a batch later to again reduce database load? These are some of the things that you can consider when deciding to add a cache. So I think I've got a lot of examples in my storefront where some of these patterns will be extremely helpful. 
+
+But how do I actually implement it? We can look at many different common caching patterns, and each of these is really serving a different purpose in our application. It's important to think about each caching pattern in the context of what you're trying to do, what your business requirements are. 
+
+It's not one pattern fits all. In a single application, you may use all of these. We're going to use all five of these patterns in our application today, and we'll take a look at how each pattern really benefits a different aspect of our use case. Let's start with the most common pattern, which is the cache aside pattern. And this is going to serve our most common read access pattern in our application. What is the most common thing that you do when you browse products on a site? 
+
+You want to look at the product, right? So this comes up constantly, all the time. We've got our products API, again, is responsible for serving that product. 
+
+And where does our product live? Our source of truth is Azure SQL, but we've also got our cache in Azure Managed Redis. So with the cache aside problem pattern, it allows you to optimistically check Azure Managed Redis first. 
+
+The first thing you do in the products API, I'm going to go ahead and try to read my product in Azure Managed Redis. Now if I have a cache hit, the data is there, great. I can send the data back into my API and I never have to touch the database. This is the value of caching where you're really reducing those database loads and you're reducing those repeated requests and repeated calculations. But maybe my data isn't there. 
+
+So what happens then? I can go back into Azure SQL and I can fetch that data on a cache miss. Now if I stopped there, the next time I reloaded that product page, it would be a miss again, right? So the key to the cache aside pattern is on cache misses, You want to store that product back into your cache, and you want to store it with a TTL. 
+
+The TTL, or time to live, is extremely important because it manages freshness. I probably don't want my product to sit in my cache forever and never get updated, right? As I update the description, maybe tweak the title, or have a new color I want to make sure that all those changes are available to my users. So having a TTL with some reasonable freshness depending on the business use case of your application is going to be really important for that. And as we think about freshness, it's also important to think about a related concept, which is eviction. So freshness, expiration, you really want to think about how long can I reuse results. 
+
+This is what the TTL guarantees. You want to balance your freshness with reloads. So if my TTL is too short, yeah, I'm going to have really fresh data all the time, but I'm probably going to have a lot of cache misses too. In that cache aside pattern, I'm going to be falling back to SQL all the time. So this is a balance. And there are also other ways to check freshness with some event-driven invalidation, which we'll look at as another pattern a little bit later. The related concept to that is eviction. So just because I set an item with a TTL in Redis, it doesn't actually guarantee that my item is going to be around that entire time. 
+
+I also need to consider the eviction policy. Eviction is really about memory management. You have a set amount of space available in your cache. As I add items, I'm starting to fill that up. So what happens when it's full? That is where the eviction policy comes in. With Azure Manage Redis, the default eviction policy is called volatile LRU. 
+
+So let's break that down. The volatile part is based on your TTL. Any item with a TTL is at play for this eviction policy. 
+
+The LRU stands for least recently used, and this guarantees the order that items will be evicted. So the item that was used least recently or furthest ago is going to be evicted first. That means all those hot products that are constantly being pinged on my page are going to stay in my cache because those are the ones that are being actively used by my users. So considering these two concepts really help you get the full picture of memory management and how fresh your data is in your cache. 
+
+But does every item need a TTL? That is where some data maybe is reference data or it's pretty stable. And there's a pattern for that too. It's called reference data prefetching. With reference data prefetching, you load stable data proactively. So you're not waiting for a cache miss. You're not waiting for the first request. This is data that we know will be used. 
+
+Consider the categories. On my product website, every single time someone goes and visits my page, I load all the categories so that they can choose and easily filter. I know this is going to happen every single time someone loads a page. Hopefully users are loading the page. Otherwise, why have the website, right? And I know that this data doesn't change that much. 
+
+So I can proactively load it at startup. When my application is starting up, my products API can fetch the data from SQL and send it right into Azure Manage Redis. Now, I don't need to set this with a TTL because I know the data always needs to be there and it's probably not going to change that often. So on the read path 
+
+when users are going to my site and the products API needs to query my categories instead of going to SQL I can just always go to AMR and I know it's going to be there. Now, what if my categories change? That is where some event-driven invalidation comes into play. So you'll keep hearing about this. It's the last pattern. So sit tight. 
+
+We'll get there. Before we get there, let's talk a little bit about the write path. So we talked about how caching can optimize reads, but now we do have these two copies, right? And do they both need to be in sync at the exact same time? 
+
+Sometimes yes, sometimes no. Let's consider the write behind pattern, which is going to help us on our page view counters. Now for my product application, I want to know how many customers are viewing my products and which products are most popular. So I have a counter that's going to track this in my website. My products API is going to increment a hash in AMR and this is going to function as my counter. Now if I wrote every single one of those increments into MySQL, I might actually overload it. Hopefully I'd overload it because that means my page is really popular, right? 
+
+So We don't want to do that. Instead, maybe we can use a batch. So we're going to have a background application, which is a background task that's going to run on a timer. 
+
+In my example, it's every 15 seconds, but totally configurable up to you. And it's going to actually read all the pending batches in AMR. And then it's going to write them a single time into Azure SQL. This way I'm able to persist the batch without overwhelming SQL. And this is an asynchronous model, so it is important to only use this pattern depending on your business requirements. For page views, it's probably not important that the exact view is exactly right all the time. 
+
+What is more important is protecting my database resources. So this is a really good fit for this specific scenario. There may be other updates though that asynchronous is not really going to work. Let's think about our price updates. Every time I need to update the price of my product, I want to make sure that every copy of that product has the right price. Otherwise, if a customer loads the page and they see the old price, they might be surprised when they get their bill at checkout. 
+
+So let's say the products API, we want to set our price to $30. The first thing we're going to do, our data source of truth is in Azure SQL. So we're going to go ahead and update the price in Azure SQL. 
+
+Now our price is set to $30. But instead of waiting for the cache aside pattern where we have a cache miss, we have the TTL, then we refresh it, I want to refresh it right away. I want to make sure that my AMR is always updated with something like a price update. 
+
+Using write through, you write to both SQL and AMR at the same time. So you're not waiting for that cache miss. You're just proactively updating it right away. And I'm going to set it with a new TTL to ensure that it never falls stale for any other updates that may come in. Now, it is important to note these are two different services with two separate calls being made. So there's no distributed transaction or guarantee that they will both work. 
+
+As with any good application developer, we know things will fail, right? So you want to make sure you have error handling in place you have retries you have consistency so that both of these are consistent across with these two different updates that I've made. One of the things that really helps with this pattern is that we're going to update SQL first. 
+
+SQL is our source of truth. So if the SQL write fails, we never will cache the improper result in our Azure managed Redis. So when I'm writing, when I'm controlling all these writes from a single application, it's really easy. 
+
+I can use any of these patterns. I can do write through. I can write to my SQL and my cache at the same time and we're all good, right? But what if a write comes in that's not in my application? In this example, I also have a warehouse and the warehouse receives shipments. And they don't use the cache. When they receive a shipment, they're going to update my inventory. They're just going to go straight to SQL and they're not going to touch the cache at all. 
+
+But I do show the inventory count on my product website so customers know how many of a given item they can actually buy. And I want to make sure that I have that updated in my AMR because the cache is what's serving my website, right? So I can use event-driven cache invalidation to read changes that are happening from SQL and then automatically update them in AMR. 
+
+So here I'm using change tracking from Azure SQL and I've hooked it up to my Azure Functions trigger. That Azure Functions trigger is going to automatically execute a function with my business logic when a change happens in SQL and it's going to update my Azure Manage Redis instance and I'm going to just invalidate the item. That way, next time my product page is loaded, it's going to fetch that real result that I just stored in my SQL database. So with this pattern, you can really invalidate and update many of the other things that we talked about. 
+
+Remember those categories that could be changing? You can use this pattern to make sure that even the category stays updated, even though there was no TTL set on your Azure managed Redis. So this event-driven pattern is extremely important, and it really drives a lot of freshness for many caching scenarios. There are multiple ways to react to data changes. So it kind of depends on what data is changing and what you need to do in your application. We talked about the first one already, which is change data capture. We talked about it with change tracking and SQL, but there's also change feed and Cosmos DB. Many databases have some mechanism to alert when data changes inside of the database. 
+
+But what if the change isn't in the database? You can use as an application developer, you can write an event onto something like Redis Streams. Redis Streams is a persistent group where you can publish events and consumers can actually catch up or replay these events. And it's a really great way to handle event-driven or CDC pipelines. 
+
+Another option is key space notifications. So key space notifications use PubSub in Redis, and they are actually automatic updates or notifications anytime a key changes in Redis itself. So if the change originates in Redis this allows you to automatically react to that and downstream consumers that are listening to the PubSub will be able to react to those changes. 
+
+We are excited to announce that key space notifications in Azure Managed Redis are now generally available. These are a really great way to build event-driven workflows monitor changes to your Redis keys and all of it is driven through PubSub notifications without having to rely on anything like polling for changes. Okay, we talked about a lot of patterns, so let's actually take a look at our retail website and let's see some of these patterns in action. I'm going to switch into my website. 
+
+I've got my Contoso website here and I have a couple of products. The very first pattern is actually already being displayed and it is these category chips that you see here. So the categories are loaded directly from Azure Manage Redis and they're already pre-populated. So I didn't have to call out to SQL. I didn't have to do anything. 
+
+They just appeared for me. The next thing that I want to look at is the cache aside pattern. So remember with cache aside, first we hit the database. There's nothing stored in my Redis. This is my first request. So as I load this page, I see that this page was actually loaded from Azure SQL database. 
+
+And it took about 136 milliseconds. Now if I go back to my catalog and I click on the exact same product, you'll see this time my read was served from the Redis cache and it only took me one millisecond. So I got a huge performance improvement and if I keep coming back to this page it will keep being served from Redis and I won't need to put any additional load on my Azure SQL database. 
+
+Next, let's take a look at the write through pattern. I'm going to use write through to update my price. And remember, we're going to update my SQL database and my Redis cache at the exact same time. 
+
+So notice the price right now is $110.05. I'm going to give it a big discount. We are going to take off $100. I'm going to remove a 0 and I'm going to save this. So now you can see my price was updated both in Azure SQL and the Redis cache. 
+
+The price on the page is $11.05, really big big discount, great deal, amazing time to buy boots. And again, this was served from Redis Cash, and it only took me a millisecond to load it. But what about the event-driven validation pattern? I also have stock available and visible on my website. 
+
+I have 85 of these boots in stock. Now, since I just gave such a massive discount to everybody, I have a feeling these are going to fly off the shelves and we need to restock. So imagine that this was happening from outside of my application in the warehouse and they just received a shipment of 10 more boots. I'm going to go ahead and restock this. 
+
+We will see the page is now served from Azure SQL database. So it's not in the cache with event-driven invalidation. We are demonstrating a write that comes in outside of my application flow. And we're going to see how It updated the stock, so now there's 95. And because it was served from Azure SQL database, I can actually refresh the page, and it should be served again from the Redis cache. Now we've got it served from Redis. And because I have my Azure functions running and listening to changes in my SQL database, it has the correct stock number. So we have 95 items in stock. 
+
+We've still got our $11 price, and it's a great time to buy boots. So the last pattern we can look at is our write behind pattern. Remember with write behind, instead of writing every single page view directly into our SQL database, we're going to buffer them and we're going to send them as a batch. So if I go into this stats page, we don't have anything pending in Redis. I have my background task running every 15 seconds. 
+
+And we didn't load a page in the last 15 seconds. So let's go ahead and click on an item, go back into stats. We see this item now pending in Redis. So I made a page view. If I refresh the page, we've seen it has now flushed into the Azure SQL. 
+
+And I've actually written that as a batch. Of course, it was a batch of 1, but imagine I have thousands of users. This could really save a lot of work on your database. and we were able to just write it into Azure SQL one time. So this really shows you the power of all of these patterns in action and how they all work together in different ways to serve the needs of our application best suited to the specific scenario that I'm implementing. 
+
+Now, this is pretty great for a demo app, but I think I want to take it into production and I want this to be a real e-commerce website. So there's probably a couple of other things that I should think about. We talked a lot about TTL and setting TTL. So this is really important for caching, right? But what if all of our cache items missed together? I could fall back all those requests onto my database and I can inadvertently take my database down when my intention was actually to make it less load on my database. 
+
+So how do I fix this? You can use something called TTL jitter or basically using some randomness in your TTL value to avoid all of those TTLs expiring at the same time. Now, what if my connections break in my application? In Redis, connections are long-lived TCP connections for the lifetime of your application. So it's important to reuse clients and use connection pools. There's a lot of resiliency best practices for any application for any service. Things like retries and the circuit breaker pattern. All of these are still at play when you're using a Redis caching application. Also want to think about designing my keys. I want to make sure for a multi-tenant application, have I designed my tenancy right in my keys? 
+
+Do I have the ability for one user to accidentally see other users' data? You want to make sure that you scope your cached keys and you authorize your cache hits. As I think about deploying new versions of my application, can those versions coexist? Do I have versioning built into my key formats and making sure that it's all compatible? 
+
+I want to make sure I have version keys to avoid breaking changes. Now, this is a lot to remember. And luckily, we now have the Azure Managed Redis Agent Kit, which is public preview now. The agent kit will help you bring AI-assisted development into your workload. You can use this in your coding environment that you're already in, and it will help give you guidance to build better applications on Redis. You can catch client configuration risks and get infrastructure recommendations so that you're really building the best app. 
+
+Let's take a look at a demo and see this in action. So I'm going to open my Visual Studio Code project where I have all the code that we've been looking at. And I'm going to ask my agent to review my SQL web apps connection management. 
+
+I want to know if it uses the best practices. And I also want the top three recommendations for improvement with file names and line numbers. Now this is going to take a little bit to process. So I'm going to flip over to a previous time that I asked this exact question. And I can see it's giving me some recommendations here. I've got to refresh my authentication on existing connections. So if I look at this file, I can see I'm using Microsoft Entra ID, which is great. 
+
+There's no passwords anywhere here. But my connections are long living. So I want to make sure that I actually re-authenticate that token. I also noticed that I need to work on my timeout and my bounded retries. 
+
+And I also want to set max connections to ensure that my application is resilient and using all those configuration best practices. I've also got some advice on what I'm already doing well, which is great. I love a pat on the back. We did a couple things right. And the agent kit really gives you all of this guidance directly into your application in the environment that you're already using. So what can you take back to your own applications? You saw a couple different application types where Redis can be useful. 
+
+You saw different Redis data structures really working for you in your application. We also learned how to identify where does cache reuse earn its place and what patterns should we implement to ensure my data is fresh and correct when I need it. We also looked at designing beyond the happy path using the agent kit to make sure that I have my best practices for development. I'm also really excited to announce a bunch of other announcements that we have here at Microsoft Ignite for Azure Manage Redis. We've released a ton of new functionality and you can see a roundup of all of these features at our blog here, aka.ms/ignite26/amr. 
+
+Lastly, I want to leave you with several links for some of these concepts that we covered today. And thank you so much for joining us.    
+
+END

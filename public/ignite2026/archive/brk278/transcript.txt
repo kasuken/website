@@ -1,0 +1,139 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK278
+
+Test, test. Oh, okay, works. 
+
+Hello, welcome everyone. We're going to get started. This talk is on Copilot code review, GitHub's Copilot code review. And we'll talk about Azure repos as well. To start, today, out of the people in this room, does AI review your pull requests at all? Hands up. 
+
+I can't see anything. Okay, most people, definitely the majority. Greater than 50%. That's great. Would you let AI approve your pull requests? 
+
+Hands up again. Okay, got a couple people iffy and then like maybe less than half the people that raised their hands the first time. Do you today let AI review your pull requests? 
+
+All right, just a few. I actually meant approve on that. Do you let AI approve your pull requests? 
+
+Nobody, cool. This year, developers merged 1.3 billion pull requests so far on GitHub. You may have noticed velocity in your own organizations is probably skyrocketing. AI has a little something to do with that. And it is hard to stay on top of this amount of volume, make sure that your code quality is good, but also just to get it all reviewed. More of them start with a coding agent than ever before. 
+
+In March, it was 17%, and in September, up to 40%. More than 40%. One of our enterprise users said for normal human beings, it's overwhelming. And it very much is. I think everybody's feeling this in software engineering today. We cannot stay on top of reviewing all of the pull requests that we have. Review is the bottleneck. 
+
+I'm David. I lead Copilot code review for GitHub. And we're going to show you some of what we've built today and also show you how we've built it and what it can do today. 
+
+And I'm here with Ria. I'm a product manager on Copilot Code Review. So I want to start this talk by doing a basic walkthrough of Copilot Code Review so you have a basis for the rest of the talk. So this is a real PR on OpenCost, which is an open source repo. First, the PR author starts off by requesting a review from Copilot. They have the option to choose either light, balanced, or max review effort level, which we will get into a bit later. 
+
+Right now they choose balanced. So then Copilot reviews the PR and in this case it's found some changes to make. It leaves a changes recommended assessment and it finds one open issue. It labels all of the issues it finds as high, medium, or low severity and that's based on how impactful the problem would be if it made it into production. So this is the issue that Copilot caught. 
+
+It found that this query will fail, so it suggests a code change. The PR author then applies the suggestion. And then another review is requested from Copilot with automatic review settings. This time Copilot sees that that issue has been resolved, and it also didn't find any other open issues, so it approves the PR. This could be either a real approval, like that acts as a human approval, or it could just be a comment on the PR that tells you whether it's ready to merge. Another reviewer approves the PR. And with both of those approvals, the PR is ready to merge. Okay, so we're gonna talk a bit about how it works. 
+
+If we go back to the dark ages of AI in 2025 when things weren't that great Early AI code reviewers including Copilot Code Review pretty much just looked at the diff and tried to use the model's intrinsic intelligence to give you decent feedback on your PR just by looking at the diff. That worked okay. 
+
+We've come a long way since then. The first thing we did was make it agentic. This let the agent actually explore the repo and read a lot of context from the repo. that isn't just available in the diff. 
+
+Super important for being able to come out being able to produce decent comments on the pull request that are very accurate and have good coverage over the issues that are conceptually on the pull request. How many files do you think Copilot code review reads in an average review? Let's say hands for 23. Give people a moment to think. 
+
+Okay, hands for 84. A few people. Hands for 274. Okay, most people think it reads a lot of files. All right, cool. Some of you were right. 
+
+Everyone was right that it wasn't 23, so good job on that. On average, it reads 84 other files in the repo outside of the diff. Like Rhea mentioned, we also have a max tier. And with the max tier, which runs multiple agents in parallel, we'll get into it. runs multiple agents in parallel to find all the issues on a pull request. It actually reads 274 other files in the repo on average. Now think about the best reviewer on your team and what they know and what they look at to provide a really good review. 
+
+We've effectively on Copilot code review been towards replicating this best reviewer on your team, or perhaps even surpassing the best reviewer on your team. So of course the reviewer looks at the actual PR title and description, whatever the person who opened the PR wrote about it. They also read the diff. 
+
+They're definitely looking at the files changed view. But they also know how the code around it works. And this may be because they've been working in this repo for a while and wrote a lot of the code around it or they might actually be doing something like coaching a more junior engineer and they might actually go and look in the repo and make sure that this works with the code around it. They know why this PR was made from reading the PR title and description perhaps 
+
+but also they're in stand-ups and they're in they have context from the product manager and it might be documented what kind of product this is somewhere and they have other context outside of the repo. They know how this team does things. You might have institutional knowledge either on the team or in your organization that you code and do things a little bit differently than other organizations for good reasons. They know what came up in past reviews and they know what other reviewers care about on this team. 
+
+just from having worked on this team for a while. And they know what's outside of the repo altogether. So all the context of code isn't in this repo unless you're running a strict mono repo where you have one repo for your entire organization. You probably have a bunch of intersections where if you open a PR in this repo, it could break a bunch of other repos or a bunch of other services that live in other repos. 
+
+And the other thing is we connect to and use a ton of other services. maybe in Azure, Datadog, Sentry, Splunk, all kinds of other services in the world. And sometimes there are intersections, often there are intersections between code changes and what's happening in those services. The best reviewers think about all of those things and have that context just by virtue of having worked on the team and knowing all of these systems. Now, Copilot code review also has a lot of the same context as what your best reviewer knows. It knows how the code around it works because our objectic review explores and reads a lot of files in the repo. It knows why it was made from the title description, and it will also follow linked issues to read more about the problem that you're solving on this PR. 
+
+It knows how your team does things. if you customize it and give it the information to know via instructions and custom agent skills. It knows what came up in past reviews with a new feature that we just introduced into public preview called Dreaming which actually looks at what your reviewers have commented on 
+
+and we'll talk about this a bit more later too but looks at what your reviewers have commented on historically and learns from it to replicate your best reviewers over time. It knows what's outside your repo. You can connect MCP servers to Copilot code review for services like Datadog, Splunk, others. And it now knows today, code and other repos were releasing cross-repo context into public preview now at Ignite. 
+
+Have you ever had a PR that evolved and changed drastically from the original issue that it was trying to address? If you have, Copilot can basically guide your PR and keep it on track. In this PR, there is an issue that's linked. So Copilot looks at the issue, and identifies 2 acceptance criteria, essentially. Then when it's reading the pull request, it notices that the PR, which is supposed to resolve both of those acceptance criteria, only resolves one of them. Using context from an issue, it's able to identify what actually needs to be done in the PR to resolve the issue. Copilot also picks up your repo skills. And an agent skill is basically a guidance file that an agent loads whenever it's necessary. And skills can be written for writing code and also for the purpose of reviewing code. They can be written for Copilot, but they can also be written for Claude or Gemini or other agents. And regardless of what they're aimed at, if they live in the repo, then Copilot will be able to pick it up when reviewing your PR. 
+
+In this example, which is a skill file located in a Claude directory, there's an instruction that says to always bump dependencies in a standalone PR. Then Copilot reviews a PR that contains both the dependency bump and a timeout behavior change. Because it has the context of that skill, it advises the PR author to move the timeout behavior change into a separate PR. 
+
+At the bottom of the comment you'll see that there is an attribution that mentions the skill that was used to generate this issue. So if you don't want to maintain all of your team's knowledge in agent skills or if they've just not been updated in a little while, Copilot's aware of that. A lot of the context lives in the PR comments, the conversations that your team has in your PR. And Copilot tracks those conversations and identifies repeating issues that are flagged by your teammates. It makes note of those patterns and it checks for those same issues in future reviews. And as David mentioned, we have cross-repo context now in public preview. In several cases, context lives outside of the repository. It lives in dependency repos. 
+
+It lives in maybe a docs repo that contains product truth. Copilot is able to now pull context from those repositories where necessary and flag things like downstream dependency impact. Context also lives outside of GitHub. Sometimes it lives in the issue management systems that you have like Jira or Linear. 
+
+It could live in the docs like Microsoft Learn or Confluence, and it could also live in production like Datadog and Sentry. When you connect Copilot code review using MCP servers, you can have it use the context wherever it lives. Okay, so we're going to talk a little bit about how the actual review runs and how we've built this thing behind the scenes. Within our agentic architecture, we take all the information from a pull request. So that's PR title description 
+
+diff perhaps previous comments perhaps previous commits and iteration that's happened on this pull request we curate some context that we feed into a bunch of parallel agents. 
+
+These agents run as an ensemble. We have a fleet of main review agents that sometimes use the same model a bunch of times, sometimes use different models, depending on the tier. But we also have a specific reviewer for dreaming, which tries to find patterns that your own reviewers have pointed out in past reviews. And we also now at Ignite have a specific AI secret scanning pass as well, which is optional. 
+
+You can turn it on. All of those things work to find bugs and issues on your pull requests in parallel. And the output from them goes to an aggregation agent. 
+
+The aggregation agent effectively normalizes the issues that are found from all of these other agents. It also gives them a standardized severity. And sometimes different agents can find duplicate issues. 
+
+So it will also deduplicate them, make sure they're above the bar for the quality that we want to show. And finally, we turn these into just one review with one set of issues, but very importantly is as we've collated all the issues, we come up with a verdict. And we'll talk about the verdicts a little bit later, but Copilot code review has the ability to approve pull requests, also has the ability to tell you whether more work needs to be done. So the secret scanning that we're launching today is in public preview. 
+
+It uses a proprietary AI classifier model and it shows up as pretty much normal issues that you might see on a pull request except it spots any kind of secrets that you might have leaked through into your pull request. And you can also see at the bottom it will attribute to the secret scanning agent. So the reason that we run a fleet of multiple models is because often one model will find the gaps that another one has. By combining even the same model in multiple parallel agents, we can fill our own gaps, but also in having multiple agents that use multiple models, we can fill even more gaps. We have 3 tiers. 
+
+This might be a little counterintuitive, and you might think that the ensembles just get bigger on each tier. But our light tier runs four smaller models in parallel for our main agent reviewers, and it averages about 25 cents per review. Our balanced tier averages about $1.50 per review, and it runs three stronger models. in parallel. And our Max tier runs about $10 per review. It runs three different models from 2 providers in an ensemble of eight parallel agents. Now, a lot of people run Max just always because even at this price point, it is still a cost savings over one of your engineers getting similar similar value and scrutiny on your pull requests. However, it's really needed the most for those high-risk PRs. If you're doing something like changing billing or something that you want to make sure is definitely correct. Since you can choose this per PR, you can leave it to individuals to escalate up to max. 
+
+Or you can set it as the default as well. So our process for these three tiers is effectively that we try to make the best review we possibly can at each of these three price points. And sometimes we find that adding more models of the same kind or a higher model variant or a lower model variant to the ensemble actually improves the performance at a certain price point. It's not always intuitive, but we are constantly updating these. So we probably every one to two weeks are tinkering with the exact composition as new models are coming out all the time. We have 3 tiers and one new in public preview, tier called adaptive. So we already talked about the three tiers of light balanced 
+
+and max but now we have adaptive as well which actually looks at the PR risk and complexity and tries to judge whether it should have a light 
+
+balanced or max review. In general, max finds about twice as many high severity issues than balanced. which is, like I said, really important for the highest risk PRs in your org. And adaptive picks the level for each PR. In general, it's going to route things like docs changes, comments changes, small typos, renames to light. 
+
+normal changes with normal complexity are going to go to balanced, and the highest risk and highest complexity and biggest PRs are going to go to max. Also, just FYI, for those of you who are in Azure DevOps and Azure repos, Copilot code review is also available in GA in Azure repos today. Okay, so how do we know it's working? This is some more about effectively how we build this thing. 
+
+We have really pioneered AI code review benchmarks and we've totally open sourced it at reviewbench.ai. So whenever new models come out and whenever we are progressing on our own agentic architecture, our context, our prompts and what we're putting into the agent, we loop with offline evals all the time. These are just offline benchmarks that are a curated set of of actually pull requests and public repos. When we're getting really good results from that, we escalate that to run live on our own pull requests within GitHub. And then we start to deploy it out to a small number of people at first and then to everybody. 
+
+ReviewBench has ground truth. So we have curated a set of more than 200 PRs with human labeled ground truth of every issue that is in those 200 PRs. A judge that is an LLM judge actually ranks whether issues in the ground truth match issues that this latest variant of the review agent found. And it rates them, it ultimately rates every pull request on two things. 
+
+precision and recall. Precision is how many of the issues it found were actually correct. This is something that we're always trying to push the envelope on. Nobody's happy when you have some false positives on a pull request. And recall is out of all of the issues on this pull request, how many were actually found? So we're always hill climbing on these two things, precision and recall against human labeled ground truth in ReviewBench. 
+
+We both test offline and live because offline doesn't always indicate everything that can happen in NBC and live, especially when you have things live like MCP servers. So we do test on both. And when we're testing on live, we also have used LLMs as judges pretty prolifically to try to figure out, is this new agent really moving the ball forward? 
+
+The main stat that we're looking at, especially live, is what we call address rate. So in general, our comments have auto fixes. Most of them have auto fixes, and in the UI and a pull request, there's an apply suggestion button. But most people do not click this button anymore. 
+
+It used to be more popular, but only about 2% of people click this button. And that's predominantly because it's pretty easy to point your agent at your pull request and say fix the issues or fix this issue 
+
+or for whatever reason want to fix that issue locally and validate it before pushing it to the pull request which I think is a good practice as well. So it's still really useful that we show those auto fixes, both for users and their agents, But they're not actually applying the auto fixes directly. What they are doing is actually conceptually addressing the issues that we raise on pull requests. So actually out of all of Copilot code reviews issues that we put on pull requests, about 77% were addressed. And we get that via running an LLM judge that looks at the comments that we pointed out on a pull request and before the pull request was merged, whether the author conceptually fixed those issues? And now the address rate is available to you in your repo insights tab. So when you go to your repository, you can click on the insights tab and you can now see how Copilot code review comments are being engaged with within your repository. You can see what David just talked about, which is overall comment address rate. 
+
+And you can also see that statistic broken down by various things, like high severity comments. You can see PRs that merged without a Copilot review, so you can understand the Copilot coverage in your repository. And you can see addressed comments by category. So we categorize the type of comments that Copilot leads internally, and now we're showing that to you. 
+
+can see how the types of issues change over time as well. In this case, bug is the most predominant category, but that changes from repo to repo. Earlier in the talk, I mentioned that we always have an attribution at the bottom of a Copilot comment that used a customization. like an agent skill. 
+
+So we track the number of comments that have those attributions, and now you can see how they're being utilized. So the address rate by customization type. So you can see address rate for agent skills, MCP servers, and you can compare that to how it performs without any customization. So the final step of any review is deciding whether to approve. The same goes for Copilot. 
+
+Copilot looks at a PR and always ends the review with the verdict. It'll either say change is recommended, which means that it found something that needs to be fixed before it'll be ready to merge. It'll also say needs a closer look sometimes. And what that means is that it's deferring to a human reviewer on whether the PR is ready to merge. And often with this category, you'll see that Copilot didn't actually find any issues, but it noticed that the PR was too complex or risky, and so it decided to defer to a human. The final one is approval recommended, which by default exists as just a comment on your pull request, but you can also turn that into a real approval. And what a real approval means is that it behaves just like a human approval. If you have a branch protection rule that says 2 approvals are required to merge this PR, then Copilot's approval can count towards one of those. 
+
+In data that we've looked at, we've seen that the split across the verdicts that Copilot provides on real PRs is pretty even. So approvals are off by default, the real approval, but you can turn it on at the enterprise organization and repository level. At the enterprise level you can either let organizations decide what they want to do or if you don't want approvals to be available for certain orgs then you can enable it for only a set of selected organizations. And within organization settings 
+
+if the org has access to approvals it'll have this list of options where it can enable approvals across the org or it can let repositories decide whether to turn it on or it can enable it for a set of selected repositories. 
+
+For example, an org admin could choose low risk repositories within the org to enable Copilot approvals for. So at the repository level, you can either, well, you can turn it on, of course, and you can also limit approvals to certain file paths or directories. So that way you can really govern how Copilot approves PRs within your repository deterministically. So what we recommend doing is starting with low risk PRs in maybe low risk repos or specific directories within a repo. 
+
+See how it performs in those repos or directories, and then expand it to more paths and repos. So coming back to the original question that we asked, Would you let AI approve your pull request? Show of hands. Okay. 
+
+we got some more. We saw some slightly changed minds. Cool. Yeah, that's all. Thank you for coming to this talk. And now it's time for questions. We do have a hot mic in the front if you want to speak there. 
+
+But it's also not a huge room. And if you have a voice, you could just speak. A bunch of different developer teams that have their own ways of doing their things. And I saw earlier that you mentioned how the copilot for you can just go and read your different projects. 
+
+Is it based on initiates the PR or is it based on it has access to everything the organization has which would potentially, have conflicts with the different standards. Okay, that's a great question. I'll just repeat that question in case other people didn't hear it. The question was in a large organization where you have different areas that have different standards 
+
+how do you control I think the question is about perhaps cross-repo context how do you control for any particular repo what standards and other repos it's looking at in order to performance review? 
+
+And we have a couple ways. So cross repo context is new and public preview. What it currently does is by default, it will only read other public repositories. Coming soon is a configuration that you can actually specify per repo what other repos it should look at. And so if you have a particular part of the organization, you'll be able to do this with the API as well. So if you have a particular part of the organization that you think every repo in this collection of 500 repos should get context to a particular repo you'll be able to set that via API for all of them. Absolutely. David and Maria, thank you for your talk today. 
+
+This is really exciting. My question is about the pull request to clarify. Copilot is only reviewing the pull request. It is not approving the pull request. Is that correct? It's actually an option. 
+
+It can do either. So by default, it does not approve. But if you turn on this setting right here, then it will actually approve. So how does human in the loop change in terms of merging that with your main branch. That's a great question. So for some organizations, the human isn't in the loop of approvals anymore who are actually using this for approvals. You can turn on as a human, and GitHub already has, auto merge, which is when all the gating requirements are satisfied. That means CI jobs are passing and the approval requirements are passing. The PR will automatically merge. 
+
+If you are set to only require one approval and you have GitHub Copilot code review set to approve, approve for real with this setting, then it would satisfy that criteria. And an author basically could put up a pull request, turn on auto merge, and walk away when all the CI jobs pass, as well as Copilot approving it, would then auto merge. For other organizations who maybe aren't quite that hands off yet, or they're working on riskier subject matter and they don't want to risk anything, there's a few ways to use this. One is to require 2 approvers. And Copilot code review would satisfy one of the two approvers. And then an author would, or like another human would satisfy the other one. And you can also have, like as an org admin, you can select which repos to turn it on for. 
+
+That way you can turn it on for only like low risk repos or like docs repos. Wherever you kind of want to speed up that process and you don't think 2 reviews is necessary, that's one way to do it. Thank you. Thank you. A couple more questions. Recommended. Great question. Yeah, cool. I'll just repeat the question if anyone didn't hear it. 
+
+In his organization, security is a big deal and they've seen that AI code review can actually recommend to revert a security patch. I think that you could do this with our customization of instructions today. And there's a few areas that Copilot code review will read instructions from, like agents.markdown, Copilot instructions.markdown, also agent skills. And I think that that's a perfect use case for codifying in one of those instructions files that Copilot code review should never do that. 
+
+And what we found is very good adherence when you direct it specifically. Sure. One more question. Oh, I'll just repeat that again. 
+
+Is it possible to turn on automatic approvals on a branch by branch basis? Not yet, but that's a good idea. Why would you want that? Curious. Make sense? Awesome. not yet, but you're giving us ideas. 
+
+This might be something we go run with. Any other questions? Cool. Thanks everyone for attending. We'll be around to chat after the talk if anyone's interested. 
+
+And thanks a lot.    
+
+END

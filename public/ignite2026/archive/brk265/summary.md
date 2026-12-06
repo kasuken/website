@@ -1,0 +1,13 @@
+## Short Summary
+
+In session BRK265 at Microsoft Ignite 2026, Ashvini Sharma and Clay Wesener demonstrated how Copilot Studio unifies agents, workflows, and apps on a single governed platform for end-to-end business process transformation. The speakers introduced the newly generally available Copilot Managed Runtime, highlighting advanced agent harnesses with iterative reasoning loops, automated schema generation across Dataverse, SharePoint, and Rayfin Fabric, and seamless code-first continuity. Through live demonstrations of an onboarding scenario, they showcased how business users and developers can co-create secure, enterprise-grade AI solutions with centralized administrative control and built-in FinOps evaluations.
+
+## Key Takeaways
+
+- Copilot Managed Runtime General Availability: The Copilot Managed Runtime became generally available, providing unified cloud hosting, Entra security, centralized governance, and single-pane observability for apps and agents built across Copilot Studio, Cowork, the CLI, and GitHub.
+- Three-Way AI Transformation Framework: Microsoft outlined a strategic framework distinguishing Copilot (personal employee productivity), Copilot Studio (business team process automation via agents, workflows, and apps), and Microsoft Foundry (professional developer ML engineering).
+- Microsoft Copilot Agent Harness & Agentic Loops: The new Microsoft Copilot Agent Harness introduces an iterative "agentic loop" (replacing single-shot prompting) that dramatically improves accuracy in knowledge grounding, code generation, and math, while optimizing token costs via advanced context caching.
+- Composable Copilot Studio Architecture (Agents, Workflows, Apps): Copilot Studio integrates three top-level concepts—agents for reasoning/conversation, workflows for deterministic process sequencing, and apps for interactive UIs with embedded agentic logic and company branding.
+- Multi-Platform App & Code Continuity (Git-backed): Building apps or agents via vibe-coding or Copilot Studio automatically initializes a background Git repository, allowing developers to seamlessly transition to terminal or code-first development with no architectural cliffs.
+- Robust Connector Ecosystem & Rayfin Fabric Integration: Copilot Studio supports over 1,500 governed enterprise connectors and automates database schema creation for Dataverse, SharePoint lists, and the newly announced Rayfin Fabric integration.
+- Built-in Evaluations & FinOps Controls: Copilot Studio includes native evaluation graders to assess agent output quality, alongside FinOps controls allowing administrators to set credit consumption caps, monitor usage per agent/user, and quarantine rogue agents.

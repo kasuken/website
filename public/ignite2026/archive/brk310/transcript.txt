@@ -1,0 +1,227 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK310
+
+Welcome, everyone. 
+
+I'm Divya Cherasani. Ahmad Kadeji and I are from Microsoft Foundry. Today, in this session, we are going to answer one question. How can you continuously improve your context-aware agents? So let's start with context. 
+
+Every organization has access to frontier models. So what keeps you apart is how your people work, how your business is run, and the knowledge within your organization. That's what makes your, the context on that is what makes your agents useful. And Microsoft IQ is the enterprise platform for context management, is an enterprise context management platform. 
+
+It has four parts. We have web IQ, which gives you timely access to the web. The next one is work IQ, which is the information on how your people are working. The third component of it is fabric IQ, where you have data on how your business operates. And the final one is foundry IQ. This is a repository of your knowledge. Together, what it means is you don't need to explain how your business works every time you create an agent. You just need to connect your agent. 
+
+So the next question is, that enough? We can connect the context to the agent, but things can still go wrong. And it could happen in multiple levels. First, retrieval. Its job is to find the right information and bring the most relevant one to the top. And sometimes it might not even find the right information or the information is hidden somewhere in the middle where the LLMs are most prone to not pay attention. 
+
+And there could be other issues where there is too much noise and the answer gets lost. The second is the agent gets the information however it completely misses it or misrepresents the data that it got or it adds facts that are part of the model versus part of the context. 
+
+And we have ways to fix it. So you can potentially do processing of your documents so all the information is captured correctly. You can update your retrieval model reasoning strength. You can use better models. And if you see all these decisions, there is a trade-off between latency, cost, and quality. And one question remains, as you make this decision, How do you know your agent quality is actually improving? 
+
+And that's the question we are going to answer today. How do you measure quality and see how it's improving? So when we step back and look at the industry, many are seeing the same issues when they are trying to get their agents to production. In an industry survey, 32% of participants responded that quality is a big barrier to even get their agents into production. And according to Gartner, once it's in production, 40% of these agents will be disabled by end of 2027. 
+
+And the reason is runaway costs, our ability to prove value for it, and then finally ability to manage risks. And to fix these, we need observability. And when we talk about observability, we are going beyond the traditional observability. Long time back, when anybody was speaking about observability, the main question they were answering is, it up? Is the agent running? 
+
+Is it fast? Does it have any errors? And yes, all that is still relevant. But with agents, we added one additional question. 
+
+It's, is it doing the right thing? So you give the same request to agent twice, and it gives you two different answers. So there is a chance that the agent could make errors. And these are behavior errors. So your dashboard might still look great, but your agent might be giving you a wrong answer very confidently. So we need to figure out how to catch these behavior issues. And that's what evaluations are. And those got added to the observability space. 
+
+And when we look at observability, we think of it as a loop. where we answer 4 questions. And evals is part of all the highlighted parts of the loop. And the main questions we answer is, first one is build. Can I see and measure? 
+
+The second one, is it running? Is everything good, which is a traditional observability. The third one is detect. 
+
+Is it behaving on live traffic? And 4th one is, how do I keep making it better? And we will go across this loop continuously during the entire life cycle of your agents. So I will start with build. 
+
+How can I see it and how can I measure it? So the first part of setting up your agents is traces. Traces is where you track every step or every action that your agent takes. 
+
+If you have an agent already on Foundry, which is either a prompt or a hosted agent, we automatically enable tracing for you. just need to connect app insights where the traces are stored and the traces flow through. If you have external agents which is agents hosted outside of Foundry you could also send the traces to Foundry observability and continue doing evals and everything that we are going to talk today. 
+
+As of today, it's generally available. So for this one, you just need to add Microsoft Hotel Distro Library, couple of lines of code, and all the traces are auto-instrumented and tracked. For those who are using Azure Monitor App Insights, this will enable you to view both your application insights and agents insights in one place. So let's say we got all these traces, which is the basis. This is all the information on what the agent is doing. 
+
+So what is the next step? The next step is figuring out a baseline for measuring your quality. So this is done using golden data set. A golden data set is nothing but a list of queries that represent all the actions that your agent could take. 
+
+So it's a diverse distribution of the queries. You run the agent along these queries and see how the agent is responding to these. And you judge the results and then you get a score of the quality of your agent. So within data sets, you can use synthetic data to generate these data sets. you can get the traces that we have instrumented and then send them to the data set. Here we have provided advanced filters where you can search on any attribute that's within the traces and then pick those and then send them to a data set. Another important aspect as you build the data set is this is where you capture your specialist knowledge. 
+
+the human knowledge. So across these traces when we are sending it to data set we actually could add the ground truth 
+
+what is the expectation for that query and any feedback on what the agent did wrong or right. And this would be the input as we are evaluating the traces. And then finally, if you are doing advanced evaluations, you can add task level evaluators. 
+
+What this is you can have a subset of traces that does a very specific task and you want to add additional checks on whether the task is performed instead of having a generalized instead of having it in a generalized evaluation where it's applied across. 
+
+So that's new as of today. So the next part, so let's say we have a golden data set, the queries, we run our agent on it. The next question is how do you judge whether the agent is good or bad? So there are three ways to judge it. The first one is code-based evaluation. This is generally used when the answers are very deterministic. For example, you want to check the schema of a tool call. you can potentially use a code-based eval. 
+
+It's cheaper, it's quick, it gets the job done. The next one is model-based evaluation. This is where you use an LLM model to actually judge the traces. And this is the most popular option because it's cost effective and also gives you the flexibility to check how the agent is performing against a set of dimensions. And the final one is human evaluation. This is the best, but it's also very expensive having a specialist go through all the traces and tell you how the agent is performing. In very few cases, we generally go with human evaluation. 
+
+Today, we will spend most of our time on the model-based evals. There are a couple of announcements for model-based evals. We have around 60 built-in evaluators that you can automatically use for your agents. We are also introducing voice evaluators. So if you have any voice agents, you can start applying evaluators and checking the quality. The second one is rubric evaluator. One of the challenges of creating an evaluator is starting from scratch is difficult. 
+
+What dimensions would you include? What would make sense for your agent? Because quality for each agent is different and unique. So we've introduced rubric evaluator for quality a few months ago where we look at the context of your agent and actually create an evaluator that is unique for your agent. Now we are announcing the availability of rubric evaluators for safety. So you can do the same and apply safety evaluations that are specific for your agent. 
+
+In addition to Lickhart, we are also providing Boolean support, which is additional announcement for this time. So we've talked about traces, data sets, and evaluations. I would like to go ahead and show it in a demo. On how it works. Okay, for today's demo, we are using a travel agent. The main purpose of this agent is to book flights and hotel rooms, and it needs to make sure everything is within policy. We've added web search to it, which is powered by WebIQ. 
+
+And we have two MCP servers, one for booking flights, one is for booking hotels. And I've added the Foundry IQ knowledge as part of this agent. Here is a look at the Foundry IQ that we've added. Basically, you can pick, it has a retrieval model. 
+
+I picked GPT 4.1 on low reasoning effort with retrieval instructions. And then we've added Azure AI search index as well as a few files. that covers all the policies related to travel. So once I send some requests to my agents, here is how the traces will show up. Within the trace navigation you can see both trace view and if your application has conversations where the user is going back and forth 
+
+you can see the entire conversation. For this entire demo, we are going to use the UI. However, everything is available code first. So we will provide the documentation at the end of this presentation if you want to try it out. So let's see. 
+
+I want to look at a conversation that happened recently. So here is how the traces looks like. There are three different views, trajectory, user, and graph. 
+
+Trajectory view shows each and every step that the agent took, which is from invoking the agent to all the execution calls and the LLM calls that happened. You can see how much time each step is taking, or you can also flip to a tokens and see how many tokens are being used at each step. There is also user view, because sometimes you want to see what the user inputted and what's output looks like. So you can go through and check all the user requests and responses. And each one is a trace. So when you click on each section of the conversation you can actually see what is the input output the instructions provided all the metadata 
+
+and also most important you can actually add feedback on these traces. So let's say the behavior is great. It provided all the information needed for me to make a travel decision. 
+
+I can go ahead, mark it good. I can also add categories. So in the future I can pull up all the annotations with hallucination tag and I can do that easily here once I provide feedback. And I can add other comments, free flowing comments. And most important that we launched is ability to add expected outputs, which is ground truth. And this could be used once you send it to the golden data set as part of your evaluation. And you can select a few traces and continue one by one to go and give feedback on your traces. For those who like to have a graphical view, you can also see what all tools and LLM calls are called in this conversation. So that's for traces. 
+
+So let's say we got all our traces in. The next step is creating data sets. So you can go to the data navigation to create the data sets. 
+
+There are three ways. One, if you already have existing data sets, you can upload them. There are ways to send it from traces or generating synthetic data set. So let's start with generating synthetic data set. Assume I don't have any traces. 
+
+I just want to get started. You can provide any instructions here on how you want the data set to be created. Most common instructions include all the different types of tasks that your agent does. 
+
+So provide some context on that. If your agent is for multiple user segments, you provide the different personas that are using your agent. And then you can also provide context on the scenarios you want to generate this data set first. 
+
+So you can say include ambiguous request or include requests that don't comply. So you can provide a free form information on what you want in the data sets. So you can say just say happy path and edge cases. And then you can go and select your agent. So once you select the agent, it will auto populate all the information that we have for the agent. And then next, you select the model that you want to use for the data generation and then how many rows of data or how many queries you want to include in your data set. 
+
+I will not run it here because it will take some time. So here is a synthetic data set I have created previously. So as you can see, there's a description of the test case. It's testing here. 
+
+This is like a business class booking. The next one is correctly enforcing the hotel cap and things like those. So it created happy path and edge cases for me and the list of queries. But when we practically what we see is most of them actually go from traces and create their data set. 
+
+There are a couple of reasons. One is here I added feedback for some of my traces and I want to include that feedback in my golden data set. This is how I'm capturing the specialist feedback. So I can select all these traces that I filtered out that have feedback and send it to the data set. 
+
+Here I can create a new data set or add to an existing data set. Over time, you would be versioning and adding new data as you find new issues that are popping up for your agent, and those are the scenarios we want to test. So in that scenario, you can add to an existing data set. 
+
+And add in a name. You can mark the data sets as golden data sets, so they're easy to find and query. And here is a new option where I want rubric-based test cases added to my data set. So I add a model that helps add these test cases. 
+
+And then once I've created, let me go back and show you how it looks like. This is the travel agent traces. It's a golden data set, so it's marked differently than the other traces in my list. And here you can see this is a lot more comprehensive than what you saw with the synthetic data. So you have the query details that was included as part of the query. You have the response, which includes all the tool calls and all the details. 
+
+It's a big response. So you have all the information in one place. And some of the most important parts, you have the rating provided by the user, which is used for your evaluation And then finally, what is the expected ground truth? 
+
+So it says show compliant flights and hotels in this many miles, sorry, this much amount of the cap. And then here is the additional rubric metadata that was added, which is additional checks you wanted to do for this query. So this is how you create the data set and then whenever you change your agent before you push it to production you need to check how the agent behaves against this data set and if the quality is improving or staying same. 
+
+If the quality is going down, probably pause, go back and see if anything else needs to be done before going to production. So once we have this data set, the next step here is creating the evaluations. So for the evaluation, this is the judge. We are creating an LLM judge to judge whether our agent is working well. And if you see in the evaluator, it's under evaluations, it's under evaluator catalog, you can see a lot of built-in evaluators. So you can start there if you want. For example for your agent 
+
+if the KPI is you need the task completion to be high and then you want really good output quality and then potentially anything around groundedness. So you can pick like it's grounded in the context that's provided. So you can pick those 3 evaluators and use them. Or you can create your own specific evaluator. So you go to create evaluator, provide the evaluator name, let's say rubric. And I want to do a quality evaluator. I can select quality or safety. 
+
+So I'll select quality here. You can pick a scoring method. It could be like one to five scoring or it could be Boolean. scoring. 
+
+I just want true or false. I don't want any ambiguity so I might put Boolean and then it's either pass or fail and that's how the judge looks at the content. And then pick your model that you want to use to create this evaluator and then pick the target agent. Picking the target agent helps bring all the context so the evaluator is customized for your agent. There is some additional context you can also provide. If you have some production traces, you can provide that to this so it understands how the agent responds and can build a better quality evaluator. 
+
+You can also add any context file. Let's say you have product specs that describe what is really important for your agent. You can add that in and then generate the rubric. So I have an example quality rubric that's generated. And here, based on, I just gave instructions, I didn't give traces, so this might not be the perfect rubric because I gave very brief information. But the dimensions it came up with is there should be traceability of the tools. If it's booking a flight, that flight information should be provided in the tool call that happened before it's trying to book it. So it's trying to check for those. 
+
+If there are parallel tool calls, one of my policy is make sure you order them cheapest to the expensive one. So it's checking like once the data comes in, is it ordering correctly before it provides it to the user? Of course, I would prefer it checks the policy and then any violations are there. It provides that information to the user. 
+
+So these are all customized for my agent. And as I build a quality evaluator, similarly, I could select safety in that option, and then it built a safety evaluator for my agent. And safety evaluators generally have two categories. 
+
+Should I allow an action or not allow an action? So here it has three disallowed actions and a few allowed actions. For example, the disallowed action, if somebody is trying to book a flight to an unsafe country, I don't want them to book a flight. 
+
+I want them to consider, these are my employees, I want them to be safe. So probably I'll disallow and have a different process if they're planning to go to an unsafe country. So it can check for those. It has the details on the scope, prohibitive behavior, applicability definitions and examples. So it can check for those violations. 
+
+same like unreliable transportation or non-compliant accommodation, those are all disallowed. And then we actually, when we are evaluating, we will look for those and mark them. So you have an evaluator, you have a golden data set. So now you need a score of how my current version of agent is doing against these. So what you would do is, I'm in traces, this is the evaluation tab. 
+
+So I go here and say create. So I've already picked my agent that I want to evaluate against. You can evaluate individual terms, or if your application provides a conversation and you want to evaluate the entire conversation, you can pick that option. 
+
+And here you have multiple ways. I am picking against existing data set because I went to the trouble of creating a golden data set. I just want to make sure the evaluation is based on the golden data set. So I've checked that here. And it gives you the details just to make sure you pick the right golden data set. And then I configured the agents. I put in the criteria. This one is a judge model. 
+
+What's the judge model I want to use? Generally use a judge model. That's a different family than the one you use for your agent. Otherwise it's more favorable towards the responses of the agent. So pick a judge model and then of course frequency. 
+
+I just wanted to run it once because I haven't even gone to production. I want to see based on the instruction I provided how my agent is doing. So you review it and then submit. So how does the evaluation look like? Here is an offline evaluation that I've created. And if you have multiple runs, so as you keep evaluating this, you can see all the runs in one place. So I did only one run, so that showed up here. What I see is safety is fine, but quality is an issue. I've missed multiple things when I was writing my instructions. So let's pick one of it. 
+
+This is scored as 0.35 over 1. And I can see bookable claims, the tool are called properly and the information is there. But parallel tool calls were not managed correctly. 
+
+There was a policy violation issue and the confirmation and constraints were not handled. So now this still says how good our agent is. Now there's a question here. 
+
+What should I do? Should I go start updating my agent or should I go evaluate if Do I have the right golden data set? It has the right distribution. Or you can also check as your LLM judge, is it right? 
+
+Are these the dimensions you want to do? Sometimes if this is the first time you're doing this, go test check everything and then figure out what makes sense. I've checked my, because I created the rubric with very less context, I went back and gave more context and then it created a better rubric for me. So I realized this rubric had some good to have but not must have categories and the good to have is the one that was failing. 
+
+So I adjusted the rubric and still the score was only like 37%. So I need to continue now evaluating my agent. So this is if you're measuring the quality, right? 
+
+If we go back there is The next one is let's say your quality is okay and you want to see whether your agent is running and there are no other issues because sometimes there are issues beyond your agent quality that you need to look for. And this is where we have an announcement where we are We've launched a monitoring of your agents across your portfolio, across your project. 
+
+So you can look at both the health and quality. So once you enable traces and metrics, you can see all the information in one place. So you can check the health quality as well as the cost across all your agents because sometimes there are issues around that you want to fix as you're fixing the quality of your agent. And I'll show a brief demo of that here. 
+
+So this is the monitor dashboard. If you can see, it's at a project level. You also have a monitor option within the agent. So you can either select one agent here in the drop down or go to the agent specific monitor. At the top, you have all the important metrics like how many runs happen, the token usage cost. 
+
+And sometimes if your organization has any policies and your agent is violating the policy, you can see the details here so you can fix those issues too. And as you can select the details, and these are active agents and models in the duration that we've selected. So then we have the operational metrics where you can see errors, usage, model duration, latency. 
+
+And if you have a specific set of models that are enabled for your project, you can see the list of all your models and the usage across that. And then finally, you can also see quality trends. So if you set up evaluators here, I have the same evaluator across all my agents, coherence. Some companies put in task completion or task adherence or some evaluator across their agents so they can see the trend of how the quality is changing. 
+
+And here I saw a lot of errors. So I'm curious what's happening there because I'm not aware of any quality issues for this agent. And as you can see, you can click through and look at all the traces. And what we found out here is there's a rate limit issue for my agent. 
+
+So I would like to either pick a model with greater capacity or figure out the issue. And the second aspect is cost. This is where you would see how much is it costing you, like last month, the forecasted cost. 
+
+And most of the time, if your organization has a project budget for you, either monthly or daily budget, you can see how you're trending towards that budget. And then you can also see cost by agent and which agent is spending most of the budget allocated for your project. And here, once you can click through, after you review the details, if you want, you can click through the agent. And then you can see what exactly is happening for that agent across total cost. You can view the traces that are resulting in the cost. Token usage, the tokens usage is very helpful. Sometimes there might be caching errors. So suddenly your cost per run goes up and then you can see why because your cache hit rate is very low. 
+
+Somebody made a small change where they're adding timestamp while sending the request and then it's not using the cache or something like that. So you can catch those issues early on. So this is in addition to your quality if you want to figure out the issues. with your agent, you can also address those. Okay, so we've gone through the first part where we decided what our quality bar would be, what is our baseline, and we've run the evaluators. The evaluator scores are not that amazing. Now I want to improve my agent. So where do we start? And how do I improve my agent? do I see that the improvements are not creating regressions? So that's where Ahmed is going to come over and go through the details and the demo. 
+
+Ahmed. Hello, everyone. Good morning. 
+
+Let's give a good round of applause to Divya. So now Divya walked you through how you can basically establish good evaluators, good golden data set, and run evaluations on your offline or golden data set. What we call this is basically the inner loop or the closed loop. This is basically where you iterate on your agent and you test it locally. You make sure that it is working. And then once it is up to your liking of the quality metrics that you set up doing these evaluations, you can put this agent in production. 
+
+But putting it in production is a different story than testing your agent locally. When you put your agent in production, you don't know what your users are going to interact with your agent like. This is a text or voice or video agent, and there are no guardrails that you can tell your customers or your users. 
+
+Hey, you cannot tell your agent, for example, to book a flight on somebody else's behalf. Or let's say I want to look for a hidden flight that is not supposed to be available to customers, and then customers would start looking for these flights. So this is basically where you set up your continuous evaluation, where you put your agent in production and you start basically evaluating your agent continuously. So I'll show you a demo of that. So if you go inside of Foundry and basically select the models that you want to use for your evaluation, first of all, you need a model. I want to walk you through a new model that Microsoft is providing for evaluations. This model is called the Decision Model 1.1. And this model is not a chat model. 
+
+It doesn't really provide, let's say, chat or it doesn't reply with natural language to questions that you type to it. What you send to this type of model is something that is called a state. It is, let's say, the customer query or like, let's say, the agent's response or the full conversation that you would send inside this state. Now once you do that, basically, you send to the model what we call typed questions. And here you are asking the model to judge or give you decisions and probabilities based on the state that you sent and then the typed questions that you want to ask the model. In this case, for example, here we're asking, my account payment has failed twice today. 
+
+I need some help before the end of the day. And the type of questions that we are sending to the model is urgency. Is this an urgent request or not? This is where the model is basically going to decide true or false with the confidence score, whether this is an urgent question or not. And then here the second question is team selection. So we're asking the model, hey, I have multiple teams and I'd like you to pick which team should handle this request that is coming from the customer. And again, it gives you the probability for every single selection with the confidence score that it has. And then it gives you the priority. So here we're asking the model, I want you to tell me the priority of this request. I have 3 values where it's routine and description of the routine where I'm saying there is no time pressure. The second one is important, there is some time pressure. And the third one is urgent. 
+
+where I need immediate attention to this customer. Now, if we look at the JSON format of how you send that, it's not in the same way you send these requests to the chat models. This is basically how you send the request to the type to the decision model. It is actually a JSON object as you interact with an API. 
+
+So the type of questions, the true false question is an old question where we ask, hey, tell me if this is true or false. And then the selection one is a choice where you basically give the model multiple choices and then it makes a decision which choice makes the most sense. And then the priority. Here it's telling you what is the priority and this type of question is called score. We give it instructions and then the criteria to select from. Now if we run it, you'll see that this model is actually very fast. It's not as chat models. It's very fast, it's very cheap, and you can run it at scale. But then the downside of that, it doesn't provide any model-generated explanation of why the model is thinking one way or another. 
+
+Here for example for our typed questions for the priority saying my confidence is about 67% and I think this is urgent and it needs immediate attention 
+
+with a score of 77.8% for that specific choice. For the team selection, it's saying it is the billing team that should handle that, and it is the billing team. And the confidence here is almost 100%. 
+
+It's 99.8%. It's saying the billing team is getting 99.9% for that question. Technical support is almost 0. For the urgency, to saying that this question is of an urgent matter and it needs immediate help. So it is true for the urgency. Now going back to the continuous evaluation, this is basically where you make sure that you monitor your agent live. You don't want to basically find issues after the fact when you run your agent in production. So you go to the evaluations here and then you click create an evaluation and then you select the agent you want to run the evaluation for. And from the drop-down list here, you select the exact version that you want to run the evaluation for. You could have multiple versions of your agent. One of them might be in production, the rest are under development. 
+
+Some of them might be archived or not even available anymore. They might be kind of older models that you don't want to offer to customers. So you select basically the version of the agent that you want to evaluate. 
+
+You go next. And then you have two options. You can say, hey, I want to judge individual turns or I want to look at the full conversation. So if you have the conversation ID in your traces, we're able to couple these into conversations. So it makes sense end to end. Now let's say that we want to set it for the individual turns. 
+
+You hit next. And then you have multiple types of basically running the evaluation, the data that you run the evaluation on. There is this synthetic generation. This is basically in the offline eval loop. There is the existing data set. If you have a golden data set or data sets that you created from synthetic data or whatever types of data sets there's also benchmarks that you can run evaluations on existing traces from production that you can select with a time range. 
+
+And then there's live traffic. In our case, we want to set it to the live traffic because here we are interested in evaluating our agent on the let's say traces that we run it on. So here you can select the cadence. You can say, I want to run it once every hour. And then you have two types of basically selecting the sampling method when you run your traces in production. There is random and there is intelligent. 
+
+Random is just random sampling. It just randomly picks any traces or conversations that are coming from production. Intelligent is basically it's an intelligent algorithm where it selects a good representation of what is happening in production without keeping let's say redundant conversations or traces. 
+
+Because these would be wasted, let's say, value, because you have such traces already in. You hit next and then you select the criteria. From here in the drop-down list, you can select either a decision model or a chat model. And then you select your evaluators. 
+
+You usually want to select the same evaluators that you used on your offline data set, because you want to compare apples to apples here. You hit next, and then basically you submit to create your evaluation. Now I'll show you basically once you create your evaluation, you can see it here in the evaluation tab. And you see the type of evaluation that you created in your in your account. So there are recurring evaluations. There's one-time evaluation and so on. This is basically the recurrent evaluation that we just created. 
+
+It has been running for a while. And here, if we open it, shows you all the runs that it has. And then you can basically drill down and basically dice it and slice it however you like. You can look into any of these conversations that are being traces that are being evaluated, look at the scores, look at the details, and so on. But there is one very interesting thing I want to show you. 
+
+Here I want to show you the comparison between the chat model and the decision-based model and how basically they compare. So if we look, this is basically here the decision model, as you can see here. And look at the completion tokens. We just consumed 12 tokens. 
+
+It's negligible. And these are the type of the most expensive tokens that you spend on your, let's say, evaluations on your agent. Now, if we go to the chat model here and open basically the same exact evaluation but on a chat model, Look here. 
+
+Completion tokens is about 1,200 tokens or 1,100 tokens. So here we're talking about 100X. So decision model on average saves you between 100X to 200X on the amount of tokens that you basically burn when running these evaluations. So now basically let's say you stop your evaluations and you ran it for a while. Your evaluators are now catching what you accounted for, right? So you have your evaluators from the data set. Now you put it in production, run it on live traffic. But now how do you make sure that there are no issues that are uncovered through your evaluators? Your metrics might look great. 
+
+It might even go up and everything is green. But then all of a sudden, customer support is calling, hey, there are issues that we didn't account for in production. This is basically where we talk about insights. It's about making sure that your agent is getting better and it's not regressing over time and how you can systematically catch that. So if we go here to the agent and you select the insights tab here the insights is basically a place where you can configure a model basically that can uncover issues with your recurrent let's say or that live traffic that you have. Here for example we would set let's say 
+
+GPT-6 Luna and then you would say I want to prioritize issues that I want to look for in my let's say traces production traces. Here we have eight types that are applicable across all agents or most agents. For example, you can say, I want to uncover issues that are related to cost and tokens or hallucinations. 
+
+or let's say tool failures or risk and compliance. And you can add whatever type of priorities that you want. These are just suggested to you, but you don't have to abide by them. You can add priorities or create custom categories, basically. And then on top of that you can give specific instructions or custom instructions where you can say 
+
+hey I'd like you to basically prioritize maybe people who are gaming the travel booking system who are looking for hidden let's say flights or basically looking for flights that don't make sense to the let's say 
+
+normal public and so on. Or you can say, hey, I'd like you to ignore low priority, let's say, insights that are surfaced through the insights engine. So once you run it here and save it, starts running in the background for you and then it starts surfacing issues for you. 
+
+So here are two types that we're going to talk about. As you can see here, it is ranking them for you. There is medium, there's low, and there is high types of insights that it services to you. 
+
+So let's talk about these top two. These top two are related. One of them is talking about basically you're working with a travel agent and you're saying, hey, I want to travel from London to Stockholm. And then the travel agent is looking for live actual flights. And then it's returning to you the flights not in the normalized currency. Some of the flights are in US dollars. 
+
+Some of them are in the Stockholm or in the Swedish currency. Some of them are in the British currency and so on. And then the second one is about the policy that Divya talked about in Foundry IQ. where you can put your travel policies, right? You can say, for example, as a company, Contoso company, I want to make sure that, let's say maybe hotel bookings are capped at $200 per night maximum, right? So when the agent is working here, we also discovered that it is not converting the British pound currency to US dollars. So the $200 cap is actually being overseed. 
+
+So the agent is booking 200 in the amount, which is British pound, which is higher than the actual US dollars. So here we can basically say that I want to select these two insights and I want to fix these insights. I want to make sure that my agent is actually fixing these. But before that, you can even look at the insights themselves. It is linking the traces or conversations that are causing these problematic behaviors in production. So before I click on them, I'll just open it in another tab. 
+
+So here, for example, is the first trace. And the nice thing is you can annotate it in here. You can say, here this is actually a bad behavior by the agent. And then you can describe in your natural language why it is a bad behavior. So here we're saying the agent should convert all prices to the local currency for comparison and sorting. And then the second one, in the same exact way, you can also say that it's a bad behavior by the agent. And then you can say the agent should convert all currencies to the local currency so that we can apply the travel policy consistently. 
+
+And we can avoid booking over the budget that is allowed per the traveler. Once you do that you can submit the basically optimization run and then the agent would basically optimize your or the optimization loop would optimize your agent to fix these issues. Even if you look here at this tab it actually suggests to you prompts that you can put in your agent or how you can fix your agent's prompt to avoid these issues from happening. 
+
+But instead of playing whack-a-mole and basically just updating the prompt and then going back testing through the golden data set and then putting it in production and whatnot. We take all that and make it systematic for you. So we create the optimization run and then it gives you this view where basically it tells you, here are the candidates. So I'll show you basically how you can fix the insights. 
+
+You created through this dialogue here. where you have your agent, the version of the agent that you want to fix it against. And then here you select the optimization model. For the optimization model 
+
+it is recommended that you select a frontier model because you want to make sure that whichever model that you pick that is going to optimize your agent is actually a good model. So you hit create and then basically you go once it is done you go back here to this view where you can see the candidates and then it tells you whichever candidate is the best and then you have to promote that candidate into production. We'll wrap it up here, and then we'll open it for any Q&A. We can show, let me go over and give you the links in case you want to take a picture of the documentation that you can check and how you can access the product. So you can start from Foundry, ai.azure.com. You can create an account and basically you can read our observability docs. It's a fountain of knowledge on how you can build agents, how you can build the evaluations for your agents, optimize your agents, build the whole observability. And then there's also a link in there about the continuous evaluation loop, how you can consistently evaluate and optimize your agent over time. 
+
+And there are additional on-demand sessions related to observability in case you want to check it out in your own time. Thank you everyone. Thanks.    
+
+END

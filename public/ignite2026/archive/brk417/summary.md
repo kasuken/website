@@ -1,0 +1,13 @@
+## Short Summary
+
+Microsoft Ignite 2026 session BRK417 introduces the Azure SRE Agent, an AI-powered operational expert designed to help cloud teams transition from reactive firefighting to proactive reliability. The session showcases real-world usage across Microsoft's massive infrastructure and enterprise customer Inate, demonstrating autonomous incident investigation, multi-agent cross-cloud coordination via A2A protocols, and automated mitigation workflows. Key announcements include native integrations with Microsoft Teams and Slack, Azure Container Apps, and agent identity management through A365 with enterprise security guardrails.
+
+## Key Takeaways
+
+- Azure SRE Agent Scale and Reach: Built by the Azure App Service and Container Apps team to manage 18 million VM cores and ~500k customers, the agent operates across Azure, on-premises environments, and newly announced AWS and GCP workloads.
+- Ignite 2026 Announcements: New features include private previews for Microsoft Teams and Slack integrations, multi-cloud investigation for AWS/GCP, agent identity management via the A365 control plane using Customer Managed Keys (CMK), built-in experiences in Azure Container Apps (ACA) and Grafana, and workflow triggers from ADO, GitHub, Outlook, and Teams.
+- Secure Brain-and-Hands Architecture: To prevent prompt injection and data exfiltration, the architecture splits the trusted reasoning engine ('brain') from an isolated sandbox ('hands') where secrets are stripped. All outbound traffic routes through a default-deny egress proxy that injects credentials dynamically only upon valid tool requests.
+- Live Multi-Agent Demo (Moonshot Fest): A live demo showed a storefront agent collaborating via Agent-to-Agent (A2A) calls with a data platform agent to diagnose a queue stall, generate correlation charts, build an HTML health report via a test harness, and propose a pull request and mitigation action for human approval.
+- Extensibility Framework: The SRE Agent platform supports Model Context Protocol (MCP), A2A communication tools, HTTP hooks, and pre/post execution code hooks for custom validation and orchestration.
+- Enterprise Customer Validation (Inate): Inate—managing 80,000 Azure resources, 40,000 Azure SQL databases, and 2 TB of daily telemetry across 30+ regions—adopted 21 SRE agents and 100+ specialist sub-agents within six months to automate bug triage, cloud cost optimization, and complex code regression analysis in under 3 minutes.
+- Human-in-the-Loop Governance & Auditing: Agents feature progressive enablement (starting in read-only mode), require explicit human confirmation for disruptive actions, and log all activities to Microsoft Purview (DLP) and Microsoft Defender for full traceability and security monitoring.

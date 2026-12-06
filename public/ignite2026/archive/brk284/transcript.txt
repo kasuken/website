@@ -1,0 +1,221 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK284
+
+Good afternoon, everyone. Thanks for coming out, coming all the way over here. And I know right now there's a happy hour happening on the other building. So appreciate your attendance here. Today we're going to be talking about landing zones and AI landing zones specifically. Who here has an Azure landing zone today? 
+
+Okay, that's about at least 75% of the audience here. So that's great to see. That means that you really know what an Azure landing zone is and therefore we'll be talking a lot about how to take your Azure landing zone apply that to your AI via a workload landing zone. We'll get much more deeper into that as we go. So what we're going to talk about first is just do a quick overview of what an Azure landing zone is, what an AI landing zone is. 
+
+I'm going to be talking with Ofek. Ofek is an MVP who has spent several years, about seven years, deploying Azure landing zones and has been working with AI landing zones. So we'll have a brief conversation about how he goes about working with his customers. Vlad is going to go deep into the design framework and the reference architecture. So this is going to be very in-depth around how to think about design areas, how to think about the reference architecture as it is. And then finally, Paulo is going to go into an extensible implementation using the Bicep template. 
+
+So a quick overview. One of the things that we talk about with Azure landing zones and AI landing zones particularly is that it is one of 6 gates that is part of a framework when it comes to AI adoption. And so what we've been doing in the cloud solution architects team and the customer success team is we've been putting this framework together and putting it out to our customers. because we see these as kind of being the primary areas where we see the biggest issues when it comes to AI adoption. And this is primarily around the AI adoption of enterprise-ready agents. 
+
+And this is an important point and nuance to make because this is where you really see where the rubber meets the road where security is involved where agent ops is involved 
+
+where the various teams that deal with resiliency. And so this is for the serious sort of workloads that we're talking about here. So when we go out to our customers, our cloud solution architects go out to our customers, we probably talk to several 1000 customers at a time. 
+
+We often hear this particular sentence. We put a POC together in a matter of hours, maybe days, but it takes forever to get it actually into production. There are all sorts of reasons that becomes an issue. It comes from not having the right security protocols. It comes from not understanding what the underlying environment needs to be, where to find the endpoint, private endpoints, et cetera. And so what we end up doing is having lots of escalations when it just comes to even putting something into production. And so what an Azure landing zone does is it helps to make sure that you get your environment ready to go And you can use it for all your agents. And the reason why you want to be able to do something along those lines is if you have to go through the same process over and over again if each workload team has to go through the same process over and over again that just means that you're going to create friction and ongoing overhead in going about putting these sorts of agents into production. 
+
+You're going to have to follow the same checklist every single time. But what an AI landing zone does is it centralizes all the policy and implements all that same policy that we talked about with the Azure landing zone and allows for inheritance and delegation and federation of policy into the AI landing zone. And so what we're really talking about here is making it possible to accelerate the way you go about deploying landing or agents into an environment. 
+
+So when we talk about proofs of concept or an MVP what we often see happen is the proof of concept is usually put into some sort of relatively insulated environment in which you are just testing for functionality. You're not really thinking about how does this particular workload going to be used in production. And so this is where we see it costing. And it costs a lot, especially for AI. 
+
+We all know, we all talk about shadow IT. We all talk about the way putting different workloads into production can get expensive, but it's particularly expensive with AI. So when you think about model sprawl 
+
+for instance this is the same sort of thing that we used to talk about with all these different agent or web apps that would marketing teams and so forth would create. 
+
+Same problem here with models. There's thousands of models out there. Which ones are the ones that you care about that are actually in some sort of secure environment? Same goes with costing. Costing is a big problem because you just don't know where to send the bill. Who is spending, how you do go about making sure there's attribution. And then security can come from many different places, but there should be at least one choke point. 
+
+And then finally, there's no way to really determine what scale looks like. So these are the areas where you see the POC beginning to cost you. So AI landing zones as with Azure Landing Zone is based on prescriptive guidance that comes from our cloud solution architects who have done thousands of deployments and have worked with thousands of customers. And so this prescriptive guidance is meant to basically be a way for you to use a checklist. 
+
+That's what it is. It's a checklist that basically helps you determine what are the best practices how do you employ best practices so that you can ensure that the workloads that you're putting into production are effective secure cost effective 
+
+and efficient. So the way we've gone about it, and this is as usual, is we have a design framework. We have the well-architected framework. We have the cloud adoption framework. We have Azure Architecture Center. 
+
+These are all existing authoritative frameworks that we have effectively added AI adoption to. And so you can go to each one of these frameworks and get a better sense for how to apply and adopt AI. The reference architecture, what you see here, there's at least three different architectures. There's the foundry landing zone, the AI gateway landing zone, and then there's a support for the platform landing zone, the one that we normally have in production. 
+
+What I would say and we'll talk about this more is and I'll get to that in the next slide is if you have a platform landing zone in place now if you have your Azure landing zone in place now 
+
+as 75% of you do make sure that you review it and make sure that it's ready for this additional sort of landing zone. Because often what happens is there's scope creep and there's policy drift and so forth. So make sure that when you are ready to bring in this new landing zone, that it's applied effectively. And then with extensible implementations, we have a Terraform, Bicep, and a portal implementation now. So with AI landing zones, when you go back to the POC, everyone's thinking about the app. 
+
+So with the app, you begin to say, OK, great, I've got this app. I have an Azure landing zone. How am I going to deploy this into this Azure landing zone? Well, you actually need to start thinking about what is the bridge between the platform landing zone and the app. And that's where the workload landing zone or the AI landing zone that's one and the same comes into play. So what you're effectively doing is you're taking the Azure landing zone and delegating or federating policy to the AI landing zone and then applying custom policy depending on what the AI landing zone requires. And then finally, the application itself is where you have the workload teams building the architecture, building the solution on which the application is going to run. So with that, I'm going to introduce Ofek. 
+
+Ofek has been an MVP at TerraSky for several many years. He's developed and deployed Azure landing zones since 2019. So he has a lot of experience with companies all over the world. And so I'm just going to do a quick introduction for you and then ask you a couple questions. Great. 
+
+It's great to be here. So Ofek, what kind of landing zones have you put in place before, like the Azure landing zones? And how does this AI landing zone differ? Yeah, so Microsoft invented the AI landing zone in 2018. So when we implement an AI landing zone in this kind of years, so we gave this organization a footprint in the cloud. We migrate their environment from on-prem to cloud. 
+
+We give them the right foundation. And now, in today, we give them a review of their AI, of the existing landing zones. 95% of them have already Azure landing zone. So we give them the AI extension. They have new workloads. 
+
+We want to bring them a right foundation for that. OK, very good. And so those AI landing zones and the Azure landing zone, you say 95% of your customers currently have a platform landing zone. So who are these typical customers? 
+
+Who do they tend to be? Yeah, so it's not dependent of the size of the customers. It depends on the complexity of the environment. So we can have a really small customer they're doing five or six POCs of the cloud, and they have a roadmap to deploy and 20 agents. So we need to make sure there is a future room to grow with these customers because now they have a POC they're using the public endpoints 
+
+and then they need room to grow they need the quota they need some observability about their environment 
+
+they need to government it and they need to to just stand with security compliance as they have today. So there is the same principles same best practices that we implemented years ago but there is a new work close a new challenge that their customers need to grow and need to achieve just to to stand 
+
+as Satya said security side by side on innovation. So we have the security, we have the innovation, and it need to come together. And those organizations need to organize it, need to manage it. So that's what we are seeing now. Okay, all right, thank you. We have a couple more minutes, so I'll ask you a bonus question. So what sort of challenges have you seen in helping customers deploy these landing zones? 
+
+Like what are some of the issues you see? One of the challenges that I see today is the move between POC to production. Because a lot of organizations now can do a POC with a couple of hours. They provision an agent they provision a model 
+
+but when there is room to grow like 1 customer that connected the whole SharePoint to one agent that only needed a couple of PDF or connected all the fabric. So we need to connect it on the right way. You need to orchestrate them and making room for future growth. And as you're doing that, you need to do it in secure best practice way. So when you're doing deployment of agent into production 
+
+you need to take in advance how you're monitoring the cost of it So you have a lot of startups that I asked about cost units and cost economics. So how it costs to you to make this agent move to production? So there is some hub, as we talked about platform landing zone. There is an APIM. There is some features we need to enable, like MCP gateway. There is some prompt caching and some type of techniques that help people reduce cost and observe and control their cost of AI. 
+
+So this one is common one. All right, thank you. All right, thank you, Ulfek. 
+
+Thank you very much. And so from here, what we're going to do is we're going to go much deeper. So Vlad is going to come up and talk more about the design framework or the design areas and the reference architecture. 
+
+And from here, I'll... Thank you, Ben and Novik. I'm Vlad Boris, a cloud solution architect at Microsoft, and I help customers to take agents from pilot to production. So for the next 15 minutes, I will play a role of AI architect at Caldova. Here's my brief. Our CTO wants platform where every team can build, deploy, and run AI agents in production. 
+
+So on the left is what the team want. Agent go live in weeks, not in months. Self-service access to approved models, tools, and knowledge. And agents and teams in Microsoft 365 Copilot. 
+
+On the right side is what I must guarantee. Isolation within teams, private access based on identity, central control of cost, and safety, and recovery for every agent. So my plan is to make the design decision first, then build on top of AI landing zone reference architecture. And before we get started, raise your hand if this kind of requirements any one of you see on your day-to-day work. 
+
+Okay, good. So now, previously Ben showed the three parts of a yellow ending zone. I will cover the design framework and the reference architecture. And later, my colleague Paolo will show you the demo with the implementation. So let's get started with the design decisions. Microsoft Foundry is the stack we are designing for. 
+
+The outer rings are governance, safety, and observability. Inside the Foundry resource account with the network, encryption, and access with the model deployments. Each team gets a project for its agents, tools and knowledge. 
+
+The landing zone sits underneath it. Now I walk you through 6 decisions that will shape an agent platform. How you structure Foundry, where agent data lives, the networking, the agent runtime, grounding and AI gateway. Lading zone gives you a default blueprints for all six. You can change any of them and record it as an architectural decision as well. 
+
+Let's take them in order. The structure. Because it's the hardest thing to change later, the top row shows you the hierarchy from entro tenant down to the Foundry project. In the grid, business units go across and environments go down. Blue boxes are Foundry accounts and white boxes are your projects. 
+
+At Coldova, business units don't share accounts. Within a unit, agents share one account during the development and test, like the claims and support agents. In production, each agent gets its own account storage and search and database. So incident quota problem in one agent doesn't affect any others. Also, HR handles regulated data. 
+
+So an enclave that shares all of this and nothing gets outside of the test. Our platform team runs the shared services on a bottom row. The AI gateway, monitoring, Azure policy, and the access. 
+
+For the security folks, the enter ID connection instead of API keys, because anyone in a project can use a key stored in a connection. So now let's talk about agent data. Agent create conversation, files and vector stores. The landing zone uses the standard agent setup, which keeps its all in your subscription. Conversation goes to Cosmos DB, files to Azure storage and vector to AI search. Behind private endpoints and with your own keys if needed. 
+
+The basic setup is simpler, but Microsoft manages that storage and keys for you. Hosted agent, our default runtime, use the same stores except for each session home folder, which sits on Microsoft managed storage and Microsoft keys. So keep long-term data in your own stores and decide earlier, because you cannot change your project stores later. Now let's review the networking part. IT often ask why the landing zone brings its own network instead of foundry managed one. The managed network is simpler, but today you cannot use your own firewall with it and it cannot log outbound traffic yet. 
+
+So here's what you get when you turn on network isolation and connect to the hub you already run. On the right, the foundry and everything it depends on have a public access turned off. On the middle is your agent spoke. This is where your agent gets deployed with the AI gateway and application gateway and well-architected framework. On the left, your platform hub. This is the agent traffic goes from your agent spoke to your DNS, express route, and the Azure bastion. 
+
+Now let's review the agent runtime. And developers, this is 1 for you. The grid shows who runs what, and ping is what your teams run. 
+
+And blue is what Microsoft runs. Prompts agent are the fastest path you write, and the instructions and choose the tools, and Microsoft runs the rest. Hosted agents are the landing zone default. You write the code with agent framework, land graph, or semantic kernel, and Foundry runs it in a container with the endpoint, identity, scaling, and version control all handled for you. Self-hosted agent on a container apps, AKS and function give you full control, but you will run the whole service. So only self-host when you need that additional control. If you do the self-host, connect those agents and found your control plane so you can still trace and evaluate them in every model. Your team will still owe evaluation, permissions and the cost. 
+
+Now the grounding. How agent get the knowledge and use tool. Let's look at from the user on the left who signs into the Teams, Microsoft 365 Copilot or your own app. And request reaches an agent deployed in Foundry. 
+
+The top pass is the knowledge. The agent calls a Foundry IQ knowledge base on Azure AI search that many agents share. It plans the query, searches the sources in parallel, and sizes its answers. 
+
+The user's identity travels with the request, so users only see what they are allowed to see where the source supports permissions. The bottom path is tools. The agent calls Foundry toolbox, one governed MCP endpoint for approved tools, and you choose whether each tool runs as an agent with enter identity. as a project managed identity or assigned user. 
+
+The main rule, grounding never widen success. So every hope should be carrying an identity you will define. And finally, the AI gateway. The top row shows the five jobs every AI gateway does. Authenticate the caller, enforce token limits, route and failover, applied safety policies, and track usage and cost. 
+
+Below are two ways to run it. On the left, a local gateway is 1 API management instance for one workload, which suits a team who is just getting started. And on the right, the AI gateway landing zone is a central gateway shared by many teams. 
+
+Our advice is to start with local, then centralize when you scale and sell all production traffic through centralized gateway. So AI landing zone gives you two building blocks. One is AI gateway landing zone, is the hub for all your shared models. And the other one, agent landing zone, which is the spoke, one workload landing zone per business unit or use case. So in the middle you see the contracts which connect them. An access contract says what each spoke can use, and publish contract share what your team built. 
+
+So now let's put it all together. Everything I show next is on our AI Landing Zone site with the architecture references and the diagrams. To learn more, you can scan the QR code or go to aka.ms/ailz, which will give you the full details. So there is an agent landing zone architecture connected to Coldova's platform hub. 
+
+It's the spoke every team gets. It's a busy picture, so let's walk through it in six steps. So one, the channels. People can reach the same agent in two ways. The first, it's Teams or Microsoft 365 Copilot published straight from Foundry. The second is Caldova's web app on container app behind application gateway with web application firewall. 
+
+Second is the agent. The main agent called the orchestrator is built on agent framework and runs as a hosted agent in Foundry. Caldova's team writes the code and Foundry runs the endpoint, identity and scaling, giving each session its own sandbox connected to agent delegated subnet. 
+
+Third Foundry account itself with the public access turned off models are deployed at the account level so every project can use them and each project adds its own connection and evaluations. Next to it, the architecture shows the local AI gateway from Decision 6, which is API management in front of the model in its own subnet. 
+
+Fourth, the knowledge. A foundry IQ knowledge base on Azure AI Search, since on Coldova's BLOB storage and existing search indexes. It can add web and Microsoft IQ sources like Fabric IQ, Work IQ, if your workloads need to support that. 
+
+Five, separate dependencies. This is the decision tool with the agent data shown in the architecture. You will notice Key Vault, Azure Storage, and AI Search appears twice. 
+
+Foundry agent service keeps its own Cosmos DB storage AI search and key vault, so a change or accidental delete in the app or in the knowledge layer cannot break the agent service for you. And the six platform itself, every service sits behind a private endpoint and uses the managed identity instead of keys. Outbound traffic goes through the hub firewall and DNS and the bastion come from the hub. Operators can reach the jump box through the bastion and your build agents run inside the agent spoke. So deployments still work with the public access turned off. The agent spoke also has its own monitoring with application insights and lock analytics. Anything with the gear icon though, like Agent 365, Defender, Entra, and Preview can be used and configured separately. 
+
+So now let's zoom out to Caldova's whole environment. Here is the agent spoke is on top. and the AI gateway landing zone is underneath, shared by every team. You will notice the agent spoke no longer has its own gateway because not every team shares the centralized gateway hub. So let's walk again through the six steps. 
+
+On the one, both hubs. On the left is your platform hub you already run. Along with the bottom is the new AI gateway hub for shared models, governance, and safety across all your agent spokes. Second is the AI gateway resource itself. So it's an API management which checks identity enforces talking quotas 
+
+applies content safety and personal data detection and routes every call so your apps never hold model keys and policies. Three, behind the gateway are Coldova's shared models across region with the load balancing and failover. And the four, it's each business unit like customer service, finance, and HR. So Coldova gets its own AI agent landing zone, spoke, and build their apps independently. 
+
+Five, the contracts connecting the two. The agent spokes with AI gateway hub. An access contract onboards the team with its models, quotas, and policies through a private endpoint to the gateway. A published contract shares a team's tools or agents with the rest of the Coldova. And 6, because every call goes through the centralized gateway, Coldova can see the usage, cost, and audit log for every agent spoke in one place. That's the architecture Caldova AI Architect starts from day one and nobody has to build it from scratch. So to see how it runs in a real example, please welcome my colleague Paolo Lacerda. Paolo, over to you. Thanks, Vlad. Hi, everyone. 
+
+I'm Paulo Lacerda. I'm a cloud solution architect. I work with Vlad, helping customers using Azure AI. So now let's look how we can help Caldova Pharmaceuticals implement both agent landing zone and AI gateway landing zone for their waypoint AI app. 
+
+So we'll do this in four steps. First, we'll see how we can translate requirements into design decisions. Then we'll see how we can configure those decisions in code. Then after that, we're going to deploy and evaluate the application end to end. And finally, we'll monitor usage and quality of our application. So let's start with requirements and design. So Waypoint is an application that does invoice investigation. 
+
+In our AI landing zone page, you have a lot of information about AI landing zones. We start with the design checklist that helps you It has a set of questions organizing in eight dimensions to help you decide what you want to use from the AI landing zone. And then we have a question, for example, in the networking, we're going to need private endpoints. And in our case, Waypoint does need to be all in private network. So all services will be accessed through private endpoints. Another example questions we have in the design checklist is we're going to need an AI gateway. Yes, we're going to have like a shared gateway to control access and apply rate limit policies, safety policies to the access to our models. And in here you have like different questions that one may ask at this point. 
+
+Another example is on identity. How do you will services authenticate to one another. In our case, Waypoint, we will use the recommendation on managed entities. So now let's see how we can configure it in parameters, in code. 
+
+One could easily create this in the portal, but of course, if you want to scale and replicate in an automated fashion, the best way is to use our templates. Starting in the AI gateway landing zone where you decide what SKU you're going to use 
+
+for example for APAM we're going to start and use standard V2 because of the network isolation and safety policies. Other configuration we have for the gateway landing zone is the backend. We will have a Foundry resource in our AI gateway landing zone to provide the models. So this is where we configure the endpoint of that Foundry resource. And we use managed identity as we decide in our design discussion. And in here we also have in our configuration the models that are provided by that service, the Foundry service that is in our AI gateway landing zone. And then next parameter we'll have here is on the back end, sorry, the access contract for our waypoint application. So in the access contract, we'll define the use case. 
+
+So it's an invoice investigation use case for the finance department. And here we will have a definition and a map to what API it's going to have access. In our case, it's just for access the models and nothing else. And this is what Waypoint application will have access to. And the access contract, we also have a section where we define what policies we want to apply to that In this case, it's defined in an XML file. Policies are defined in an XML file. So let's take a look at these policies in a minute. So the policies, as I said, is in an XML format. 
+
+So let's take a look at each of them. In this file, we will find like all of them that you're going to apply. The first one is related to access control. So we will have a validation first, make sure that access token of the caller is valid against Entry ID. Then we're going to check if the caller is in the list of the access list for those who can access that And in this case, our agent is one of them. So this is the first policy we have. 
+
+Let's go to the next one. So after that, we have rate limit and token limit policies. In this case, our callers will have 60 requests and 60,000 tokens Limit per minute. And last but not least, we have the content safety policy. 
+
+We want to make sure that all requests that come to our API are checked and we want to make sure that there is no prompt injection. So we use content safety to help us doing that. We also want to make sure that they're going to pass the all four content safety categories. And this is going to be enforced on all requests that are for the response and completion routes. That's what our AI agent will use in this API. So this is the configuration of the AI gateway landing zone. So basically just an example of things that you can configure to create your gateway landing zone. Now let's take a look at the configuration of the agent landing zone. 
+
+Remember that we have two of them. In our agent landing zone is where we're going to have our agent. Starting with this main parameter file. We have things such as network isolation. As I mentioned, this is going to run in a network isolated environment. We're going to reuse an existing VNet so we can reuse things that are already provisioned by the Caldova infra team. We also have like a platform hub so you want to point to the hub VNet So then we can peer the agent planning zone vNet with the platform hub vNet. And here we can also configure things such as the retrieval backend. Our agent will need to use Foundry IQ. And then we're configuring here like index we have in Foundry IQ. Moving on, our way point application is a custom application that we're going to deploy on our agent planning zone. It does have like 3 main components, the web front end, the API back end, and the agent. So we need to inform this before provision and deploy our application. Provision dead lanes on deploy our application. And then finally, the Azure EML file. 
+
+So we're using Azure Developer CLI to deploy and provision the infrastructure and deploy our application. And then Azure EML file will give more information for AZD or Azure Developer CLI to deploy the application. In our case, our contract agent runs as a hosted agent on Foundry. Then we are informing it in the Azure YAML file. 
+
+We also define the size of the container that's going to need when it's running. So basically, this is the kind of configuration we do before provision our agent planning zone, just to give you an example on this waypoint application. Let's take a look at the agent implementation. So our contract agent does have like instructions file where we tell them, the agent, what it needs to do in order to do the investigation of the invoice. 
+
+And this markdown file it basically has all the instructions and at the end it does have like a governance section where it do add some guardrails on making sure that it will use evidence to do its analysis of the invoices and won't create any record basically just do what needs to do with any risk to the system. And then let's see how we can deploy this. The easiest way to deploy this is use AZD. So if you have like a terminal, you can just use AZD provision to provision your infrastructure and AZD deploy to deploy the application. In a real production scenario, probably want to have your Azure DevOps or GitHub pipelines to automate all of this. But if you just want to use a terminal, you can also use AZD provision. 
+
+It's pretty straightforward to get things done. Let's look at the application that got deployed on our landing zone. This is the Caldova waypoint. And now our contract agent has already done some work there. It flagged one of the invoices. And as instructed in that agent instructions file 
+
+it flagged look at the evidence the contracts and invoice information to detect that one of the invoice have to escalate 111.000 before payment. 
+
+And then it has all the reasoning and explanation why is it being escalated. And as you can see, we're using Foundry IQ. And there's some evidence in this report it generated that came from Foundry IQ knowledge base as the contract. And the contract says that if there's any cost caused by contamination from the supplier, it couldn't be charter in invoice. And that's what is basically showing this demo. It's looking at the contract and the evidence records and the invoice that basically justify why is it being escalated. 
+
+So let's move to the final part. So now we're going to monitor our landing zones. The first one is in the iGateway landing zone. We can go and see and app insights, monitoring information, like it's more like operational information on workbook and app insights about traffic that happened in that AI gateway. So number of tokens, API requests, number of tokens per caller. 
+
+And in this case, it's our contract agent. And now let's take a look at the agent planning zone. So this is the AI gateway in the gateway landing zone. Now we're moving to Foundry in the agent planning zone where we have our contract agent running. As you will see, then a contract agent in details, the agent's ID matches the same ID that we saw in the gateway. And in Foundry, we will have a lot of information to help you understand what happens, like, for example, in tracing the trajectory of every agent run. Then you can see the model calls, the tool calls. 
+
+You have like this interesting graph view where you can use it to debug or to audit every agent run. And the monitor tab in Foundry you can have a summary of what happened like with this agents that is deployed at number of agent runs 
+
+errors host computing and hosting memory that was used by the agent tool calls evaluations. Talking about evaluations in Foundry, Foundry does support agent evaluation. And you can run your evaluations in your pipelines before deploying the agent to make sure that agent is good quality. You can schedule your evaluations after deploying the agent so it runs in frequent so then you can see that if the quality is keeping up or is degrading then you can act and improve it. In this example, we see that the agent pass it in our four quality dimensions, accuracy, grounding, governance, instruction falling with 100%. We have like 3 test case that pass it. So with that, we complete our demo from requirements and design to operate and evolve. 
+
+And let me switch to the DAC again. And then to get started, you can just scan this QR code or go to AKMS slash AILZ where you're gonna find our landing zone page. And here, please give us some feedback with this QR code. And on behalf of the speakers, I thank you for joining our session today. We have a few minutes for questions. 
+
+If you have any, please come on up. There's a mic back there for those who are online. So my name is Gurvinder Singh. 
+
+I'm from Craft Heinz. I'm a principal cloud engineer at Craft Heinz. So my question is with respect to when we are dealing with multiple product teams across different personals different business groups 
+
+how do you recommend deploying a Foundry landing zone? Would that be a shared instance versus a dedicated instance per team? I think I saw the diagram where you showed one dedicated Foundry instance per team. So is that the roadmap or you recommend? We could go with a shared architecture as well, the way we deploy a shared AI gateway because it's premium SKU is a little expensive. 
+
+That's why we go with a shared one. But how about the Foundry? Yeah, so you can, I would say you can start with the spokes and define the spoke for your workload. And this will define like your team, your teams or your specific use cases to isolate the environment from them. And then each spoke will have your Foundry account resource with all dependencies in it. And then if you want, you can add the AI gateway or even apply your own local gateway if you want for each spoke to govern and monitor all of us. So with hub and spoke, we do use hub and spoke on our Azure landing zone. So I think what you're saying is basically essentially we should go with one Foundry instant, one spoke per team. I would say per workloads, not necessarily per team, because each good team can have the projects in a Foundry and they can share some resources, but it depends. Let's say if you have a business unit which absolutely needs to be isolated, I would put it in a Foundry account resource and wrap it around the spoke, so then nothing goes beyond. If there is elation governance is what you concern. However, if you have some teams which can be sharing some resources across, then you can put them in the same Foundry and just create a multiple projects for them. Would there be any risk of, what's the down, what could be the downside we could think of? 
+
+Would there be any risk of they maybe stepping into each other's project or the sorts of things like that? Yeah, so if you don't have gateway, there, as you know, the models right now, they're deployed at the account scope level. So some of the teams might be kind of like, taking the consumption of the models from other teams. So you would rather have some at least local gateway to govern your model endpoints to monitor the consumption, the token, and the costs. So that's how I would approach it. And the rest of the resources, you can make them isolated as well if you want per project. Or if you really need to go kind of like full isolation, then just create a multiple Foundry accounts in the same spot. Thank you. 
+
+Hello. I have a question regarding the gateways. So the one that is used in the architecture is when you deploy your API management, right? 
+
+Sorry, say it again. So for this architecture, the AI gateway is an API management that you deploy. Correct. 
+
+Yeah. This is API management resource and I believe this one runs on a standard tier right now. so which will give you gateway capabilities. 
+
+And that's the one you deploy either when you choose the local path, so you will deploy AI gateway in your spoke directly, or it's the one which goes to your centralized hub. Okay, and how does it compare with the new AI gateway resource that has went GA this week? Yeah, so I believe you're referring to AI gateway, so it's just like a subset of features. So that will just give you most of the features for you to govern your consumption. 
+
+However, if you want concerns some licensing or some more API restrictions, policies, custom policies with API restriction on top of it, you would go with API management itself. AI gateway, it more concerns over your generative AI workload, such as models, Agent tools and the token consumption plus some like retrail logic. So that's more focused over agentic workloads when the API management can also govern like more custom policies. Okay, thank you. 
+
+I have two questions. It's similar as the last question. Do you have any plans to integrate a new AI gateway into AI gateway landing zone? Yeah, it's another plan to add to the agent planning zone and the AI gateway landing zone, the support to the new AI gateway. 
+
+It's just that there's still some preview features, like for example, the content safety policy, something that is still in preview. So waiting until those features get enterprise, Jade, and then we will include as well. Okay, thanks. And one more question. I am planning to use the Studio platform. It's a combination of AI landing zone and AI gateway landing zone. 
+
+But today, presentation, they had no reference about the platform. Is it a little bit or do you have any comments about the platform? Maybe that's something we can take offline, if you don't mind. 
+
+Okay, yeah, sure. So thank you. I've got a question around the API Manager. So, in our environment, we use API Manager for others before AI, we're using it for other workloads. In the shared services environment can I enable AI Gateway features on that API Manager and then share that with my AI features and my previous other applications through one shared API manager or would you suggest having a shared API manager just for gateway AI and then API manager just for my other workloads? 
+
+I think it depends how far you want to go. I would suggest if you can start with the centralized gateway and API manager there. But then if you want to kind of like add additional layers of governance on it, then you can kind of do this like a proxy approach. If I have a shared services API manager, how do I do chargeback through different departments? I've got different business units now, 13 of them, and economies of scale say that I can share that API manager, but now I want to charge back to departments. Based on the feature sets that I can get with API Manager, like monitoring or something like that, how would I do chargeback on that model? 
+
+Yeah, I think you will monitor all the logs, and based on those metrics and log, you will decide to do the chargeback. And this is what API gateway supports, right? API management is the gateway. You can apply all this additional monitoring and login capabilities. Okay, makes sense. Sorry, just questions while I got you guys here, because I'm flying back to South Africa. 
+
+It's the only time I have here. If I look at AI Foundry as a landing zone, starting now to build out that landing zone. Just for my own understanding, just explain to me again how Foundry is broken up into the hub and a spoke because in my hub, I currently have, let's call it the traditional hub. 
+
+I have my firewall, my WAF, my private DNS, his own DNS forwarders, all of that, that's in a platform. Now I have AI as a landing zone, but what I see is 2 components. There is AI hub and then the spokes. What is shared in that AI hub? Yeah so this is where you will define your main Foundry account with all connected resources to it such as AI search 
+
+customers basically everything what your agents need to run on and you will move anything into the AI Gateway Hub 
+
+everything that needs to be governed and monitored such as models for example. 
+
+So you want to model the models consumption, you want to model the, limit the token usage, for example. So that can be put down into the hub and then it will centralize and you can scale it across multiple spots. And resource you have in our platform hub will also be reused like firewalls that need to be. 
+
+Yeah, so I got that shared and I've got the east-west set up between that already. But are you saying that I would then place the agents in the spokes for that particular workload? Correct. And the spoke will define your kind of like business boundaries or your workload boundaries. So let's say if you have multiple departments or multiple workloads, you don't want to be interconnected. then you would create multiple sporks for each of them with their own isolated resources. Or if you want, you can have one and just share resources across. I don't necessarily need to have them in their own subscriptions. 
+
+I can have a prod and a DevOps subscription and then have multiple workloads within that subscription. I'm talking about the spokes now. Yeah, exactly. Thank you very much. Thank you. 
+
+All right, thank you.    
+
+END

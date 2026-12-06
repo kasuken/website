@@ -1,0 +1,225 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK249
+
+All right. 
+
+we're live, everyone. Okay, so welcome, everyone. I'm Charles Kim, and I lead evals and optimization in Foundry. Today is about traces your agents already produce and how to turn them into better agents. With me is Avinav Jamie, who leads engineering for observability and optimization. And from NTT Data who have worked closely with us as these features came together Yuji Shono head of Global AI Office 
+
+and Takashi Okamoto AI technology strategist. So before we show you anything, maybe as a quick show of hands, and keep this up if this is you, who here has set up tracing on their agents? I apologize, the lights are a little bright here. 
+
+All right, a couple of you. Keep it up if you run evals on your agents. All right, pretty great. That's great. Now look, how do you do any evals on your live traces today on your agents? 
+
+Keep your hands up. All right, that looks about right. So that's a pattern we kind of see across the industry, and it's been very consistent throughout the year. last year, LangChain surveyed more than 1,300 teams building agents, and the pattern is very consistent. Most teams can see their agents 
+
+almost 9 in 10 have some observability and a good share of them run offline evaluations which is a real progress from where we were a year ago. But the number drops sharply when you ask who evaluates live production traffic. Teams can see their agents. Very few are using what they see to make the agents better. 
+
+So what does that gap look like in practice? The hard work starts once the agent is in production. Users and other agents talk to it in ways your offline evals never would. 
+
+The status codes stay green. The evals pass. and the agents still quietly get things wrong. So teams read traces by hand or spend tokens pasting them into a coding agent to triage. And very few tool calls, and every tool call and every skill that the agent loads adds cost nobody can see. And so leaders can't tell if the agent is worth running. And when agents aren't improving, The costs are real. Wrong answers are the risk organizations worry about the most. 
+
+McKinsey found 74% rank inaccuracy as highly relevant and more than any other risk. Reported AI incidents hit a record last year. Gartner expects about 40% of organizations to demote or decommission AI agents. 
+
+And EY found almost every company surveyed, 99% had already lost money to AI-related risks, with nearly two-thirds losing more than $1,000,000. And so the question isn't whether your agent will drift, it's whether it gets better. Here's a better way to think about it. 
+
+Nobody does their best work on their first day. The best people take feedback and get better. And agents should work the same way. Without a loop, an agent quietly gets worse while every check stays green and your users find the problems first. With a loop, one expert's feedback becomes a better agent for everyone and every change is measured. As agents move into real work at scale, that's where the difference between an agent that earns trust and one that loses it. 
+
+So why aren't teams more doing this? Because most people don't have the tools. In a survey this summer, 61% said they had customer-facing failures after the agent passed its evaluations. A study of teams running agents' production found 74% still depend mainly on people to evaluate them by hand. And only 9% say they trust automated evaluations today. So teams read their traces by hand They paste them into their coding agents and wait for users to complain. That's what we set out to change in Foundry. We've built the whole loop into one place for everyone who makes an agent better. Developers get insights to find what's failing and agent optimizer to test to fix. Subject matter experts can annotate traces in plain language so their judgment becomes a test that agents has to pass. And leaders get proof that every version is better than the last. 
+
+It works whether your agents are hosted in Foundry or anywhere else, as long as Foundry can see the traces. Let me make that concrete with an agent you'll see all week at Ignite, Caldova Pharmaceuticals. It runs a research agent that assesses R&D programs for investments. So let me go ahead and show you here in this environment. All right. 
+
+So here I've got an agent here and I've asked it, what's the status of North Star Separation Science? And hopefully the demo gods will be nice to me because it is taking a long time to respond. But behind the scenes, what's actually happening here is actually talking to all these different programs over Fabric IQ. So I've got this Foundry, this agent on Foundry that's a hosted agent. It's deployed using Foundry's toolbox to connect to all these different programs and departments over a Fabric connection. 
+
+And it's asking, and I asked like, what's the latest on the North Star separation science? So you'll see here that it's constantly making these requests across all the departments getting all the information that it can try to get and then provide some feedback. 
+
+Let's give it a couple more seconds. As you can see, this is a long-running agent, right? So it's talking to these departments over Fabric IQ and it's actually doing real work that is harder than just looking at a simple prompt and response and it's trying to get some feedback to me. 
+
+All right, let me see if I can kick it back online. Go ahead and do this. Okay. While this is going, I'm going to go ahead and try to go on to the next part, and then let's see if this comes back online, all right? So here I have, it's an agent that's constantly trying to help me understand what I should do to invest in the next quarter. And with it, comes a lot of challenges here. Oh, it finished. Never mind. 
+
+Let me go ahead and kick this back on. All right. So Here I have the agent. It came back with some responses. So it called out a couple of things I need to follow up. Marco Chan owns manufacturing. There's some assumptions that we made. 
+
+I got to talk to Samira as well, as well as Ankita. What's really interesting about this is a couple of things. One is the agent came back and said, hey, I have a conditional assessment and you need to reach out to all these different departments. That's a kind of a problem for me because I was hoping that this agent would be more proactive engage with all the different departments and tell me what do I need to do to address and reconcile what decisions I need to make for investments. 
+
+Now, I'm just one example here, if you can imagine. I've had this agent running. Everyone in the finance and the planning team has been using this agent for some time. 
+
+And that's sort of the problem that we face today. A lot of these agents are running in customers' environments today. And to use them every week, you need to give feedback onto the agent. 
+
+So how do I do this as the owner of this agent? I'm dumping all the responses and the questions into a spreadsheet. I label each one and I indicate which one is bad and which one's good. I call out which ones missed certain department lookups. For example, this one checked clinical, but it missed regulatory. 
+
+This one missed manufacturing. And I write my notes, giving some feedback around how the agent should be updated on its prompt and hope that it does better next time. It's a lot of manual work. 
+
+Charles, hang on. So the agent skips the research work and you're doing the research by hand. Which one is the agent? 
+
+All right, so my name is Avinav Jami. I lead observability. And whenever somebody starts reading traces one line at a time, it's like a 911 call for me. 
+
+Something is not adding up here. So let's see how I can help. First, let's figure out what Charles is actually trying to do. To make sure that the agent is actually thorough in its deep dive, Charles is prompting it, asking it to look at every single department. And when he realizes that the department is missed, He wants to go ahead and fix the agent by hand. That's what many agent builders do today. 
+
+They usually start with a user telling them that there is a problem. The user is either giving them feedback or filing a complaint. Then the agent builder goes in, reads the traces one at a time, guesses a fix, redeploys, and hopes that it all works until the next complaint pops up. For Foundry, the feedback loop is the hill to climb. Insights finds the problems for you, Optimizer recommends the solution, and Evaluation proves the fixes that you want to do. All right, at this point, let's go into demo mode, and I'll show you the insights of how the agent is actually working. 
+
+This was the agent that Charles was looking at, and I have it open here. The first thing that we are going to do is actually find the traces of that long-running chat. And for that, we'll go into the trace view, look at the last set of conversations, find the one that Charles was actually doing. And here I'm going to give the agent feedback about what exactly happened. So let's actually do it inside the conversation view. 
+
+All right, we found the convo. Let's do annotation. And I'm going to say what Charles was doing in the Excel sheet, which is, okay, my interaction was not that great. Or as an expert, I also want to say that the thing it failed on is the task outcome. I'd say partial success. It gave me an answer. 
+
+It didn't really give me the answer that I was looking for. And I'm going to cue it and tell it what it should have been doing. So before responding back, make sure you look at all departments the user has access to. All right? And like this I can annotate multiple conversations 
+
+save them and then at this point I've given it real feedback something that is captured inside Foundry along with your trace. 
+
+Let's do the next part. The next part is actually making the agent better. Here we're going to go into the optimized experience for the agent and start an optimization job. Here we introduce a new capability called learn from past activity which looks at your traces 
+
+including the annotated traces figures out what to do next what things to optimize on next. And we're going to start that job first. We're going to give it the agent version. Charles is actually using agent #1, version #1. We can also give it the skills that Charles was using. 
+
+I'm going to keep it blank for now. It automatically detects the traces and you can choose how long to look at the traces for. And then choose an optimization model and a judge model for events. 
+
+Once you start the optimization run, because it takes a little bit of a time, I'm going to show you what the output of the optimization run looks like. All right. So the agent actually did, the optimizer actually did a lot of work to figure out from the traces what was going wrong in the customer experience. It figured that it was not actually looking at all the departments that it should be looking at and left a lot of unresolved questions which required more prompting. And it came up with changes that it thinks are going to make the agent better. It's recommending a new skill for the agent. And this skill makes the agent look at all the departments. 
+
+We can actually go ahead and look at the skill in detail. Skills are basically essentially prompts here that make the workflow much better for the agent. It gives us examples to follow, all of that goodness captured here inside the skill. We can also look at the data that it considered in order to make the decision. 
+
+So you can look at the number of traces that were clustered together in order to come up with the learning and the skill. And finally, we can actually promote this particular version of the agent and the skill to our production and then make it live. At this point, we have made an improvement. 
+
+But remember how Charles was doing all this manually? He was actually going to the agent, typing things out, capturing it, and had to do the annotation after the user complaint actually came in. It would be really good if we can find the problems before the customers tell us about that. So that's where Agent Insights comes in. Agent Insights is now available in GA. And what we do here is detect failures, problems that your users are facing, cluster them, group them, rank them and make them available for you to triage them. You can also go straight from agent insights into optimization. So I'm going to quickly show you one agent insight. And here, while Charles was looking at it from the customer's point of view, we actually see more failures. We see that the department calls were being made, but there was some more configuration that were missing. It goes ahead and also tells us which traces shows us those failed calls and recommends a fix as well in our config. So we're going to make that fix and deploy a second version of the agent. 
+
+Finally now that we have looked at insights we have looked at what the user talked about how we improved it through annotation what we discovered from our own insights by looking at the agent. We are going to now make a validation test, essentially an eval that tells us if we are doing well or not. For that, I'm going to go into the eval experience. 
+
+Let's actually do this live. All right. And create a continuous eval so that in the future, All new, the new agent becomes the baseline and we keep looking at ways to improve them in the future. So here, you're going to hit create. You can choose agent as the target. 
+
+I'm going to choose the agent that Charles was using. Full conversations. You're going to do it on live traffic, sampled so that we can look at live customer experience and evaluate that. 
+
+You can change the sampling rate. You can figure out how many traces to be concluded in each run. Very soon. And then after that, you can choose criteria. I'm going to choose the quality criteria along with my own custom rubrics that I created in order to test the readiness of the agent that I have deployed. 
+
+Once done, the evaluation looks something like this. And you can look at the past runs, you can look at the score, you can also understand what happened, what parts of the agent were working well. Here, there's another pictorial way of looking at it, and that is inside the monitor tab for the agent. where you look at the past agent runs and we can also see evaluation scores as part of that. And because I'm using my own custom rubric, the evaluation readiness comes across here. All right, let's see if the agent that we made better is actually going to help Charles. 
+
+Want to try it out, Charles? Yeah, let's do it. So here I've got the agents. already optimized. 
+
+We deployed it as a new version here. So this is version 2. And I'm going to go ahead and prompt it and see what happens with it. 
+
+Now if it's actually reaching out to other departments I think it's going to take a really long time and trying to reconcile a lot of the evidence that it needs to understand to come up with its decisions. So I'm going to go ahead and let this run in the background, and then we'll switch it back over to you, Avinav. 
+
+Sounds good. All right, so while the agent runs, looks at all the departments, let's look at what actually happened. We asked the same question two times. First, in the first iteration, the user had to keep prompting it. 
+
+The evaluation score was low at 36% and it required multiple prompts to get to the last final outcome that they actually were looking for which was an entire program update across all the departments 
+
+including clinical manufacturing finance etc. After the one turn of optimization, we were able to reduce the number of follow-up prompts needed to just three. 
+
+And evaluation scores also became much higher at 89%. Remember, this is only after one optimization turn, because we are trying to hill climb on this exact problem that the customer is facing or that the user is facing. We can keep doing this continuously with the help of continuous optimization as well. All right. So in order to do this, as part of our improvement loop, we took a few important steps and features that enable those important steps. 
+
+Let's walk through them one at a time. Starting this week, your expert can annotate traces right where the agent ran, and those feedback become test cases. That's the annotation on traces experience. 
+
+rubric evaluators score quality and safety against your own criteria. That was the rubric evaluator that we were using for our evaluations on the continuous line. And evaluation with golden data sets turn real traces into repeatable tests and benchmark every version that you want to measure against. 
+
+All these features are now available in preview. In the second step, we wanted to identify. where the agent can improve. Insights is now generally available. It groups and ranks recurring failures across your traces, like the handoff between department calls that you saw that was dismissed. 
+
+So you don't have to wait for the user to tell you. And tracing now works for agents built outside Foundry. That is also generally available. This means you can do insights and evals for your Foundry and non-Foundry agents in a single observability pane without having to switch between different apps. The third step was optimize. Insights can now send recurring problems straight into our agent optimizer. That's in preview, which tests several fixes against your evaluations and you choose which one to ship. Skill and prompt optimization. 
+
+Remember the deep dive skill? Skill and prompt optimization improve how the agent works from past feedback. And when cost is the issue, we now have cost optimization, model router, and training to give you the reverse to control your costs. 
+
+All of these features are now available in preview. All right, I think I missed one slide. Okay. Finally, we're going to validate and repeat. This is where the continuous evaluators are going to help us. Every version is going to be compared to our baseline. Continuous evaluation keeps course on the production traffic. Remember the sampling that we were doing when we were doing continuous evaluations? 
+
+And the winner becomes the new baseline. So the loop keeps going without you having to do it only once, but continuously. All right. At this point, Charles, we should have an answer from our agent. Yeah, let's go ahead and take a look. All right. Oh, there it is. 
+
+So thank you, Avinav. Let's take a look at my agent. So you'll notice here a couple of things. It actually reached out to every single department to understand what's going on. It reconciled a lot of the gaps and automatically came up with a recommendation around how to do the investments. All I did was tell you about the bizarre behavior, Avinav, and the optimizer figured it out. The hours I've wasted. Thanks, Abhinav. 
+
+Sounds good. All right. So with that, now what we just looked at solves a baseline problem. 
+
+Oops. Yes. So what we just looked at solves all the baseline problems. But seeing it in action in a real enterprise environment is where it gets interesting. Before I hand over the mic over to Yuji and Takashi, let's roll a quick look at how they put together this continuous improvement loop to work. 
+
+AI is already helping us automate individual tasks, but the real opportunity is much bigger, transforming entire business processes with AI agents. To realize that potential, we need the right tools, observability, and governance to continuously improve performance and build trust in the agents we deploy. Building an AI agent is one thing. 
+
+Making sure it continues to perform reliably is another. As part of NTD Data's broader smart AI agent approach, we're developing a project management agent using Microsoft Foundry. We're building a continuous improvement and learning loop with observability including tracing and insights. We can understand how an agent behaves and identify where things go wrong. 
+
+Rubric-based evaluations in Foundry help us measure performance against defined criteria. so we can see where improvements are needed. With Agent Optimizer in Microsoft Foundry, we're exploring ways to refine the agent's instructions, tools, and reusable PMO skills. Once we've validated the improvement, the goal is to redeploy the agent and begin the process again. Based on our initial estimates for a sample project, our agent could reduce the time spent on certain project management tasks by around 60%. 
+
+Trust is essential. As AI agents become more capable, people need to remain involved in the decisions that matter. By developing more reliable agents, we can help our clients transform the way their business operate. 
+
+How cool was that, everyone? Please give the warmest welcome to Yuji Shono and Takashi Okamoto. Welcome folks. 
+
+Hey, hi everyone. I'm from NTT Data. I'm head of the Global AI office. Today, we'd like to share how we are putting agent ops into practice using Microsoft Foundry. I'll start with our vision and why AgentOps or what is AgentOps to us. And then Takashi will walk you through our PMO agent, how we improve it, and test results we've seen. So I'd like to deep dive into the NTT data's smart AI agent. 
+
+vision. We have established the five pillars as a core technology. You know about agent AI world, user can chat with a personal agent. Personal agent utilize a specific expert AI agent like legal agent, sales agent as well. And the last mile will be the digital workers or digital humans, where we take role of the specific part of the whole world. And the last mile will be the physical world and real world. In order to realize that, we defined 5 areas about the key technologies. 
+
+We have 5 pillars. First and second are data. Third and 4th are the operation or collaboration area. 
+
+Last part will be the physical world. I'd like to focus on today about agent ops with harness, I mean with governance, with security, with good quality. So continuous improvement cycle for agent ops with harness. 
+
+We defined 2 cycles, outer cycle and inner cycle. As for first one, execution, observability, and evaluation. We can start from execution of the agent we should observe the trace or some other metrics. Based on that, we should evaluate that. A human in the loop comes under this moment, whether we need to have improvement or not. If yes, we go to the inner loop, like optimization, If good, we should approve and deploy. The cycle will be the inevitable action for continuous improvements of the agent. 
+
+Of course we need to have the well sophisticated governance and security so the agent doesn't only focus on just improvement of the accuracy but we need to have the reliable agent. That is a current, our smart AI agent, agent of this harness concept. So from now on, Takashi will focus on what is a PMO agent in practice. So back to you. Hi, thank you Yuji. So I'm Taka from NTT Data. So we are starting from a project management office agent with Microsoft Foundry. 
+
+Why? First, it's high coordination complexity. Second, we enter data expertise for project management. Third, measurable workflows. So in the middle, let me show the overview of our brief architecture. So project data is stored in Azure, DevOps, and teams. Teams data is retrieved from the work IQ. Then so this data PMO agent monitor project status and identify risks, prepare reports and suggest follow-up. 
+
+Then project manager review the output and approve proposed changes and item or decide final decision. So let me show how Microsoft Foundry improved our agent. In the first, we gather trace and investigate execution failure and improvement suggestion with insight. Next, so foundry support the data generation future, we can easily create the evaluation data set from traces. 
+
+Third, we defined 14 weighted business-specific quality criteria for Rubik evaluator. Then based on generated data and evaluation. So foundry optimize system prompt and agent skills. So let me show our question for the PMO agent. What did the team decide about acceptance of Atlas task? 
+
+204. So these are two results. In the left, it's failed. So, but finally shows the root cause of the failure. 
+
+So in this case, I'm not sure you can read the text or not, but the 200 for work item ID is not found in Azure DevOps. And in right, this is a correct answer. So finally shows how it proceeds. and get to the correct answers. So, in for correct after optimized agent, so the foundry, not foundry, sorry, ID is 21. So, agent correctly resolved. in an optimized agent. So how is effective for that improvement? So this score is based on the Rubik evaluator quality score. 
+
+So from 8.6 to 83.3. It's incredibly increasing the score. In the left, I will show the prompt after system prompt before the optimize and after optimize. So please see yellow part. So It gives agent optimizer at instrumentation for resolving to the Azure DevOps ID from user query. This is why improved. agent I showed before. 
+
+Beyond the quality, so about a business impact. So this experiment, but estimated reduction is 60% human effort. So before we apply PMO agent, so human effort is 907.3, but after it's become 364.7. But this is just for one project. We, NC Data, have 2,000 projects alone in Japan. Imagine how much give business impact when we expand PM agent to this project. 
+
+Back to Yuji. Okay, thank you, Takashi. What is key lesson from this work? That is improving AI agent staff with the defining what quality means for the business. We need to understand how agent actually behave, identify where they struggle and measure. whether our improvements are working. And that's exactly what we are trying to achieve with agent office harness. Our collaboration with Microsoft and Microsoft Japan has helped us take important steps in that direction. Lastly, I'd like to express my appreciation to all of you, especially Microsoft, thank you very much. Also Microsoft Japan and NTT Data's colleagues. 
+
+All of your effort brings us here to such a great opportunity like this session. Looking ahead we'd like to continue working with Microsoft to bring this approach to more enterprise workflows and turn continuous improvement into real business value. Thank you very much. Back to you. Thank you, Eugene. 
+
+Thank you so much. Thank you, Eugene Takashi, for walking us through. So NTT data isn't a loan. DocuSign cut AI processing costs by 90% with fine-tuned models and Foundry. Heidi and AI care partner for clinicians match a frontier model on its clinical quality activity at an estimated 87% lower cost per note. 
+
+And Mazda a car manufacturing company optimized their issue analytics agents to 96% task adherence and groundedness analyzing car designs against past historical defects. So I want to make sure I can ground everyone in as a summary here. 
+
+How do you start? A lot of the things that we just covered can be overwhelming. Don't try to fix everything at once. Pick one agent and one problem. 
+
+Have an expert rate a handful of traces and set a baseline. Turn on tracing and let insights rank what's failing. Send the top issues to Agent Optimizer, comparing the candidates and then choose one. And then measure it against a baseline and go again. And if your agents run outside of Foundry, observability for external agents is generally available. So you can bring in their OpenTelemetry traces as well. 
+
+If you take one thing away start one loop on one agent this week scan the first code to get started in Microsoft Foundry and scan the second for the agent optimizer docs. 
+
+We'll leave this up for a moment so you can grab both. You don't have to wait until you get home. There's actually a couple more sessions that will go deeper into the entire continuous improvement loop. Go to THR 860, where Vivek and Buon will walk through it in-to-in in a live environment. MBRK 251 goes deep on finding issues in production. If you're thinking about doing any lab training, there's also lab 663 to test out these capabilities. And then BRK 252 shows how to turn those traces that we were talking about earlier into smaller and faster models for training. Now we want to take a minute here and hear from you. If you started one loop next week, where would you point it first? Quality, costs, latency, or safety? Tell us your hardest problems, and we'll show you where the loop starts. 
+
+Avinav, Yuji, and Takashi are all here. So ask about the product, the demo, or what this looks like at enterprise scale. Awesome. Thank you so much, Charles, and thank you to the NTT team. If anybody has a question, I can bring the mic to an audience member. We'd love to hear from you. Anyone have a question? 
+
+Don't be shy. Awesome, coming up. Thank you. Congratulations, guys. I was wondering, are you guys also using GitHub Copilot, Cloud Code, Codex to also operate inside Microsoft Foundry? Or is that still something that you guys have to work on and build MCP endpoints and so on? Yeah, I think a great question. So when you say operate inside Foundry, you mean host agents that use GitHub harness and others. If that is the case 
+
+yes like we have a manage harness experience and you should be able to reach out to us and we can get you onto a preview and try it out and let us know. There are different types of agents today we have prompt and hosted and we are coming up with more harness types of agents that are available right now. 
+
+And feel free to share your name and position if you'd like as well. So thanks guys. It's a very interesting session. 
+
+So Chi here from Singapore and I'm actually part of Microsoft Japan team as well. So just a question because I think there's one particular scenario that I'm working on with one of the clients specifically for automotive. So I can see that optimizers look at continuous improving itself. 
+
+That's where it is. But what about if in the context where the problem statement of the client or the scenario involve maybe lacking of certain knowledge information? How do you guys actually encounter any particular scenario that in terms of when you do the continuous optimization but lacking of information may be the main cause of the optimization? Is there like any particular roadmap or scenarios that we can look at maybe even let the optimizer to actually be able to look at collecting information and start to build a like organizational memory or knowledge base along that track. 
+
+And particularly the master case actually interests me a lot. So if you could share a little bit more on what you guys know, that would be great. Thanks. That's a great question. So if I understood correctly, how do you think about looking at the context of the agent and the environment and what it should have access to? and whether or not the agent should be optimized to handle the environment that it's in better, right? It might have access to certain tools and certain databases. It's using like Microsoft IQ. Can it be you doing a better job on a lot of these, right? So this is a really fascinating problem that we see time and time again. 
+
+Like I think as Takashi kind of showed in the demo they built a PMO agent that was supposed to be able to query in Azure DevOps and find the right projects and do this effectively to then reconcile if there's any updates that need to be done on those things on Azure DevOps. Now, it all boils down to effectively how good is the training data, right? So if you can describe exactly what you would expect the agent to do right like if you think about it as like a human feedback loop and say 
+
+hey I expect you to use Microsoft IQ to for example 
+
+retrieve the latest financial records on this one company that we're looking at right? And to do that more effectively, you can just provide that feedback loop in the traces and then give that feedback to the agent optimizer. Then it'll use that as training data and then decide from it based on what the agent has access to 
+
+the tools the Microsoft IQ and other things that it has in place it'll try to see if it should be leveraging them more effectively. And so that's one of the things we've seen time and time again with agent optimizer. 
+
+It actually if you can give it the grounding training data and say this is what I expect you to be able to do it'll actually try to steer the agent to do that on your behalf and propose what are the things that needs to change. Like for example, the prompt instructions might need to be more clear and explicit of how to use its environment. Or for example, it might need to update the skills and load the skills correctly as needed. 
+
+Or maybe a lot of times what we see is that like the tool description and when to call the tool at the right time is actually a key part here for optimization. A lot of times the agents tend to forget when to use the tools at the right time. So yeah, I hope that answers your question. Great. 
+
+Sorry about that. Now that you mentioned about the feedback loop right 
+
+where you use traces to because I realize the traces actually is more for the probably the AI engineer to look at giving the feedback loop. But whether are we going to have a roadmap that to allow the user to actually give the feedback loop? Yeah, you get my point. Actually, a lot of clients are actually asking for that. 
+
+So instead of just a thumbs up, thumbs down, can I say that like this is not right? As the user of the agent, to say that this is not right. And I as a user can get the feedback loop through the agent itself. 
+
+Just, yeah. That's why we started about the collaboration more than half years back. Our small area concept includes this kind of agent offset with harness, as I mentioned. And we shouldn't start from the optimization, we should start from the data. 
+
+You know, garbage in, garbage out, and the data itself is very important. So that kinds of collaboration area harmonize activity not only just focusing on agent offset that we should start from the data like the standard operational documents. Sometimes the human expertise has own knowledge inside of his brain. 
+
+At the moment we need to derive that knowledge itself throughout the production activity. That is a great situation to have the continuous improvement about agent ops with harness. Yeah, so I will continue the input and feed up to my boss guys. We have time for one more question. There are experts before we wrap up. 
+
+Any other questions from our audience? Awesome. Well, thank you everyone. 
+
+Just as a quick question here. Oh, I'm sorry, I couldn't see. Sorry. Thank you for a great presentation. I would like to ask the NDD data guys Did you have any challenges for starting to operate agent or post in your business? 
+
+If you have. Okay, so of course we start about this opportunity. No, we started about establishment of the agent ops is 2 years back, maybe the starting point of 2024. 
+
+At the moment there are a few support tools in the AI field but we started about building by ourselves into the every kind of industry from entity data perspective the financial area also public sector also enterprise sector. 
+
+We have several kinds of use case throughout basically the open source framework based on. I'm very happy to have the capability from you to achieve the agent of very easily That is a very dramatic change compared with two years back situation. Awesome. I'll hand it back to Charles to close our session. Apologies about that earlier. So thank you, everyone. If I were to just do one call to action here, start with one agent, one problem, and try hill climbing. Try optimizing. 
+
+Go through the continuous improvement loop. Thank you for everyone, and I hope you enjoy the rest of Ignite. Thank you, everyone.    
+
+END

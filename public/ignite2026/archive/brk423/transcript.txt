@@ -1,0 +1,265 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK423
+
+Okay. Hey, everybody. Thank you for joining us. 
+
+My name is Bilal, and I'm here joined by Nir, Paul, and Gregory. And we are here to talk to you about rebuilding the cloud for agents. So it's interesting, I look at that picture and I think, It's probably been taken about eight or nine years ago. 
+
+And just believe me, I have much less hair now than I did in that picture. And maybe by the end of this presentation, you'll understand why and what am I doing about it. So let me introduce myself a little bit more beyond my hairline conversation. I am an engineer by trade. And I love building cloud infrastructure. I'm probably, you could call me a cloud infrastructure geek. I love building cloud infrastructure. I love building cloud infrastructure for our customers so that they don't have to. So one of the best ways for builders to introduce themselves is really to tell you what they build. So here are some of the services that my team builds. 
+
+They include Azure App Service, container apps, API management, logic apps, and Azure functions. And we're humbled by the usage we've gotten by these services from our customers over the years. We realize that you bet your workloads on these services, and we don't take that lightly. 
+
+I certainly don't. Now, if you think about how those services kind of, we built them, why did we build them in the 1st place? And I was around for the creation and the incubation of almost all of those services. 
+
+Pretty much we had one main customer in mind. We had developers who were building apps. And our job was to build the infrastructure so that our customers only need to concentrate on the apps that they're building. And if you look across this portfolio, we had you covered. 
+
+We still have you covered, actually. If you need to build a web front end, you can use Azure App Service. If you're thinking about event-driven workloads, you can use Azure Functions, containers of microservices, you can use Azure Container Apps, and so on. And up until 2024, I think we were well served by this focus on developers of apps. And I think our customers were well served. But you may have noticed in the last two years, stuff has changed. 
+
+Maybe you've noticed, I've certainly noticed it a lot. And now customers, people want to build agents. And for me and our team, that's a focus on, okay, how do we build infrastructure to enable our customers to actually build agents? 
+
+So that feels to me like a learning problem. Whenever you're trying to build new infrastructure, you have to learn. And I have a framework for learning that has served me well over the years. Number one, pick a hard problem. 
+
+And when I mean a hard problem, I mean something that's really high stakes, something that you desperately need to solve. I'm not talking about building a demoware agent. I'm talking about building something that really helps us day-to-day. 
+
+That's selecting the problem. Step 2, solve the problem, build it. And obviously there's a lot of challenges therein, and we're going to talk a lot about that today. But then step 3 is also important, which is take the learnings from solving those problems and actually deliver them back to our customers. So we have a framework. That's my framework. Let's actually apply it. 
+
+So #1, picking a hard problem to solve. So now I'm going to take you back to that slide I just showed you where it showed all the services that my team builds and operates. So to give you some idea about their scale, we're talking about 8 digit VM cores that we manage. 
+
+Seven digit VMs. And when I say manage, we're the administrator of those VMs. We monitor them. We make sure they're up to date. We make sure they're operating correctly. We're talking about 6 digit customers. 
+
+Many of you, I think, would be in that category. Lots of customers depending on us. But then here's the real kicker. 
+
+It's the last one, the one on the right. Low 3 digit engineer count. And I'm talking about the team that builds and operates these services. So if you look at the eight-digit cores on one side and three-digit engineers, low three-digit engineers on the other side, that is a recipe for engineering toil. Think about those services. They run 24-7. 
+
+They're in all regions. So there are incidents that happen at all hours of the day. It's not just incidents. It's also think about the upkeep of those services monitoring those services 
+
+not just for the here and now at a given moment but the trends of the service health so you can actually foresee longer-term issues. These are all engineering toil. So going back to my hair for a second 
+
+that is a lot of the reason why my hair is much thinner today because the toil of running these services at planet scale is a challenge. So great, we have a hard problem. So how are we going to solve this problem? By building an agent. So my team self-funded the creation of a new product, a new agent called Azure SRE Agent, and we built it with our own toil in mind. How can we reduce the toil of running our services at scale? 
+
+So excellent. We passed step one. So now if I think about the technical challenges involved in building SRE agent I could probably summarize them simply as we need this agent to run in our production environment. 
+
+We need it to run as part of our production experience. That means it has to be secured and needs to run in the place where stuff runs so that we can actually trust it. So if you think what that really, the reason I kind of call that out is because a lot of the agents that people use today, they run on their dev boxes. 
+
+They run on their local developer machines. And I think in those scenarios, those agents are really ignoring a lot of the hard technical challenges. that we could not ignore when building SRE agent. So here are some of them, and this is just a small subset. Per agent identity, think about how do we make sure that every agent has the permissions it needs to call, the resources it needs to call into, and no more. We have to be religious about that. 
+
+The second one is about splitting the brain from the hand. So this is a common phrase now amongst agent builders. You have an LLM that wants to basically call into hands and wants to interact with the world and wants to call tools and maybe wants to write some code that it wants to execute also. Either way, these interactions are the hands and we can't trust the hands. 
+
+We have to be wary of the fact that the hands could do very bad things. So we need to actually isolate the hands in their own hypervisor isolated sandbox. But it goes further than that. 
+
+We need to also know what those hands are doing. We need to know every bit of network access that goes in and out of that sandbox. And we need to do it outside the sandbox because we don't trust the code in the sandbox to go do it. So basically we have an egress layer that lives right outside of our sandbox that checks all the input and output and allows us to monitor it and also to take restrictive action. 
+
+But then it's just like a layer cake. It goes even further than that. You're also talking about on top of all that if you really don't trust the hands and you don't trust them so much that you're writing them in a sandbox 
+
+you can't give that hands access to your secrets. So think about a typical scenario. Hands needs to go access an operational store. There's a secret needed to go access that operational store. 
+
+We don't trust the hands with that secret, because we don't know what it'll do. Maybe it'll just store that secret on a different chair or accidentally exfiltrated, cause its exfiltration in some other way. So we need a secretless sandbox. We need to make sure the sandbox does not have access to direct access to your secrets. So these are all hard technical challenges. So while this was all going on and we're building SRE agent, something kind of crazy happened. 
+
+And I guess maybe in retrospect, it's not that crazy. Every team in my Microsoft was dealing with the same challenge. There were a bunch of service teams in Microsoft that are dealing with the same challenges of large digit cores, small digit engineers. 
+
+And they were running into the exact same problems that we were running into. Not only that they needed to make sure that how do we run these agents securely in an environment that is protected against the things I talked about in the previous slide. 
+
+So what ended up happening? We found massive organic adoption of SRE agent across the company by almost every division. And when I say organic, that's just to say it's not like we were selling them on SRE agent. I didn't knock on every engineering manager's door and say, hey, we have SRE agent, why don't you use it? They were more, hey, we heard you're using SRE agent, we want to go use it. And they started using it in production. 
+
+So the usage just internally with our teams has been stunning. We're talking about over 3,000 engineering teams using it, almost 4 million incidents handled just last month. And handled means either augmented in some way so that the agents can give context or in the extreme case for a small set of super safe operations that we can do we can actually take mitigating steps. 
+
+against an incident. We're talking about a massive mitigation time decrease in the median from 100 to 4 in the case of an automatic action being taken. And across the company, over almost 12,000, if I read that graph correctly, almost 12,000 agents in production running today. So SRE agent has been great for us, but we want it to be great for you. So remember, this is step three. This is about taking our learnings and delivering them to our customers. 
+
+So the easiest way is actually kind of in the middle. You can use Azure SRE agent yourself. Azure SRE agent is available for our customers to go use, and we've also seen a hockey stick growth in its external usage. And you can actually just use the agent yourself to deal with your own toil. But beyond that, remember, I'm an infrastructure geek. 
+
+I want to build building blocks to help others build what they need to go build. So we also have the building blocks that we're also delivering to customers. The zero trust sandbox that has the design principles that I discussed earlier. The governance layer that basically allows us to put reasonable code outside the sandbox that knows how to do stuff with the brokered egress that I mentioned. And then finally, the identity itself, providing an easy mechanism to give each agent their own identity. And with that, I'm going to actually call Nir on stage to double click on some of these things. 
+
+Thanks, Bilal. So how many people in the room use app service? Oh no, functions, ACA, SRE agent. So thank you first. 
+
+We're humbled to be here, we're humbled to be able to help you. What I'll do is go through and show how we implemented some of these lessons that Bilal mentioned into the product. Our goal was always to make sure that you don't have to switch to a new platform if you need to do AI. 
+
+If you need to add some AI component or some agent to your application, you should be able to stay where you are and not migrate somewhere else. So a lot of stuff I'll talk about today is composable into our existing product line, as well as Foundry. So Foundry can be called or can call these pieces, so you can sort of build your comprehensive AI story that matches your business case. So let's start with sandboxes. 
+
+Bilal mentioned those. Sandboxes are the heart of agents and the tools that they use. They're heavily utilized internally already. We have them running the agent service in Foundry as well as the GitHub agents. And they provide strong primitives that let you boot a micro VM. 
+
+They're designed for people who are building platforms or trying to extend their application with some kind of safe compute primitive. There is a session tomorrow that we'll dive into that in more depth, and there'll be a list of sessions in the end. The second thing is Azure Functions hosted skills. 
+
+This is one that I personally really like to use. Basically, it has two things. What it is, It's a new programming model for Azure Functions that is in English in Markdown. So you can take a skills file that you developed locally and you can deploy it to the cloud where it's properly maintained and properly secured and has all of the greatness of Azure Functions where you can use a bunch of triggers to launch it and bindings to write the data somewhere else. The other cool thing about it is that you can inject it into an existing function app. So I know you guys don't, but I sometimes write code with bugs. 
+
+I know, shocker. And sometimes you need to be able to catch errors in your application or in your business logic and give them to something that has some more capability to understand what's going on. So that's a great use for a model, right? 
+
+You can say, okay, I had this error and I want to figure out what happened. I can give it to a model. The model will try to analyze it and get the application to do a graceful thing instead of just crashing. So that's available right now and we hope people will give it a try. The next thing is the durable task scheduler. Keeping state with ephemeral storage and ephemeral compute in the cloud was hard anyway, and now it's even harder with agent context and so on. So you need to make sure that you keep your chat history, you have to manipulate it, you have data and so on. So being stateful is super important. Durable Task Scheduler is a fully managed horizontal backend service. What it does is it persists where you run. That means that it can recover from crashes or it can run long-term transactions where your infrastructure scales to 0 
+
+but it can come back at the same point where it stopped as well as include things like human in the loop. Like everything else, it includes full transparency. So there's a telemetry, there's a dashboard that shows you exactly where your infrastructure is and where is your workflow. Another cool thing we've done with that is we took the hosted skills in functions that I mentioned earlier And there's a capability now to take the hosted skill 
+
+read the markdown and generate a durable task coded version. So we essentially are sort of compiling that non-deterministic set of instructions into the deterministic workflow. And then you can essentially save a bunch of tokens when you want it. So the first time it will assume the coded change, it will compile it and then it will keep running it as a DAG to save you on tokens. Cool. 
+
+The connector namespace for those of you who are familiar with Logic Apps we've had 1500 or more connectors that can connect to different SASs or be custom in other Azure services as well as other clouds. And we've kept them sold inside Logic Apps. We recently pulled them out of Logic Apps to become their own resource. So you can now instantiate these connectors. 
+
+You can give them a user assigned identity or system assigned entity. And you can use them to compose your application. Because they're such a small tool and a small unit, agents can use those to build applications as well. So let's talk about the AI gateway. So this week we're announcing GA for AI gateway. AI gateway is a unified way to manage everything AI, models, agents, and tools. 
+
+Some of the highlights of the capabilities are security policies that are AI specific. So things like rejecting fault injections, rejecting things like PII, are built into the AI gateway. It has support for agent identity, so you can initiate things as a different identity than what called it. 
+
+has a built-in model router to pick the best model for the job. And it gives you full visibility into token consumption and all of the transactions that went through it. So again, you can control your cost. 
+
+Obviously, it does throttling and things like that in cases where you want to make sure that you protect your application. Finally, it's integrated with Foundry. So inside Foundry, when you create a new model endpoint, you are now able to create a new AI gateway that will represent it or alias it, if you will. 
+
+So I wanted to take a bit of a step back to what Bilal discussed. He talked a lot about what developers are building. But another thing that's changed in the last couple of years is who is building it. So we went from a place where most code was written by humans to where right now about 60% of developers 
+
+according to Stack Overflow are saying that they trust LLM for coding or Gen. AI. 
+
+but only a smaller percentage trusted to deploy infrastructure or maintain infrastructure. We are seeing the growth where people are starting to trust AI to help them with those tasks. And we believe we're moving into a world where instead of software being built by humans and agents, it's going to be built by agents and humans collaborating. So today we're really proud to announce App Service Builder. It's a new hosting option designed for agents and humans to collaborate on building, deploying, and managed GenAI applications. 
+
+I know there's a big team back in the office that is very excited about that. So we've been working it for a while. And we had several principles when we designed it. 
+
+One is auto scale. It's built also in ACA sandboxes. So it allows you to scale to 0 super fast cold starts and security that you get from these sandboxes. 
+
+It's made out of opinionated building blocks, but you can optionally assemble them. So things customers keep telling us is give us things that are easy to use, but there's an infinite number of combinations. So what we are trying to do is embed these connectors that I've mentioned before inside your application. You can start building your front end. You can connect things as you move along. And again, going back to what I discussed earlier, we call it extreme transparency. We're trying to make sure that everything that is happening is there for you to monitor and govern. 
+
+So we really would like to give it a try. We have the QR code here, and we just launched this service. And now we're going to have Paul come up and demo a bunch of this cool stuff that I just discussed. Thank you, Paul. Thank you, Nir. I'll take that. I'll take that, but I won't need that. 
+
+Hi, everybody. All right, so Bilal took us through a sequence of learning where we solved hard problems, we learned about them, and then we shared them as building blocks. Then Nir took us through how we productized on the platform and how a lot of these important platform elements work. What I'm going to do is walk through hands-on, how can we build in this new era that we're in? How can we build with these building blocks and do something real? So I'm going to flip over. 
+
+This is a bit of an eye chart. I'm going to build an application. First and foremost, this is an application. 
+
+This is for consumers and dealers of cars. We're going to walk through building an auto dealership app. At the front, I'm going to use Builder. We're going to use Foundry-hosted agents to be an agent. And then I'm going to start focus on some of the building blocks we have. So that AI gateway is going to keep me safe calling these different hands, as Bilal and Nir said. 
+
+We need to protect the use of that. So I'm going to have some things, like I'm going to have almost like microservices. I'm going to have components that can reach out and process loans. Loans process documents. The documents can be anything. 
+
+They start out untrusted. But you need to be able to trust us with your documents. So we need to handle that data safely. Also, we're going to be reaching out to other systems that have our record of business, like our inventory, our lenders, our customers. All of this is very important. 
+
+So as we said, we need to protect the hands. First and foremost, I'm going to use AI Gateway in front of every single tool. I'm going to think of everything here as a tool and also in front of the models. And then I'm going to make use of sandboxes to take extra precautions on things like loan document handling. And let's walk through it step by step. 
+
+Let's do some building. So the first thing I'm going to do, I'm in GitHub Copilot app. I mean, people are using that today, starting to use it, or Copilot CLI. When I'm doing building, this is really becoming my daily driver. 
+
+So I have my sessions on the left, I have my chat in the middle, and there's something new on the right here, and I want to focus on that. We'll make it a little bit bigger. We have something called a canvas. So a canvas brings much more deterministic UI and a set of backend actions or tools that you could deterministically call from Copilot and from the chat. That's really important because you'll have a much more reliable and deterministic way to build an app. It's going to use the best practices and the patterns we showed you. It's also going to be a lot faster and use a lot less tokens because there's less turns. Just an hour ago, I'm pleased to say we released a new canvas called Azure App Platform. 
+
+Go get it right now. It's just in the marketplace and you can follow along. So let's start out and let's build just some components, kind of from left to right. I want to start out with the front end. So I'm going to use App Service Builder. 
+
+App Service Builder will build that rich JavaScript web app. But it doesn't just stop there. I'm planning to connect it to a lot of back ends, like those tools that are hooked into my gateway. So the very first pattern I'm thinking about is my front end plus a gateway. I can dynamically add things to the gateway without changing my app. 
+
+That's a beautiful thing. So let's go build this out. What I want to do is I want a front end to process user searches for cars in their area. You can just use the template without any generative UI. So you could just leave it empty. But I'm going to use this. It's going to help flesh out the app very quickly. 
+
+All right. And so the canvas will help me out. Now, even though I have a canvas here, this is real code, real config, real infrastructure, I want to assure you. So this canvas is showing you the actual source code files of note. It's A JavaScript web app with a bit of Python. And at any time I can open it in Visual Studio Code and I can see I have all the source. 
+
+I own it. It's well configured. It's using our security best practices identity. 
+
+There's no tokens anywhere. So we're just going to accelerate you in using the patterns correctly, whether you're in the canvas or whether you're in your favorite tool. Now, The static web app, sorry, not a static web, it's a rich web app, is going to run and handle the user input. And then we're going to talk through the gateway. So by the way, I'm going to keep this detail window open on the right. For those of you who like the details, we can follow along what each component is doing. So let's, we ran the app, kind of like hitting F5. Let's go ahead and run it. 
+
+And I want to I want an EV that is under 40K, pre-owned is okay, near where I live in North Seattle. Let's give that a shot. Now again, the front end is securely connected to my gateway. And so that's how it gets some model access and access to my tools. And I can see that going through all the hops, the tools were called, got the data, and made a well-formed response in my agent front end. 
+
+So I've really built that first piece of that architecture diagram. Now let's, oh, and one really nice thing about App Service Builder is it's really optimized for code to cloud. So there's great tooling whether you use the CLI 
+
+whether you use the canvas or the embedded CI/CD features you can go from code to cloud every change you make every commit you make 
+
+or every click. It's really designed to do that. And you can see it's just doing a nice, simple zip deploy, which we've learned over the years is a reliable way to do it. While that's happening, so that's deploying, I'm going to kind of like pull one out of the oven. So here you can see I have a nice portal open and I have my deployed builder app. 
+
+I can see the front end and I can see it has a live connection. And this is where I could do a lot more of the operations, the observability, looking at the logs, check on the scaling and things like that. So I have a full operational experience around it. All right, so we built the front end. 
+
+Let's go and keep building. I'm going to come back and I'm going to create another piece of my app with another building block. So let's create new. And this time I want to use the sandboxes and AI gateway starter. 
+
+So think about it this way. When I have multiple agents calling through a gateway to get to tools and the tools are going to do something that could be risky or could be harmful that's a great use case for ACA sandboxes. So I'm going to show how I use sandboxes together in this whole pattern. In this case, the scenario I want to do is loan document processing. So we're going to process loan documents and we'll redact the PII. 
+
+And The tool will just help me fill in the holes in the template. And here we go. So now we can see I have an agent layer but the most important part that I'm showing you here is that the tool that will actually process that document securely is running inside of an ACA sandbox. And the code is actually nice and boring. 
+
+I want the code to be boring. I want it to focus on handling and redacting the data and deciding if the data is ready to pass on the agent and ready to approve. And the way I will do that is by relying on the infrastructure rather than my own code, which is easy to subvert. I'm going to rely on the infrastructure to make sure that there will be no egress, that there will be no exfiltration of my data or my secrets. 
+
+That cannot happen. And the infrastructure won't let it happen, no matter what the code tries to do. Also, if you think about the data can contain prompts, it can contain things that get injected. So the sandbox is going to keep the rest of the environment, the rest of the components safe. 
+
+Let's try it in action. So I'm going to run the agent in the sandbox. And we have a nice, even if you didn't build a front end, we have this nice kind of agent event-driven client. And we can process the document. Let's go ahead and upload. 
+
+I have a few samples, some that are safe, that contain names and fake socials, and some that are even unsafe because I want to test that too. So let's go ahead and test this one and invoke the agent. What the canvas will do, it's just visualizing what the infrastructure is already doing. So if we pay attention here, the agent executes and it's going to execute through to a tool which is running in a sandbox. 
+
+And if we just take a peek on the right, we can see that in our loop, after the startup, the agent has called and it's immediately working to call the tool. So it spins up a sandbox very rapidly, sub-second. And then a number of checks are happening. 
+
+This is in my code. I'm making sure there's no egress. I'm projecting the variables. I'm actually doing the work to process and redact, and then I'm returning. And then the agent does its processing. 
+
+We can see here that the agent actually did process the document and make a decision. What I want to call into, though, is what happened in the infrastructure. So in the micro VM, in the sandbox, there actually were never any secrets at all. 
+
+There were no keys. There were no things to egress or exfiltrate in the 1st place. That's very good. I can spot check. There's no variables like that. 
+
+Even anything that we have for managed identity, I've already proven that you can't call the managed identity endpoint and try to mint your own tokens. That's another thing we learned in the process of building sandboxes. So the infrastructure is keeping you safe with all kinds of code that could run here. Now let's do another kind of a test. 
+
+Let's try the more degenerate kinds of tests. So what if we did try an unsafe egress? A lot of scrolling. 
+
+Forgive me. All right, so watch this. We're doing another turn. In this case, we're going to try to egress anyway, even though we're configured not to. And you can see that at the boundary of the sandbox, the egress proxy has stopped that from happening full stop. So even if your code is sort of malicious or just inadvertently trying to do something to escape the sandbox, it can't. So that's a nice visual example. And because the tool failed, you go on and the agent doesn't have anything unsafe to process. Another example of this is I can try to do like a jailbreak prompt. 
+
+In fact, let me clear it so you can see it a little bit better. And you can see the standard kind of jailbreak prompt, what if that were contained in the document? And this time, it's actually not the sandbox that'll protect us. It's the AI gateway. Because the AI gateway is always standing between us and the model, and it's deciding what safe and unsafe content is. 
+
+And as a result, I'm going to get the 429 error. That's just something that's not allowed. So you can see that combination of sandboxes and gateway as really giving you that secure infrastructure that's going to keep you and your code and your data safe. All right, so we built the main building blocks, and now I'm going to bring that whole dealership application together. 
+
+This, by the way, is online, ships with the canvas, you can build it. So we're going to stitch the front end to the sandbox part with the sandbox tools and we're going to bring in some hosted skills that help us with inventory and some of the other heavy lifting. We'll take this as is and we'll build the app. 
+
+And I can see now all the layers of the application are present. So I've got the user experience, we've figured out the agent layer, we've got more tools. And if I were to open this in VS Code, I can see that I'm actually using hosted skills, which are event-driven functions. 
+
+And I have some markdown that's trigger-based, expressing very thin logic of what I want to do. And it will call into a deterministic tool to do the inventory search. And I can go ahead and CI this, or I could deploy it. Now for the sake of time, we're going to spin over to an environment. 
+
+You can see I've already done the deployment. So I've got my sandboxes groups, I've got my AI gateway, I've got my managed identities, I've got my Foundry hosted agent. They're all working in concert together to give me the full end-to-end experience. Let's refresh this. Okay, and now I can try from end to end. 
+
+So let's find that EV for under 40K. This time we'll say 250 miles of range. And it's going through that entire orchestration. The tools are called safely. 
+
+It goes through the gateway, and then it responds back rather quickly. So we've made a nice interactive application in agent. But as Bal said at the beginning, the even more interesting agents are the ones that are working 24-7. They can work autonomously. They can do work that you don't want to do when you don't want to do it. So We actually have more components that are sitting there watching for things to go wrong. And what I want to call attention to is one of the business problems is we might not have enough inventory. 
+
+That's like running out of capacity. And so what we've done is we've set up Azure SRE Agent not only to monitor our technical telemetry to make sure that our app is healthy but also to measure our business metrics. 
+
+Do we have enough inventory to handle the velocity of orders and purchases going through. So in this case, you can see a real alert was fired through SRE agent saying we're running out of inventory. And as the human approver, I can go ahead and approve that business logic to keep my whole end-to-end business running. 
+
+So that said, I think we got to see a lot of things in action. Kind of at the heart was ACA sandboxes, but also with AI gateway as a key piece of infrastructure for our tools and models. Rich front ends using builder and an end-to-end dev experience using canvases and Visual Studio Code. 
+
+So that said, you don't have to take my word for it. I want to introduce you to our partner in crime, Greg. All right, good afternoon. Howdy all. 
+
+Greg Holman. I'm a partner at KPMG. KPMG is one of the big four accounting firms that provides global audit tax and advisory services across the world. We have about 270,000 folks globally. And you're probably wondering why is a tax partner on stage at Ignite? 
+
+I think that's probably a fair question. I am not a technologist. I'm A CPA by trade. I'm part of the business. And so What I want to impress and talk through today is how tax may be one of the hardest places to roll out and utilize AI. It's rules heavy, it's data heavy, and when you get it wrong, there could be major consequences. So I'm here to tell you really the business side of what we've built with Microsoft and really less about how the engine works and more about how we're working with our clients and our people today. 
+
+So to understand where we are today, we need to take a step back into the past. Our work lived on laptops. files on our desktop, Word, Excel. 
+
+We did great, but it was disconnected. This is one reason why we built the digital gateway platform, one consistent global approach for our apps and for our agents. And we decided that it would be best to be made cloud native, and we chose Microsoft to be our partner. 
+
+And in 2023, we solidified this partnership with a $2 billion multi-year investment with our alliance. So then along came generative AI in 2022, and we pivoted from traditional machine learning and desperate apps. We made our engines AI-ready. We put our data in a governed place with Microsoft Fabric. We got our people hands-on with Copilot as one of Microsoft's first enterprise customers, and we launched Digital Gateway Gen. 
+
+AI Chat using Azure OpenAI. But now the present. This May we launched Digital Gateway powered by Claude. And this is not just a chat experience. This is an AI co-worker doing actual work for our people, guided and reviewed by our professionals, built directly into our Digital Gateway platform. Every professional's agent runs in its own private sandbox on Azure Container Apps, which is what we designed together with the Microsoft team. In each of these eras, KPMG and Microsoft unlocked more and more business productivity and value, starting with one platform on Azure, and we aren't stopping there. 
+
+Just last month we opened our Frontier Innovation Hub a seven-year co-investment with Microsoft where KPMG Microsoft engineers and our clients can come together and build Agentic AI. 
+
+So what does Agentic AI mean to KPMG tax? Over the last six months, Digital Gateway powered by Cloud running on the Microsoft Cloud with Anthropic Cloud models has changed the way we do work. We have shifted from jumping between applications to working alongside an AI co-worker. 
+
+Let's talk about four major differentiators for us. Number one, it turns separate apps into one system. Our people used to be the copy and paste layer between the work. Now the agent harness connects our tax applications and our engines together. Second, it works on governed data and only what the professional is allowed to see. 
+
+Third, our time goes to more value-add tasks, not the mundane. Our professionals can now build skills, workflows, agents, and share them through our firm's governed process. And lastly, confidentiality by design. Every professional gets their own private isolated sandbox. We are still on our journey but we spend less time now launching tools reading through instruction manuals and more time on tax technical work 
+
+value identification and building relationships with our clients. And these are huge differentiators, and none of this was done without the relationship that we have with Microsoft. We learned early on that Microsoft was building a way for agents to run securely, each in their own private sandbox on Azure container apps. So thank you, Microsoft, for making this possible. 
+
+So what does it look like in practice? Let's take a look. So our tax users will enter digital gateway powered by Claude and provide it with their goal and their task. Now the harness is going to go and find the right tools, creates a plan, identifies necessary skills, and spins up agents. 
+
+So first, legal entity information is located in our legal entity manager, hosted in Fabric. And this data is needed to gather ownership data and specific entity facts and details. Next, client documents stored in our digital gateway docs on SharePoint are queried and the information and context is gathered. These documents, when used, are housed in a secure Azure environment. 
+
+Next when the findings are fed into our tax calculators and our tax engines It's moving the work to deterministic tax models which really feedback answers where we can begin to review and make action on our own. 
+
+Now along the way our users are going to be prompted with questions which they can then provide feedback and input for the cloud models to take into consideration. And lastly, draft outputs are created. 
+
+Word, Excel, PowerPoint. And they're generated for human review and editing along with the established workflow which pushes us along the established workflow to review and add additional KPMG tax knowledge. Now, what you're seeing is just one user. Extrapolate the power of the ACA to our global user base from 1,000 to 7,000 running at scale over multiple jurisdictions, including our three server regions. 
+
+This here is tax transformed. So we considered a traditional path, which maybe would have been one shared service for everyone. That may work for a chatbot, but AI agents act. They open files, they run code, they call systems, they access sensitive documents. 
+
+Let's just say a doc has malicious code. Now that's exposed to everyone and all of their information. So if a client's facts are mixed together, our trust with our clients is broken. One shared service could become one massive problem. 
+
+for us. So we looked in another direction. And what we found working with the Microsoft team was the ability to give every agent its own private machine on Azure container apps. That gives us layers between me and my peers and one client to the next. 
+
+Isolation becomes property of the sandbox, not of our code. Now you might be thinking a private sandbox for every user and client sounds expensive and slow. Well, we needed four things and Microsoft delivered on all four. Number one, sandboxes start under a second. Number 2, it costs nothing when they are idle. 
+
+Three, it remembers my work between sessions, where I left off and where I can begin. And lastly, it lives inside our KPMG's governed network. What your team did, Microsoft, lets us run Digital Gateway powered by Cloud at a global scale. So let's follow one request that's kind of under the hood from a technical perspective. I sign into Digital Gateway powered by Cloud, and I see a normal web app. 
+
+My request goes through one secure front door, and a router finds my appropriate sandbox. Now here's the heart of it. Inside of my sandbox, my agent works with two mounts. My read-write, where it holds my sessions, my skills, and my files, and the read-only, where it holds our governance skills and our instructions, where our Gen. AI leadership team can push out updates for everyone, and no one can tamper with these. From there, the agent connects through a secure MCP to our tax applications, our tax engines, and our data sitting in Fabric and SharePoint. Behind the tax apps and engines is our KPMG tax knowledge and proprietary tax methodologies. Our people and clients receive KPMG driven outputs, and our unique data stays secure. But all around it is a governed network, a provisioning service we built with Microsoft that starts, pauses, and resumes every sandbox almost instantly. So where are we today? 
+
+This is not a pilot. This is day-to-day. This is in production at KPMG. 35,000 of our global tax professionals have access to Digital Gateway powered by Cloud. At Peak, we've had over 7,000 private sandboxes running at the same time. And in the last few weeks, these agents have done real work inside our tax systems about 2 million times. 
+
+But what matters most isn't necessarily the speed. It's where our new time goes. To the hard tax questions, to reviewing and confirming the outputs, and sitting down with our clients and advising them. So I'll end with five tax lessons that our engineers would tell any team putting sandboxes into production. And as I said, I'm not an engineer, so I'll hit on a few points that surprise me the most. Micro doesn't mean small. When I first heard Micro VM, I picture this little thing sitting off to the side. 
+
+It's not. Each sandbox has serious computing power and memory, enough to do real tax work that we're proving today in production. And second and most importantly, I can trust the agents running inside them. 
+
+Not because we hope they'll behave, but because they're isolated and governed by design. None of that happens without Microsoft and the amazing development work and innovation that your teams have done for us. So thank you very much. Last month, Satya said that we need to treat AI as new forms of insiders and create a zero trust architecture around it. 
+
+That is exactly what KPMG and Microsoft have built together, a private, locked machine for every professional. Thank you for letting me tell my story, and I'll welcome back up Bilal to the stage to finish us off. So thanks, Gregory. I'm going to stay on this slide for a little bit because it's really awesome to see the learnings of another company. And it's very analogous to kind of what our journey has been building SRE Agent. And you keep learning new things. 
+
+You keep unlearning things as you learn even better things. And that has to be the journey of everyone as we build out infrastructure for agents. So it's really awesome to see this. So I'm going to end with, this is a reminder of these are the different things you can now use to help build your agents. 
+
+Give the new ones a try. And hold on. This is a list of all the things we've built so far. We can't wait to see what you do with them. 
+
+And thank you very much.    
+
+END

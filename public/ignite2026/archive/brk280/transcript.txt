@@ -1,0 +1,191 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK280
+
+Hello. Hey. All right, good morning everyone and thank you so much for joining the talk today. My name is Ashna Garg and I lead the research behind how GitHub Copilot chooses the right model for your task, which is Copilot Fusion today. And today, along with me, We have Andy from the engineering team who will take you under the hood of the harness. And we have Anisa from the product side who will show the product live and we'll go into how it works more. So today we are going to talk about how we went from picking one model to getting a team of models work together. 
+
+So here is our current space. Every month, we unlock a new frontier. That comes with more models, more reasoning efforts, and more decisions about what to pick and why. This is how our model picker looks like today. We have 20 plus frontier models up to five reasoning efforts. That's over 100 choices before you even start typing a word in your prompt. Fifteen out of these 20 were actually added in August, so that's a lot. Now let's vote. 
+
+With your fingers can you show one for Claude 2 for GPT 3 for any other model that you would pick for Turning A forty-page design deck design doc into a ten-slide deck. OK, I see a lot of ones, twos, maybe threes. How about fixing a flaky test in a code base that you have never seen? 
+
+A lot of ones, OK. The last one. How about you want to choose a model to build a Copilot app from scratch? 
+
+A lot of mixed hands again. So you see that we already don't agree with which model you will use for which task. And it's only going to get even more challenging as new models come in and your answers might change in a few weeks as new models drop in. 
+
+So we asked a simple question, why is this your job? And we introduced Auto. Auto reads your prompt, it sees all the models for you, it sees the task in hand. and it decides what is the most efficient model for your task. 
+
+Easy question, an efficient model will take it up. Hard bug, it will take to a stronger model. And in our research, that is at 54% lower cost than choosing a strongest model for that task. And we switch at natural cash boundaries, so we don't waste cash at every prompt turn. 
+
+So that's all, but there is another habit I bet most of you have today. Let's find out. With a show of hands, how many times have you asked 2 models the same question? and kept a better answer. Cool. How many times have you switched to a bigger model halfway through the first, because the first one got stuck? 
+
+Almost all of you. Congratulations, you're all orchestrators. So today you're doing it by hand. It works, it's slow, and you have to remember to do it every time. So this summer, we took exactly what you raised your hands for and built that orchestrator. We launched it as Project Hydra Fusion in summer this year as public preview in Copilot CLI. 
+
+And last month at GitHub Universe, we made it generally available as GitHub Copilot Fusion. So Hydra's routing plus Hydra Fusion's framework with a team of models, all under one click, and we call it Copilot Fusion. You pick which tier between standard, high, and max, and how much you want Copilot Fusion to try for you, and it will do the rest. So before we show how it works, Here is where it stands today, and this was also shown by Satya yesterday in the keynote. Terminal Bench is one of the most watched public leaderboards for coding. It's real multi-step work in a terminal. Version 4.1 came out very recently, a week ago. 
+
+Tough graders that are not easy to game. The same day, we had a brand new model, Fable 5.2. the most expensive frontier model we have today. On this brand new leaderboard, Copilot Fusion Max is number one at 71.2% resolve rate. That is 5.4 points ahead of the newest models, the brand new Fable 5.2 and Claude Opus 5.5, tied at 65.8, both set to the Max reasoning effort. And it costs 88% less to run than Fable 5-2 for about $2,000 to run the entire benchmark than 16 1/2 for Fable 5-2. It's pretty impressive. Now I'll hand it over to Aneesa to talk about how we got here today and we'll do a live demo. 
+
+Thank you, Aashna. It's been a pretty fast roadmap to get to Copilot Fusion's general availability. To learn from and truly understand real user experiences, we ran a research preview in September across the CLI, VS Code and app. 
+
+In early October, we collaborated internally to announce local and cloud routing with Windows. And then, as Ashna said, at GitHub Universe, we did our big launch on October 28th for Copilot Fusion. To use Fusion today, simply look to where we all natively work. 
+
+We've integrated with six different clients, VS Code, the CLI, the app, GitHub.com, Visual Studio, and JetBrains IDE. For all of our admins in the room, I'm very happy to share that. Fusion will respect your Fusion will respect your restricted model policy set by your organization and you have the ability to actually enable it as your default model 
+
+just as we do internally at Microsoft as we're expanding. Fusion also works super simply in billing. Billing works very standard as your models route through it, so there's no extra Fusion charge. 
+
+In fact, I'm happy to share that all models routed through Fusion will actually have a 30% discount through November 30th. Here's A snapshot of what Copilot Fusion looks like today. We've iterated quite a bit and designed 3 effort levels. These levels provide a level of cost quality configurability to an otherwise hands-off experience. We have standard, high, and max. 
+
+Standard is for your everyday tasks. Fusion here will route one model per prompt. High is for your intuitively harder tasks here. So here models can work as a team via orchestration. Max is for your hardest prompts. Here we use the strongest frontier models. And this actually powered the number one terminal bench results Sashna shared earlier. Fusion works here to provide you the correct model and pattern for every single prompt. So easy questions state cheap and harder ones get the help they deserve. Now what better way to demo than to see Fusion in action? Can I get a quick thumbs up if you guys can see the demo screen here? Cool, nice. 
+
+Okay, so basically, I've opened up the GitHub Copilot app here. We're going to send a prompt off to a frontier model we're comfortable with and then for Copilot Fusion Hi. We'll do this in projects. Projects are basically a workspace for one piece of work and it holds all the session in context. And it's a really nice way to revisit the work later on. 
+
+So Let's start off with Opus 5.5. I think this is a frontier model we're all pretty comfortable with here. I've set the reasoning to high, and we're going to create an SF bakery crawl. This is pretty standard. We're going to create a nice website with some simple functionality where we'll be able to see the top six SF bakeries in the area. 
+
+We'll be able to filter by neighborhood, and we'll be able to add them to our crawl list. Let's start this off. Now in another screen, let's do the exact same prompt with Copilot Fusion. We'll revisit this later, but in the meanwhile, we'll talk about what it took to get to the results we'll visit. Ashna will cover the science and motivations behind this work, and Andy will cover our engineering considerations. And then finally, we'll share what's next for Copilot Fusion. 
+
+Thank you, Anisa. So let's start with why one model is not enough. Let's take the same terminal bench 41 example and look at how each agent spent. On the left, we have two anthropic agents, Fable 52, the brand new one, and Opus 55 at max reasoning. So Fable 52 is costing 3 1/2 times than Opus 55 on the same benchmark. So how many extra points does that buy? 
+
+Nothing. They both have a ceiling at 65.8%. And the pink line is the ceiling that we have today on that benchmark. And a team of models through Fusion takes that ceiling further beyond at 71%, at 88% lower cost. 
+
+Why? Different models train differently, have different blind spots. A bigger model raises the bill, but not really the quality ceiling. Getting models to work together raises that ceiling. Now we'll see what Fusion does behind the scenes. 
+
+A prompt goes through two steps. One, Fusion will understand how much reasoning, code generation, debuggability, tool use your prompt needs. Think of it as a dev team. 
+
+Single is the solo expert. Cascade is a junior dev who drafts and a senior steps in to help. Critique is the code review before the final merge. Each step up adds the model calls, and Fusion only climbs as high as the task needs. Now let's walk through one example each for each workflow. 
+
+So the first prompt, why does this React component keep re-rendering? Most of us would reach for a bigger model by default, but Fusion doesn't. It figures out that it needs some debugging, some reasoning, maybe not too much coding or tool use. So it picks one model to fit the task end to end, and we save cost there. 
+
+And that's the key. If one model can nail it, Fusion won't add more. Now let's look at the second example. This is the cascade workflow that we have. 
+
+And the prompt is something like renaming a username to email across the repo and updating the docs. So pretty low reasoning task, high coding, high tool use needed for this one. An efficient model drafts the change. 
+
+There is a judge that sees if this change is good enough. If not, a stronger model takes over and finishes the task. At most, there is one escalation, so cost stays bounded. And most of the time, draft passes, so you rarely pay for the senior. 
+
+Having the right judge here is really important. You accept a weak draft and the quality drops. You escalate a good one to a stronger model and you pay twice. Looking at the third example, which is the critique workflow, a prompt like fix the race condition in our lock manager fault injection tests. 
+
+We've all been there. You stare at a bug for an hour and a teammate spots in five seconds. Fresh eyes can tell you what you can't. Models are the same like us. A model reviewing its own work tends to share its own blind spots. So everything scores very high in this example, reasoning, code generation, debugging, tool use. So Fusion runs a critic. One model drafts. Critics from the other model families review run in parallel. And they are read-only. 
+
+They only provide feedback. They don't actually do the changes themselves. So it's like a code review before the final merge by models that think differently. So here are the results that we want to share from an independent review. 
+
+Artificial analysis index evaluates coding agents from end to end on 3 benchmarks and averages them. And here is where Copilot Fusion Max stands. two points within the top frontier, and it gets there at almost half the cost. So this includes 3 benchmarks and is an independent evaluation. Now let's look at the cost and quality together. If you look at the x-axis, that is the cost, and the y-axis tells the quality. of all the different models. 
+
+The green box that you see on top left is what AA calls as the most attractive quadrant, and that's where you want to be. You want to reach for the highest quality at a lower affordable cost. And Cobalt Fusion Max is the highest coding agent inside it. The agents that score a little higher are outside it because they cost a lot more per task. 
+
+And we sit on the potato line, so no agents score higher for less. So here is a fair worry. More models mean slower, right? 
+
+But it's actually quite the opposite. Copilot Fusion Max averages at about 36 minutes for this benchmark. whereas something like Opus takes about an hour. If you look at the right chart, our cash hit rate is also one of the top cash hit rates that we have among all different tier models that we have. And why is that? Easy steps go to efficient models, which are also faster. Strong models only join when they are needed. And we route at natural cache boundaries. So we keep reusing the prompt cache instead of paying to reprocess your whole context. So you spend extra inference only where it changes the outcome. And we evaluate on very different scenarios as well. So Terminal Bench is a multi-step work in Terminal. Deep Sui has hard fixes across large code bases. 
+
+Sui Atlas Q&A is a benchmark that has questions from real code bases. And Checkpoint Bench is our internal benchmark which we build from real Copilot sessions and we replay it to keep us very close to the actual user data. And we compare Fusion Max with Fable 5.2 High Reasoning and the best Fable and the best Opus 5 in all these benchmarks. 
+
+We consistently show an increase quality and a decrease in cost, almost about 1/2 cost in every benchmark. So now what's still hard? We are still dealing with a lot of challenges and working every day to make improvements. And here are four problems. 
+
+One, when do we escalate? Having that judge right and rightly figured out at runtime is very important for fusion. The second is cache versus switching. Switching models throws away prompt cache. 
+
+A smarter choice at the wrong moment can still lose. Three, waiting on a team, more models can mean more latency. So we run critics in parallel and we cap each run at revision. Four, benchmarks aren't real work. 
+
+Scores are noisy and real sessions run long. So we repeat runs, we run them on real telemetry benchmarks and our internal benchmarks to keep ourselves grounded. Next, I would like to pass over to Andy, who is going to walk through some of the engineering challenges for Fusion. Thank you, Ashna. Sorry. There we go. 
+
+A little bit small on the screen. So I'd like to start by mentioning that I think our number one takeaway from implementing Fusion in general is that it was a big payoff that we implemented the co-pilot runtime in a way that's completely shared across the SDK and the CLI the GitHub app and many other consumers. It was of course a huge benefit for the fact that you implement once and then in whatever client wants to take this feature 
+
+it's just there just by updating the version of the runtime that they use. So that was not a change that we made specifically for Fusion but Fusion is certainly one of the big use cases of that functionality where it is greatly paid off. So moving on from that, I think my biggest learning in implementing Fusion is that multi-model orchestration is very, very hard. It's harder than I expected. 
+
+I assume it's harder than most people would expect. I'm curious, could I get a show of hands, how many people feel pretty confident with understanding the concept of a prompt cache? Like it's something you think about, you deal with it pretty commonly. Okay, a few people, a few people. 
+
+If you were one of those people, you probably see where I'm going with this. It's been mentioned a few times already. So when we're picking a model each turn, the simple way to think about it is like, well, what's the cheapest model that can handle this request, right? That's the problem you're trying to solve. But to solve that problem, there are some complexities you have to deal with. So first you have to even understand, well, what model can solve this problem? 
+
+Like what are the set of models that we can pick from solve this problem. And we mostly land on this conclusion with a good amount of benchmarking. And then we have a classifier that we've trained that can emit scores for inputs. 
+
+And then we use those scores to help determine, like, okay, which models and the available pool of models meet the bar for these scores. so you've narrowed down your huge selection of models, like we saw in the first slide or one of the first slides, to a set that are good for this task. Okay, well, you still have more decisions to make. So what's your effort level that you're going to pick for these models, right? 
+
+You could almost treat a model at different effort levels as different models, essentially. So that's just sort of like another multiplier for all the different things you have to think about. And then, as it's been alluded to, the cash. 
+
+The cash is like your best friend and your greatest enemy when it comes to this. Because as I'll discuss it could very well be the case that picking a more expensive model is actually the better and cheaper option if doing so would keep the cache that you've already built up. And since there were quite a few people who didn't raise their hand when I was asking about the concept of caching just to give you the 101 here whenever you're sending a request to an LLM 
+
+the work that's done to process that request can be cached in the key value cache. It's very interesting. Look it up. And such that your next request if your next request is just adding it's just extending the conversation 
+
+it's not adjusting what already happened then you really are only paying for the new stuff right? So if it matches one to one, the prefix of what's already been sent in the conversation, then you essentially don't have a price to pay for that. You actually do in the APIs, but it's reduced a good amount. And so that's what I was getting at was if you switch a model, the cache is like tied to the model that you're on. 
+
+Sometimes it's even tied to the reasoning. So if you switch one little thing, your next request doesn't matter how long the conversation is, you'll just pay for the whole thing as input. And that's one of the things you balance when you're trying to pick the optimal model. And then another very kind of subtle question you have to solve is the concept of the context window. So I'm assuming anyone here has used an AI or an LLM in any capacity. You've probably encountered some scenario where you send a message And then it just kind of pauses for a second and it's like compacting conversation. 
+
+like, hold on, you got to wait. You hit your limit and I need to compact. Well, you hit the context limit, basically. So different models have a different size context length that they can take as input. 
+
+And it's growing all the time. We're well into the million token context length world now. But we're also doing very complicated things with models that can hit a million tokens. And so you have to answer this problem where say you're in a model in your current turn, which your conversation context is like 800,000 tokens. And Fusion now has to pick, okay, well, what's the next model that I should pick? 
+
+And maybe because of scores or just because of the way that Fusion works its ideal number one top pick for a model is a model that has a context length of 200K tokens. Probably not a good choice to pick that model because you're immediately going to have to trigger a compaction. It's going to be a significant compaction because You have to get down below 200K. And that's going to be pricey and expensive. You have to wait for it. 
+
+It's a bad experience kind of all around. So these are sort of like the different variables you have to balance when you're doing any type of multi-model orchestration especially in one session where you're switching models in the session back and forth. So the fusion world we take all these things into consideration and then sort of as Ashna was saying what comes out of that consideration is what we call a plan where a plan is essentially 
+
+hey for this turn you're going to use this model for drafting. You're going to review it with this model, and if there's any problems, we'll rewrite it with this model. 
+
+And all of those are variable. Like every turn, they could be different models, and each of them needs to have this consideration, basically. go into it. 
+
+So with all that being said, let's give you a pop quiz here. So here's a new session we've just started. Just use your imagination. And I am saying to my agent, help me write my performance review. So I'll tell you up front, not a trick question. Which model would you say is cheapest for this request? 
+
+Not best, but just cheapest. Okay, people are saying V. And yeah, not a trick question. Haiku is, go forward one more. There you go. 
+
+Haiku is indeed the cheapest. All things considered, I would pick a really strong model for my performance review just because. don't want to leave that to chance. Okay, so another scenario. Now we're in, again, imagination, a multi-hour session with GPT-61 Sol, and we're like 300K tokens in, right? Who knows what we were doing beforehand, but Copilot is finished with its task, and I send a message, and I say, great, that looks great. Now add some unit tests. Also say thanks to your agents. 
+
+It can't hurt. Okay, so for this request, what model would you say would be cheapest to handle this request? I hear some A's, I hear some D's. Okay. 
+
+Hang on to your seat belts because it's actually, once I do that. A&B are the same for this specific scenario. And the reason for that is because we've already been on 61 SOL for 300K tokens. 
+
+That context is already cached. And this message I'm sending is just one little extra message in a whole 300K token conversation. So if I stick with SOL, I pay much, much less for those 300K tokens on this turn than I would for Luna. But the next slide here will explain a bit more about this. So headline here, right, is with caching, a bigger model may cost the same as or less than a smaller one. And you can bet that OpenAI probably did this on purpose, probably not a coincidence. 
+
+So if we look at these lines, the kind of the x-axis here is like the context depth, right? So it's like how long is our conversation? So it's like growing to the right, And then the y-axis here is the input cost per request at each of these context links. 
+
+And you'll see there's kind of a little discontinuity there at 272K because that's where OpenAI says oh 
+
+hey you're using a lot of tokens so you're going to start paying more per token. But that's not really here nor there for this. 
+
+So you'll see that that's kind of purplish line with the dashed black line. That is both SOL in cached tokens and Luna in uncached tokens. So they overlap perfectly there. So if you stick with SOL for that turn, you'll stick with the cash. You'll pay the same price. 
+
+You won't have the cash hit. So that's one of those just strange kind of interesting scenarios where you have to take into account both the capability of the model and then also the price you pay for the model. Because you could imagine Maybe the turn after that, I have a really hard problem. If I picked Luna, now I got to switch back to Sol. But if I just stick on Sol for that one question, same price anyway, we could be more efficient looking forward in the future even. 
+
+And also Terra is actually cheaper even than Luna if Terra is also cashed. I thought these examples were fun, so I kept adding them. So now here's another scenario. So it's similar to the first one. We're on 6.1 SOL again. 
+
+We're at 300K tokens. So we have a long conversation that just has been going on. So imagine that there's a whole lot of stuff happening in the conversation history. Copilot finished whatever the last task was, and now I'm saying, hey, I just got back from my one hour long coffee break, as you do. How's progress on the dashboard? And I'll tell you that the interesting part to pay attention to, the clue is that coffee break, not the coffee aspect, but the hour aspect. 
+
+So which model would you say is cheapest for this request? to respond to this message. Okay, I'm hearing A, hearing A. Okay, I think you're picking it up here. 
+
+So in this case, you could probably guess it was a trick question, right? The reason that it's A here, even though I just went on this kind of tirade about how the cached versions of the token. So the same for SOL, same price, is that the cash has an expiration. 
+
+And actually, there are examples where maybe SOL would have been equivalent here because the time to live for the cash is kind of configurable. There are flags you can set to make it last multiple hours, 12 hours, something like that. But for now, the common default case is like about an hour. So this is actually quite a common scenario, right? 
+
+Not just getting a one hour coffee break, but doing some work, a lot of work, setting off a huge task and then going to a meeting, something like that. Coming back and then asking follow up, like, hey, how did that big task go? what should we do next? 
+
+And in that case, you have to be aware that you don't have a cache anymore. Okay, so a little bit of like a high, super high level view of the service and the harness. So when I mentioned that we're when I mentioned also Ashna mentioned that we're kind of scoring models by capability and like figuring out some metrics and scores about inputs so that we can decide which model will be the best to handle a situation. That is happening embedded in the Copilot service. So in the same place that we're doing the inference is the place that we're making this selection. 
+
+And what comes out of that service is the plan, like I mentioned, The plan is fed into the harness, like any other request, basically. And we do some bookkeeping. We just validate it. And that's when we pick from those, we call them workflows, that's been described already, like the single cascade critique with whatever models were picked. 
+
+Okay, I think we go back to Anisa, right? Thank you, Andy. Okay, let's revisit this demo and see all the engineering considerations Andy played out live. Let's start out with Opus. 
+
+Maybe I can change my screen here. Everyone sees it? Cool. Okay. So it looks like we have a pretty functional website. Let me make this bigger. We can see six different bakeries. We can add them to our crawl. We can filter by neighborhood. 
+
+If everyone wants to visit the Patisserie, it's my personal favorite. Yeah, this all looks like it's working pretty fine. Let's check out how many credits this quality cost. So if we zoom in here, it looks like Opus 5.5 Reasoning High costs 70 AIC. 
+
+To translate, 100 AIC is roughly $1. So this is roughly 70 cents. This looks pretty cool. Let's try out Fusion now. 
+
+I am no designer, but this aesthetically looks a little more my taste. We can add things to our crawl. The functionality looks great to me. We can switch around. 
+
+We can remove these from our crawl. This all looks great. Now the real test. How much did this website cost? Let's open it up and see. This website cost 8 AIC. 
+
+That's 8 cents. That's a pretty substantial difference here. I think we can see that. So for, in my opinion, better quality and cheaper cost, it looks like Fusion is the way to go. 
+
+From the patterns Ashna walked through it looks like Fusion here thought the right pattern was single so that means we called the one single model 
+
+and we called GBT-61 Tera. So this is what Fusion basically decided was the right model and right pattern for best quality and cheapest cost. Let's switch back over to our content. So this was one instance of a positive Fusion experience, but online we're seeing thousands of people talk positively about their own Fusion experiences. The AT&T team had the opportunity to use Fusion pretty early on, and I think what Hari has to say on behalf of the team sums it up pretty well. Previously, developers would often choose a more powerful model for a complex task and forget to switch back for everyday activities. 
+
+Copilot Fusion eliminates that friction. Beyond the praise, we've kept improving Fusion based on the constructive feedback we get. From our September research preview and some internal AVs, we shipped a few improvements. 
+
+I'd like to highlight a few of those here. First, transparency. With any new experience, especially one where you give up that traditional control over the model picker, it can be hard to trust the result you get. And so now Fusion will show you exactly what model and pattern it chose so you can trust the answer even more every single time. Second, control. 
+
+It can be hard to hand over every single decision. And so with the three effort levels we walk through standard 
+
+high and max you can tell Fusion how hard to try and how hard to kind of invest in every single prompt. And then our model pool. Admins can customize Fusion's model pool, so we will only select models, your model pool. 
+
+kind of accepted. Looking forward, our team's goal hasn't changed. We're committed to giving you the best quality for your team's dollar. We have a few different initiatives we're exploring here. First, by popular demand, bringing your own model. We envision a future where enterprises can customize their own model pool and bring 
+
+say their own anthropic key and use that in place of a comparable module for Fusion. We're also working to make new Frontier models available as fast as possible in Fusion so we can continue to leverage the latest Frontier performance. And third, we're also exploring decisions-based models to bring better routing, better quality, and better cost overall. 
+
+And all these improvements will come across whatever client you're using automatically. Thank you guys so much for listening to our talk on Copilot Fusion and the harness behind it. We would love for you guys to try Fusion today. Linked is our general availability change log with written details on how to use. And if you're interested in seeing how Copilot performs on your own team's tasks, we also highly encourage you guys to sign up for the enterprise evals program. Basically our team will work directly with your team to design and run evaluations on scenarios that matter most to you and to cover the credits to set them up and run them. So highly recommend looking at it. Thank you guys so much, and we're looking forward to hearing your fusion experiences. 
+
+Ashna, Andy, and I will be also outside and around the room if you guys have any questions for us.    
+
+END

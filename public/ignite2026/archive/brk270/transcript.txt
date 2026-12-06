@@ -1,0 +1,281 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK270
+
+All right, I think we're about ready to get started. 
+
+My name is Pierce Bogan. I'm on the product team at GitHub. And James, I'll let you introduce yourself. Hello, I am James Clancy and I am a product manager at GitHub as well. 
+
+And I have to say this is the first time I've ever given a talk in a movie theater. Pretty cool. Shout out to all of you for making the hall over here from the main conference center. I already sent a ton of pictures to my son. 
+
+I know he's going to be super psyched about a presentation in a movie theater. So yeah, in this talk, I thought it'd be fun to kind of show you how we work at the GitHub team and specifically the GitHub Copilot team using the GitHub Copilot app. And I think it's kind of obvious by now, but like our jobs have totally changed over the last couple years. Our job is no longer to write individual lines of code or memorize coding algorithms or things like that, leak code problems, the level of abstraction just keeps going up. And so when I started on the VS Code team, that was a code editor. You would go in, you'd write lines of code yourself. Then we had AI completion that completed my line of code. 
+
+That was so magical at that time. Then it was completing several lines of code to maybe I'm using an agent to help me write a feature. And now I'm orchestrating many agents at once. And so at GitHub, we've seen just how much software engineering has changed. 
+
+And this is some data from our annual Octoverse report. And so you can see more than 40% of pull requests were started with an agent in September. We're seeing massive changes in the throughput of code flowing through the system. 
+
+And this is obviously because of coding agents. And so not only are we using agents to do more work, but a new class of ambitious engineering problems are now accessible to us. Many things that before were maybe anti-patterns in software development are now accessible to us. And so to make this real, let's talk about something we actually did on the GitHub Copilot team. And so we have this thing called the GitHub Copilot Agent Runtime. And this is essentially the runtime that we share across every single GitHub Copilot client. So VS Code, CLI, GitHub Copilot App, JetBrains, Visual Studio, Xcode, It's the same engine that's powering all these things. 
+
+And so obviously for something like that with the visibility it has, you want it to be super performant. So we want it to boot fast. When you send a session, we want to get results fast. We want there to be less memory, especially if you're booting up many of these runtimes to orchestrate multiple agents at once. 
+
+And so we basically explored this idea of can we port this thing from what it was originally written in, which was TypeScript to Rust. And so over the course of several months, Stephen and our team did this port entirely with the GitHub Copilot app. And we shipped this earlier this year, and we're about 18x faster from the time that you send a prompt to when the session starts, and 91% faster when you have concurrent clients. And this went from a couple 100 lines of TypeScript to 832,000 lines of production Rust code. And the way that Steven did this is obviously not by hand. 
+
+He did not port this himself, but he was framing the goal. Okay, we need to do this port, but he didn't just say do the port and let Copilot do it. He was actually breaking down the port into different components partnering with GitHub Copilot on the port strategy for each of them and the guardrails 
+
+what success looks like and actually built an entire system to validate and verify the outputs of the port as it progressed. And so there's a super long blog post from Steven as he has done often on the.NET team where he goes into the full in-depth breakdown of this sort of thing. But this is the types of projects that we're now tackling on the GitHub Copilot app team and are accessible to you with coding agents. And so I already kind of alluded to this, but we did all of this port in the new GitHub Copilot app. So this is our new surface that we've been building here at GitHub for partnering with coding agents. 
+
+It's kind of born out of our our own experience partnering with agents and some of our other services and what we felt like we needed as a team as the models kept getting better and these coding agents were capable of more and more ambitious tasks. And so we felt like we needed a service that allowed us to go from idea to merge pull requests as fast as possible. We needed something to help me identify high value work to orchestrate coding agents to help accomplish that work. And then finally, okay, great, I've opened a ton of PRs, but I actually need to validate that output and land pull requests. And so to do that, we're just going to jump into a demo right away over here. And it looks like you're playing a little game inside the GitHub Copilot app. Why don't you give us a tour of the app? 
+
+All right. So GitHub Copilot app is great because it's an agentic surface that was designed from the ground up for building, for using AI. And whenever I started a new session, I'd open up Terminal and like, what do I want to work on? 
+
+That question was always one of the first things I'd have to think about. And having the app, I can just jump straight in and say, okay, I'm going to work on this session. Let's click on this issue I have that's been assigned to me. 
+
+And I can click new session. And I'm going to run it on this computer. And without any thought process or anything for me to get going, I can just get that session going. 
+
+And now it has the context from that issue. That issue could have a crash report or a stack trace or anything that it needs. And now the AI is working without me having to, how do I link these two things together? How do I prompt this? 
+
+And how do I get going? And it makes it really to get working and to start building things without any thought. And I can start doing that as well with a pull request. I can go into pull request and start working on one. 
+
+And every time I start working on a pull request, I always am like, I still can't remember the Git command to check out a pull request branch. But I don't have to, because I can just say new session and start working on that. Or I can use our review UI and just start. 
+
+and start interacting with that session right there. And I can choose to run it on my computer or on the cloud to save my compute resources. So what are some of the other things, just taking a quick tour of this UI, we saw how we can get started from an issue, from a pull request. 
+
+What's all this stuff in the left-hand rail here? Yeah, on the left-hand side, we've done a lot to make it really nice and easy to use. We have our project session where you can add multiple projects together. It's like, hey, what project do we want to work on? I can mix a couple repositories together. Or we have the idea of like a quick chat. is not tied to a project. 
+
+I have some that I use a lot, my meeting notes after every meeting. Hey, go get the notes for my meeting and it'll go look at the transcript from my Teams chat and bring that in. But I can say let's add a new repo. 
+
+I can add a GitHub repo, an Azure DevOps, a local folder. It can be my documents folder and say, hey, go scan through all my Word documents and let's find some of the correlations between them. And I can do all of that directly in the app and it just keeps track. track of everything. So when I restart this machine, every single time I open the app, all of my sessions come back. There's no me thinking, what was I working on? 
+
+Which terminal, what's the command to resume that exact terminal to that exact state? I can just do it and manage all of my projects in one surface. Yeah one observation that we saw when we were looking at even just building the GitHub Copilot app 
+
+to land changes we often have to land it in multiple repositories and some other tools are focused on one repo at a time or one folder at a time. And we needed something that gave us a view and the ability to orchestrate sessions across multiple repositories at the same time. 
+
+So let's jump back over to the slides. And I'll kind of give you a little bit of a tour of the app today. And we're going to start in orchestration. Then we'll talk a little bit about, okay, we've been doing a lot with these agents. How do we actually make sure they land in the code base. 
+
+What does scaling look like on our team? How do we actually make this work at scale for all the types of things we need to do inside the GitHub Copilot app team? How we use the GitHub Copilot app for everything, not just writing code. And how you can customize it to however you and your team work. 
+
+So I already kind of gave a little bit of an anecdote on like, I used to be the PM leader for the VS Code team. I was there when we had ghost text and I kind of saw how developers partner with AI and how it was changing. And that level of abstraction continuously being raised from I'm completing a line of code to several lines of code to I'm writing a feature to now I'm orchestrating many agents at once. And so really to achieve more for you and your teams to do, to achieve more, you have to orchestrate. And so the app really was built around this idea of orchestration. And so to make orchestration easy, we basically exposed the entire GitHub Copilot app itself to the agent. So that means the app can drive the app. 
+
+So here I asked, what are the top five issues? And then I said, go create a session for each of these issues. And so the agent itself can go spawn its own sessions, explore things, and I can even have it report back to me. So I can say, report back to me as it progresses or create these sessions in plan mode. 
+
+I want to review all the plans individually before you start the work. And all of these things are happening at the exact same time on my machine, and each session is isolated from another. So the code changes won't step on each other. The GitHub Copilot app has all of the constructs built in to orchestrate these sessions. And so now this is a really powerful primitive, this orchestration construct. And as we started to orchestrate more agents in this way, we kind of ran into a few challenges. Who is using AI and is kind of exhausted from using AI all the time? There's more changes than ever, a lot to keep up with. 
+
+On our team, that was a big challenge. Our brains are not made to simultaneously manage hundreds of coding agent sessions at once, go into each one, review it, triage it. That's not what engineering should be, right? And our brains are not evolved to be able to handle that level of information and context switching. So we saw that as we really got into the edges of orchestrating creating hundreds of tasks at once. The other thing is that work is messy, right? I already kind of alluded to this, but it doesn't always cleanly map to one or any repository. And so we needed a way to uplevel ourselves away from managing individual agentic sessions to managing outcomes. And so projects are kind of this construct 
+
+we'll see them a little bit more in a second that allow us to kind of work on a specific So something incredibly narrowly defined all the way up to something incredibly broad. Like I have a personal chief of staff agent that is managing all of my other agents in the app and pulling all my team's contacts and things like James was saying earlier. And so people have been doing some really cool things with projects. We announced it a couple weeks ago at GitHub Universe. 
+
+And you can see here on the right-hand side of this screenshot, If I want to, I can always still click into any of these sessions, see the full chat log, see the output. But the basic idea is if I don't want to do that, I can just stay in this main chat, which we call a coordinator chat. And basically I just fire stuff off in this chat. 
+
+As these sessions are doing things, they will bring back updates to me in this main chat. If there's things that need my clarification, it'll be surfaced there. And so it's kind of this idea of like, My primary review artifact used to be a line of code, and then maybe it was a session log. 
+
+And then as I have many session logs, I can no longer review the session logs. And so it's kind of being upleveled yet again inside the GitHub Copilot app. So we also wanted to give you access to more visual ways to interact with your agents that aren't just chat. And so we have this thing called canvases in the GitHub Copilot app. And in the simplest form, they are just UI that you can extend the GitHub Copilot app with, and we'll see some examples of that. 
+
+But they can do so much more. So those same orchestration tools that I just talked about where the app can create sessions, can steer work, can report back, all of that is available to a canvas. And so we've been partnering with people like Atlassian to create canvases for things like Jira. 
+
+So the same workflow that James just showed for a GitHub issue, you can do on a Jira ticket. We also have worked with the Sentry team. So at GitHub Copilot app team, we use Sentry. And as crash reports are going in, I can triage in the canvas, assign the agent to explore them, and remediate. We even have partnered with the GitHub security team on a security canvas. Same thing as I get security recommendations code scanning alerts Oftentimes if you look at your GitHub repo and you see the recommendation 
+
+that number keeps going up and they're never remediated. And so when we talk to teams, the reason that this was often the case is, one, they had no idea what that security recommendation was, so they needed someone to explain it to them. And 2, you just don't have the bandwidth and you need to go tackle it. And so we've been exploring some ways that with our partners that you can use kind of UI to actually drive the GitHub Copilot app. But of course, you can always build your own with the slash create canvas command as well. So when you run these agents in parallel, another massive bottleneck for our team has become the actual machine that you're running these coding agents on. And so it's not so much the actual like agent loop and booting that copilot agent runtime I was talking about earlier but if you start getting into some of the things we talk about later where your agent is you know building source 
+
+it's booting the app it's driving the app and validating its changes you know if you get to three or four you know 
+
+nodes going at once playwright driving your thing even on a relatively top of the line MacBook Pro my machine can come to a grinding halt. Also, because of the whole work tree model that allows us to orchestrate multiple sessions at once, you're effectively creating copies of your repo on local disk. And so if you're mass orchestrating, then your disk space will also become a bit of a limiter on your ability to orchestrate. And so we just rebuilt the entire cloud agents infrastructure for GitHub, launched it a a couple weeks ago. So if you've given the old one a try, go give it a try again. And basically, these cloud sessions run in a secure sandbox by default. We optimize them to start fast. 
+
+So typically when you start one of these cloud sessions, you should get a token back. So something's streaming back into the chat within 10 seconds. And they're also snapshotted. So like if I kick something off and I close my laptop, I come back later, I can resume that sandbox very, very quickly. It has all the previous data. 
+
+I don't need to rebuild the image from scratch, which was a problem with some of our previous cloud incarnations we had at GitHub. And of course, when you move your agent loop from your local machine to the cloud, you also unlock some other things, right? So I can now move this session anywhere. Because it's not on my local laptop, I can work with it on the new GitHub mobile app, which I frequently do. I can work on it in VS Code. I can change devices. I have three or four machines that I frequently work on. And my sessions are just there, right? 
+
+Because they're in the cloud, they're not actually on my local machine. And so this has enabled us to push more and more work into the cloud with this functionality. So one of the awesome things about GitHub Copilot is model choice. We talk about that a lot. And different models are good at different things. And if you ask pretty much every single team, what is the best model? and you ask them to reflect on what their answer was for that a month ago two months ago 
+
+three months ago six months ago they'll often say not just a different model 
+
+obviously because new models are constantly coming out but a different model provider entirely. And so then model choice becomes really, really important. But then, of course, the next obvious thing is, okay, it's great, the model picker, when I click on that in GitHub Copilot, it has all these models, but what am I supposed to use? And it's actually a very difficult question to answer. 
+
+It's an incredibly personal thing and there's pros and cons of each of these models. And so we started building this thing earlier this year called auto mode that basically routed based off your prompt that task to a model that was a good combination of intelligence and cost. But what we actually learned in kind of exploring this a bit more is if you take multiple models and you blend them together you can actually achieve even higher resolution rates and offline evaluations at better costs. 
+
+And the reason for this is every single model provider has basically their own perspective on what the training data distribution should be for the models that they're building. And that is product taste that they're building into the models. And so all of these models, just like humans, have strengths and weaknesses. And so basically the way that you can make sure that the right things are happening is by orchestrating multiple of these models from different providers together. And so Satya talked about this today in the keynote but we're seeing some really exciting things like Copilot Fusion being five points better than Opus on resolution rate at more than half the cost. 
+
+And so we're starting to see some really, really exciting things. And I know for everybody on our team at GitHub. We're self-hosting with Copilot Fusion all day, every day. None of us are manually picking models anymore, and we let Copilot Fusion pick the best model for the task that we're working on. So with that, let's jump over to James, and he's going to show us some of these features in the GitHub Copilot app. 
+
+All right. So I'm going to jump into a couple things and kind of how I work. So I am a PM, but I still write software, a lot of software. And so we'll look through a couple projects. 
+
+that I have on here. One I want to use, this is one that I use to show off the canvases and how powerful it is because this whole right-hand side is customizable. Everything in this pane, you can customize. We have some built-in canvases like a change log or what changed. But if I click on a link, this is a site I was building with my kids. So we have a little countdown timer to our next vacation sitting on our, running a Raspberry Pi. 
+
+And We wanted this to look good though. I didn't just want some weird number thing. And so I had to work with the agents to get the look and feel. And so by having a built-in browser, these canvases add context. 
+
+That's all it comes down to, right? Agents can make the best decision when they have the right context. And having that canvas be able to have a two-way communication between the session, it opens up a lot of possibilities. So with this one, I can just say, okay, let's do this pick thing and I can click on any header. 
+
+Like let's say the fonts were wrong and the types. Now when I do this, you'll know it added context to that chat session. So now, as I'm saying, hey, let's fix the fonts, it knows what I'm talking about. It's just not making something up on the fly. 
+
+And it's not guessing. And so giving it appropriate context helps A lot. And you can take this very far, because you can add. We have a bunch of awesome ones built in, but you and your team can build as many of these as you want. I work on a point of sale software for my wife's store, and I have a canvas to help me deal with the GitHub issues on this. I'm the only person who works on this. Well, my AI is the only person who works on this, but I need to be able to triage these issues. 
+
+And so I have a start a triage session. When I click this, it'll actually start a new AI sub-session that will go and actually work on triaging these issues. And while that's running, I'm going to go through and I'm going to click on a couple of these. So if I say, let's make a couple of these sessions, let's go work on a couple of these. 
+
+When I built this canvas, all I did was I did a slash create canvas. I did that command. And I said, build me an issue triager that also allows me to orchestrate. Very basic. And so with that, I can say, what model do I want to use as the orchestrator? 
+
+I don't think I have added HydroFusion to this. I told it to auto update the model, so I didn't actually try it with HydroFusion. So we'll throw that one in there. 
+
+I think that's the Copilot Fusion. You're seeing the underlying name for it. But I'll say, let's get these issues done. done, run two of them in the cloud and run one locally using GWEN 3.8. 
+
+Now what's going to happen is this is going to start another session. So we see the one session that's starting a triage. We'll have another one that pops up and it'll be our orchestrator. Now that one is going to run the orchestrator locally, and it's going to start three more sessions. Two of them are just going to run on the cloud, and it'll pick the best model it should, or it thinks it should. 
+
+And the one I specified, Gwen 3.8. You'll notice that's not anywhere in our model pickers. It's not hosted at Microsoft or GitHub. This is one that I'm running locally. I'm actually running, and so it can run and use my local models. And I'm using Hydra Fusion or the Copilot Fusion as the driving model. I always pick one of the thinking models as a driving orchestrator, because now whenever those sub-sessions, those child sessions have a question, well, they get stuck, right? 
+
+You've seen the sessions go for a while, and they're eventually like, oh, I'm done, or I don't know what to do. It'll now always talk back to its parent, and I have agents, driving agents. That's the way to get a lot more done and to make it to where you're not so exhausted, because now I'm working and I have AI managing and babysitting those sessions. 
+
+not me. I have one session that I talk to. One thing that's awesome about this app is every session can talk to other sessions. That means cross project. I can have a quick chat that's not even tied to a project and ask at the state of another project. If I'm working on three different projects and they're both all doing something similar, I can say, hey, go ask this other project how we handled this. It'll start up a session and it'll actually ask it those questions. So having these agents orchestrate and talk to each other, unblock so many features and make this a lot easier to use and to work. 
+
+And as these start popping up, we'll see which one, this one's running on GWEN 3.8. And the other ones are going to start cloud sessions and actually go and pick an appropriate model. And so you can be as perspective or as you can tell it exactly what you want it to do. 
+
+Hey, go build these ones up. and which ones I want it to do and how I want it to work. And now that that's running on the cloud, I can now go on my phone and actually manage that session and take care of it. And so this building your own canvas or way to orchestrate really opens up things and makes it very powerful to get things done. And so you can not only just do this from a canvas, but you could also just type in this chat here and say, go do the thing. like you said, for the Copilot app, we often need to land changes in the agent runtime and Copilot SDK and also app, right? 
+
+So we're landing multi-repo changes. And so to your point, you can just ask and it's going to orchestrate the sessions in the correct repository with the right context. And then also we're building many GitHub Copilot clients, right? VS Code, CLI, app, JetBrains, VS, VS Code. 
+
+Right? So many of the implementations are similar in shape. And if the implementation doesn't already lie in the Copilot SDK and we need to do some UI work, okay, great. To your point, if you have a reference implementation already, like often I do this very frequently for the GitHub Copilot app, like go look at VS Code, go look at CLI, right? And these agents work really well when they can go read like the context of another code base, understand how they work, and then implement the same thing here. I was working on some VR games and I had to update my multiplayer server and they all use the same multiplayer So being able to say hey 
+
+server session you deal with the updates to the server. Now when you're done, tell each of the games, here's the new API endpoint, and here's how you interact with them. And it went and started up sessions for four different games, and they all updated at once. And you can nest these as many deep as you need to. This is just a fun project I've been working on, and you can see that I've got a bunch of sessions working on this. 
+
+These are actually doing 3D modeling. I'm having it build a Monabot because I want a Monabot on my desk. And so you're able to have sessions do very complicated things. 
+
+And having them work together to where originally I didn't like the way the arms work. And so I said, okay, have one session go redesign the arms. And then I had built a new visualizer that used the new arms. And being able to have these sessions communicate, talk, and work, I only deal with this main session. And I let the other ones go work on their own things. And I say, what's the status? What's happening here? 
+
+What do I need to print? What's ready? And having that orchestrator makes it to where I can work on multiple projects and I can even start having one chat that orchestrates multiple orchestrators and to where I have one chat I'm dealing with. Really start having agents drive agents and it's going to really open up a world of opportunities for you. and I mean, of course, depending on what you're working on, your partnership with this thing is going to look different, right? If it's something you need to be super involved in every single detail, you can do that in the Copod app. If it's something where you can be a little bit more hands off, great. 
+
+Both of those partnership styles are accessible to you, like James was saying, like he can stay in this top level session here and steer from there. But if you've ever wanted to jump into one of these other sessions, of course, he can always go in there, review the work, prod it, steer it in the way that he wants. Absolutely. And even with that, even when I do want to be more involved, I have one session I work with to come up with a plan. Let's come up with the entire plan of what we're going to build. Let's come up with these issues. Let's break it down. 
+
+Help me break it down. I don't want to write requirements docs anymore. I don't do that anymore. I work with my agent to do that. Fantastic. Okay. So that's some of the orchestration capabilities we have in the app. And we've kind of talked a little bit about this, or at least alluded to it, how our review artifact used to be the code, and now to some extent it's the outcome, right? 
+
+That's the primary thing you're actually reviewing. And so that was another thing in addition to orchestration that we thought a lot about when we were building the GitHub Copilot app. And so the GitHub Copilot app makes it super super easy for you to verify changes directly in the app, especially for web-based projects. There's A one-click run experience. You can configure your own scripts. There's an integrated browser. 
+
+We just saw that thing is wired up with Playwright so the agent can actually go in drive the UI take screenshots 
+
+iterate make sure it's actually solving your requirements which is really 
+
+really nice. And it can even do things like explore the performance characteristics, right? So there's really cool things you can do in terms of the review as at least the very first outcome you're going to do. 
+
+Did it do the thing or did it not do the thing in the way that I want? And then I may go look at some of the other details in there. Another thing that we do a lot of on our team is agentic self-validation. And so basically what this is having the agent go do a lot of the initial legwork for this process on its own so that when I'm clicking into a session or viewing a pull request this information is already available And so we have several options available inside the GitHub Copilot app. We have that built-in browser thing that I already talked about. We also now have a 
+
+as of today an extension for Chromium-based browsers so Chrome and Edge where you can actually do this in a regular browser with the full context of everything that entails. And GitHub Copilot can go drive browser tabs inside of your Chrome or Edge browser. 
+
+And for apps that are desktop apps, like in the case of the Copilot app, Electron apps, legacy GUIs, or apps with no API, we also have desktop computer use. And so this can actually go and drive the app just like you would as a user. And actually, I find this very, very interesting because you can basically ask the app to validate things. And you can be purposely vague. And if the agent struggles to validate the work, then that's kind of a sign that the usability may be poor, right? And so in some ways, I've experimented with this in mass. Every night go look at all of the GitHub cohort app issues 
+
+go spin sessions pull down main build the app and actually try to go reproduce all these issues based off the context we have in the issue. That's the sort of thing you can now do with computer use, which is super cool. And so in all of our pull requests, we have basically videos auto-attached from our agent, where it's gone and actually driven the app. 
+
+It's recorded before and after videos. And of course, we can give feedback in our agent session or directly on the PR. Of course, when you're doing more work, you're going to find that the challenge is landing that work. So even before AI, landing PRs is a challenge for basically every single team for different reasons. Like for some it's code review, for some it's other challenges they have with their engineering system. And now it's even harder with the throughput of coding agents. And so we built this feature called Agent Merge to help with this. And so basically it monitors your pull requests, will handle merge conflicts, address review feedback, and will fix broken CI. And so we basically toggle this thing on PR inside the GitHub Copilot app, it's going to go do all that for us. 
+
+If it's a relatively safe, quote unquote, change, agent merge can auto merge the PR as well. We don't generally have that on, but basically I don't have to babysit all of these PRs I'm sending anymore. My agent is doing that for me. 
+
+And it will push back. Like if there is a silly review comment on the PR, it's not just going to blindly go actually execute on that review comment. It will push back and say, does this actually make sense to do? And so this has been absolutely critical for improving our time to merge on the GitHub Copilot app team. And so maybe just a bit more on how we're doing this at GitHub. For us, the pull request is really another way for our team to validate the outcome. 
+
+It's our final gate to say, do we endorse this idea living in the code base? We have kind of moved beyond traditional code review and a pull request, like style comments, things like that. We mostly trust AI code review to go do its thing, Copilot code review. We also have our own code review agents that each of us have set up. In addition to that, they kind of look for different things. So as a product manager, I'm like, does this thing have the right data? 
+
+Are we covering all the scenarios that we have in the issue? And so everyone kind of has their own pet things that their review agents are looking for, and they go add comments. And then of course, with agent merge, it goes and cleans it up. We have tools to self-evaluate pull requests for risk and drift. 
+
+So like if there's architectural things that are changing. If there's UI changes, we actually see that on the pull request. That's something that goes into Teams and Slack for us. 
+
+So we can actually review and say, is that actually what we want? Because often your coding agent can go do something you don't want and make an accidental UI change. And so all of those sorts of things are reviewed. We have performance drift that's managed. 
+
+So if a pull request is touching any particular part of the stack that's risky in terms of performance, there's a whole performance benchmarking suite that's run as part of that. And of course, we're using feature flags very, very heavily. We staff ship features daily to the team. We use telemetry and AB experiments to basically roll these out and monitor how they're going to promote them from GitHub staff to all of Microsoft to pre-release to public for everyone to off by default to on by default. And so that's also pretty much all done inside the GitHub Copilot app. Right before this, I progressed an AB experiment inside the GitHub Copilot app. And of course, Heavily using agent merge to help with the pull request housekeeping. So with that, let's jump back over to a demo. 
+
+Yeah. So a few things I wanted to show on this is we have things that we set up. We make it really easy to set up automations. 
+
+I was digging into another one. But we can set up automations that run and happen. And I have some set up for different projects. I was showing off the point of sale. I have multiple every time there's an issue that goes in. 
+
+Go triage that issue. See if we can determine what the issue is or if it's valid. I have issues that are automatically filed from every time there's a crash from Crashlytics. 
+
+File an issue for me with the stack trace and all that type of data. I run security reviews that run on a weekly basis. Go do a full code review. Let's check for any security flaws or new things that have come out. And as these models progress, Oddly enough, every week it finds new issues to file. And so I have new things that I can work on or I can put my agents to work on without me having to deal with things. I have a daily debrief that runs every single morning. It goes, it checks my Slack, it checks my teams, it checks my emails, checks my calendar and says, this is what your day is going to look like. Here are things you need to reply to and I tell me priorities. 
+
+Don't just say this is your day, but here are messages that you need to reply back to. I'm behind on Slack right now. I know that because I've been at a conference. So as soon as I'm done for the night I'm not going to be done until like 930 
+
+10 o'clock tonight I'm going to jump on and say hey Slack 
+
+what do I need to reply to before I can go to bed? And it's going to tell me what messages I need to reply to right away. So tying up these connectors and having it do more than just coding tasks, it's amazing. And this issue triage that it goes through and does, I just found this today. 
+
+I wasn't paying attention. And I fixed this today. my Azure database was almost full for my wife's point of sale. 
+
+She would have been very mad in a couple weeks when they couldn't actually post transactions. And so I had the agent go increase the file size because I was hitting that two gig limit. So I had it bump it to five. And so now getting these automated things, this is real life, real world things that it's finding by it doing audits and it dealing with that for me. And One day, she would have just called me and said, hey, our software is not working. 
+
+And I would have no idea why. And having the agents take care of that for me. A lot of this goes back to also just making sure they have the appropriate context. 
+
+Pierce was talking about having it drive the things. The thing that I run into the most with AI is like, go build this. I like to build apps. I like to build websites. I always like to build fun things. But it's like, okay, I added that screen for you. And then the moment it goes to Then you go to try it. 
+
+You're like, exciting. You're done. I'm going to play with this. And then you open it. 
+
+You're like, where's the screen? And they're like, well, I built it, but I didn't give you a button or a way to navigate to that screen. That happens all the time. And so when building mobile apps, there's a mobile canvas. 
+
+This canvas was built by a third party. It's one of our friends over on the Microsoft side who works on the mobile dev tools built a canvas. This can stream the iOS and Android simulators directly into the app. 
+
+And by doing so, it gives it additional context. So now I can say, navigate to the songs tab. By doing this, now that the AI session has access to the visuals, it can see that app. It can now actually make sure, hey, when you're building this, make sure you launch in the simulator. Make sure it works. 
+
+Make sure you think you can go tap on those things. The entire accessibility framework is exposed because it has deep integration now with that simulator, so it can query the UI elements. If it can't find something, it can actually send that image off and actually upload that image and do. And then you can see it actually tap, interact, and drive the UI. And so we know that it's working. I can have it run my entire UI suite. And then if something fails, it was running that. It sees it running in the simulator and knows that context. And so being able to add additional context and make sure that your agents can work and iterate on themselves and auto react and being able to say 
+
+hey I added an automation to it like you said every time there's an issue go triage it. Tell me what to work on. 
+
+Tell me what the state is. Go look and see if you can tie this and correlate it with our analytics. Do we have an uptick in something? And so now we're crashing other services. And it can do more than just the code base. 
+
+My database was not in the code. But having it go and check my resources and things regularly, it was able to find those issues, including ones outside of my code base and even running on Azure. Do you have a pull request that's kind of in flight that we can just very, very briefly take a look at? So this is a pull request I was working on. 
+
+I started by doing a new PR. And I actually might have been working on this. I think I was working on the session itself and ended in a pull request. Having good CI is very, very important. If you're going to move fast with AI, you need to be comfortable and to make sure that it's not going to regress things. If you don't have CI, tell it to build CI for you. 
+
+It'll do it. You don't have to set all that up yourself. Have it build out a set of unit tests. Have it write tests every time it does code. And so here's a pull request that I was working on with a daily overview report we added. And this one, I actually didn't get it merged in on time. 
+
+I should have put it into the auto mode. We have this auto agent merge, and you can check what you want it to handle. Do I want to deal with any of the pull request issues, resolve conflicts, and then also merges? So I'm going to say yes, but I can say if I don't want it to merge, It'll take care of everything but leave it unmerged. But I want it to merge. 
+
+At this point, I'm normally ready for it to go in. So I can just say agent merge. And now it's going to start a session that's going to manage and deal with those. And it's going to make sure that this thing gets merged as soon as it's ready. So it's going to work on resolving those merge conflicts for me. And it's going to just get that updated with the existing stuff. 
+
+And I don't have to babysit. I've had many a times where something's broken. For some reason, a security certificate expired or some API is down and You need to get the release out as soon as possible. It's a requirement. You need to be able to do that stuff. 
+
+And me not having to babysit that PR, and now I can start working on other things that are important, it's life-changing. Totally. Yeah, like I said, that's one of the most critical things for us on the GitHub Copilot app team is agent merge. We've also brought that to other GitHub Copilot services. 
+
+It's also available now in VS Code as well as Copilot CLI. So James already talked a little bit about this, but we have this thing called automations. Basically, this is a good way for you to scale the work that you and your team are doing. If you have something that's super well defined, you have a goal, you have guardrails, then automations are really good for this. 
+
+And so like you already mentioned, your day prep one, issue triage is one. We even have one for fixing bugs in the app. They can be scoped to you or your team. So we're increasingly seeing a lot more team workflows, especially for things like issue automation. You can run them on a schedule, there's eventing, so if it's, I want to run this automation every time a new issue is open, great, you can do that. Every time a pull request is merged, great, you can do that. 
+
+And so two recent examples on our team we used this to optimize our CI times and we were able to get our time to green which is one of our critical engineering system metrics we tracked down 50% in two weeks. Literally just a self-hill climbing automation that was running constantly. We set a clear goal. We gave the agent some guardrails, like you can't delete the test to make it go faster, right? And let a hill climb. 
+
+And David Fowler, anybody know David Fowler? David Fowler's been sharing some great performance optimizations that he's been doing for.NET runtime, also using this approach. So we're actually going to skip that demo since we already saw a little bit of that. But we've been kind of talking a little bit about it, but we use the app for so much more than just writing code. Of course, the app is our home for software engineering work, but even before AI as software engineers, most of our day was not writing code, right? 
+
+It was a lot of the things around the code, writing a spec, triaging feedback, analyzing telemetry, building out marketing assets. The GitHub Copilot app can use this too. One very interesting learning from shipping this app internally and shipping it to staff at GitHub originally it's like we're seeing a lot of people use the GitHub Copilot app who are working with engineers but are not traditional software engineers. So our sales team is actually the best adopter of the GitHub Copilot app here at GitHub. 
+
+That's crazy. Our legal team is also using the GitHub Copilot app. Of course, our design team, our product managers, we're all actually building features and collaborating with our engineers in a way we never have before. 
+
+We have equal ratio of designers to engineers on the team. We have a couple PMs, and we're all actually contributing to the code base and using the GitHub Copilot app to do our work. So the app obviously needs to work like me and my team to be as productive as possible. And of course it supports all of the common agent customizations constructs like plugins, skills, MCP servers. But we built this UI inside the Copilot app that kind of makes it super easy for you to discover these things, install them, and get up to speed with them. 
+
+And of course In this tab if you're using something we'll talk about later called enterprise managed settings the really cool thing about that is you can actually go in and basically define an organizational marketplace. And so we've seen this with the example of the GitHub sales team. We want every single member of our sales team to have access to a set of plugins that our team has curated for doing sales. And so like I should be able to query account information and prepare for a review and update me on the latest things that the GitHub Copilot engineering team is doing so that I can be ready for this call. We don't want people to have to go and install those things. 
+
+When I open the app, they should just be there. And so you can use this thing called Enterprise Managed Settings to actually go do that. So customizations are super valuable and a really important way you get the app to work like you and your team. 
+
+We are heavily using these on our team. We've built a ton of plugins, skills, MCP servers. We have this thing called Agency at Microsoft, literally like 3,000 plugins. It's our organizational store for all customizations at Microsoft. Those are accessible inside the GitHub Copilot app for Microsoft engineers. 
+
+So MCP servers are super powerful, but they're also very frustrating. So you have to configure them. You constantly have to reauthorize them because the auth token expires. They don't flow nicely from device to device. So if you're working on multiple devices, it's very annoying. 
+
+If you're using cloud agents, your local authorization context on your device isn't there. And so we built this thing called connectors to solve this problem. So basically, instead of going and configuring MCP server and signing in and that configuration living on your machine, you basically just sign in one time. 
+
+I'm actually going to hop over to Clancy here because I see he was showing it off. And Basically you sign in once and this connector once you hit connect here this is immediately available to use 
+
+obviously in the GitHub Copilot app but on every single GitHub Copilot surface so app CLI VS Code 
+
+any other surface on any device right for my local agents as well as my cloud agents. And so that is huge for me. Like we mentioned, how can I push more of my workflows into the cloud? For our team, a big limiter was actually, the tools don't work there. 
+
+And they can't get the context they need. And so these connectors are available to those cloud environments. And so we're using things like Sentry to go do stuff in the cloud with the Sentry connector. And so the friction for your team to bring in external context into the GitHub Copilot app is much, much lower with these connectors. 
+
+Yeah, I had Azure MCP. And so a lot of times I was asked to deal with a lot of things when I first started at GitHub, like, hey, we need to know numbers, telemetry. I still don't know how our telemetry is stored because I haven't had to. At the Azure MCP and I'm like, hey, go query our telemetry and help me come up with, break it down by cohort, break it down by anything like that. Now, because those are installed, I have AI deal with all of that for me. Yeah, like literally this Azure Data Explorer one is 1 I use every single day. 
+
+The Slack and Work IQ ones are great, right? Like you said, like it's not even just like catching up on my day type of tasks. Your context doesn't just live in GitHub. Of course, that's where a lot of your issues, pull request, code lives. But there's a lot of collaborative context you have in design meetings, in Slack. And so being able to bring all that into the Copilot app for your agent to operate on, those just make the outcomes and types of things you can do in the app even more powerful. Go through all of my customer notes that you've taken from all of my team's meetings and then correlate the data we've seen between them. And let's look for the, like have it analyze that data and say, analyzing meeting notes is not something I would ever do. 
+
+I should. But having an AI be able to go through that and say, what are the trends we're looking at? What are the most common issues or common themes we're seeing across all these times I've met with different companies? And being able to have the agent deal with that for me is just amazing. Yep. 
+
+So I already kind of referenced this but the app has access to these super powerful governance constructs to help you securely manage the app and configure it to the best possible setup for your team. So for instance, you can change the default model. So if you wanted to say Copilot Fusion High is the default model in my organization, you can do that. 
+
+Those defaults matter a ton, by the way. We see that often there's many users within organizations who don't change the defaults at all. And so that's one of the most powerful levers you have to get better results and better control your costs in your organization is by changing the default model. 
+
+You can also do things like enable or disable MCP servers. We already mentioned plugin marketplaces. You can define plugin marketplaces. You can say, I want these plugins to be pre-installed for these users. 
+
+Those sorts of things are all accessible to you in enterprise managed settings. And so this makes it so that every single GitHub Copilot app user can use the app securely in alignment with your organization's constraints. And any new user entering the app, they have the best possible defaults to get started and be productive right away. And so, we've only actually had the GitHub Copod app out, in GA for like, just since June. And it's been awesome to see the adoption of the app since just the launch a couple months ago. We're already seeing fantastic update from many teams. 
+
+A lot of them are betting on the app. It's like this is the surface that our software engineers are using to build and manage the agentic software development life cycle. So we're doing that at GitHub. It's the primary surface for many GitHub engineers. But this isn't only happening at digital native companies or software engineering companies like GitHub, but also in more traditional industries like finance as well. 
+
+And so Macri Bank is one of Australia's largest financial institutions. And I love that they're getting all of the productivity upsides of embracing coding agents while not comparable. compromising on the security controls that they demand and their industry demands using the GitHub Copilot app. And so we're seeing teams in every single industry of every single domain using the GitHub Copilot app to build software based off all the principles we already talked about from orchestrating to verifying to landing to automating the work. It's just been fantastic to see all the momentum behind the GitHub Copilot app since launch. So my CTA to you is to go get the GitHub Copilot app. 
+
+If you haven't used it already, Give it a try, enable it for your team. I will be at the booth all day tomorrow. And so you can come to me and I look forward to you trying it today. And come meet up with me tomorrow and tell me exactly all of your feedback, things we can do better, things you like. 
+
+And with that, thank you for attending and go orchestrate.    
+
+END

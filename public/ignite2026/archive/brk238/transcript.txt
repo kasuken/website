@@ -1,0 +1,231 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK238
+
+Hello, everyone. Welcome to the Frontier Tuning session. I'm excited to share the progress on Frontier Tuning. This was announced by Satya at Build. And with Frontier Tuning, you'll be able to create your own enterprise learning loops. A little bit about myself. 
+
+I'm Ranbir Chandra. I'm the vice president of Frontier Tuning. I joined Microsoft 21 years ago after my PhD from Cornell in computer science. Most of my time is in Microsoft Research, where I've published over 150 papers, 150 patents. And about a couple of years back, I moved over to the product side to lead this awesome effort with Frontier Tuning. The reason I'm so excited about it is because it brings the best of science, best of engineering, best of infra, best for product for a cause I really care about. That is how to let every enterprise and every person own their intelligence. So a key value prop with Frontier Tuning is the following. Customers get better results, cheaper and faster if you use AI that is tuned on your data and your workflows. Before I get deeper into it, let me talk a little bit about how do existing models keep getting better. When A Frontier Lab releases a new model, at a very, very high level it goes through three stages. In the first stage is the pre-training step, where the model learns new knowledge. This is highly curated knowledge that is put in the model through the pre-training, or sometimes people also call mid-training step. In the second stage is where the model learns new tasks through post-training. It learns to do different tasks based on things like reinforcement learning or supervised fine-tuning. And in stage 3, there is a big run where all these post-training runs are brought together, and what you get is a net new model. 
+
+This is at a very high level. I wanted you to focus on the middle stage, stage two. This is where the model learns to do new tasks. Suppose A Frontier Lab wants to train the model to be an investment banker. 
+
+They will go to some of the data provider companies. Some of our partners are in the room like Mercorp, Micro One, Turing. These data providers, what they do is for, suppose the ask is to train the model to be an investment banker. These data providers have this talent management platform through which they hire experts in investment banking, say from Goldman Sachs, McKinsey, others. For a few days, these experts will solve investment banking tasks, such as, should I do this M&A? 
+
+Should I buy this particular asset? And during those few days all the way they work their messages their emails 
+
+their files that they created all of that is put together along with the samples and what is good what is bad the rubrics 
+
+along with the tools. And this environment is then used by the Frontier Labs to train the model to be an investment banker. Similarly, it's trained to be a lawyer, a real estate broker, and so on. 
+
+One of the interesting debates that was started late last year was that RL post-training does not generalize the way pre-training did. What this means is that if you take model that is trained on synthetic RL environments and you take it to your enterprise and try to use it, it might make simple mistakes. These mistakes might show up either as incorrect results or more often than not, your harness will use a lot more tokens to get the same job done. You end up paying a lot more. For example, in my own instance, I was using one of the coding models from a Frontier lab. This was for my own personal project a few weeks back. 
+
+And in the end, I got huge bill. It worked for six hours, came up with a huge bill. But the last statement before that was I could have used a simpler technique, at which point I was like, I wish it used a model that knew how I work. And that is the premise of frontier tuning. Our key motivation is that enterprises can use the AI can use the models that is trained on their environments 
+
+not only on synthetic environments but fine-tuned on RL environments that model the way you work. Frontier tuning works in three steps. In the first step, we create a digital twin of your business process. 
+
+You could start by saying, this is an agent, this is a plugin, this is a business process. And we guide you through building an accurate digital twin of the way you work. This uses your own work IQ data, your emails, your team's messages. You can create a group with other experts. All of that is put together in this digital twin. Once we've accurately modeled the way you work, we run evals on it to find the gaps. 
+
+Evals is not just saying, these are my samples and this is how I check it. What we do is first we harden the rubrics, these eval criteria, to make sure that there's no reward hacking. And then we generate hard samples to find out the places where the model breaks. That's in stage two. In stage two, what the output is the gaps in the existing large models on your business processes on the way you work. 
+
+And in stage three, we hill climb. This is where we tune the skills, the harness, and if needed, the model as well to create an AI that is your very own. If you were to remember one graph of how tuning works, this is a good graph to model that. 
+
+The x-axis is cost. The y-axis is accuracy. At the start, you start at the bottom left. At low cost, it's making mistakes. With skills and hardness hill climbing, you go to the top right. 
+
+This is where at high cost, you're actually getting very good results. And if this hill climb works, we then do model tuning and take it left so that at small cost, you're getting a good performance. So now I'll walk you through each of the three stages I talked about. 
+
+Creating a digital twin of the way you work. The input, like for example, you could have an agent that does, for example, recruiting for your HR or procurement for your supply chain. We start by giving, so you could give it some standard operating procedures. We use that as a starting point. 
+
+Of course, that's usually not complete. The next thing we look at is your emails, Teams messages, your SharePoint files, we mine that through your work IQ to build a more accurate representation of the way you work. That by itself, you know, a lot of times the knowledge is not just documented in the digital form. 
+
+It's often in your minds. At which point we allow you to loop in other subject matter experts through Teams interviews through an interview in cowork and Malik after me will show me how this works to actually accumulate and create this group knowledge. In some cases, you can even record your screen and say, use this to see how I do my work. Once you've done that, using our IP, we then encode all of that in a tuning environment. Once you build this tuning environment, one of the key things I wanted to point out is it's not just about how you do work. If you encode everything in a skill, it is good for automating your business process. If you want to improve your business process, the key thing to go after is the rubrics, the evaluation criteria, what is good, what is bad. And that is the key part that you need to keep iterating. 
+
+It is not a one-time thing. The better you build it, the better your hill climb is going to be. The next question you might ask is, okay, what is inside this tuning environment? As I was saying, inside this tuning environment, the number one thing is skills. 
+
+This is how do you do jobs? And one particular RL environment could have many of these skills. For example, if it is HR recruiting, you could say one of the skills is go find all the valid candidates. Another could be tune a response to this candidate. There could be many such skills that you've created. 
+
+That's one. The second thing is how is this work judged? This is where we have rubrics or evaluations. 
+
+criteria. Some of them could be LLM-based, some of them could be coding-based, some of this could be distinct, like just discrete classifiers. The third thing we have on top of that is the tools. That is, no such skill or job that you get done gets done without all the tools. 
+
+These are, for example, I might be using SAP, I might be using Salesforce, D365 Fabric. Those are the tools that you specify in third stage. And finally, you have to give it samples, some ground truth samples saying, this is an example of the kind of prompt that I ask. And then it'll tell you, hey, is this how you judge it? 
+
+You can go take a look. Once you've defined it, this is your tuning environment. In step 2, we run evals on top of it. That is, once you've defined some of the samples, we come up with additional ways to generate harder samples. Evaluations, if you look at the current state-of-the-art in the industry, evaluations generally stands for, I'll give you some samples, some prompts. I'll give you some checking criteria. 
+
+Go check and tell me how well my system performs. We think that's not enough, especially if you're doing online evals and for our system as well. So we have three key innovations on top of that in the eval platform. Number one is we generate harder rubrics. 
+
+For example, if I ask any one of you, I have this presentation, can you tell me all the criteria that you think will make it a good presentation? A lot of the productivity tasks are not your math problems where they are easy to verify. You need to come up with hard rubrics, and it's often not easy. So we showed one way in which we do interviews, but there is another technique here where what we do is we do rubrics hardening. 
+
+We actually have an adversarial technique where we try to break the rubrics and come up with a hard set of rubrics that you can use for evals. The second thing we do is we come up with hard samples. That is, if we just look at your previous prompts, that's not a good enough sample set to test your system. 
+
+What we do is we have this way of doing a tree search, a rubrics guided tree search, where at each point we look at what are the places where the models are likely to fail. We use that to generate hard samples. And the third innovation that we have is on tools. 
+
+for example, suppose you had tasks that were sending an e-mail or modifying a table in the database. If I run 100 rollouts for evals, it'll end up sending 100 spurious emails or create 100 random entries in the database. So what we do is we've created this way to do virtualized tools. 
+
+To your system, it appears it's making a real tool call, but behind the scenes, we change the state without actually changing the state of the underlying tool. So these three come together, come up with Right now we do evals on two factors. We look at performance and we look at cost. 
+
+How many tokens did you use for different models, for different harnesses? And once you've done this step, you go into hill climbing. Once you've created a digital twin, you've run the evals, you know where existing frontier models, this could be the latest frontier models, where they don't work on your data. And this is expected because these models haven't been trained on your enterprise data. Once you've done that, you create your own AI. So in the first stage, we do harness tuning, skill tuning. We modify the skills. We modify the harness. We see, as I showed you in the previous diagram, go from the bottom left to the top right in the performance versus cost curve. 
+
+Once you've done this, if the harness shows improvement is where we have another key tech which tells you whether fine tuning is going to give you the lift or not. If it does, we modify the model weights too. Right now, we allow you to tune GPT-6, GPT-6 Luna, as well as MAI-2, MAI-11, and also open weight models as well. This is 1 sciency slide for people who are scientists in the audience just to tell you what is the science powering all this hill climbing. 
+
+Think of it the key innovation here is that the tuning environment this RL environment that people call in the industry 
+
+in our system the same tuning environment is used for evals it is used for training and it is used for inference. 
+
+The way the system works is suppose a user asks a question gives it a prompt it goes through the tuning environment it picks the right skills and rubrics 
+
+It goes through that middle piece. That middle piece is the secret sauce where you're seeing the model pool. We do this thing called a tree search. Think of it like an agentic swarm that is doing a tree search on your rubrics to try to maximize the rubrics on your prompt. It will try to find different steps, roll back if needed, and comes up with the best trajectory that satisfies all the rubrics. Once it does that, so there is an inner loop. 
+
+Inner loop is loop one and loop two. Once it comes up with a trajectory it modifies the skill with that trajectory so that your next iteration of that prompt uses the right skill so that it's not as expensive and the Monte Carlo tree search 
+
+the one in the middle chooses the right path up front. This is step one of tuning. 
+
+The step 2 is what you're seeing again in the middle loop. We pick different harnesses and different models to identify at each step. So suppose you give a really long prompt. You've given it a skill, say, of 100 lines. It will break it down to intermediate steps. At each step, it will pick the right model based on the rubrics that it needs to satisfy for that step. And step three is where if you see this continuous loop happening, the inner loop happens every time or every prompt. 
+
+But the outer loop will happen periodically. This is where if we see a lift in the middle part, this is the interesting part, where if you look at the middle part, you're seeing this tree, which is a rubrics guided tree search. Think of that as a poor man's reinforcement learning rollout. During your runtime, we are kind of doing a rollout to see if you actually fine tune the model, is it going to give a lift or not? 
+
+If step 2 shows you a lift that is a good indication that you should actually be fine-tuning the model which is where we run the outer loop 
+
+which will be running every few weeks and putting your learnings in the model weights itself giving you your own model 
+
+one that you can trust one that learns the way you work. The other interesting question you could ask is, well, my system changes. 
+
+When do I know I need to refine-tune? The way we work here is, again, if you look at the middle piece, not just has the base models, it has the fine-tuned model as well. So during your inference time, if we see that your fine-tune model is not being called often enough, this is an indication that there is drift. 
+
+Your fine-tune model is not at the same state as your reinforcement learning environment, giving you an indication that it is time to refine-tune the model and create your own weights. Of course, powering all of this is a lot of science that has gone into it. At different levels, these are research papers that if you go to our site, you'll find these are published in the topmost conferences. I'm very proud of our team that has put all of this together, like innovations at different stages of this. 
+
+But from your perspective, you don't need to worry about it. We've tried to abstract everything so that all the science is happening behind the scenes. You're operating at a simple command line level. You're operating at a UX, which is very simple, and you'll see that very soon. So the way you want to get started is think of the business process. Think of the agent that you want to modify or the skill you want to tune, which maybe you might be paying a lot of money or stuff that you think that the existing. Essentially, if you think of it as how do you identify when you need to tune? Think of your key business process that you think the frontier Once you know that start by setting up the tools creating your RL environment 
+
+set the baselines and then you start doing the evals and doing your hill climbing. Let me show you a video of how all this works together. And after this, I'll ask Malik to come on stage and present this as well. 
+
+Can someone play the video? Let me fix this video piece. In the meantime, let me just invite Malik to come over on stage. Malik, you want to just walk through the demo? I'll fix the video in the meantime. Hi, everybody. 
+
+Mic working? Hey, so how many of you here have tried to tune a model? Raise your hands. 
+
+Raise your hands. How many of you found it to be easy and accessible? OK, that's what I thought. That's what we're here to improve. So here's the thing. For most businesses today, for a lot of their tasks, being mostly right is not good enough. For some of these tasks, you need to be right all the time. So that's what frontier tuning is for. We seek to sort of help you build Build these learning environments and tuning environments that let you improve on the quality of your sorry, second, try to switch to this in a second. So frontier tuning works in four steps and I'm going to show you, walk you through them. So the first step is build. You need to sort of build the best tuning environment that you can have that represents the tasks that you have. You have to sort of teach the system what those tasks are. You need to help the system hill climb using our frontier tuning platform. And then finally you need to share what you have created. So let me walk you through an example of a learning environment that I do have here. So here is, this readable? 
+
+Let me see if I can go in. So in this machine, I have my Frontier Tuning CLI installed, and I have a new plugin that we have in GitHub Copilot called as the Frontier Tuning plugin itself. So we have those enabled. And from there, I can just go in and ask the tuning CLI, sorry, ask the tuning CLI to show me the list of samples that are available. What we have done is we believe it's super, super important for you to have a really good learning environment, so we include it as part of the platform for templates. that let you get started and see what a good learning environment is. So here you can see I got an answer from the Tuning CLI that we have 3 templates available. 
+
+One is the marketing operations one, product lifecycle and talent acquisition. So what I went ahead and I did is I asked it to create a marketing demo learning environment that we're going to use in this process and have it based on this marketing operations template. So it goes ahead, creates a learning environment in our service, which is an M365 service, a secure service. 
+
+And it tells you sort of what it has. It has 63 skills and 100 samples, and it provisioned it. So I'm going to take you through the example itself though. So here on this side here, what you see is I asked you to help me explore what this particular learning environment is. 
+
+And we have a canvas that comes with our tuning plug-in. I'm going to just show you this particular tuning environment. This is the marketing operations tuning environment. 
+
+And you can see it has all these skills that are in there. So each skill has the skill description. It has rubrics in the skill. 
+
+It has these samples that are there. So this particular skill is the skill I'm interested in. It's called the build content brief skill. 
+
+Let me show you the details of it. So first of all, the instructions. It is a really detailed skill. It helps the system It's a marketing RLE, and it helps, this particular skill helps you sort of build good content for your marketing event. 
+
+So super detailed that you have here. It has criteria in it. These are the rubrics that Arunvir talked about. And then it comes with, each of these criteria are pretty detailed, by the way. You can sort of go into it and see it. And it comes with samples as well. As you can see here, there's sort of four samples. You can see the first three were sort of created by me. And the third one's actually by another person. As you can see, there's the name of the person who's contributed. 
+
+That's Riaz. And I'll sort of explain this a little bit later, how this sort of came about. OK, so that's sort of the an overview of what an RLE looks like inside the system. And then to really sort of create a high quality task and a skill 
+
+you need to involve the SMEs inside your enterprise to help you sort of understand how do they evaluate whether a particular task is successful or not. So we allow you to do that through this process called as an SME interview. So here, see this particular, sorry, see this particular prompt that I have where I have asked the tuning CLI to start a SME interview about build content, right? And what this does is it goes and asks our Frontier tuning service to start an interview process and send an invite. to my colleague who is a subject matter expert in this particular task. 
+
+So as you can see, it sort of created a SME interview chat with Riaz. And it actually, you can ask multiple people to go and contribute back to the creation of your task or the rubrics of the task. And it will start a Teams chat with it. 
+
+So here you'll see, if I click on it, it'll show me the chat that has started with Riaz. it starts a chat this way. And what we have found is this is sort of a really, really good way to get the SMEs to provide input. The SME gets this message. 
+
+They have to get a plug-in for Cowork, but once they do that, the interview in Cowork starts. And when you click on this open interview in Cowork, let me show you sort of what this looks like. Here is what it would look like. 
+
+Here is an example. Here, this is a kind of prompt it would sort of create, and then it would start asking you questions. How do you do your particular task today? Let's imagine in this case, Riaz is our marketing expert, and he's helping me create the content briefs in real life. He can give input into the system, what would it take to be able to create a skill? And we take that input and we send it back to the learning environment 
+
+In the case where I showed you the example that last sample of how he is using or what kind of task he is doing was included in the RLE itself. So that's the SME interview. Once you're done with the SME interview and you sort of collected all the data you need for your learning environment, you want to be able to go and deploy your tuned skill. 
+
+First, you want to be able to hill climb. So you go and hill climb, and we have a command in the system, and you'll see it in the video that's going to come up next, how the hill climbing works. Once you do that, you want to be able to deploy the tune skill. 
+
+And the way you can do that is there is a command here. Let me sort of show you guys the command here. As you can see, publish the build content brief skill to co-work. Once you do that, it'll go and publish the skill as a plugin to Cowork. So any of your employees that have access to this particular skill can now use it. And when they use it, they use the latest model, whether it's a tuned model or a tuned skill that the learning environment has. And they can choose to contribute back the usage of the tuned skill back to the learning environment so we can continue to grow through a learning loop. Let me sort of go back and show you an example of the tune skill being used. 
+
+You can see here, this is, sorry, this is the, one second. This is an example of us using the tune skill and then going through the process of actually doing a content brief. So this is, and this is the way. Once you have the plug-in available in Cowork, you can use the tune skill and be able to get your task done better with higher quality than the tuning environment affords. So this is the demo. You want to sort of switch to the video? Okay, so this video will show you how this comes together across all the canvases that we have. 
+
+Is it working? The audio? Lead the team at Caldova. Maya, the maker, builds the invoice review skill. Elena, the most capable models still start every task as strangers to your business. That is why the Frontier is moving from models to learning environments built from your skills, rubrics, tools, and knowledge that encode your business as it evolves. With Frontier tuning, they become a continuous hill climbing machine that you own. 
+
+Meet the team at Caldova. Maya, the maker, builds the invoice review skill. Elena, the contract expert, knows what a correct invoice looks like, and Daniel's finance team depends on that skill every day. 
+
+Jordan, the IT admin, keeps it all governed. It starts with one sentence to the Frontier Tuning plugin in GitHub Copilot. Frontier Tuning starts from the skill Maya already has, grounded in Microsoft 365 Enterprise data and the context of her own work through Work IQ and Fabric IQ. 
+
+Elena is invited automatically, right where she works in Teams. One click and Copilot Cowork captures her workflow. It asks what you would ask your best expert, which evidence counts, where the judgment calls are, what must never happen. 
+
+Knowledge that lived only in Elena's head is now a playbook she has approved. That playbook becomes a skill and a rubric. A learning environment encoding the expert's workflow, and Elena's knowledge is in Maya's hands, ready to be put to the test. Start with private evaluations. 
+
+Measure before you change anything. Maya asks GitHub Copilot to put Elena's input to work. Elena's feedback becomes test cases and quality checks, and the baseline evaluation runs. Your work, scored against your expert standard, showing exactly where the skill falls short. The result is a private benchmark for your harnesses and models, measuring quality and cost together. Then tune only as deeply as the measured gap requires. 
+
+Maya asks Copilot to fix where it falls short. First the skill, its instructions, context, and rubrics. Then the harness, its tools and orchestration. 
+
+Each change is evaluated, and only what scores better is kept. If a gap remains, go deeper, with fine-tuning of the model on your own tasks to reach frontier quality at lower cost. With evaluation guiding every step, MAI climbs from the baseline to Within reach of GPT-5.6, sold at about 1/7 of the cost. That's what happens when a model learns your business. And once it clears the bar, put it to work. One sentence publishes it. Moments later, it's in Daniel's hands in co-pilot co-work. On the next invoice, every discrepancy is flagged, and every finding is backed by the invoice line and the contract clause. 
+
+Elena's judgment at Daniel's fingertips. Wanted to handle his cases better? Daniel donates the prompts he cares about. And every use feeds the next improvement. A continuous learning loop. 
+
+And Jordan, in IT, keeps full oversight in Agent 365. Your sovereign intelligence governed by the control plane you already trust. Your expertise. Your models, your advantage, your business expertise, codified into sovereign AI that continuously learns from your work. Frontier Tuning. Get started at aka.ms/frontiertuning. Awesome. 
+
+Can you sort of enable this? Thank you, folks. We had some extra-- extra messages in there too, just to show it's all live. So one of the other things we're doing in addition to making it available in Cowork one of our goals is to have Frontier Tuning be available wherever you are actually using plugins agents so that you can leverage Frontier Tuning as a platform. Here's one example. We have this capability in Copilot called as declarative agents. 
+
+Some of you might be aware of this. particular capability is evolving and there's sort of a lot more enhancements that are in progress with this declarative agents to allow it to become plug-ins as well. As this capability evolves, we'll actually bring in tuning right in the flow of work. So here you see you have the decorative agent or plugin builder, and you will have your instructions that are there. Right there, you'll have an option to tune with Copilot credits. 
+
+When you click on it, will walk you through. It should sort of end up starting an ability for you to tune using the same type of commands that you're using in the GitHub Copilot plugin. So this normally would just start the tuning process, tune my plugin, and that should sort of take you through that same process that we use to tune the scale through GitHub Copilot. So this is coming soon as well. And with that, I want to hand it off to Kalyan, who's going to tell you more about the work we have done with our early private preview customers. 
+
+Hi, everyone. Thanks, Malik. Let me see which slide, just seeing which machine we are in, okay? All right, everything that you heard only matters if it works for real tasks and with real customers. And I want to show you what happens when we give this to our real customers. Yeah. 
+
+Sure. So, I think when we put this in front of our real customers, I wanted to show some results from our early customers. A couple of things are common across these customers. 
+
+First of all, I want to thank each of them for participating in our private preview and giving us a lot of feedback. A couple of things are common across all these customers. One, they have experts at their company who have a business process or a set of business processes for which they have experts and who have codified these rubrics. And once you have these rubrics codified we can essentially establish A benchmark and run evals and take them on the hill climbing journey 
+
+whether it's hill climbing the skills or the harness or the model. The second thing that is common across these customers is a fundamental question, which is, can a small model really be tuned to achieve frontier quality and at lower cost? And I have answers to some of the examples here for you. Let's start with a company that makes butter. 
+
+Here, Land O'Lakes, has a process to generate what we call as sensory reports. These are very business critical documents that need to be written to the exacting standards that Land O'Lakes has codified. So the experts at Land O'Lakes basically codified all these standards into a set of rubrics that Ranvir referred to that helps us build the learning environment 
+
+do systematic evals and do tuning on top of that. So the team at Land O'Lakes basically established that benchmark. And once they had that benchmark, they ran that against a set of EVAS against frontier models like GPT-5, 6SOL. That's what you see in the dotted line in gold that basically sets the reference point for where a frontier model can achieve on this task. Then they systematically, using that benchmark, evaluated a set of small models. 
+
+So the left you see GPT-6 Luna that evaluated at below the frontier but with harness tuning and tree search that Ranvir talked about in the previous slides 
+
+it was able to hill climb and cross the frontier. Similarly, they tried with MAI-11, where it also hill climbed just barely to the frontier using tree search. But then the team also took another strategy, which is like, let's fine-tune first. So they fine-tune the model and then applied tree search on top of it. And that essentially went way ahead on top of the frontier benchmark. 
+
+So again, another approach that they took was to tune on GPT-54 mini that also followed a similar path to MAI, but even at slightly lower levels. The main takeaway of this slide is essentially Frontier tuning gives you model choice. You can choose a variety of models to start your hill climbing and benchmarking journey and be able to achieve the frontier quality with model choice. 
+
+So that's one. So the quality is there. But then the question is, what point on the graph should I deploy to production? So to give a sense of that, let me give you another example. This is from Pearson. where the goal for the agent was to deliver coaching, communication coaching to employees using their Teams meeting recordings. 
+
+This coaching needs to be faithfully aligned with the pedagogy that was developed at Pearson. And so the bar is pretty high on what the agent says and cites in this coaching feedback. So the learning experts at Pearson basically encoded that pedagogy and the instructions in a set of skills and rubrics. And now that becomes a private benchmark that Pearson uses. So they then evaluated the MAI-11 on that benchmark and the frontier model GPT-56 saw. Again, you see the frontier model result in gold dotted line. It's a high bar. 
+
+It actually scored about 0.9. I can't read that, but it's very close to 0.1. So it's a high bar to reach. But when we evaluated the MAI model, it scored below the frontier, obviously, because it's a very small model. Then the Pearson team essentially tuned the MAI model in two different strategies using tree search and the fine tuning, and both reached the frontier threshold. The question is which point, again, to deploy. 
+
+That's where cost matters. So To essentially make that decision, I would use a graph like this, where the x-axis is the cost per task and the y-axis is basically the quality. And we plotted the frontier benchmark, which is shown in gold. It costs about $1.78 per task. And you want to be on the top left, where the cost is lower per task and also the quality is higher or in the region of the frontier. 
+
+In this case it so happens that both the options of using the hardness tuning or the fine-tuned model of the MAI-11 base both achieve 
+
+both fall in that green zone cost about 25 cents per task. Now take that into consideration. If you're going to do thousands such coaching sessions, that cost Pearson about $1,800 versus an MAI-tuned model costs about $250. Now that's the difference between coaching agent from Pearson being a pilot at a company versus being deployed firmwide. That's what frontier tuning unleashes for our customers. I've just given you a couple of examples from our 3P customers, several teams across Microsoft. This one is from a Microsoft HR but there are teams within Microsoft across HR marketing supply chain have all adopted frontier tuning where they've taken their expertise and business processes converted them into the RLEs that Malik and Ranveer referred to and did their hill climbing journey very easily and efficiently. With that, I would like to invite... 
+
+Ben Ambrasio from EY. He's the Global CTO of Global Tax to the stage to talk about a more regulated domain about tax. Thank you. Thank you, Ben. Thank you. 
+
+Hi, everybody. Ben Ambrasino, Global CTO for Tax from EY. And I wanted to talk about our experience with Frontier Tuning. Tax is an extremely jurisdictional. 
+
+All tax is local. Tax is not one use case. Tax is 1,000,000 use cases because jurisdictions all have their own, their regulations, their tax standards, and every company's context is unique. There's a lot of interpretation involved. Huge part of our business is advice, tax advice. Client calls and asks a question, what should I do? What does this mean? 
+
+What will happen? And that means that tuning is a challenging thing to do at that scale. We only could get it done with capabilities like frontier tuning that simplify it, bring it into the hands of our experts, and let us do it at the scale we need to. The results of this, what our objective was, is higher quality advice. 
+
+Do you want to get the best that your engagement team can provide, your designated group of people, or do you want the best the entire organization can provide? It has to be faster turnaround. A tough question could take days, weeks, sometimes even months to really get to the bottom of modeling and answering effectively and completely for a client. We need to be able to do that in shorter and shorter time so that they can use it for real-time decision making. And it needs to be accurate, it needs to be repeatable, it needs to be defensible. Our business is trust. And we cannot give an answer generated by AI if we aren't confident in the answer, we can't explain how we got there. 
+
+And we can't demonstrate that as we continue to improve the solution, that the answers stand up to our standards. So at scale, the tax advisor that we've been developing will be deployed to 75,000 EY tax professionals globally. We're in the process of deploying it broadly across our enterprise. So we picked a complex use case. This is our L3 tax advisor use case. So a client question comes in. Do the latest pillar 2 developments affect Contoso? 
+
+I saw a couple other big four shirts in the crowd here who might know what pillar 2 means. It's a complex multi-country tax regulation. And so first, an orchestrator routes that task to each of the right agents along the way. This is a multi-agent workflow. The part that we used fine-tuning for is the research tax advisor agent there in the colored box. And that decomposes the question the way that a tax advisor would. Takes the approach to tackling the question the way a tax advisor would. Breaks it down. It has tools, includes web searches to make sure that it's getting the most recent information because some of these regulations are changing all the time. 
+
+There's new case law and jurisprudence that is showing how this is being interpreted in the courts. And there is, it's using a tool called EY POCA, which is a massive body of expertise and knowledge within the firm. Tens of millions of previously existing precedent and what EY's positions are. It synthesizes that and when it feels it has the right answer it passes it to a writer agent which uses EY tone 
+
+EY structure the right caveats and qualifications all come in that writer agent which passes to a reviewing agent which will revise and suggest issues and challenges 
+
+send it back to the writer agent potentially send it back to the researcher agent. which results in an output. That output is where the tax advisor, the tax expert, is their first contact with it. This isn't that different than our model today except that the depth with which this research can happen and the quality of the output is much higher because delivery is always bound by time. The client needs an answer by the day after tomorrow. there's a finite amount of depth you can go into. This allows us to go all the way to the bottom and make sure we've considered all the aspects at pace with reliability and explainability. Time for the video? 
+
+Should I play it? Okay, if I can figure out how. We have a video here that shows this in action. I'm Fran Pitman, a text partner at EY. In this demo, I will show you how we set up a frontier tuning agent learning environment and use it in the context of real end-to-end text workflows. Our starting point was a text advisory agent we already had linked to our largest text knowledge database. To improve this agent, we wanted to set it up in a way it could learn from user interactions. Tune it based on user feedback and take advantage of new models. This required an agent learning environment to be built around it. 
+
+We did this by asking the Frontier Tuning plugin in GitHub Copilot to set it up for us. The Frontier Tuning plugin loads the agent's scale file, basically its instruction manual, and the quality checks we defined for what a good text advisory answer looks like. Then the tuning process started. We fed the agent with golden question and answer sets we defined together with local tax experts. Based on this golden test set, we first tuned the scale, then we tuned the harness, and at the end, we also tuned the language model we used, MAI 1.1. 
+
+At every step, our quality checks scored the outputs. Using a tree search approach, the agents tried several research paths and kept the best ones. The result was a tuned tax research agent ready to be put to work. The next step was to embed this tuned tax research agent into a real end-to-end tax advisory workflow. In our level 3 agentic AI system, the tuned agent works together with other agents to get us the best possible output. 
+
+Let me show you an example. Here I trigger the agentic workflow by putting a client question into our demo environment. This kicks off an orchestrated flow where the tuned agent first completes its text research task using the information in our knowledge databases and also selected client data available in my graph. And then it hands the output over to a writer agent which produces a memo in EY style. Then A reviewer agent checks the output against our company standards. They share the output with me for review I can then provide feedback, which triggers the agentic workflow again. The agents work to. Pause it there because we're at time, but I just wanted, the point I wanted to make really from this is that Frank, who did this, is not a data scientist. 
+
+He doesn't work in IT. He's a tax professional. He was able to do this facilitated training 
+
+the extraction of the rubrics the continued fine tuning in partnership with the Frontier tuning team and produce something that is incredibly high value and is going to deliver huge value for our enterprise. With that, I'll pass it back to Ranveer. Thank you very much. Thank you, Ben. So just to, you know, one of the questions that Ben answered in the end is people would ask, why not use Foundry? So we build on top of Foundry. If you think of where the stack sits, this is where what you're building is your tuning environment and your tuning loops. This is continuously evolving and giving you the hill climbing that you need. It'll be available through Copilot Studio, GitHub Copilot in Cowork, and you can publish it and use it in any surface like the one even Ben showed. So to conclude, I wanted to say that this is easy to use. You should go to install the plugin and just start chatting with it. Just say, help me hill climb, help me get the most. It will guide you all the way, and if needed, it will deliver you a tuned model as well. 
+
+So to conclude, this is how you can use Frontier tuning. We are excited to see how you can build your own enterprise learning loops. These loops capture the way you talk, the way you think, the way you work. 
+
+And this, we believe, is your competitive advantage. Thank you.    
+
+END

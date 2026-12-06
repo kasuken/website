@@ -1,0 +1,231 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK398
+
+All right, let's get started. Hi, everyone, and welcome. I'm Mehmet Kuchikus, Principal Product Manager in Windows. 
+
+And for this session, I'm joined by Aaron and Roop. Together, we're going to cover how we've been building a more resilient Windows. Let me start with how we got here first. So just about two years ago, a global incident highlighted the need to focus on resiliency on Windows even more. We immediately started on that journey. 
+
+Last year at Ignite we laid out the vision for how Windows will prevent incidents mitigate them when they do happen and recover PCs so that the customers can get back to work fast. 
+
+While the journey is not over today our focus will be to report on that initial wave of investments and equip you with the latest on preventing Windows outages and recovering from them. We'll also show how Windows 365 takes Windows resiliency further, combining the power of Windows with the cloud. All right, so resiliency isn't one tool. 
+
+We know that it's about how you handle the whole incident. Today, we'll go through it in two parts. First, prevention, how Microsoft is securing the driver ecosystem so fewer failures reach your fleet in the 1st place. And 2nd, recovery, new Windows recovery capabilities that get devices back fast. 
+
+Let's start with prevention and why drivers matter to your business. So drivers sit underneath the applications that the users use every day. When something goes wrong at that layer, the impact can extend well beyond that single app. 
+
+And there are three ways that this shows up for you. First, device crashes. A driver failure can interrupt the whole device, not just that one application. Second, security exposure. 
+
+Really top of mind nowadays, of course. And A vulnerable kernel driver can put the whole system at risk, as you know. And this is a security problem, too. 
+
+And third, slow resolution. Finding the cause, getting it fixed, deploying it across your fleet, different hardware, takes time. That's why we have been working with the driver ecosystem through driver quality initiative. to reduce the driver risk before it reaches your devices. So how do we turn that prevention goal into a more reliable driver ecosystem? We organize a driver quality initiative around 4 connected pillars. Architecture is about reducing the risk built into the driver model itself. 
+
+Trust is about raising the bar for the driver and for the partners who are submitting it. Life cycle is about making sure a good driver stays current. And measure closes the loop, looking at the actual customer experiences, not just whether a driver passed a certification test. And for you, the goal is fewer disruptions, less exposure, a simpler path for getting a fix deployed and keeping your devices healthy. 
+
+There's also a dedicated theater session tomorrow morning that goes deeper into this. Let's start with architecture because when something goes wrong, it really matters where the code is running. All right, so the question is straightforward. How do you reduce the chance that the problem, a problem in one driver becomes a problem for the whole PC? 
+
+There are three parts we're approaching this. First, we are shifting, working together with the rest of the ecosystem, driver ecosystem, shifting the driver code out of kernel, where the support exists today. And also we're expanding our user mode support where that is missing today. This reduces the amount of code running in kernel privileges and that help contain any kind of vulnerabilities and failures. Second, standardize. Where A Microsoft-maintained cluster driver can replace multiple partner implementations we reduce variation and create a common path for servicing fixes. 
+
+Third we harden what must stay in the kernel for performance reasons and others using protections like driver isolation 
+
+DMA remapping and safer access to memory again working together in implementation with the rest of the driver ecosystem. So the customer outcome is less opportunity for a driver fault or a vulnerability to disrupt the device and a safer path to servicing. Okay, so architecture reduces the risk. Trust raises the bar for the code we allow into that architecture. 
+
+Let's talk about that now. So the second pillar is trust. We need stronger assurances. about the code, its components, and the partners behind it. We're strengthening that assurance in four ways. First of all, we're adding many more checks into the development and the certification cycles. Second, we're making the contents of the driver visible through a software bill of materials. So when a component has a problem, that visibility helps identify any driver that is impacted by it. 
+
+Third, we use AI-assisted analysis to look for issues across critical kernel binaries at scale. And then 4th, we raise the bar for kernel mode driver signing through stronger partner obligations and security expectations. So the shift is from one-time checkpoint to a continuous assurance for all of us. 
+
+Okay, so that's good. But a driver also needs to stay healthy after it reaches a device, right? That's the next pillar, lifecycle. So a driver that works well on day one isn't enough. You need to keep devices current. And when a fix is available, you need to reach to the right machines without disrupting the configurations that already work well today. The lifecycle pillar focuses on three parts of that problem. 
+
+First working together with our OEM partners we are limiting unnecessary OEM customizations and we're trying to keep the drivers closer to the hardware vendor's base driver. So that reduces the number of variants a fix has to work through. 
+
+Second we're also investing in something we call best known configuration working together again with the OEM ecosystem that keeps validated driver sets together by device model rather than treating every driver update as an isolated change. And then third, we keep the driver updates on the latest Windows driver kit. So servicing a slightly older driver, for example, would benefit from the current development tools and checks that we keep building into the cycle. 
+
+And so that leads me to the final pillar. How do we know that all of these things are actually improving the experiences customers have on a day-to-day basis? All right, so crashes alone do not describe the driver quality. 
+
+They are part of what makes a driver high quality, but they are not the only things that matters. And so what we've been working on is a metric and a measure together with the ecosystem called driver quality metric that brings multiple dimensions together. So the first one is stability. 
+
+It's kernel mode and user mode crashes, yes, but also driver platform health, whether the driver installs, starts, and remains in a healthy device state. And then, even more importantly, functional reliability, whether it consistently performs the customer scenario it exists to deliver in the 1st place. So for Wi-Fi, for example, That includes getting connected, staying connected, and the success rate around that and many other things that goes into that. 
+
+So together these signals give Microsoft and our partners a common view of where the customers are experiencing problems and which actions will produce the greatest improvements. All right, so prevention reduces the risk. But when an outage does happen, we need to get people back to work quickly. So I'll hand it over to Aaron to walk through what's new in Windows Recovery. So as Mehmet said, recovery is all about getting you and your users back up and running as soon as possible. And outages can come in all shapes and sizes, whether it's a driver issue, policy rollout that's gone wrong, a bad update, et cetera. 
+
+They can affect a single device, thousands of devices, millions of devices. So there's really no one-size-fits-all solution for outages of all these variations. So what we're here, what we're going to talk about today are the collection of tools that Windows offers to get you back up and running. And as Mehmet mentioned two years ago 
+
+we had a wake up call and we really needed to focus we really learned that we had to focus on recoverability for Windows modernizing it 
+
+making it work at scale and remotely. So since then, we've steadily been releasing new recovery tools. So we'll talk about 3 new recovery tools today, and then Roop will also talk about one from Windows 365. We'll also talk about investments into the recovery infrastructure or the Windows recovery environment, or WinRE. And then lastly, we'll talk about some new and improved remote and at-scale recovery solutions coming and some quick tips to get prepared. So first, our new recovery tools. 
+
+But we'll start with the history. So for well over a decade, perhaps longer, Windows has offered a pretty basic set of recovery tools. Each of them has some limitations. So you've got startup prepare tool if you're failing to boot. You've got troubleshooters that are built in. 
+
+Troubleshooters only work if your device actually boots up. And then we've got device reset, which is pretty disruptive. It can clean install Windows. You have to reprovision apps, things like that. 
+
+So over the last 18 months, we've added a whole bunch more. We've also published this blog. There's a QR code there that really describes the device recovery framework. 
+
+And so this is a deeper dive into the sort of scenario and decision tree that you kind of see on the screen. But the three tools that we're going to talk about today are point in time restore for when you've had a recent issue and you need to go back in time. We've got cloud rebuild for when your device might be more corrupted and you just need to start from scratch. And then quick machine recovery, which is for those mass scale global outages. 
+
+We'll talk about some investments there. And then later, Rup will talk about Windows 365 Reserve for when your hardware isn't working. But let's start with point-in-time restore. It's actually a feature inspired by Windows 365, so we stole their name. 
+
+And so the premise here is really simple. Skip troubleshooting, just go back in time. Send the device back to when you know it was working in a known good state. Point-in-time restore on Windows It takes automatic snapshots or its restore points roughly every 24 hours by default, and it keeps them for up to three days. So you have three days of history on the device. So if something goes wrong, whether it's a bad app, bad driver, bad update of some sort, you can just roll back to when you know it was working. And really the big advantage with point-in-time restore is speed. Since you're going back to when it was working and when it was provisioned, there's no need to re-update the device, re-log in, re-enroll in management, redeploy apps. Everything should be pretty much up to date. There might be a day's worth of lag that you have to resync to the device. And that's a significant improvement versus a full device reset. And telemetry, since we released in June, shows that the end-to-end flow takes about 20 minutes. 
+
+15, 20 minutes, depending on the device characteristics. And so that's a quick thing you can try before going on to more impactful recovery steps. So far, Point Time Restore is enabled on over 200 million PCs. Cumulatively, they've taken over 10 billion snapshots. So we're really excited to see, we actually hope it's going to be used and recover people from bad experiences going forward. Some details about point in time restore. So this covers the full OS volume. System restore, which has been in Windows forever, that's focused on just the Windows OS bits and state. Point in time restore covers all of your apps, the user files, all of your settings, everything. And as you might imagine, this does take a fair amount of disk space. The size of the snapshots will vary based on how much churn is happening on the device. 
+
+From telemetry, we've seen that three snapshots that we take three days of snapshots takes about 6 gigabytes of space. We offset that by using the Windows system reserve storage. So that's something that we implemented a few years ago for updates. So we're also using it to mitigate the disk space usage of point in time restore. 
+
+Of course if you're a gamer if you're working with large video files if you're AI models for example you're going to see a larger disk space usage for these snapshots. 
+
+That's just going to, yeah, it comes with the territory, I suppose. Point in time restore is, of course, configurable. So I'll talk about how you can configure it in a sec. But to start, it's only enabled automatically on devices with 200 gigabytes or more of system volume. It's also only going to take up to 2% of the total disk space for its snapshots. 
+
+So that will vary based on the size of the disk. It's disabled by default on IT managed systems, at least for now. We're looking at enabling it by default soon, but we'll have controls to prevent that with group policy and through CSP. If free space on the system ever gets below 20 gigabytes, we'll stop taking snapshots. We'll start cleaning up snapshots so that there's always 20 gigabytes of free space, and we're not putting in storage pressure on the device for the user. 
+
+But this is all configurable. So there's a recovery CSP that you can use to configure point time restore. There's a settings experience as well for users who are privileged and that can access that. 
+
+It requires admin access. So you can configure the cadence of snapshots, the retention policy, the max disk usage, et cetera. So again, it's disabled by default on any IT managed system. So if you do want this, check it out. We recommend enabling it so you're not caught unaware as if you do have an issue. 
+
+So sometimes going back in time doesn't work. Maybe you try it, maybe you can't figure something out, and you just want to start from scratch. So we've got Cloud Rebuild, which was released in our 10D, so our optional update in October, or 11B, our Patch Tuesday update this month. So when something's corrupted, if you've got You just can't figure out what's going wrong. You can start from scratch. This takes a PC to a clean installed version of Windows with all the drivers for the device downloaded from Windows Update. This will wipe the disk. 
+
+There's A sanitize option, which I'll talk about in a second, and essentially starts from scratch and lands the user in the out-of-box experience. And from there, they can log in with their corporate credentials, go through autopilot, things like that. The key thing here is no images to maintain, no USB keys to plug in to run to every PC and manually provision. 
+
+This is all from the internet, from Windows Update, so a Microsoft trusted source. And you can trigger it either through settings, through recovery CSP, or from WinRE itself. And so the big thing that differentiates this from like device reset or something similar is that it's self-sufficient. So with device reset, we're actually using the OS that's already on disk to get drivers. 
+
+This doesn't depend on that. All you need is WinRE and connectivity, and we'll go to Windows Update to get the bits. Second, it's customizable. Device reset will just reinstall the OS you already have. 
+
+Cloud Rebuild allows you to specify what OS version what language, what edition. And then it matches the drivers from Windows Update to that configuration and downloads and installs them. So I'll quickly walk through a demo. 
+
+This is massively accelerated, so please don't take expectations that it only takes about a minute. So imagine, if you will, somebody's working on PowerPoint. The device will crash three times and ultimately land in the Windows recovery environment. You'll see quick machine recovery and startup repair triggered in the background, but it won't find anything for this case. 
+
+All right, so nothing found. In this case the user navigates to the troubleshoot menu clicks cloud rebuild and they're given a couple of prompts just to make sure that they're not accidentally wiping their device because this really does wipe the device. 
+
+There's also a sanitize option that they're prompted with. But at one point, as soon as they click erase and install, Windows will boot into this mode. It'll make sure that drivers are present in Windows Update, download everything, and then install. I wish Windows installed this quickly. So ultimately, it lands the user in the out-of-box experience, and you'll see it go through the normal provisioning process. 
+
+Some really important things to call out. They've selected some settings to restore. That's with the Windows settings backup and restore feature. It's going to have its apps provisioned. 
+
+I wish this part was faster too. I've sat through some long provisioning steps. And all of us, okay, now we're on the desktop. 
+
+You can see the questionable choice in background color or their taskbar color gets specified. You can see that the apps are present in OneDrive. So the user is back up and running with PowerPoint. So we think this is a super powerful configuration that will get people up back to a working state super quickly, even from a clean start. 
+
+Just to call out a few things to reiterate, really accelerating this process relies on things being configured like OneDrive and known folder moves. So that's going to make sure that all their files are backed up in the cloud. You want to make sure that you've configured autopilot to streamline the provisioning experience. And then you also want to make sure that Windows settings backup and restore is properly configured. 
+
+A quick note on that, Windows 11 26H2 backup policies for settings is automatically enabled. So that means you don't have to go in and make sure that backing up of settings is happening. But the restore policy is something that needs to be created by every IT admin. That's what's going to let the user select their settings during the out-of-box experience. So again, check that out. 
+
+You can search for that settings. I wish we had an AK.MS link there, but you can search for that article, and that will give you everything you need to set up settings backup and restore. Last but not least, we'll talk about Quick Machine Recovery. So this is for your mass global outages. This is when Microsoft creates a fix, publishes it, and distributes it to the world. 
+
+It's kind of like earthquake insurance for those of us who live on the Pacific Rim. You hope you never have to use it, but it's there if you do. We released it a year ago and it's got about 550 million PCs covered by Quick Machine Recovery. And this runs automatically on boot failures. And fixes are tailor-made for the specific outage that's occurring. 
+
+Recently, we've enabled quick machine recovery for Windows Server 2025 and coming soon for Windows 365. So this will really cover your entire Windows estate and make it resilient for these mass scale outages in the future. One of the big pieces of feedback when we first released Quick Machine Recovery is that IT wants to be in control. 
+
+That's not surprising at all. And so recently in September, we released Quick Machine Recovery support in Autopatch. So this will allow you to specify quality update policies to control rollout. 
+
+You can do approve, pause, resume of rollouts. And then there's reporting on the status of the rollout for any Quick Machine Recovery fixes that come into your environment. So we think this is really going to close much of that gap, make quick machine recovery manageable so that you can then turn it on so that it's useful for you. So those are the three recovery tools I'll talk about today. And now I'm going to dive into some Windows recovery infrastructure improvements. 
+
+And WinRE is really the foundation for recovery. WinRE is provisioned on every PC by OEMs. It's kept up to date side by side with the main OS for the most part. 
+
+We're actually working on some improvements there. But Windows Update will automatically keep it up to date. And this is a secure and safe recovery environment for Windows. So it's not just new tools. It's actually the infrastructure that we've had to improve. Quick machine recovery, cloud rebuild both depend on connectivity. 
+
+In the past, you had to manually connect to Wi-Fi in WinRE or have Ethernet plugged in. So we've made some recent improvements to how connectivity works in WinRE. So the first improvement, we now can reuse saved Wi-Fi profiles from the main OS. 
+
+in WinRE. If you've set them up to be automatically connected in the main OS, we can now read those and then leverage those in WinRE to streamline the connection experience. And then second, we've added support for WPA Enterprise to WinRE, so 802.1x. So if you have machine certs backed 802.1x, provision to your main Windows volume, we will reuse that and seamlessly connect. So now if a user 
+
+instead of having to select a Wi-Fi network hoping that it doesn't have a captive portal hoping they remember the password we should be able to seamlessly connect them to their known Wi-Fi networks. Important caveat, if you're deploying custom images and custom WinRE images, Make sure that you're provisioning the networking drivers. OEMs will do that. They're required to do that. But if you're deploying your own custom images, make sure that you check it out. 
+
+Make sure the drivers are there. You can always test connectivity with either quick machine recovery, there's a test mode, or through cloud rebuild just to make sure everything's working. Last but not least, Remote and at scale recovery, I think this is like the missing piece that's really going to complete the modern recovery experience. So in September, we released something called the Recovery Remote Management Framework. So this is some low-level capabilities in Windows that allows management software to create plugins to integrate with WinRE. Today, if a device enters WinRE, it's kind of silent. 
+
+It's a black hole. Nothing knows that it's entered. You need someone to phone help desk, say, I see this PC is busted. It's in this weird blue screen. 
+
+What's going on? You have to walk them through the recovery steps manually. You may have to send someone out to the device. This is what's going to connect a broken device to your management service. 
+
+securely and safely so that you don't have to send someone out, no truck rolls, anything like that. So this relies on management software to create a plugin, which is then bespoke to that plugin and can securely connect to their backend. And it'll expose everything from health checks of WinRE alerting control over recovery 
+
+operations like point in time restore So the end user can sort of sit back and the admin at their Intune portal can start configuring and fix the device. Intune is currently working on an integration. 
+
+It's in private preview. So there's a QR code for more information there. And right now they're working on hooking up point in time restore. So that'll expose native dashboards. You'll see this device is in recovery mode. 
+
+You can initiate a point time restore, select the snapshot, and monitor the progress through to completion. So some quick tips. I've talked a lot about recovery tools. They all depend on WinRE. So please make sure that it's properly configured. You can run RE agent slash RE agent C slash info to check the status, make sure it's up to date. That's going to keep all these features working properly on your device. Also, make sure point in time restore and quick machine recovery are enabled. 
+
+They only work if they're turned on. Cloud rebuild, you don't have to turn it on. That's just going to go download Windows. But point in time restore needs those snapshots to work, and QMR needs to be on to work automatically. Lastly, BitLocker recovery keys. One thing that WinRE lacks is the ability to log in as an admin or an authenticated user. 
+
+So the way that we ensure that it's not a malicious actor or that the device's owner is working is we require the BitLocker recovery key. Point in time restore as well as traditional device reset both require this. through WinRE. 
+
+So whether it's your help desk or whether it's self-service through AAD recovery portal, you want to make sure that the recovery key is available to your users. So like I said, WinRE is required for all the things I just talked about. If WinRE isn't available if your device is lost 
+
+if you've dropped it in the pool if it was stolen We need another solution so I'm gonna invite Roop up on stage to talk about Windows 365 Reserve as well as Windows 365 Resiliency. Before I start, first I want to congratulate you, all of you, for how resilient you were for the last four days. You sat through the flight outages on Sunday or Monday. You sat through the big lines for the keynote on Tuesday, the awesome keynote that we had. 
+
+Then you sat through rain yesterday in California. I'm coming from Seattle. And it took me by surprise too. And that's how usually outages are. And last but not the least, you are sitting through today at 5.15 P.m. on a Thursday for a session. So thank you everyone for doing this. Okay, how many of you are aware of like what is Windows 365? 
+
+That's awesome. Okay. For few of you who haven't seen Windows 365 before, quick orientation on what is Windows 365 before I go into reserve and how does it play a role. We have multiple options in Windows 365 based on how you want to work with your desktop. If you want to have 24 by 7 access to your desktop, we have Windows 365 Enterprise. If you have shift-based work, we have Windows 365 Flex. You have task-based work. 
+
+We have Flex Shared. But if you need a temporary cloud PC for outages, what we have described, we have Windows 365 reserve. So what is this Windows 365 reserve? How many of you are familiar with Intune? 
+
+How many of you have Intune? Perfect. Okay, you already have the right set of interfaces. Windows 365 is a pretty simple thing to understand. All you need to do is take a reserve license and assign to a user. 
+
+That's it. And when an outage happens, the user can self-serve themselves by being able to get a replacement PC for themselves. The replacement PC is not a physical device, but it's a cloud PC which they are going to get. 
+
+They have all the apps and all the settings, what they are familiar with. And once their device comes back, they can always return back the reserved cloud PC. So let me quickly walk you through what does it take to set up Reserve. 
+
+So quick demo here. This is your very familiar Intune portal. I go into the Cloud PC setup experience. What I'm doing here is I'm provisioning a license for my users. So I go here, set up a provisioning policy. 
+
+I want to select the right type of the license. I select reserve. I'm making sure I give the right geography for where my reserve cloud PCs will lie. I'm enabling single sign-on. And I'm selecting the image which the users would get. This is the one which carries the apps the user is going to have. 
+
+I'll finish the last set of configurations. I'm setting the defaults here. And this is where I assign the license to the set of users. So I'm selecting my IT department and that's it. And then when I go ahead and create the provisioning policy, it's all set. 
+
+Now you're set. There are a couple of things, additional things which I can do to reduce the workload on my IT department. So the first thing I would do is like, how can I enable my end users to be able to provision their own Cloud PC so that they do not call IT when things go down. 
+
+So here what I'm doing is I'm creating user initiated provisioning setting. What it means is basically whenever disruption occurs, they can directly go to Windows app. And from there, they can select to create a Cloud PC. So here I'm again, As an IT department, I want to have control on who I want to give that particular privilege. 
+
+So I'm selecting a set of users to which I'm giving that particular privilege. And there you go, I've created the policy. The second configuration, which I also want to enable, is like reserve is a 10-day Cloud PC. Now, if the users are not using their Cloud PC, I do not want those to count against those particular 10 days. So I'm setting a policy to say, hey, deprovision the Cloud PC if it is not active for a certain amount of days. Here in this case for the demo, I've selected one. 
+
+The default is 3. Basically when I select this particular policy and assign when there is no activity on the Cloud PC for the days which I have selected 
+
+the Cloud PC automatically gets deprovisioned which means you have that particular ability to give that particular Cloud PC back to the user when there is a need. Now let's go to the end user experience on how it looks for your end users. 
+
+This is a familiar Windows app. I'm going to my Windows app. I'm selecting, I'm seeing that this is my reserve Cloud PC. And I click on provisioning to be able to make sure the Cloud PC is getting set up for me. 
+
+This takes a few minutes for the PC to get set up. It's creating my VMs and everything in the back end and gets set up. Now that my Cloud PC is ready 
+
+all I need to do is click on that particular icon and be able to my Cloud PC and be able to work from there like what I would do on a regular PC. And once I'm complete, I can always go through and return my Cloud PC. Again, if you have configured this particular user to auto deprovision, that would happen in like 3 days. But if the user is good, they have an option to return it. Now, the other thing which could happen is like, okay, you have given a Cloud PC to that particular user. What happens? Your physical PC is going to take longer than your 10 days. There may be cases where like you may need 20 days, you may need 30 days. Is there a way to do that too? 
+
+We have now enabled extensions, license extensions in Windows 365 Reserve, which allows you to extend your reserve license per user for up to like 30 days. So that's what here I'm doing. I come here for this particular user. I see that they need more than 10 days So I'm going here and extending the Cloud PC access by 10 more days. As you can see, the days left now refreshes from being 10 days to like 20 days. There's a lot of attention which reserve is getting on right now. There are many organizations which are covering their entire organization which reserve licenses with regards to the resiliency what it provides. 
+
+The theme is same throughout. Like we want Reserve to be a dependable safety net so users can stay productive when something wrong goes on their device. And that's what Reserve tries to solve. 
+
+This one is for the picture. I'm not going to go through all the bullets here, but we have covered like the top three ones. We spoke about Reserve. Now let's talk about the user case if your cloud PC is your primary workspace. Resiliency is important too, especially when you have like patchy networks. There are outages around. 
+
+How do I protect myself? A cloud PC should be ready when you need it and resilient when something unexpected happens. So when we look at like broad set of investments which we make in resiliency, we look at like 2 categories. One is like how do we prevent disruptions before they impact the users. And #2 is when disruptions happen, how do we restore access faster so they get to be productive as soon as possible? 
+
+Again, a picture slide. We will go through three of these particular investments in the next few days but as you go through our blog you should be able to see all of these investments in more detail. 
+
+Okay, let's start with the first one. What is one of the worst nightmares for an IT admin? The worst nightmare is basically users knowing about the issues before you do. 
+
+And they giving you a call in the night and telling you that, hey, I'm broken. We don't want that to happen on Windows 365. And that's where Windows 365 early release comes into the picture. Windows 365 early release allows you to see the service updates, before the users in the production sees them. All you need to do is take a QA tenant 
+
+enable it to have this particular early release and the service updates show up on this particular tenant before they show up on your production tenants. It's a pretty simple settings. It allows you to validate the service updates before they go into production. Number 2, along with that, we also send you notifications on what those changes are So you are prepared. 
+
+Number 3 whenever those issues occur our support is well equipped to be able to help you get through the issue as well as 
+
+if required stop our deployment so that we don't go into production. One of the other things IT is worried about, especially as going into a software as a service, is am I going to lose control? And we want to solve that too. 
+
+Windows 365 as a software as a service always works in the backend to make sure you get the best experience. That could be making sure you get the latest hardware, making sure you have the right capacity. But when you do that, when we do that, we want to make sure that we do not disrupt any other operations what you have planned during that same period of time. Imagine you are trying to do a security rollout for all of your cloud PCs, and we are working on the backend to do something good for you. But we want to give the power in your hands, and that's what admin operations mode basically does. 
+
+Admin operations mode allows you to set a schedule where you are going to run your weekly monthly operations so that we back off during that period of time and allow you to make sure that all of your operations are succeeded. The third one, There can't be a session here at Ignite without talking about AI. So this is the AI gig in the session. So with Windows 365, now we have got a new admin assistant, which is AI-backed. 
+
+When we talk about admin assistants, it's not based on AI, which is like looking at documentation and giving you guidance. This is AI, which is based out of your telemetry and all the best practices which we have got in Windows 365. It's basically something which will help you to be able to connect the dots and be able to get to the next steps which you need to do. And #3, this is completely integrated into our reporting and managing experience. 
+
+So let me take a quick, give you a quick demo of how that looks. So this is a very familiar portal. Again, based out of Intune, we have a new reporting and monitoring page. On the top, you can see four tabs, connection health, user and devices, configuration monitoring, and license and utilization. 
+
+So let's quickly go through each of the tabs here. The first one, connection health. This is more about giving you trends about how the connection health has been over a period of time. Configuration monitoring helps you determine how overall the configuration for your Cloud PC estate has been set up. 
+
+License and utilization talks about how your licenses are being utilized and if there are any places where you can optimize. And the last one, users and devices, helps you to dig into per device level. Now let's take one troubleshooting scenario which is very common. is about connectivity failures. So in this scenario, I see in my reporting and monitoring dashboard, I'm seeing a bunch of connection failures. 
+
+Now I want to see what exactly is happening here. So that's where I pull in my admin AI assistant. Admin AI assistant comes in and says that, oh, these failures are coming out of like India hosted cloud PCs. And they are above the baseline failures I usually see. Now, I want to dig further into where are these failures actually coming from. 
+
+Immediately the admin assistant was able to identify that OK 
+
+even though you see a bunch of failures the majority of these failures are actually coming from these three devices. So from the left to the right, what you can see from random set of data, I was able to kind of quickly identify what are the three cloud PCs which got impacted. Now let me dig further into it. Now I want to see why are these failing in detail. Okay the thing what I observe here is all of these are coming from Switzerland 
+
+and they are actually the connections are switching from India and Switzerland which is not humanly possible 
+
+right? So something is going wrong in connectivity at this particular point of time. Usual suspect is VPN, so let's see if that's what it says. Exactly, so that's what it says. 
+
+looks like there is a problem with my VPN and I need to fix it. So first it gives me a suggestion and then it tells me what the next steps are to as well. Again, as I said, there's a capability which is there in Windows 365. We have recently gotten into the preview. 
+
+Cool. Before we wrap up, Again, I want to leave you with one important thought. Resiliency is, again, is not just about preventing incidents. It's about how are we making sure that we are prepared when something goes wrong. Today we talked about, like Mehmet talked about how Windows is becoming more resilient. Aaron talked about how we are improving recovery. I covered about how Windows 365 extends the resilience to the cloud. But again, technology is only one part of it. How can we make sure we have the right plan and strategy so that when bad things happen, we are ready for same? So this could be the case for your physical PCs or Cloud PC or a combination of the both. I mean, it's very important for us to understand what is our recovery plan and are we able to test it out when the outage hasn't actually occurred? So we constantly recommend like, do your drills Make sure your recovery plan is like working and then when actual outage happens, be prepared. 
+
+With that, I wrap it up and thank you everyone again for staying this late on a Thursday.    
+
+END

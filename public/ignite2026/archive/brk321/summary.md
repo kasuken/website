@@ -1,0 +1,12 @@
+## Short Summary
+
+This Microsoft Ignite 2026 session examines how threat actors are weaponizing AI agents and supply chain vectors to compress attack lifecycles from days to minutes. Microsoft leaders demonstrated how the unified security stack—combining Microsoft Defender, Threat Intelligence Explorer, and Perception AI playbooks—turns global and custom threat intelligence into automated detection, hunting, and rapid remediation. The session showcased practical workflows by investigating the real-world Light LLM supply chain compromise and mitigating complex multi-domain threats at AI speed.
+
+## Key Takeaways
+
+- **Autonomous AI Attack Execution:** Threat actors like Storm 3168 (Jade Puffer) are utilizing agentic AI systems to conduct end-to-end attacks, reducing impact phases to as little as 7 minutes and increasing campaign reach and speed by up to 300x.
+- **Supply Chain & AI Framework Exploitation:** Adversaries are increasingly targeting foundational repositories (e.g., the Light LLM Python package via compromised developer credentials) and deploying AI penetration testing frameworks like RTX (which surged over 400% recently) to execute multi-tenant cloud attacks.
+- **Unified Threat Intelligence Explorer:** Microsoft's Threat Intelligence Explorer centralizes Microsoft intelligence, TAXII feeds, upload APIs, vendor articles, and custom third-party feeds into a single STIX-based graph schema that integrates across Defender detections, alert enrichment, hunting, and AI workflows.
+- **Perception AI Agentic Playbooks:** The "Protect against a threat" playbook deploys specialized AI agents to extract MITRE TTPs, build and false-positive test custom detections against 14 days of historical environment data (such as for financial institution customer Coldova), and prioritize high-risk assets.
+- **Living Threat Articles:** Microsoft Defender delivers real-time, living threat reports—such as the October 21st report on the Light LLM supply chain compromise—that update continuously as research uncovers new infrastructure, providing integrated hunting queries and related incident tracking in a single pane.
+- **Bring Your Own Threat Intelligence (BYOTI):** Security teams can ingest external vendor and custom threat intelligence into the unified platform, enabling Perception AI playbooks to analyze non-Microsoft advisories (like Bleeping Computer reports) with the same automated rigor and produce actionable indicators, TTPs, and custom detections.

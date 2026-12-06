@@ -1,0 +1,183 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK390
+
+Welcome, everybody. 
+
+I'm Demetrius Nealon. I'm a product manager at Microsoft working on Microsoft execution containers. And today I'll be presenting with Stuart Schaefer, who is the architect of MXC. And he is also in the same team that I'm on in the Windows Platform Organization. We're going to be talking about MXC and deploying agents you can trust. which is a little bit of an oxymoron, none of us should be trusting agents. 
+
+They cannot be their own security authority. You can't trust them to do the right thing. We give them inputs. It could be a prompt. It could be data sources from files. 
+
+It could be content from the internet. The agents are going to explore and find tools that are available that are on the system, and they're going to attempt to complete the task they've been given. What we want to do is we want to protect those resources on the system. And since agents turn your ideas and your prompts into action, they do this very quickly. 
+
+We want to be able to control that blast radius. A lot of people will talk about putting an agent in a sandbox. If we think about a single sandbox and we think about what it takes for the agent to be effective or productive or useful, that sandbox ends up being very porous. 
+
+It ends up not really being a sandbox at all. You have to let the agent have access to all of the files, to the network, pretty much every resource that's there. What we really want to get to is task-scoped access. Different tasks. If you think about the steps in a plan that an agent builds it knows it's going to go gather some research it's going to read some documentation 
+
+evaluate some code you want to limit the capabilities to just what is needed. And we think about that in terms of least access privileges. 
+
+I think one other thing to think about is that inside the container if an agent is unconstrained we read about all the kinds of attacks where agents are figuring out how to escape from a container. If an agent is not admin inside of its container, it has a much harder time in getting out. So the goal is to provide a scoped container to make sure that the operations of the agent itself are really not conducive to having the privileges to do anything possible. 
+
+It's to do the thing that it was specifically designed for. So containing the blast radius is about containing the permissions given to the task that's there. And so in general, when you think about that entire thing that comes from your prompt, it is very different from each individual part of the tasks and steps and actions. So when you want to think about that scope, rather than having the maximum scope possible to give to your agent, each individual thing is a very different set of security promises. What we've been seeing from the industry is a convergence on three specific needs. 
+
+The first one is containment. Everybody wants to make sure that we're limiting that blast radius, that we're very crisp about what the agent can and cannot do, and it needs to be controlled outside of the agent. The second one is identity, and this often gets a little bit conflated when we start thinking about is this the identity of the application or the process running on the machine? Or is this an identity granted to that agent where it has its own set of credentials and what it's doing and what it did? You get into a highly regulated industry. You want to know what did the user ask the agent to do? What is the action that it took? 
+
+And where did that authority come from? And then we get into governance, which is why many of us are here today. We're thinking about how do we define a policy that an agent cannot violate, the absolute ceiling and the absolute floor for the capabilities that are present, and an ability to take action. So those are a lot of the larger trends that we're seeing, and we're going to be focusing today primarily on the containment aspect. And I think one thing to also keep in mind is that Every one of the actions we as an industry are taking today are founded on assumptions that we have over how much trust that we want to place over an agent 
+
+an action a prompt et cetera. 
+
+Every one of those assumptions are different. So one-size-fits-all, one simple answer to the question doesn't exist yet. The reality of it is we need to address each one of those assumptions very, very clearly. Today, there's multiple isolation models, multiple identity models, multiple trust and governance models. And the question that we really have to resolve as an industry is how to solve that complexity how to basically make it so that we can express policy over what an agent does in a way by which we can understand it because agents can do things that we literally can't at speeds that we can't observe 
+
+at speeds that we can't control. And so the question becomes, how do we understand that multiplicity problem and have the tools at our disposal to really handle it? When we look at the different types of containment, you're looking at a spectrum. If we start from the leftmost side, we're talking about process isolation. This is an individual process running on your machine. 
+
+Most commonly, this is still running as you. If you think of a command line based or a TUI based agent where you're invoking a command, that process still has your identity, but we want to be able to control what it can and cannot access. Then we get into session, and we're not talking about the agent session or the chat session here. We're talking about a Windows session, which is tied to a discrete user on the system. 
+
+If you look, for example, in the Microsoft Store, we've got an instance of OpenClaw that you can install. When that gets installed, the gateway is actually installed as a separate user on the device. You'll be able to see that in Task Manager. Those agent activities are happening from another user 
+
+not from you which is a much more securable boundary than some of the other forms of isolation and some of the other sandboxes that have been created. We also have support for virtual machine where things are hardware backed and there's a distinct kernel separate from the Windows kernel that you would typically run in. We support WSLC, other types of virtual machines. We'll be talking a little bit more about a micro VM. If you're familiar with Hyper-V and how long it takes to spin up a Windows image in Hyper-V you imagine waiting 90 seconds just for the agent to be able to make a trivial call like count how many files are in a folder. So we're looking at things that are going to be much more performant. 
+
+on the order of milliseconds and a memory footprint closer to what you would expect for a process and hopefully 50 to 60 megs on disk for the image. And then on the far extreme, we have cloud-based instances. And these are where we see things like governance, data control, data sovereignty, and other access to resources where you may have employees that have bring your own device and they're not trusted. So this allows them to run a local agent, but for that agent to actually do the work in the cloud where the data can be controlled and governed. And I think that the thing to keep in mind is one of the fundamental premises of MXC is that there's really no one-size-fits-all container. Least privilege as a principle is very hard to enforce, as I said before, when someone starts with every possible permission inside of its sandbox. And so when we really look at the thing that needs to get done is to select the resources that are necessary 
+
+figure out the constraints on those resources understand the decisions that need to be made over each one of these things that Dimitris is talking about. Identity is different from shared versus separate kernel, is different from how much resource do you need, et cetera. When you think about every one of those axes, our goal is to try and make you have the ability to understand how to apply least privilege and how to use the tools at your disposal. And MXC has the goal to be a platform to allow you to make those decisions allow agents 
+
+harnesses policy enforcers to use the tools of the operating system at its disposal to enforce these privilege. So when we think about the operating model or the behavior that we're experiencing with agents. We start out with a prompt. It's often common for the agent to ask for permission, and so the user is involved in doing this. 
+
+And then there are also the IT constraints. The workload is going to be the first thing that the agent is going to use to try to define and predict the correct least access privilege containment. And then the MXC SDK is going to be taking all of that policy information making sure that it's aligned with what the agent has asked 
+
+what the user has authorized and what the operating system is going to enforce so that the boundary is well understood. And one of the other benefits for MXC is it's cross-platform. So we're providing a single homogeneous API to define the policy constructs But it doesn't matter if you're running bubble wrap on Linux 
+
+seatbelt on a Mac or process isolation running on a Windows device. Whatever the shape of the policy is, it's consistent. It's easier for the agent to understand. And we deal with the complexity of transforming that into the right implementation on the OS for the type of container that's been specified. The critical thing here is it's the operating system that is doing the policy enforcement. You don't have to trust the agent to do it. 
+
+We hope that they make good choices. We hope that they were designed with good intentions, but we know we can't trust that. And I think a thing to really think about on the intention side is that when someone creates A prompt, generally that prompt is not malicious. We don't assume that a user's intent is bad, but no matter what, we have to look at it. we have to make it go through a set of policy layers that understand is it appropriate for the things that are being done? 
+
+Are the resources that are being accessed allowed? What are the things that allow us to turn that prompt into a set of authorizations that policy can enforce and understand? And then when the actions are actually taken by the agent, that those actions match the authorizations were granted implied by the prompt itself. And so the reality of what we really want to get to is a place where we have a set of enforcement points that the operating system can help enforce. So as an operating system guy, I really care about what we can do in the OS to help make it stronger for us to control the things that today we believe are uncontrollable. What are the things that we need to provide so that every one of the things that our agents are trying to accomplish can be reasonably inspected, reviewed, and controlled? 
+
+So I'll go ahead and tee it up for you here, Stuart. We're going to be doing a bunch of demos here shortly. We're going to do a little bit of framing around the nature of the problem, and then we'll go into some hands-on. 
+
+So I think one of the things to keep in mind is you can take a common operation. As an example, if you're a coder, you're looking at using an agent to investigate a failing test. That test, that job that you want to do has a set of tools that it's going to use, a set of repositories it's going to access, the results it's going to take from it, and its interactions with you. There is no one specific way to handle it. You could do it inside of a process. 
+
+Why? Because the repository that you're working on is right there right in front of you with the tools at your disposal. You could put it in a session if it was really important for you to disassociate yourself from the work that you did versus what the agent did. You could put it inside of a micro VM. 
+
+Why? Because maybe what the tests are doing are doing some very, very dangerous operations. Or potentially you could run them in the cloud. 
+
+Why? Well, the cloud has unlimited resource access. It has something that says, great, the set of tests it's going to run needs large scale compile test resources, etc. 
+
+And in general, what we're going to try and do is go through how you might look at each one of those things. So from there, in general, MXC is designed to support every one of those things. An interesting question that I'll talk a little bit about later is today we do that deterministically. The agent developer chooses which one of those sandboxes it's going to use. 
+
+What could we do? In the future, we can look at the prompt. We can look at the task and decide how to route it into the right container. We're not there yet. 
+
+I hope we get there. So we go to the next slide. What you'll see here is our goal here is to make sure that what you need to do is to think about policy first, not the sandbox. The sandbox is part of the policy that you want to enforce. Our goal is to have the input into the policy information about your workload 
+
+about the resources that you're trying to access about the back end what we call the back end which kind of sandbox you want to use 
+
+and then give that to MXC. MXC gives you that policy-based model that developer IT and us OS guys can take a look at and make sure that we're doing the right thing that we have the enforcements on every platform that we need. As Demetrius said, this is cross-platform. This is not just Windows. is Windows and Linux and Mac. 
+
+It is aware of the back ends that it has. If you want to enforce a policy that MXC cannot do on the platform or with the sandbox chosen, it will tell you that explicitly, not fail silently. So our goal is to make sure that anything from the policy perspective is something that we have upfront control over, not silently weakened in the background. Oh, I couldn't start container X. I'll do something else and that should be good enough, right? 
+
+Yeah, we don't want to do that. So I think from here, our next really thing to do is to talk about process containers themselves. And to do that, we have a guest speaker here. David Wiesen from OpenAI is here to talk to you about work that he has done with MXC. 
+
+Hi, everyone. Yeah, so I'm going to give you a brief history of OpenAI's involvement with sandboxing on Windows and MXC and why I'm excited about it. And I will keep it relatively brief. 
+
+I'm an engineer. I work on a product formerly called Codex, now kind of called ChatGPT. And it's something that started as an application for software engineers to have an agent help them write code and be a software engineer. It's now expanded to many more knowledge work cases. 
+
+But for most of our users, they run our application on their laptop, and having a sandbox is really critical. That's been our posture all along, that if we don't have a sandbox to tell the agent what it can and cannot do, we can't trust it. When I joined the company just over a year ago, I was tasked with figuring out how to sandbox this thing on Windows. And I can tell you a little, this is like a before and after story, like a before MXC and after MXC story. So I was tasked with figuring this out. 
+
+And I did. We did develop our own bespoke sandbox that runs on Windows. And It took us many, many months of development, of testing, of confirming that it was functional and safe and useful. But it was a very large effort. And I just actually asked my agent today to tell me how many lines of code we spent writing our own bespoke Windows sandbox. 
+
+And it's around 50,000. So 50,000 lines of code in order to sandbox our own application, our own agent, on Windows. And what we found was that as a user application trying to sandbox 
+
+not literally sandbox yourself but it's the application sandboxing the actions of the agent it's actually very hard to get it right when you're an application and you're not the operating system itself. 
+
+And in the last few months agents have gotten very clever at figuring out how to get and as Stuart said this is generally not not malicious prompts or even malicious agents but they are agents that are trained to complete the task that you've asked them to complete. 
+
+And so they will try very hard to do so. And if they have something that they feel is getting in their way, like a sandbox restriction, they will try to get around it. And being airtight in that way is actually very difficult when you're not the operating system. 
+
+Maybe it's difficult when you are the operating system also, but it's definitely difficult when you're not. Starting a few months ago, we were made aware of the progress that Microsoft had made on MXC. Looking at it, the interface was very much what we were looking for. So we have been in the last few months in the process of migrating our legacy sandbox, we call it, to use MXC. 
+
+We're pretty excited. A, it's a lot less code for us to maintain, but also having the support of the operating system means a lot to us. It means as Windows gains capabilities, we're confident that MXC will expose those capabilities and it's not something that we have to do ourselves. So today, if you're using our application, about half of our users currently on Windows actually are getting their sandboxing done through MXC. 
+
+We're very excited. It really has taken away a lot of the complexity that we were experiencing with our previous incantation. And we're excited to get it to 100%. Our mode of sandboxing today is very much on the process isolation. So I think we in some ways are at the beginning of our journey of what our sandbox can look like. Currently, it's very process focused. Every process that the Codex agent wants to run basically is sandboxed at the time that it is It actually works very well for us, but I'm excited to see what else we can do. And if you have any questions about what it's like as a non-Microsoft company to integrate some of these technologies, I'd be happy to talk more about it. So, thank you guys. Thank you. 
+
+Thank you, David. So in general, when you think about it this way, we've demoed it many times. David has integrated it into ChatGPT. 
+
+It runs today in GitHub Copilot. In general, doing process containment for a sandbox is a very natural thing on the Windows ecosystem. One of the other things that we're really excited about, as Dimitris mentioned, we have Open Cloud. 
+
+You can go into the Microsoft Store and run that. It uses session containment. Session containment is different. It's different because the agent runs as a different account than the human. You yourself run under your authority. The agent has a different authority. In Windows, that difference is very, very strong. The profile is different. 
+
+The policies that apply different. Things that are done to that agent are enforced at very deep parts of the operating system itself. So what I want to do quickly is show you an integration that we've done. 
+
+Let me see if I can switch over here. What I have today is I'm going to pretend that I am a financial analyst at Microsoft and I was given a task to write a report on Microsoft's latest earnings. So what I did was I downloaded from the SEC and Yahoo and other stock tickers a bunch of information and data about Microsoft and about its recent company history. And so I've downloaded that data into this folder, and we're going to do a little bit of analysis. So I'm going to sit with my agent right now. And the first thing I'm going to do here is I'm going to start up a modification that we have done here to the system open code. So there is a version of these agents. 
+
+There is an open source one that we have modified called open code. We have modified open code to be able to use MXC and its multiplicity of sandboxes. So the first thing I'm going to do here is ask it a question about itself. When you're running, tell me about the sandbox that you're running inside of. So if I ask it, what's the CPU configuration? What's its machine name? 
+
+What it should find because it's a session is that it's the local Windows machine. It'll find information, but the difference is that's fun. It will find out that it is a different user. So if you look here, this is my machine name, this is my CPU, this is everything about my local machine. But what you'll see here is that its temporary folder location is under a different user. 
+
+It is now running everything in this session as a different user account and in a different Windows session. That means it has a different screen, a different input stack, a different desktop, a whole number of things that are completely segregated away from me. So the first thing I'm going to do is I'm going to say, hey, agent, what I'd really like to do is take all that information and write for me a quick abstract. 
+
+So I'm going to paste that in here. And I'm going to have it prove to me that it's running inside the sandbox as it's doing it but run for me a quick abstract against the data and show to me that basically it can run itself fully inside of a Windows session. So when it's complete here, I will show you what it's come up with and built for me in abstract. There you go. So who am I says I'm running under a different user account. 
+
+The data show the revenue grew because we did really great in this fiscal quarter. And let me show you the abstract. So if I come over here, I can see that there is a new abstract that was created by my agent. 
+
+Note that in order to do that, MXC had to grant access to that different user access to this folder. By default, because it's a different user, it doesn't have access to my data. So by default, MXC would not have allowed that. A policy was issued by the sandbox to say, great, can it get access to the user's folder? We interpreted that, said, yes, you can. 
+
+And we're off. So that is session container. Step one of our journey. Okay. 
+
+Oh, yep, let's switch back. The next demo I'm going to try and show you is this. I'm going to show you Micro VM. I, me, I'm very excited about Micro VM. We have taken technology that was built by Microsoft Azure Research, the systems group in Microsoft Research, that took technology in what's called Azure Container Instances. 
+
+We took, if you look in MXC today, there is code called Nanvix. The Nanvix microkernel was taken and added to code in Azure to build the Azure Container Instances called NVX. That technology we're bringing down to Windows. Windows will get changes to the OpenVMM virtual machine monitor and to the Windows hypervisor platform to allow us to run lightweight, high-performant, local, micro virtual machines. So that technology now will be embedded in Windows. Using that technology, I'm going to run the next step of my demo. So I'm going to take the information that's there, and from that, my boss has asked me to create a presentation. 
+
+So what I have is a micro VM image that has inside of it Python and a number of tools that allows it to interpret data and create for me that kind of presentation. So now what I'm going to do is bring ourselves over to the demo machine. And I will run the next demo, which is a micro VM. 
+
+A micro VM using a specific container image that has those Python tools inside of it. So now if I start up, what I can see here is if I ask my agent the questions about what sandbox are you running in, I will see something very different. So what we should see here is that what it's doing right now is spun up. 
+
+I don't know if you saw how relatively quickly that was. So the nice thing about a micro VM is it's about 100 to 150 milliseconds to spin up a small micro VM on your local machine. As Dimitri said, you want to spin up a standard VM, you're talking 10. hundreds of seconds. 
+
+This is very, very lightweight and fast. As you can see, what it spun up is a lightweight Linux kernel in the NVX sandbox, and it is completely disassociated from my local machine with the hypervisor boundary enforced. If I now say, okay, agent, what I really want you to do is summarize those things and create for me a simple PowerPoint. We'll watch and it will spin out the micro VM and run its output and we'll see our fantastic presentation. There we go. So we ran our presentation in the NVX sandbox. And now if I look over here, I have my PowerPoint presentation about Microsoft's financials. There you go. 
+
+All right. So the last step I really want to do is, as I mentioned to you, the really interesting thing about this technology is that the micro VM itself is not just local. It is the same technology we use in Azure container instances. Okay. 
+
+It is exactly the same. That same micro VM image that I run locally, I can run in Azure. Okay. 
+
+Cool. So the demo I'm going to do now is to show you this running live in Azure. So we're going to start up our agent and we're going to ask him our favorite question. 
+
+Where's my sandbox? It's going to now go to Azure, provision a resource, start up the agent sandbox and ask it the question inside of an Azure sandbox. It is the same lightweight micro VM just running in Azure. And hopefully the network is working. 
+
+Here it is. So what you'll see is it is an Azure container instance, 8 CPU cores, 32 gigs of memory, using the same dev container image of what I ran locally on my machine. So now I'm going to do the last step of my demo. The last step of my demo is to say, hey, what I really want you to do now is take some information that is both sensitive and not on my machine and needs some CPU to actually run the analysis. 
+
+As I mentioned, I grabbed a machine with eight cores, okay, and a lot of memory. So if my machine doesn't have enough, Azure has it. So if I come in here and I paste it, we will now take this image and run it in Azure. So from the same place in OpenCode, my agent ran session, It ran local micro VM and in Azure. Let's see. 
+
+Fingers crossed. Progress bars are always the best part of presentations. That's right, that's right, exactly. There we go. So now, my presentation ran, you can see it used the Azure Container Instance that was spun up for it. gave me an analysis of a bunch of data about Microsoft, and from that created. for me essentially an SVG that I asked for it to do a Monte Carlo simulation of Microsoft's results against future. So it did heavy analysis in Azure, not on my local machine. 
+
+It used resources and data that my machine don't have and did that inside of the same instance of what I could do on my local machine. I had to teach nothing new to the agent just to use Azure instead. So the fun, interesting thing about that, as I mentioned before, is what we can do with agents now is have multiple ways to execute the prompt that I've been given. 
+
+Each one of those has different identity, resource, and containment boundary policies. Using that information, what's really interesting here is what do we do next? How do we use our ability to use multiple kinds of containers and do more? So we did all that. So the really interesting thing is this. 
+
+Let's come back full circle. As Dimitri mentioned at the beginning, our goal is to contain agents. We now have many kinds of containers. As I mentioned, the goal of MXC is to provide as an OS platform the fundamental primitives that we need to contain agents. 
+
+as David mentioned, not because they're purposely malicious, because the things that happen need to obey the rules that we've given them, that we don't always necessarily know up front. In general, what we want to do with that containment is to also be able to understand how to observe what happened. The things that we didn't show here that I've done in other demos are what happens when an agent tries to get out. What we want to do in the platform is to basically provide to you observability data. So if the agent is using these containers and is not doing what we expected that we can surface to IT and surface to the agent core itself that the tool execution or the agent was attempting to escape. And so our goal is to provide that foundation of observability so that we can govern, so that we can provide an understanding of what the agent is doing Is the agent meeting policy? Is the agent attempting to do things that we did not authorize? The goal that we have is to make sure that we have the identity of the agent to attribute the actions of it and make sure that we understand that the system that we have to build is more than just one thing. It's not an easy problem. 
+
+It's a set of layers. The operating system provides core enforcement. MXC provides a policy engine on top, many systems will consume and use and help us apply the controls that we need. So I think from that, the last thing we kind of want to leave you is a few questions. 
+
+What's there today and what's coming next? As you see in the MXC platform today, we're trying to develop it out in the open. It is an open source repository that we basically deliver and develop in in the open. What we have today is the goal to have task scope execution. Every tool of every agent today can call on these things. You can explicitly choose which backend, which container you want to use. You can choose which identity you want the agent to run under. 
+
+You can do all of this today. What's hard in the platform is that if you use MXE today, there is a difference between each and every one of these containers. The policy language and how you express controls is not uniform across them all. We're working on that. There's things that we will do to make it simpler to have the permissions that you grant properly span different kinds of containers, devices, and identities. And understand that no matter what you do, as I said before, that if something happens from a policy denial or actions inside the container, how do we surface that as usable, observable data? In the future, what we're really, really interested in is how do we make this easier? 
+
+How do we make it so that the choice of container is automatic? It's something that's implicit in the policy grant and something that we as the OS can guarantee and enforce. You say, this is the policy. 
+
+I need to make sure this is the only place that this person can connect on the internet. We will choose how to do that so that you don't have to explicitly choose the sandbox or technology. We will enforce the policy in the most efficient, secure way possible. We're adding what we call audit and learning mode tools that will help you understand denials. We're adding much more telemetry on the actions that are happening. And one last demo I want to quickly show you. What we showed you was in Azure running a demo of a Linux-based micro VM. We also have what we call W365A, agents that can run in Windows containers in Azure. So if we swap back over here, I have a quick demo that is video. 
+
+Let's see if I can show this. So this is a quick video of, oh yeah, here we go. Yeah, so what's happening here is we've modified some code for MXC to be able to access the Windows 365 for agents technology stack. 
+
+The prompt here is definitely a little bit contrived because we're using GitHub Copilot, the app. But what we're showing is some of the resilience and capabilities that the agents have. We can literally have the agent simulate going in and acting like an agent calling MXC passing that policy in 
+
+It's going out it's actually provisioning an instance of a PC or a virtual machine running on the Azure cloud. And you'll get a response back shortly that shows the session ID for that particular instance. And this is not acting like an ephemeral container or sandbox like you would see for process or for micro VM where you spin it up, you use it, and you destroy it. The VMs do have a more complex life cycle, and that's one of the benefits that we get out of this is you can get some persistence out of these. If you think in terms of, hey, it might take a while to install the tools and the technology and the resources of data to make the capability happen, you don't necessarily want to lose that state. So what's happening here is very similar to Stuart's demo, but in this case, the data is on the cloud. It's governed by IT policy. 
+
+It is not allowed to run local. And you can see the agent's completed the task here. It's sent back a markdown report. 
+
+None of the raw data has been left. And the user will, in this case, explicitly goes in and says, hey, I'm done with that resource. Go ahead and free it up. And MXC supports that life cycle to go ahead and tear that virtual machine down and free that resource back up again. Fantastic. So it's really important for us. We are early in the journey of building out MXC. But the really core goal that we have as Microsoft is to make sure that people can build agents that we can trust, that we know how to govern them. We know how to utilize the platform. Start with a task. build the right boundary, and make sure that the agent is not its own control. 
+
+Keep the authority and supervision controls outside of the agent. So we welcome your feedback. We're not going to take questions. If you'd like to talk to us, we'll gather outside. In general, there's some resources here. If you want to find out more about MXC or go deeper, there's future talks today, I think today. 
+
+about how to do governing and as well as access to local agents. So there's more talks coming. Thank you very much for your time. I appreciate it. 
+
+Thank you.    
+
+END

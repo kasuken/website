@@ -1,0 +1,191 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK255
+
+So welcome to breakout 255, building private responsive on-device agents with Foundry. This is the very last session of Ignite 2026. 
+
+You've made it. Well done. Hopefully this is, you know, the best comes last sort of thing, right? 
+
+I'm Sam Kemp. I'm a program manager on the Foundry local team here at Microsoft. And joining me today is Baiji Mezwani. Baiji, do you want to introduce yourself? Hey everyone. 
+
+Hope you guys have a good Friday and welcome to the last session. Yeah, I'm Beiju. I'm an engineer on the Foundry Local team and we're excited to present some things we've been cracking up for the past year. Yeah, cool. So the agenda for today is, so we're going to kick off the session with a brief overview on local AI, just to sort of set the context for everybody, what we mean by that. We're then going to go into some details on Foundry Local to help ground the last section which goes into how you use Foundry Local for agentic workflows and all the work that we've done to enable that over the last 12 months. Okay, so to kick off then with the big idea here is that everything you're going to see is really grounded in unmetered intelligence. So we don't think that intelligence should be just exclusively metered in the cloud. 
+
+It should be available on every desk and every home in disconnected and bandwidth constrained scenarios, not only when you're connected and paying per token. And this is what local AI makes possible, and that's why we're investing in that. So there's been a big rise in local AI over the last couple of years. 
+
+And that's somewhat reflected in the schedule this year at Ignite. So when we launched Foundry Local Build last year, which is about 18 months ago, we were only one of like a couple of sessions on local AI. And Ignite this year, there are many, many sessions, probably in sort of like 15 to 20 sessions spanning breakouts, lightning talks, theaters, labs. 
+
+And there's a few reasons behind this. So local AI as a segment is now going beyond just like being on a device, right? It's going into on-prem data centers and small form factor such as robotics. And you can see here, like whilst the cloud can handle all the way up to frontier capabilities, on-prem is also getting there. 
+
+as well. And when it comes to the user devices, these are getting kind of more powerful. For example, the RTX Spark on Windows devices. You've got obviously like the gaming GPUs. And not only that, you've got the models are also getting better. And that's thanks to things like distillation and quantization methods. meaning that more complex tasks can be handled on the device rather than just routine AI. 
+
+And you're going to see some of this today. So in terms of where Foundry Local fits into the broader Microsoft Foundry landscape Foundry gives you the agents 
+
+models IQ tools all in a control plane governed agent life cycle. And Foundry Local is really running sort of Foundry on infrastructure that you own and or control, right? 
+
+And it's a very broad spectrum, right? So it's covering everything from doing like an on-prem cluster to single server edge gateways to small form factor. Like I don't know if anybody saw in the theater, there was physical AI using sort of Foundry Local controlling robots. 
+
+with vision language action models. And it goes all the way down to the individual user device, whether that's PC, Mac, or Linux. And it's kind of pretty critical to point out at this point that not every model or Foundry component that's available in the cloud is you're going to be able to push that onto all deployment targets. 
+
+So thinking of a very simple example, You can't take like a 3 trillion parameter model and run that on small form factor. So what we do is we curate the right tier of model and workload, and the same Foundry experience comes with you with that. So the focus for this session is on the device end of that spectrum. So Foundry local on devices are like a cross-platform stack, so Windows, Mac, Linux. 
+
+for building local and hybrid AI apps and agents. So we're going to show you how this is put together from a sort of high-level architecture point of view. So the very first thing that I want to call out in terms of the architecture is that it allows you to ship AI features that are self-contained in your app. And what I mean by that is that you don't need to install external dependencies like a third party CLI or app. So for example, like Lama server or iLama to use that local AI. The runtime is embedded in that application. And in order to do that, we've made that runtime very, very small, down to about sort of 10 megabytes compressed. So your app footprint isn't getting larger with this runtime. 
+
+And in a few minutes you'll see this self-contained aspect when we look at how GitHub Copilot use Foundry Local in their experience without requiring users to install other apps or tools. Now, as a developer, or if you're probably using an agent, your entry point is through the Foundry local SDK. And we have many sort of language bindings for this. So there's like C Python, JavaScript, Rust. And that SDK is a very lightweight wrapper around a Foundry local ABI that's written in C. 
+
+And that ABI piece is doing the heavy lifting. So that's doing the model life cycle, so sort of downloading the model, loading it into memory, it's handling the inferencing. And that ABI interfaces with the ONNX Runtime as the inference engine. And the ONNX Runtime has been around for a long time. 
+
+It's been around since like 2017. It's battle tested and deployed on about half a billion devices. And that ABI also integrates with the Foundry catalog. So that handles the model acquisition, so pulling down the model to your end users' devices. And the Foundry catalog uses the global Azure backbone to ensure that your end users are downloading models from the most optimal region with geo fallback as well. So if your end users are, say, in Australia, they're going to be pulling the models from sort of Australian data centers so that it's not, makes it much, much quicker. And then on Windows specifically, we use WinML to deliver what we call plug-in execution providers, or EPs for short. 
+
+And an Onyx EP delivers all the binaries required for hardware acceleration. So that could be like NVIDIA CUDA, Qualcomm QNN, AMD Vitus, Intel OpenVINO. And plugin means that all happens at runtime. So it registers and loads those binaries at runtime. 
+
+And that's all handled for you. So you don't need to worry about your end users, like have they got the right driver for that piece of hardware. That's all handled automatically for you. In terms of adding local AI into your app, it's pretty simple. So you use your language's package installer to pull in the Foundry local SDK. And then in a few lines of code, you've got local intelligence. 
+
+So here what we are showing on the screen here is a chat session. But this applies to other modalities. So Foundry local isn't just like chat. It has many other things. So You would follow the same process, which is you get a model from the catalog, you download it, and you start a session on that model. That could be like an embedding session if you're doing like RAG. It could be an audio session for live transcription. 
+
+It could be a decision session or ranking session. And then you're using OpenAI compliant request response types for that inference. So you see here that it's using like the user message. And items are pushed onto that streaming request. And like I mentioned before around the EPs, you don't need to worry about what hardware is going to run on your end user's device. Like Foundry local handles that. So we'll run, if there's a GPU available, we'll automatically run on the GPU. If there's not a GPU or an MPU, we'll always fall back to the CPU. 
+
+Now, having said previously, you don't need to install the CLI, we do provide one. And that's mainly as a developer tool. So you can experiment with different models across different modalities. So for example, you can run a chat session and test a model out. You can test out the live transcription. 
+
+embeddings, et cetera. And it also provides A persisted open AI compliant HTTP endpoint. So you can connect it into third party tools if you want to, like different, for example, like coding agent tools, you can do that. 
+
+Or what we do see is a lot of use around dev test cycles. So for example, ultimately you may end up choosing a cloud endpoint for production. But you might want to use a local model for that tight dev inner loop as you're building out your application to reduce down your token spend. 
+
+So since Ignite last year, we've been adding more modalities in. So as mentioned before, things like the ranking models, decision models. We've been adding in more model families. And we'll talk about how we sort of curate models a bit later on in the session. But another key thing that we've brought into Foundry Local is the ability for you to bring your own model in. 
+
+So you might have your own model that's not in our curated catalog. And there's a set of tools that you can use to convert that into Onyx and optimize it. And then you can bring that into Foundry Local. 
+
+We've added a couple of extra language bindings with Java being in preview. And we've also invested a lot more in the sort of robustness. So things like smaller package sizing, trying to really sort of crank that down. Doing things like region aware downloading. And we've also done a number of enhancements in the runtime, which again we'll come onto in a little bit. And also, we fully open sourced Foundry Local under MIT as well. Okay, so let's see Foundry Local in action. I'm going to switch device here. And we're going to start with, I just want to show you how GitHub Copilot integrated Foundry Local so you get a sense of this self-contained aspect. This one. 
+
+Log back in. Oh, I think it's demo one. There we go. So GitHub Copilot uses Foundry local to power the voice dictation feature. So when you come into your settings in GitHub and you select voice dictation 
+
+you'll see that It's not asking you to connect in like a third party endpoint or anything like that. Foundry local is baked into the application, that embedded runtime, that sort of 10 megabyte package. And what they're able to do then is just say, okay, which transcription models do you want? And you can download like here Neematron 3 or there's a multilingual version. I've already downloaded one. But this means for the end user, your end users aren't having to go off and install other components or anything like that. 
+
+It is all there in your application. And this is, so now when I click on the record button here, you can see that this is all running on Foundry Local. And for this specific audio model, on Nemotron, we did a lot of optimization work to make it run on the CPU very efficiently. So on this piece of hardware, it's running like 2% of the CPU. So it's very, you can see it's pretty good latency and the word error rate is also is very good on this model. So that's just an example of the self-contained aspect of Foundry Local. 
+
+I'm going to move on to another demo here to just show you some of these other modalities that we offer up in Foundry Local in particular around the decision models and also tool calling improvements. So I'm sure you've probably seen many sort of demo applications at Ignite that look pretty similar to this, right? So I wonder where these demo apps are coming from. But here what we have is something that is called Foundry. 
+
+I would say being from the UK router, but if you're American, you might say router. So we'll stick with the American version. So here what's going to happen is there's a GitHub repo wired up into this application. And it's going to make a decision like, can I run the prompt for this on the device? 
+
+Or do I need to send it off to the cloud, right? And the way that it's going to do this is it's going to use a QEN 1.5B model, so a very small model. And that model is going to gather up context for the decision model. So it's going to find out, for example, It has access to a number of tools. It could read the file, et cetera. And it will pull out things like how big is the context that you're going to send? 
+
+Are there any kind of secrets in there? And it passes that on to the decision model. And now the decision model is typed. So that means you're going to get, for a number of questions, so here, has it got secrets in? 
+
+Is it too big for local? does it need deep reasoning, you're going to get a probability assigned to that. And that means you can sort of route the traffic appropriately. So this is one that I ran earlier, which is like write a regex that validates an e-mail address. And you can see that when it runs the tool, it uses the search repo. 
+
+it doesn't find any matches, and then it kind of figures out from there that this is actually something that it could push onto the device. And you can see that in the decision model response. So you can see it doesn't contain any secrets, it's not too big for local, and it doesn't need sort of deep reasoning. So this one ran on the device. But I could give it something more complex, right? So here, I can say, well, when I get this load on my checkout, it's just timing out a lot, right? And you'll see here that we're going off to the 1 1/2 B model. It is figured out its tool to search the repo for checkout timeout. 
+
+It's found the checkout type script file. And it's also detected secrets in there. So what you can see here from the decision model on the far right hand side is that it's come back with high probability that there's a secret. And also this task to figure out the timeout requires deep reasoning as well. So this is like a redact and send to the cloud. Then if we sort of look at the code that generates this, so like you saw before on the slide, we had the chat session and that's set up for here. The same sort of session set up and putting in the responses, you'll see that there's also like an add tool definition as well. So there's tools that are in in here. And then there's also decision session as well. So it all follows that same pattern. 
+
+You get a model from the catalog, you create a session off of it, and then you feed in the request response to it. Okay, so this is a fairly sort of simple demo, showing those decision models and using tool cooling. But now let's see actually how customers are deploying Foundry Local in real production apps. Okay, so we'll hook for the, is it possible to play the video? 
+
+Language barriers are a huge problem in hospitals all around the world. Care to Translate uses local AI on device to help healthcare staff speak with patients in their language. Microsoft Foundry Local powers offline speech transcription and translation, keeping sensitive conversations private, on device and HIPAA compliant. Patients and healthcare staff can hear and read the translation in real time, ensuring instant understanding. Translate with confidence wherever care happens. For busy individuals, back-to-back meetings, dozens of new PDFs, 1000 messages. 
+
+By the end of the day, it's all a blur. Lucy remembers it all, not just for you, but for your agent. Lucy app is powered by on-device models from Foundry Local for Windows. Those meetings, notes, messages, and apps. handing everything over to your agent automatically. 
+
+We love a screen and audio recorder, but Lucy does more. It knows your project, where you left off and what you're stuck on. Your AI assistant reads it all. This is Lucy, the context layer for your agent. Need AI on a document that can't touch the cloud? 
+
+Switch Foxit PDF Editor to on device and Microsoft Foundry Local runs the AI on the laptop, offline. With agentic retrieval, it digs through the team's own files, explains the risk, and finds the approved catalog. Every answer cites its sources, and all of it stays on the laptop. With Foundry Local powering on-device AI, Foxit PDF Editor helps teams analyze confidential documents that never leave the PC. When the grid goes down, connectivity goes with it, and technicians lose the apps and documents they depend on. 
+
+The Restoration Sequencing Advisor runs entirely on a Windows device. No internet, no cloud. Foundry Local combined with on-device RAG recommends a restoration sequence grounded in the grid's last known state and answers technicians' questions from a knowledge base stored right on the device. 
+
+When everything else goes dark, the intelligence stays on. Keep your information and conversations private and local with AirGap AI Transcribe. Record a call or import a recording. 
+
+Get searchable transcripts, speaker labels, and summaries, all on your computer. The AirGap AI Transcribe app is integrated with Model from Foundry Local on Windows, with optimizations for Intel and extended support for AMD and Qualcomm. Cool. So there's a lot of good selection of different scenarios there for on-device AI. But over the course of the last year or so, there's one scenario that we've heard from developers that they really want to use local AI for. And that's their own coding, right? So previously when we started looking into this, we found like real gaps in the Foundry local and including the ONNX runtime. but meant that this wasn't particularly well optimized to create a good experience. So over the last several months, we've really been honing this to be a great experience for you. 
+
+And in this section, we're going to lift the lid on what we've been up to get there. So the first thing to call out is like coding agent is just a very demanding workload, right? You don't just send like 1 prompt and stop. 
+
+You're looping through several reasoning and tool calls again and again with very long context. And so you need fast, sustained inference and the ability to serve several tasks at once in parallel. And you need to use the full availability of the hardware and models that 
+
+to get there we didn't want to sacrifice the quality by just giving a small model that is heavily quantized but had low efficacy to coding. We really wanted to have a high utility to coding scenarios to solve more complex problems. 
+
+And so we attacked this in three places. We attacked this in the inference runtime with the models and also the integration into GitHub Copilot. So I think it's worth calling out that to get a great experience, you can't just run this on like a CPU, right? 
+
+If you really want to have high efficacy with coding, you need to run on a good powered GPU device, such as the RTX Spark for Windows. And this is designed with like 128 gigs of unified memory and has up to one petaflop of AI performance on FP4. So we've been building these models in the runtime for this device, but also other NVIDIA devices as well, so like the RTX 5090, for example. And we'll have some of this demoed here today. But let's start with the runtime and what we've done in the runtime to enable this. 
+
+So the headline number here is that we're roughly 2 1/2 times faster at decode than other runtimes like Llama CPP. And we've done that in the ONNX runtime by adding like D flash speculative decoding, prefill caching. We've added kernels and fusions. We've made improvements to the tool cooling because that's critical in a coding or any agent is the tool cooling. And we've added support for like KV cache quantization. And whilst this accrues for like coding agent, it also accrues to any app that uses Foundry Local, we're going to get these improvements in the runtime. In terms of the models, so we don't just like drop any model into our curated catalog. 
+
+It's not like broad, we don't just like throw anything in there. As A philosophy, we don't look for breadth, but rather we look for narrower focus model selection that works well for a named scenario. So like I mentioned previously, in the live transcription, we did a lot of work on the Neemotron model to make that work really, really well on device. And we've done the same thing here with coding models, and we've optimized the hell out of them to get every last little bit of juice out of them. And the way we do that is we start off with a candidate set of models, which is every model out there, every open model out there. And we look at the benchmarks of those and we probably pick around sort of 10 of those models that we bring into our own internal benchmarking to test like are those public benchmarks true? 
+
+Like what do we actually see? And then from there, what we do is we'll narrow that down to like a handful of models. that work really, really well for coding. And we look at things like the throughput, the quality, like successful tool calls that it's had, the SWE bench, terminal bench, and those things. And then what we use is like the ONNX tool chain like Oliver Mobius to optimize that model. So we'll do a bunch of graph fusions to make sure that the We're really driving the efficiency in the model. 
+
+We'll try different quantization methods, different quantization precisions. And then finally, we do a bunch of kernel optimizations for the target hardware. So it's a really involved process to do that. So when you get these models, They run really well. And we've done this for a few coding models. So we've done this for Qwen, Qwen Flash, MAI Code Flash on device, and Neotron Bolt. And then finally, there's the actual experience in GitHub Copilot. So where we started was like bring your own inference. 
+
+So you did have to go and install like the CLI and run it. What will be coming soon is a single provider where you don't have to install anything. It will be just like I showed with the voice dictation in GitHub. 
+
+It just automatically be there. You can download the model and it's embedded. And then what we'll work on next is bringing these highly optimized models into Copilot Fusion. so that you can do hybrid routing on Windows. Okay, so over to Baiji for the demo. 
+
+Thanks, Sam. I think, yeah, you covered most of everything and left the last bit, which is coding for me. Okay, so for the past few months, we've been hard at work trying to optimize a few handful of models for local coding. And Sam alluded to the models we were optimizing. I'll show the experience and the preview experience in GitHub Copilot app. 
+
+Here you can see the GitHub Copilot app. And under model providers, We have the Foundry Local as a managed model provider. This means that you don't need to download Foundry Local separately. 
+
+It comes with the GitHub Copilot app. Now, you can select one among several models in the catalog. Right now, here you can see there's the QEN 3.827B. There's the MAI code flash on device. Nemotron Bolt and the QN 3.8 Flash Next. So, why is the MAI CodeFlash model not available? I can see that. So this particular machine that I'm showcasing on has 32 GB of device memory, which means it can run models that can fit on that GPU. 
+
+The MEI code flash is far bigger model, and it currently doesn't run on this machine. And so Foundry Local has the capability, it's hardware aware, and it has the capability to tell you whether or not a model will fit on that device. And as a result, it shows over here that it requires more memory. 
+
+Now, the interesting thing is that the QEN 3.8 Flash Next is also a very large model. But we've optimized it so that it can use things like CPU offloading and still fit on this device. So you can fit in larger models and leverage the GPU and the CPU working together and deliver high performance and quality. And is that due to the Onyx Runtime partitioning construct or is there something else that we're using for that? Yeah we use the Onyx Runtime's native capabilities of managing the you know 
+
+different device types so NVIDIA GPU and the CPU and then moving data between the GPU and CPU very efficiently so that we don't compromise on the performance and neither do we compromise on the quality. So here are the four models that we've optimized. 
+
+And I want to show a sample running the QEN 3.8 27B. Now, this model has already been loaded into my memory. And let's quickly take a look at what we can deliver through that. So over here, you can see that I have selected the model provider as Foundry Local, and the model is QEN 3.8 Flash Next. I'm going to ask Copilot to build a sample game. 
+
+It's an arcade game with a glowing spaceship. So let's just hit enter. And so I want to talk about what we've done to enable the high performance that we've been talking about. There's several things we've done, including kernel optimizations, CPU offloading as I spoke, aggressive quantization without sacrificing the quality of the model. And further, we've also baked into this scheduling efficiency. So the inference engine that's actually running is able to serve multiple concurrent requests running in parallel with extremely good quality and performance. This is all running on the device. It's all running on the device, and you can see how fast it's running. Yeah, and in addition to that, we have enabled speculative decoding, D-Flash 2 speculative decoding. And what does that do? 
+
+What does the D-Flash speculative decoding do? So speculative decoding allows you to have two models that work in unison. There's a target model, which is your real model, the QN 3.8. 
+
+27B. And then there's a drafter model, which helps the target model to, it proposes multiple tokens so that can get verified by the target model. The drafter model is much smaller. So circulative decoding allows you to predict more than one token in one inference run. So here you see it's like less than a few minutes and it has built this game for me. Yeah. And so that's how fast the inferencing goes. Maybe show yet another example of local AI. 
+
+This is a prompt that I selected before. And so going back to the optimizations that we've done, so D Flash 2 scheduling jobs. So for example, we are request aware. So if there are multiple jobs that are coming in one that requires decode 
+
+one token at a time and another one that requires prefill we will prioritize a decode one so you can get faster tokens per second for coding workloads. And the prefill one can, together, they can be scheduled together so you get a clean experience across multiple concurrent requests. And the system prompt in here is quite large as well, right? So this speed is happening with that system prompt as well. 
+
+You can think of Copilot sending all of its tools, whether it's saving a file, editing a file, all of these tools are passed into the system prompt. And together the prefill, the prompt length becomes somewhere around 30, over 30,000 tokens. And All of this is happening with that in mind. So we are processing 30,000 tokens at a time and the context keeps growing. 
+
+We can actually see the context. You can see there's 11,000 system prompt, there's over roughly 29,000 system tools, there's MCP tools, and the messages. So together this is close to 40,000 tokens. And the speed that we are delivering is quite phenomenal. So here it built yet another visualization for me. And yeah, that's the power of local AI. And can it handle things as well, like if you were to say like fix this bug and push this PR? Let's try that. I'm going to ask it to create a pull request for me. 
+
+Okay, let's see if it can. So it's optimized for multi-turn, so you can keep interacting with it. As you mentioned earlier, it works with tool calling reasoning. You can talk to it generally about anything, about ideas. You can have an interactive session with it. And whilst we're showing like coding here, this accrues to any agentic workflow that you would want to do as well, right? Yeah, any agentic workflow. And the good thing is it has prefix caching 
+
+as you mentioned earlier which means that if you are running agentic workflows repeatedly You're going to leverage what's already been computed before. Right. 
+
+You don't need to compute that over and over again. So it's very aware of what workload you're trying to run. Right. So it looks like it's calling all the tools there. 
+
+And it's done out. It's created the pull request here. And there you go. 
+
+Fantastic. What's more interesting is that this is going to come soon, and it's not limited to NVIDIA GPUs. We're going to deliver on AMD GPUs and on Mac OS. And this is going to be cross-platform, so Mac OS, Windows, and Linux. Cool, looks great. Thank you for that. 
+
+I think a round of applause. Cool. So that was, I think you saw there the sort of speed and all those optimizations that we've done is very, very quick. So just to sort of close off, so you've seen that in this session that Foundry Local can handle many different scenarios for on-device. It's not just chats and LLMs. It goes beyond that. And also it can handle the most demanding agentic workflows as well. Now if you want to go deeper, this is where I would say, oh, go to these sessions for these sessions have already occurred because this is the very last one. But you can catch up with all the sessions that are made available online. And we love feedback on this session. 
+
+So please send your feedback Here's the QR code. And we have some time here for Q&A. So if you have a question, please like you come up to the microphone and ask the question. You could shout it out. 
+
+I'll try and if I hear it, I'll repeat it. But the microphone is the preferred mode here. Hello. I've been experimenting with the Snapdragon device that has an NPU. And I've noticed more models coming into Foundry Local that are optimized for that. So if you looked, if you had a Magic 8-ball to look in the future, how do you see the NPU, you know, local efficient devices fitting into this picture with Foundry Local? 
+
+Should I take this and then you can follow up maybe? So the NPU is really designed for like power efficiency. And the MPUs, in the past, they maybe didn't have all the kernel representations, which meant they had to offload onto the CPU. But over time, they've actually caught up quite a bit on getting those optimizations, so more can happen on the MPU. That said, they're not large enough for these sort of coding scenarios. Because here we're using sort of what, 27B type models, which wouldn't fit on the MPU. But they're a great device to use for things like smaller models, things like the decision models and things like that. In terms of independent hardware vendors beyond NVIDIA 
+
+AMD what is the integration or optimization strategy for other hardware vendors that want to be able to take advantage of Foundry Local and making sure their hardware is an accelerator in that infrastructure? So Foundry Local is powered by Onyx Runtime, the Onyx Runtime ecosystem. And I think Sam alluded to this before, but we download these accelerators, these what we call as execution providers at runtime. Now these execution providers can be plugged into Foundry Local and Onyx Runtime and Foundry Local by extension which means that if you have an execution provider library for your target hardware 
+
+you could make sure that it runs well with Onyx Runtime and potentially deploy that execution provider as a runtime acceleration with Foundry Local. So it's not limited to these set of hardware backends and we can expand that to multiple hardware backends provided the execution provider library is built for that hardware and can support it. Yep. 
+
+I'll ask another one. Different topic. You showed the demonstration of the hybrid routing. How much of that is part of the roadmap? How much of that is the demo application that you had up there in terms of kind of doing the assessment on the local device making that determination based on the decision models which doesn't look like it was decision 1.1 
+
+it was something else. and then determining whether or not that particular inference gets run locally or routed to the cloud. So in terms of the, for Copilot, for example, they have a router in there called Fusion. And the Windows team have already done work to enable some local models into that Fusion. 
+
+So then your local model sits in the pool. of cloud and local. And then it can, the model has like a few dimensions to it that it can then pick where to route that traffic. So it could be go to the cloud. 
+
+And that all happens automatically for you. And what we're going to be doing is we've got these optimized, this set of optimized models. We'll be bringing that into the Copilot Fusion so you can add that into the pool as well. And then in terms of hybrid routing the other place to go would be to use a decision model to do that 
+
+like you saw and we're using it's not the MAI decision model it's using an open source I think it's KEV model isn't it? 
+
+That's how it's pronounced. Yeah, KEV model to do that. So follow up on that. So in terms of the decision models to decide whether or not to run it locally or not, is it something that you're looking for a software development? 
+
+developer to implement? Are you going to provide a better set of APIs that says, hey, make this analysis for me on its behalf? Or do you need the developer as part of the development of utilizing Foundry local to call that particular model 
+
+make that decision and then decide whether or not they route or not? I wouldn't say it's on the roadmap, but it's on our radar to enable this within the Foundry model router. So Foundry has a model router there. And we've sort of discussed with them in the past, but not gone many further than discussions of including local models in that pool as well. 
+
+So then as a developer, you wouldn't need to concern yourself with it. You just plug into the Foundry router and it would handle that for you. And when you say the Foundry router, are you talking about the Foundry router on Foundry Local or? Oh, in Azure. Yeah, in Microsoft. My question is more specifically Foundry Local. Oh, I see. No, we haven't really sort of discussed doing like a local router, have we? Is this separate from the Copilot Fusion that Sam was talking about? Is it for local coding tasks or outside of... 
+
+So to my understanding, which is probably incorrect, you have GitHub Copilot Fusion that's able to do that local routing. make decisions on whether or not it goes up and utilizes cloud inference resources, great. That works perfect for GitHub, Copilot. But as a software developer 
+
+when I'm trying to determine the best things to use and I want to use localized compute either for token reductions going to the cloud privacy so forth having that utilizing Foundry Local 
+
+but also if there's something that requires a little more frontier-ish inference like being able to get that to be. I think I see what you were saying. So the entry point is foundry local and it can handle that on your behalf. Yeah, that's an interesting one. So yeah, that's a, I guess we put that in the idea, like feedback bucket. Yeah, foundry local as a router. 
+
+Yeah, foundry local as a router, yeah. Cool. Well, thank you so much for coming, and particularly it's the last session, so thank you so much. Thank you.    
+
+END

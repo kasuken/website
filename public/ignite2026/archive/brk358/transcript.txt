@@ -1,0 +1,209 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK358
+
+Good morning, everyone. It's still early. I'm going to move over here while I ask you questions so that I'm permanently blinded. Welcome. So if you're here, I hope you're here to learn about Spark on Fabric. 
+
+So I'd just like to understand where you guys are coming from. How many of you have used Spark before? Great. 
+
+How many of you have used it on Fabric? on Synapse, somewhere else? I don't like you. No. So thank you for joining us. 
+
+If you're here, I hope to make this worthwhile for you. This talk is basically going to be about how to be successful on Fabric with Spark. A lot of you might have seen the demos. 
+
+Spark is really cool. You walk up to the notebook, you see the five-by-five experience we talk about, you get started instantly. But that's kind of the demo. 
+
+And then the reality hits you. And how do you get into production? What are the set of choices you have to make? A lot of you are already on Fabric. So you might have gone through this. Maybe this is a repetition for you. So today's talk is basically going to be like one of those all-day bus tours you take. 
+
+You go and visit something, take photos, and then run out quickly. It's going to walk you through kind of what might look like a successful deployment for you. So you might want to have your cameras out in case. 
+
+My name is Ashut Gosalia. I run the Spark runtime team, and you may already shout out my name anytime something goes wrong. So let's get started. So I'm going to talk about kind of four aspects of this. How do you do the setup correctly? 
+
+How do you tune? How do you monitor? And then how do you test and deploy? You might have come in here thinking it's going to be mostly about tuning, but I think setup and monitoring are critical for you to be successful. With setup, I think you want to start up the right foundations. The first thing you want to do is make sure you understand how your cluster is going to be sized and that you're set up securely. 
+
+So let's get a little bit deeper into that. You want to size for the bottleneck. A lot of times when people are either starting with Spark, they just give it everything or they might be coming from a different platform. They don't understand what the bottlenecks are, want to match those same settings and things don't work. 
+
+So the first things in Fabric, one thing you want to know about is capacity. Now there's a capacity model which controls how much you can consume. You want to know that your workload will be admitted when it's running fully. You want to budget for concurrency and you want to decide your admission protocol. Like when a job comes in, will it reserve all the jobs? all the cores are not. 
+
+You want to make sure the node size is correct. And a thing which a lot of folks I have seen miss out is you have this really large distributed cluster but you are reading from some small API which can only suck data with a straw. And so when you go and create your Spark environment, make sure you're sizing it correctly. 
+
+There are a lot of choices you have to make when you go through this. One choice which you want to really make well is your billing model. Spark is a workload which can be really, really spiky, can really burst. It's A distributed workload. 
+
+It can consume a lot of your capacity. You don't want to end up with an outage because you used it and there's no capacity left for your other workloads. So you want to understand your billing model. 
+
+One of the things we have in Spark is called the serverless billing model. You probably want to take that so that it doesn't take away from your capacity. But you want to look at and really understand what you think your workload is going to be. 
+
+So that's one of the choices you have to make. The other choice you have to make, and this is true, we talk about big data for Spark, but there are customers who have really small workloads, tiny workloads. They just want to run something, orchestrate something. You may don't need Spark for that. You might be able to use our Python notebooks for that. 
+
+Last, you want to really think about how your workload works, not as single notebooks, but as the entire application, so to speak, the job to be done. Think about concurrency mode and how you really want to interleave all that. These are things, again, this is the highlights tour, seeding this in your head to go and think about and then implement. So we have autoscale for billing. I talked about that. We have two models of billing. 
+
+One is the capacity model. You buy a fabric capacity. But especially for Spark, you have this autoscale serverless billing model where you can start off with an F0 capacity and then just pay for Spark as you go. So This, especially for those coming from Synapse, this mirrors the Synapse billing model, and it works really well to contain costs. Next, high concurrency mode. This is something which we did not have in Synapse but this is something which is really really useful 
+
+especially if you're cost conscious you have a lot of small jobs you avoid startup costs. What this does is in a single Spark driver, you can now have multiple concurrent applications submitted. 
+
+And they will run together. They will share the cluster. They will share the capacity. There are constraints here. They have to be from the same user, same environment, et cetera. 
+
+The one thing I'll leave on this slide is our default is 5 because we want to be conservative. But you can actually share up to 50 sessions. And that can be a big advantage for you in terms of cost. 
+
+We have Livvy. Notebooks and lake house and all three of them are enabled for high concurrency. Okay, so that's set up kind of billing. 
+
+Next is security. When you set up your workspace and you start running a workload, it's not going to be contained. You'll have data coming in from somewhere, data going out somewhere. You want to make sure that you are running in a secure environment, especially when you want to take it to production. So Spark and Fabric offers network isolation for your Spark jobs. 
+
+I'm leaving you with keywords here, outbound access protection, which makes sure nothing can go outside the perimeter. And then when you want to let something in, you want to have private links. The other aspect of security, which is not kind of the infra or connectivity level security, which is a fine-grained access control. In Synapse, you didn't have this. you mostly worked at the object level. 
+
+But in Fabric, as we have the lake house and we expose tables. And for these tables, we now have fine-grained access control. So you can have row and column level security. 
+
+You might hear of this as OneLake security. And so that's the concept you want to know. For folks who need compliance, we also have custom CMK or custom managed keys to ensure that your jobs are, your data stays secure. So this is about connectivity. We talked about outbound access control and manage workspaces, sorry, and manage endpoints. Essentially this just shows that when you set up your workspaces 
+
+think about that think about your endpoints which you want to connect to think about how you will set up the VNet for that. Same way across workspaces, you might have a medallion architecture, you might have an architecture where you do ingest and then you do serve. 
+
+And how do you connect between the two? You want to think about that. You want to think about permissions and roles in each workspace. If you think this through well, then you won't have to do the work to isolate roles and security and lake houses and schemas later on. So this is really important to get set up right. Now, when we talk about library management, what we are talking about here is Your Spark job or your notebook is not going to contain all the code you want to run. It probably depends on libraries. You probably have your own internal infrastructure where you create a set of libraries which you want to call. 
+
+When your cluster gets instantiated, when your session gets instantiated, you want all of that context, all of that code to be loaded into your cluster. The way you do it is with library management. The reason I bring it up here in the security mode is Traditionally with library management you can say point to a general PIP channel which is our Microsoft validated channel 
+
+Conda channel and we will get the libraries from there. But you might want to prevent that, and you might want to restrict it to your own data sources and your own channels. And so this is a way to do it. You can host your own private PiPi mirror. 
+
+You can actually set up a storage account connected with the managed private endpoint, and then let the pipeline mirror be hosted from there. This gets you started, and again, is secure and compliant. Next, we talked about kind of the billing and setup. 
+
+We talked about security. Now let's talk about reliability. You want to make sure your jobs run and run in a predictable manner. And what we want to do there is, this is kind of what we traditionally call kind of workload governance, right, in the SQL world. You want to make sure you have enough capacity for the right set of jobs so that they execute in a predictable manner. Like we said, workspaces and capacities have CU limits, there are throttling rates and so on and so forth. And so you want to understand that. One thing we, after user feedback, we've understood is we'll really do one priority job submission. And so that's coming soon. You'll be able to mark either at a workspace level, or sorry, at pool level or at the notebook level, a priority for that. 
+
+And so then we'll let you admit the jobs there. The last line here around core reservations and submission goes back to something I spoke about previously. We have two modes. One is when a job comes in, it will reserve all the cores it needs. 
+
+and therefore not let any more jobs come in. Again, that increases reliability, but that reduces the concurrency in the system. And so by default, it's off, it doesn't reserve. But if you really, really need predictability, you might want to turn that on so that you don't have problems with concurrency. Capacity level controls help you control things like job bursting. You can disable things like starter pools. So what are starter pools? 
+
+Haven't talked about them. But the reason why you get an experience where when you come up with a notebook and can instantly get a session is because we have something called starter pools where we keep a lot of clusters. They have certain configurations. 
+
+Maybe you don't like them, so you can go ahead and disable them so that they always use clusters which you have configured. Lastly, we just talked about the starter pool experience where it's instant and up and running, but a cluster we create that doesn't work with VNets. When it's in your own VNet, when it's a secure environment, we can't have our starter pools running in your environment. But if you want to recreate the 5 by 5 kind of instant attach experience, then what you want to do is go ahead and provision customized pools. 
+
+It will cost you a little. And we've done a lot of things to make sure we reduce the cost for you. But this is something which you can do. 
+
+If you do that, It removes the time. And one advantage of this over the default starter pools is that we'll actually employ your environments already. So there's a little additional cost you will save here. This will work with your secure environments. 
+
+Moving on. So we talked about billing setup. We talked about security. We talked about library management. and reliability. Lastly in the setup state is the orchestration options. So you have your app, you have it running. It's an existing setup which you may be migrating from somewhere. 
+
+How do you actually submit a job to Fabric? So we have multiple options. Fabric Spark, you can of course have scheduled pipelines. You can do Airflow. We have the Livy API. 
+
+There's an Airflow connector there. We are also working on a Spark Python client, which we'll release for Livy. You can use that anywhere you want. We have ODBC, JDBC connectors. You can use those. There's A Spark scheduler built in, which we call the platform. And then there's also an event-based trigger. 
+
+So you might have heard of reflex, something happens somewhere, and then you want to kick off a job. So we have all of these options. Again, when you think about how you want to write your application, these are things you want to think through so that your entire application starts running. Okay, so with that, and yeah, we just talked about this, JDBC, ODBC drivers, we have drivers which can connect to the Levy. So you might already have an app which works on-prem. Maybe you come from Cloudera or Hortonworks and you were going through the HS2 server or the Spark History, the Spark connectivity endpoint there. 
+
+Those you might have gotten drivers from Simba or Insight Software or somewhere else. You already have an orchestration app. All you do is replace it with a driver and point it to. 
+
+Of course, you'll have to move the data and do all the metadata, but at least your app code won't have to change. Okay, so I mean, this is what an ideal stack could look like for you. It will just work. 
+
+You start off with the ODBC, JDBC, you'll get the high concurrency, and we'll talk about native execution and custom pools. But this is a way to replicate stacks which exist out there. All right, so we talked about setup. We'll go to tuning. So before you tune, especially in Fabric Spark, especially since we've been GA for three years now, we have a lot of folks who are still on our older versions. And one thing I really want to encourage you to do is upgrade to Runtime 2.0. Runtime 2.0 is Spark 4.1. 
+
+Spark 4.3 is the latest one, came out a couple of weeks ago. But Spark 4.1 is the latest one in our system, and it brings you a lot of more benefits, brings in a lot more functionality, brings in a lot more performance. The next thing I want to talk to you about is something which we don't have by default, but which we're very proud of. It's our native execution engine. 
+
+So as you may know, Spark is traditionally A Scala JVM-based application. JVM has a perf cost. Everybody in the world has been trying to move the JVM code to native. 
+
+We have partnered very well with Meta, IBM, and other folks to basically make the Spark stack work on C code. The 2 projects which we run on are Gluten and Vlox. And in fact, there are going to be some announcements soon at VloxCon in December about that. For you, net net, if you enable this, we've seen customer feedback where they're getting 2 to 4X perf gains. Simple. And a lot more sometimes. 
+
+There's no charge for this. Unlike other vendors, there's no premium charge for this. So basically, you're leaving money on the table. I encourage you to do this so that you can spend more on your copilot spend. 
+
+you will save a lot of money. I'm going to go briefly through the performance updates we have in Spark 4.1, just so that there's kind of a run-through. This is something we have done which not every vendor who has gone and created a native engine has done. So we now support Z-order and liquid clustering for reads and writes. 
+
+We support CSV as a native parser, JSON as a native parser. We support complex types in our native engine. And one of the things which you may find different from other vendors is you get charged for the premium but the moment they see a Python or Scala UDF 
+
+they stop being native go to Python and then the rest of the plan runs in the JVM. That's not what we do. 
+
+We have native support. We reduce a lot of the complexity. We worked a lot on what is called the optimizer cost model so that we can give you an optimal plan. And we've done a lot of work to basically prevent what are called fallbacks to JVM code. So if you even tried it two weeks ago, try it again today with our early access channel. 
+
+I'll get into that. And you'll be surprised at how much of the code just runs in the native execution engine. A few things. Typically, I don't want to use this session for announcements, but we are coming up with structured streaming support in the native engine and then full ANSI support. And if you just want to turn it on, that's the Spark property you set and you go. Okay. This is more updates. 
+
+I'm going to skip this. This is again a reason to upgrade. The blue line is the runtime 1.3 and the red line is the runtime 2.0 library management performance. We just talked about it. Even when you create a cluster, we need to customize it for you. 
+
+It used to take a lot longer. It's much faster. Again, saves you time. 
+
+Just go. Okay, I'm going to skip this. is a demo, but basically, again, it just shows you with the native execution engine with complex data types, you know, you're still 2X faster. All right, so furthermore, the tuning section, right? 
+
+So hopefully at this point of time, you know, we in the industry have kind of normed on the medallion architecture. So before you start tuning anything before you start tweaking properties before you start tweaking capacities whatever we just want you to do your architecture review. 
+
+Make sure you're comfortable with where you are. And don't tune anything before you answer a few questions. What I don't have here on the slide is don't tune anything if you don't have a goal. 
+
+Because you don't know when to stop. You don't know how much effort to put into the to the exercise. So when you start tuning, before you start tuning, have a goal in mind. 
+
+What's your SLA? And then you're going to answer these questions. What's your data model? For the type of queries you have, do you need it normalized? Do you need a star schema? 
+
+How is it? We talked about data volume. We talked about appendant words. Do you want to, we talked about data volumes, but we also talked about what's your ingestion pattern. Is it append? Is it merge? Is it override? 
+
+Think through these things. Why do you need it to be that way? Question those decisions. Because oftentimes what we see is folks bring in knowledge from other systems, other SQL kind of systems, and Spark doesn't necessarily behave the same way. 
+
+And that has an implication. So for example, Spark doesn't have identities and enforcement. And so the way you would do a merge would be different. And so think about these problems. Think about how you state your business case before you start tuning anything. There are spark configs you can tune. Of course, you can tune cluster sizes. You can tune the job schedule to make sure you don't hit into admission issues or concurrency issues and so on and so forth. But think through this, think what your ideal status before you start tuning anything. 
+
+So now, once you have this, And then how would you perform the exercise? This might seem very obvious to you, but we find a lot of times people can't set up repeatable experiments. So this goes back to making sure your setup is in such a way that you can have repeatable experiments where you can get confidence that the change you're making is actually moving performance. Oftentimes we come up Customers have highly concurrent workloads they're not repeatable or they've tweaked 5 different settings 
+
+and then they don't know what helped. So make sure your experiments are set up in a repeatable manner, just like you did in science class. So what I'm going to get to next is a few common problems which we see. Spark is a distributed system. 
+
+The way Spark works is you have a job which is too big to run on a single node. And so the way really Spark helps is you break it up into multiple nodes. Well, the problem is if you, let's say you have 8 nodes and seven of them are idle and only one of them is working, you're not getting the best performance. You're not getting the best utilization of your resources. And that is what data skew does to you. I engage a lot with customers. I am often called in to help them improve their performance. 
+
+This is one of the first things I look at. It's often that their workloads are not balanced, they're skewed. And so this is what you want to go look at too, is there's no point in having a distributed system if only one of your nodes or a few of your nodes are doing work. There are lots of customer codes where it's not even the executors which are doing the work, it's the driver. In between your Spark jobs, your driver is doing logging, doing some aggregation, whatever. It's not utilizing your cluster. So what you want to make sure is you want to get the best utilization of the resources you've deployed, look for SKU, make sure all your nodes are busy. 
+
+Sorry. This basically says, fix the long tail, identify it, fix the long tail. One of the things skew does to you is not only is the skewed node slow by itself 
+
+but it may be so bad that you might now be hitting into running out of memory and then spilling on disk. So it's kind of a double whammy. So this is another thing we want you to look out for is when you look at your jobs and we'll do a kind of quick tour at the end of where you can go look at this but look for skew and look for data spills. These are typically the biggest causes of why your job is not performing as fast as it could. Now, Related to distribution is shuffle. So each task does its job, but then the next stage in the plan is, hey, shuffle all the data and then do it again in a distributed manner. When there is skew, especially in Spark, given that shuffle is a barrier, basically everybody waits on that. And so that kind of delay compounds. And so what we try to ideally do is help customers improve their shuffle speed. 
+
+And there are lots of ways to do that. First is just eliminate the shuffle. If you can make the shuffle into a broadcast join which means that now you don't have to shuffle both sides of the join but only can do this in a distributed manner by broadcasting one of the sites especially if it's small. 
+
+Let's go do that. Let's encourage that. The other big thing we have seen is that a lot of times these shuffles are really really big because let's say take the merge queries for example 
+
+the row identification logic doesn't allow you to push a filter condition below the shuffle. And that is really debilitating. And so that's what we look for. We want to make sure that you basically eliminate a whole lot of data movement. The less data movement you have, the faster your job will go. A few things which are inbuilt, of course, is the AQE. We turn it on by default. But we have seen customers coming from kind of older implementations where it turned off automatic query executions 
+
+adaptive query execution because it didn't used to work as well in a previous runtime for example. 
+
+We wanted to turn that on. And then another thing we're trying to work on is kind of remote shuffle. And this helps with the idea that, okay, you provision 8 nodes. 
+
+If 7 of them have gone away, we don't want to keep the nodes alive. We'll transfer the data so that we can give those nodes back to you and auto scale down. This is an example from a real customer, which one of our field engineers shared with us. And the idea here is the same. 
+
+Their jobs were extremely slow. because their spark plan was just dominated by repeated shuffles. And the problem was that, as you can see, they're shuffling hundreds of terabytes of data. 
+
+And what was actually missing was why should they shuffle all that? So we converted one of their joins to a broadcast join. It reduced the data a lot, and then it sped up everything. The idea is learn to look at your query plans. A lot of you come from the SQL background. A very, very useful skill is the ability to understand query plans. If you can read a query plan or if you can build up the skill to read a query plan, that will help you identify unnecessary work which is happening in your Spark jobs. And that's going to be massive. And like I said, typically it's queue. 
+
+Typically it's a filter not being pushed down enough. Maybe you're shuffling too much data. And maybe it's an aggregation or a join which is incorrect. So please, when you think about tuning, when you think about performance, think through that. 
+
+This is again, if you want to go deeper and deeper, essentially this is how I think about the conceptual model. You don't want to be input bound. You don't want unnecessary shuffles. 
+
+And then when you write, you want to write. Make sure you're writing in the most optimal manner. And so you want to do that. We have a few flags here, which we do not recommend folks to turn on unless they need them for special use cases. So Spark can be used at all three layers of your medallion pipeline. 
+
+Typically people use them for bronze and silver and then gold serving as somebody else. But if you want to prepare data for gold versus if you want to prepare data for silver, you might want to use different settings. And so one of the things 
+
+especially if you're thinking of using the direct query mode in Power BI to serve and read data from the lake you want to make sure that the files are in a manner which is easily consumable and most optimal for Power BI. So that's where you want to turn on things like optimized writes or reorder which compact the data more. And then auto compaction and so on is something where when you have incremental updates, how do you keep the data defragmented? Okay, so again, in monitoring, so we kind of talked about tuning, or slightly jumped to monitoring. 
+
+One of the most useful tools in the Spark ecosystem is the Spark history server. This is something I encourage you to be very familiar with. This is standard kind of has been the lineage in open source as well. So you jump from our monitoring pages and you come down and you can get to the Spark History server. What you want to learn is how to read this. I'm going to walk you through an example here of the data skew like we talked about before. What you're seeing here on the screen is basically an example of a job where as you can see the highlighted area, the task keep running. 
+
+Whereas all the other executors, each of these lanes is an executor, but as you can see, the top two executors are busy while the rest are not. So you want to avoid something like this, not only for latency, but also for utilization. So you want to be able to be familiar with the interface to be able to detect this. And so I encourage you to really open up a job and see go to the history server and see how it looks. We talked about SKU, we talked about data spill. 
+
+You can see here that this job had like 30 gigs of data spilled onto the disk, and this is going to slow down the job. So you want to avoid cases like this. Okay, last thing before we move forward, It is likely. Spark is very complex. 
+
+I know Fabric Spark has enabled a lot of users who are not users of big data technology to come into the fold. They're first time users. They may not be comfortable with running, even writing Python code or working with Spark, which is a distributed technology. So we often get asked for help. And users get frustrated because maybe they might not be so familiar with the tech itself and how to ask for it. So the reason I have this slide here is we want to help you. So when you file a case, we want you to do a few things here. Please identify your application ID. 
+
+Please describe what job you were doing. Please attach the logs and then share it safely with the approved channels. Don't send us an e-mail, so on and so forth. If you do this, I think there's a faster time to resolution for you. We want you to be successful. A lot of folks have success, but when the jobs get increasingly complicated, it helps us to get to a, on anybody, if you can do this, it will ensure faster success. Lastly, after monitoring, let's talk about testing. If you want to be successful in production if you want to have repeatable perf if you want to have just guaranteed jobs running where you don't have to wake up in the middle of the night you do need a test and deploy strategy. 
+
+We're just surprised we've done this About 3 years, we are in GA now. We come to conferences. We still find customers who do not have a test and deploy strategy. And so the idea here is, look, you can use GitHub actions to help you automate some of these things. Ensure you have a test strategy where you test every PR 
+
+where you can as a check-in gate make sure you have some nightly tests and make sure you have test staging and production environments. So one of the things what we have done here is, we have this thing called a release channel. And we have kind of two release channels. 
+
+One is the default and one is early access. And so the way we intend you to use this is, the default is the one which goes in production. But what the early access is like nightly builds, it is the next default from our perspective. We are going to make changes, and before we ship them out to the default, we'll ship them out to the early access channel. So the way we intend you to use it is if you have test or stage environments, In one of these environments, you can enable early access. And what that will enable you to do is catch issues in case they occur early before they hit the default. And so if that happens, again, you can ask for help. 
+
+You can file a case and say, hey, there's something wrong with this. prevents surprises for you in production. And this also helps us work better with you. The idea here is this should mesh with a well-organized test and deploy strategy. Now, similar to this, you can have a CI/CD pipeline. Similar to this, we have something called resource profiles. So resource profiles are things which we talked about before where you have a medallion architecture each of these architectures might be tuned differently for performance or for scaling sizing et cetera 
+
+right? And what we do with resource profiles is enable you to set all of these properties together. And so when you choose a resource profile, and there's an example here, it's called, let's say, read heavy for Spark, It's where or write heavy. The difference being, let's say we talked about the Power BI case. 
+
+You want to be compact data, you want to write V order. There are a set of 10 properties you want to set together. You select a single profile and those will apply. And so this helps you in combination with things like variable libraries, helps you maintain a set of configs together, which can then work well. Now, these are just profiles which we ship. We also allow you to do custom profiles. 
+
+And so those along with variable libraries and your test environments can then help you select endpoints 
+
+select a certain set of configurations and mesh with your test and deployment strategy. In this particular case, the reason we used to have static profiles, we also have auto update profiles. So let me spend a little bit of time here. So what we learned is we kept shipping performance improvements, but our customers were not able to enjoy any of those. 
+
+It was even very hard to discover those. Because once you pick a profile, you don't want its behavior to change in production. We don't want to break you. don't want to be broken. You don't want any surprises. So it was very hard for our customers to discover any performance improvements we made because they were locked into a static profile. 
+
+So in Spark 41 and Runtime 2, we introduced this thing called auto-update profiles. So the idea is you use these static profiles just like you use the default channel in your production environment but in your test environments in your staging environments we want you to opt for the auto update profiles. 
+
+And the idea is when we change our tuning, when we introduce a new flag which is on by default, it will go here. And then you can see if that makes a performance difference for you. So this again goes back to the ideas. 
+
+If you have a really well understood test and deploy strategy there are things we can do to make sure your jobs are done reliably and continuously improve performance without ever breaking your production environment. So the idea of the release channel is, I mean, we just talked about it. 
+
+is we want you to be aware early on of the changes coming in so that you can detect if they break you and ineffective. All right, so that's it. That's my talk. We want you to be production ready. We want you to measure the bottlenecks before you set up the system. We want to make sure you rehearse reliability. We want to test with real identities. and make sure you have a successful run. 
+
+So I think I'm surprised I sprayed round to this. I still have 10 minutes open for Q&A if there's any. Please come to the mic if you have questions. Thank you Thank you for coming. Thank you, thank you for coming. 
+
+All right, I think we're done then.    
+
+END

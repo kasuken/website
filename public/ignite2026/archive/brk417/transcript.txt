@@ -1,0 +1,171 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK417
+
+Three, two, one. Good evening, everyone. Thanks for showing up so late in the day. Much appreciated. Today, myself and my colleagues will talk a little bit about SRE Agent. So who in the room uses SRE Agent? Wow, thank you. So those of you who are not using it yet, I promise we will rock your world. 
+
+this evening. So first, before we start with the SRE agent, tell you a little bit about who we are. the team that build Azure App Service, Container Apps, Azure Functions, Logic Apps, and Azure API Management. Our mission for the last 14 years has been to make cloud deployments easy for developers. And as you've seen, we've gotten into a massive scale in terms of usage. 
+
+So when we think about massive scale, what does it really mean? It means we have to manage 18 million cores of VMs. It means we have to take care of almost half a million customers. 
+
+And we have to do all of that with essentially a very small team in the low 3 digits. So being able to scale our operational capacity was not a choice, it was a must. And when this AI thing happened, if you noticed, we wanted to become a truly AI first team and we chose this kind of hard problem to deal with. So we built SRE Agent. SRE Agent is an AI-powered operational expert. It helps team proactively detect issue, resolve incidents faster, and automate routine operations to keep applications running. We always making sure that we keep the human in the loop. So we built SRE agent for ourselves, but then other teams at Microsoft started using it. 
+
+So we started our preview in 2025 spring, and we did the product this year at Build. And what you can see on the graph is growth of usage within Microsoft. So we have 11,000 agents running in production. We have 3,000 teams using it. And the most important number in the bottom left is the time it takes us to mitigate incidents now for teams that are using SRE agent. 
+
+So all of these kind of mundane tasks that you have to do when you get your on call page in the middle of the night you have to go run all these queries you have to figure out what's going on. The agent does that for us. So what is it? What is a SRE agent? So we started with this kind of unrealistic apparently vision of this all-knowing wizard that just will fix everything for you. But what we ended up is building a platform that goes and gets smarter with usage. What does it do? It takes care of toil, it responds to events and deals with them. 
+
+It can handle Azure, but it can also handle on-prem and since yesterday, AWS and GCP. And it's super extensible with MCP, A2A tools and HTTP hooks. And because we're at Microsoft and we are in production at Microsoft 
+
+we had to deal with stringent security and scalability requirements which we're giving out to customers now. So three ways to use SRE agent interactively. You can just talk to it. 
+
+We'll see today. You can talk to it in the portal. You can talk to it with Teams. 
+
+You can talk to it With the canvas in GitHub Copilot, you can talk to it with MCP. You can look at the dashboards that it generates with the live report feature. You reactively deals with incidents that come in from things like ServiceNow, PagerDuty, Azure Monitor, and your own system with HTTP hook. And you can create these reaction plans, if you will, where you tell it what to do based on the type of incident that it gives you. In terms of proactive, you can schedule it to go and do scans on your behalf. We have customers that, for example, run every morning and try to look for issues with drift between configuration and production and security scans and things like that. Cool. 
+
+So what's sort of in the box or under the hood? So I like the analogy of saying the agentic system is like a human body, right? So it has a brain and arms and so on. So on the left, we have the sensors. You can talk to it in many ways, portal, CLI, so on. You can send it alerts and incidents that wake it up. You can give it scheduled tasks, and then you can call it programmatically with a bunch of protocols. In the sort of brain piece, we have the reasoning engine that you get a selection of a couple of models. The reason we don't let you bring your own model is we test and certify the models that it uses and we make sure that it works properly. 
+
+And then we give it limbs to keep with the analogy, arms and legs. There's a secure sandbox that has a bunch of tools installed and does the action that the agent asks it to do. And then there's a library of connectors that talk to other systems and allow you to interact with the environment. So you can pick up messages, you can send messages and so on. And we'll see a bunch of that in the demo. Most importantly, it manages knowledge and memory. 
+
+So you can upload documents, connect to websites to give it your own flavor, your own books, your libraries and so on. And using connectors, you can pull data from dynamic systems like, I don't know, inventory or other monitoring capabilities. And connectors include a bunch of third-party tools like your DataDog and New Relic and so on. The cloud resources it can manage, again, it's anything on Azure, on-prem and like I said, GCP and AWS announced yesterday. Under everything, we have Azure RBAC and we have several layers of security. Everything you do is by default has to be human approved. The agent wakes up when you install it in read-only mode and it has sort of a progressive enablement where as you trust it, you give it more capability. 
+
+Because we have a sandbox, the sandbox is isolated. You can control the egress from the sandbox to make sure it cannot go to places you don't want it to go. And you control what's installed on the sandbox in terms of CLI. 
+
+So it has the Azure CLI, it might have the AWS CLI, but you can get super granular on what's on the box to make sure that you you feel safe about what capabilities it has. Also, we have hooks like every LLM system or orchestrator. You can run declarative or imperative code or LLM instructions before it calls the tools, after it calls the tool, and when a conversation starts or ends. 
+
+Cool. So We also have a bunch of external customers. We're lucky to have someone from Enate to talk to us once we finish with the first two sections of this presentation. 
+
+But we have customers from all sizes and ranges. Probation is an ISV, a software vendor that builds a platform for medical needs like software and records and so on. And Ecolab is a diverse conglomerate. 
+
+They make a bunch of things. So they're able to realize savings with SRE agent. They start with some help from us or help from onboarding documents. They figure out the first problem to solve and then sort of build from there. So last slide before we'll go to see some demos. 
+
+What did we announce this week? One aspect was people were telling us they want to interact with the agent in more real time. So we have integration with team, integration with Slack with private preview. and then the ability to investigate issues in GCP and AWS. 
+
+We made sure that we're up to the level of security that we expect. We are now supporting agent identity. That means that you can put more stipulation on your agents. You can manage it from A365, which is the control plane for agents from Microsoft. 
+
+And you can use CMK to host your keys in a secure place. We made sure that getting started even easier if you use the ACA the Azure Container Apps portal SRE agent is now built into the experience and we're going to expand into more you access across the Azure ecosystem to allow you to talk to the agent as you manage your resources. And that is available already as well in the Grafana service in Azure. Finally, people want to communicate with other systems to start incident report or incident processes. So now you can use ADO, GitHub, Outlook, or Teams to initiate a process within SRE agent and get it to respond to an event. So with that, I'd like to call up Sanchit from the team, our engineering manager, to walk you through some demos and some of his experiences building the agent. 
+
+Hey, everyone. All right, so I'm going to talk about how we built, at least give a sneak peek into how we built SRE agent, and then give you a live demo and show how it works. So let's rewind to 2025. Most of the agents that you saw at the time were this pseudocode that you see. It was a model, some tools, and a loop around it. With raise of hands, how many of you coded this simple agent loop? 
+
+Anyone? And is this still in prod? Yeah. So there was a lot of issues and these agents would ask for approvals at every step. But then something changed. In 2026, agents stopped asking for approvals or permissions for every step. 
+
+and they became a lot more autonomous. And indeed, they started bringing in the humans where it mattered the most. Now this brings a question what changed in the trust level that agent adoption has continued to go high but agents have become a lot more autonomous and we trust them for a class of actions which we're not already trusted for. In Copilot, You could run like a YOLO mode or permissions assisted mode. 
+
+You could do that with your own credentials on your own computer. But when you run in a cloud agent, which can run for hours, you don't want to do that. So obviously the models got a lot better, but there were a few principles that were there behind that shift. 
+
+First one, I think all of us must have heard this in this conference. give the agent a computer, give it a space to write code, execute code, run tools, install whatever it needs. And it's sort of like a scratch pad on which the agent can do its work. 
+
+Second is to constrain that computer. So with the nature of an agent like SRE agent, it reads a lot of untrusted sources of data. Now, It could, through a malicious injected intent or unknowingly or knowingly, try to execute an action that you don't want it to execute. 
+
+So you'd want to limit what it can do and also remove all the secrets from its sandbox. So we'll talk more about it in the later slide. Then the third one is to govern and audit the agent. Can the agent have its own identity? It does not show up as you executed the action. 
+
+Can this be visible in A365 portal where you can have DLP settings with Purview or Defender? And can you go back and have a long horizon view of what agent did with its actions? And the last one is, and this is most important for trust, make the agent be part of the conversations where the team already is. So if your team is on Microsoft Teams or Slack you want the agent to be part of the same channel or same software so then you can interact with agent delay and it's not something that is running on its own and you don't have any visibility to it. So if you think about it, at the center of this is still the same agent loop, but everything else compounds around it. Like the agent is essentially surrounded with a durable state, isolated execution, identity, policy and collaboration tools. And the key shift to trust this agent more was to start creating the model as a security boundary, but start building around the agent and see what that gives us. 
+
+So this sort of sums it up. Essentially, our first instinct was also to tell agent what not to do. But we can't just ask nicely to an LLM and prompt. 
+
+And even if the frontier models, if it's 99.9% correct, if in that 0.1% goes and deletes a resource, that's the 0.1% that will make the most difference. So the whole idea here is how do we make it impossible in the environment and not let agent do even if it tries to do it? So with that, let's move to a demo. 
+
+I have a QR code for this application if you want to join the queue of this VIP and shuttle queue. So what we are looking at today is a moonshot as an application. Let me switch over to the demo screen. So Meet Moonshot Fest. 
+
+This is 3 days of music at Tyco Creator on Moon. And the architecture of this app, actually let me go back to the main screen. Okay, yes, the architecture of this app is there is a storefront which is dealing in and customers are coming in and requesting for passes. 
+
+There's a separate data platform which is basically managing admissions. It supports the whole life cycle of a ticketing system. And it also calls into AWS where there's a billing service running. And everything else with storefront and data platform is running on Azure. And both the teams, there are two teams in the company, one is managing storefront and other is managing the data platform. 
+
+And both of them have their own SRE agent. Now, the question is, before this demo, I've just heard that something is broken and we need to figure out what. So let me switch now to the screen. 
+
+So what I'm going to do here is I'm just going to enlarge this a little. I'm on my teams and I'm going to ask the agent that, hey, I got reports that people are stuck in the queue. and what is something going on. And what I would expect is the agent should soon acknowledge this message. 
+
+All right, it did. So it will start looking at what are the factors that are going on. And this is the new Teams integration where the agent is able to stream out what it's working on and it's able to work right here within the Teams as an SRE flow. So It already started checking out the PR status and started looking at the data at the different factors. 
+
+Now what I'm going to do is I'm going to go to the Moonshot Fest side and I'm going to repro this live. So this is our booking platform and I'm going to book a ticket. So I'm joining the line. So far it's been about Four seconds, 5 seconds. 
+
+I'm in the queue. Nothing has moved. I'll give it 10 seconds. If nothing moves, maybe there's a problem. Yeah, so nothing is moving in this queue. So something is definitely wrong. So let's see if the agent has something here. It just came back with a response. Okay. It's asking me to for a permission. Let me ask it about what's going on. 
+
+Let me cancel this. And what's going on? So under the hood, let's let it handle this. And hopefully it will come back with a response soon. What we can also do is we can look at this agent from the agent response. Okay, so it came back with something. So it says yes, the guests are waiting in the waiting room. 
+
+It's been 40 minutes and they have been stuck. There is a CF2 alert. So it found that there was an alert that fired and no one is getting through. And it has the cause here. So somebody did a code change where they changed the queue with which the people go in to this perf improved queue. And essentially the previous queue which was there was removed from it. And now the people who are already there and had the lease in that queue are stuck. So it has this mitigation, which it straight away gave me, or it's also created a PR for me to go fix this issue. 
+
+I'm going to look at the PR later, but it has these correlation charts. So basically, until this point, people were going in and then suddenly something stopped and it can see that there was a change that got deployed and which is what caused it. So Now I'm going to ask it, can you run the mitigation action? 
+
+Okay, so the action we saw, and you sort of saw this early on, this two first principles. So there were two agents, and the issue happens to be in the data platform. And the agent in itself did not execute this action by itself. So it actually bubbled the most important decision to me, do I want to run this action which might be disruptive for the application? Now, while that happens, and this action has presented me with this, I actually want to make sure whether this is correct analysis. Yes, I trust the summary, but I want to make sure that the analysis it did is correct. So what I'm going to do is I'm going to do 2 things. One is I want to make sure as a dashboard I can see that the queue kept moving. 
+
+And when it kept moving, is there an indicator that was stalled? And then is there an indicator after I fix this or agree with agent's recommendation, the queue starts moving. So this is a, I've just asked her to build a dashboard. So it's going on. I let it work. In the meantime, I will go and look at the incident. So I want to see what happened with this incident. So, okay. 
+
+So let's go on. So yeah, an Azure monitor alert fired just about 16 minutes before the session started. And the agent went on, read its memory, run a bunch of log analytics queries. It looked at app service console logs because my app is actually an app service app. And it essentially looked at the console logs of it to see what was going on. 
+
+Then it ran the app setting list because it suspected something was wrong with the app settings, which is what the deployment did. It also ran a bunch of commands and checked the Git history, when was the commit made, and then also checked when the deployment was made for it. So here's the cool part, which is what I wanted to check here. The issue happens to be with the data platform. 
+
+So I couldn't trust the storefront agent telling me the right thing. So it dialed in to the data platform agent, called into it, and said, hey, can you Can you look at what's going on? And it asked a bunch of questions. So here are the questions that it asked. 
+
+What is the live admission queue setting on app moonshot data platforms? It's confirming the setting, which is updated. It's also seeing the logs that it got from its own log analytics query. 
+
+It's saying, do you see this as as well. And it's not a Redis or RDS, which is like an Amazon issue, AWS issue. And it's also asking like, how many entries do you see with this? So now I also want to look at the data platform agent. So if I go here and look in, so I can see that there is a A2A call that came in to this agent. And essentially, this agent ran a bunch of AZ CLI commands to also confirm what was going on. It called into AWS, looked at the metrics from the Lambda, from RDS, and said, okay, everything looks good. And then eventually it gave and said, yes, what you said is confirmed. 
+
+Now what I'm going to do is I'm going to kick off. I think this makes sense. The root cause is correct. So I'm just going to grant it permissions to run this action. So I am granting permissions on my behalf to say, yes, this mitigation action that you just told me makes sense. Now let's go back to that other task where it was actually building a report. 
+
+All right, so what did it do? So in here, it actually ran a bunch of log analytics queries, and then it built an HTML template. It indeed even built a harness to test this template out and then ran the harness on this template and built this live report took a screenshot of this live report 
+
+does it render correctly and then build this report out. And I can clearly see here the queue is not moving, and there's about 1,795 people waiting for this queue to start going. 
+
+Now, if I go back to my teams, something went wrong. Let me just try to go run this action myself. So Okay, so the way I can do this is I can also check these threads which happen on the Teams through this thing called Communication Hub. So essentially, when I connect the agent onto Teams, I get a view of it from the Sr. agent portal as well. And in here, I have the agent which is essentially running. So it actually ran this command, and it is now trying to validate whether these app settings look good. It will wait for the the app to restart and then give me a view of that. So what I want to see is whether my dashboard shows anything new. So it should show up in my dashboard thread. 
+
+Okay, it's still stuck. So we'll give it a minute. It should soon start moving. And we'll get a notification from the agent as well when the things do start working. 
+
+And we'll know when, oh, the line is already moving. So yeah, in this last few minutes, we had the agent go investigate the issue. had it actually run the mitigation action for us, and now it has fixed the problem. Now I also created a pass for me. So now I can also see that the line is moving, and I'm moving ahead in line. 
+
+So it looks like we're going to the moon today. Here's the next part. Like we talked about, we saw that in a collaboration tool, we should be able to collaborate. And we saw that we were able to collaborate with the agent. But we want to have a long horizon view of what the agent did. So now I can also track because this agent is on an agent identity, which is entry agent identity. If I just refresh this, I can actually see from the agent ID's observability page, essentially all the action that the agent has taken. And it even takes me to that message link. I can go look at exactly what happened in the message, what were the messages sent, and trace them. 
+
+The other part of this is I can on A365 see all the agents which are available and at my organization level see all the instances of agent which are there and their activity as well. And I can go look who's using it, what's the configuration of this agent, and admins can control and even block these agents on the portal. 
+
+Then this is the other part. Essentially, I can also get defender logs and from purview the DLP logs for this agent. which will give me more nuanced knowledge about if the agent is being attacked if there's been any suspicious activity or the company data has been passed on to the agent overall. So with this, now let's go back to the presentation. 
+
+All right. So when we started building it, It was also, we started with the agent in a single box. So version one was one box where the harness, the loop, the code it wrote, and the tokens all lived side by side. 
+
+Now, this is okay. This is essentially your coding CLI model. This is okay when you are watching every step because an agent that can run for hours, you don't know how many commands it's going to run, right? Can the agent itself modify its own harness? Can it modify its instructions? 
+
+Can it go delete the logs? So those are the kind of issues that can happen when the agent is running in cloud and on a single box. Now, what's the way to fix this? 
+
+Break this one box into this brain and hand split. So brain is what is this trusted source, which is running the agent loop, the harness, and it reasons, plans, and decides which tool calls to run. Now, hands are actually the ones that execute these tools calls. This is an untrusted sandbox that exists. And it can do this in a separate environment. Now, this is a big improvement, but there's still a problem here because my credentials still live in this hands part of it. And that's not good because agent could decide to just excel these these credentials. 
+
+Or if I had asked it on Teams, can you give me credentials? Could it have returned or just ask it to run like a print environment variable? So that's where we arrive to the boundary or environment that's there today. So today, the way it works is the call comes from Teams. It queues an event, which basically is processed by the harness and the loop. So LLM learns, model decides which tool call to be made, and then it sends the tool call to the sandbox to run. Now sandbox executes that process, but eventually there's an outbound call that gets out of the sandbox. And every outbound call has to go through this egress proxy that exists, and this is denied by default. So essentially it has a security posture that it's going to deny everything by default 
+
+and it's not going to allow any calls unless some of the calls that are allowed which is like trusted Azure endpoints for instance. Now, within the sandbox, there is no secret. 
+
+And the way it does it is this egress proxy eventually sees the call is being made to certain endpoint. It sees that this call was actually requested by the agent. So it runs the governance layer on top of it. And then it injects the token onto it. So agent through its hands, never have the token. 
+
+But when the call goes out, magic happens and the token gets injected into the call and the call runs throughout. And then eventually the target, which in this case was AWS or Azure resource or another agent, gets the right token, they authenticate and they respond back. So that's how both of those agents that we saw today were working under the hood. Now coming back, we started with 10 lines of that code snippet, right? 
+
+Those 10 lines are still there. What has changed is like there's been a bunch of guardrails we talked about that's added on top of it in the externalized environment. And every one of these guardrails sit outside the model or the loop boundary. 
+
+These boundaries are enforced deterministically, so there's no way for the agent to bypass these boundaries. And this is not a demo environment. This is used by thousands of Microsoft services daily on these same security principles to handle their incident workload. Now I'll call in Babji, who will tell us how Init takes advantage of the same agent loop. Thank you. Thank you, Sanjit. Hello, everyone. 
+
+Good afternoon. Thanks for joining. I'm Babjit Aluri, a senior DevOps engineer and an enterprise architect at Inate. So Inate is a market leader in construction project control software empowering over 850 companies allowing to take challenging projects in fields including construction and engineering oil gas chemical 
+
+power and renewables. So it allows to take the complex capital projects and help deliver project excellence and successful outcomes. So our integrated and modular software helps take control of cost, schedules, contracts, billings, and field and execution. 
+
+So, sorry, I didn't bring up my slides. So, and behind that is a massive Azure estate. You can see 80,000 Azure resources, and out of them, 40,000 are Azure SQL databases. And 30,000 app services deployed over 30,000, 30 plus regions, and we collect 2 terabytes of telemetry every single day. 
+
+And how did it all start? So back in 2025, October, Innate leadership team started a small AI think tank. and put us on research and exploring the agentic solutions available in the market. And that's how we got to know about Azure SRE Agent. And we got it enabled in our sandbox subscription. 
+
+We started exploring ourselves and started figuring out things ourselves but we hit some roadblocks where we had to reach out to the product team and we asked them for an on-site workshop. And they graciously accepted the invite and came on site and did a two-day workshop that was being a game changer for us for their option. And from then to October 2026, within six months, we piloted from pilot to production. We have like 21 agents right now and 100 plus specialist sub-agents. 
+
+in our ecosystem. So along the way, so we have categorized our three top problem areas, like reliable operations, engineering velocity, and engineering intelligence. So our reliable operations basically using SRE agent we were able to develop a bug triage agent that helps assess and analyze the situation end to end and give a confident short-term and long-term solution. And then we have our environment and tenant health live reports and dashboards that will help us view the health of all our infrastructure from 1000 feet view to the granular level possible. 
+
+and take the necessary actions proactively. And having such AI-powered operations in place helped give us our engineers time back to focus on what matters the most. And we were able to accelerate some of our real problems on the engineering side. 
+
+And along the way we have developed some revolutionary workflows and one of them is the agentic SDLC software factory where it develops the user story end to end and deploys to a sandbox environment and raises a PR for the human approval. And a recent greenfield solution is the innate control engineering lab where it certifies a build confidently before shipping to a customer. It basically creates Azure resources twin environments 
+
+deploys the build from one of the development branches and basically does all the comparison necessary to confidently score it and deploy it to the customer stands. And in the innate engineering intelligence category, we were able to optimize our cloud costs by maturing our FinOps dashboards. So that will help us analyze the compute savings plans available and choose the best one that fits for our workload. Going next, so these are some of our hero use cases that we were able to solve using SRE agent. 
+
+So the first one is the calculation logic regression in one of our integral products where under 3 minutes we were able to skim through 2 million lines of code and find a critical a complex algorithm logic that was regressed. And we were able to fix that bug in under less than 3 minutes. And a browser memory leak. 
+
+So one of the third party in-app guidance software was causing a memory leak on our customer browser side. And we were able to find that using the SRE agent. And some of our APIs, slow performing APIs were performance tuned using the SRE agent. 
+
+And the cube bottleneck In A multi-tenant SAS platform environment, we were able to fix that using, find that, diagnose, fix that using SRE agent. And our CICD pipeline failures also have greatly improved with the kind of analysis and the decision making we're able to get with SRE agent. And finally, So this, you can see the amount of work we have done in six months. We feel like we are still scratching the surface, but the number of threads, the number of model calls and the tool calls you can see. So we have done massive work and we chose from the hardest problems to the easiest ones. The name sounds a little misleading. It's site reliable engineering 
+
+but it has way more potential than than the site labeled engineering and that's how that's what the agent the numbers can speak for itself right? And then the defense in depth is our innate harness and innate IQ, where it allowed to build on top of SRE agents' immutable platform. So we had our non-negotiable guardrails, governance and the egress layer that allows to operate the agents only in our VPNs. So and all of this we achieved with SRE agent was keeping in mind of the security, which is of biggest parameter for us. And then the final, the innate intelligence loop. So with the amount of work we are doing so we have a machine learning kind of pipeline where it collects all the thread content analyzes it curates and distills and authors the knowledge 
+
+skill and instruction files from it for the reuse. And one biggest philosophy at Innate is whatever the solutions and the products we provide to our customers should help save money, make money and give a great experience. And Azure SRE Agent 100% resonates with that. And that's how we could make this great collaboration. And a huge thanks to SRE Agent team. You have done an amazing job. 
+
+And all the great kudos and applause to you guys. Thank you. Thank you. That's really the end of the presentation. Thanks everyone for showing up. 
+
+Hope you had a great ignite. And we're here to answer questions if there are any. Thank you.    
+
+END

@@ -1,0 +1,13 @@
+## Short Summary
+
+Microsoft Ignite 2026 session BRK266 explores how organizations can scale their Copilot and AI investments with flexibility and control by balancing everyday fixed-price AI with usage-based advanced capabilities. The presenters demonstrated comprehensive IT cost management features in the Microsoft 365 admin center, including spending policies, model templates, and departmental chargeback. They also introduced Agent 365 Business Analytics for business leaders to track usage, costs, and quantifiable business value across Microsoft and third-party AI services.
+
+## Key Takeaways
+
+- Tiered Commercial Model (Fixed Price vs. Usage-Based): Everyday AI across Word, Excel, PowerPoint, Outlook, and Teams (WXPOT) is offered via a fixed-price subscription using 'Auto mode' to balance speed, cost, and accuracy, while advanced AI (such as Cowork, Autopilot, and frontier models like Astra, Fable, and Opus) operates on usage-based credit billing.
+- End-User Credit Transparency and Management: Users receive clear visual indicators when consuming credits, can check spending via the `/cost` command or settings dashboard, and can request additional credits from their assigned approver with a single click.
+- IT Spending Policies & Guardrails in M365 Admin Center: IT administrators can configure proactive spending policies before usage occurs—setting hard monthly budget caps, individual user limits, allowed services/agents, and model templates tied directly to Azure subscriptions for automated departmental chargeback.
+- Hierarchical Policy Delegation: IT can delegate day-to-day budget and policy trade-offs within specific business groups (e.g., R&D operations) to business leaders while retaining strict overarching organizational guardrails and ceilings.
+- Agent 365 Business Analytics Dashboard: A dedicated analytics experience available in Frontier Public for organizations with at least one Copilot license that unifies usage, cost, and business value across Copilot, Cowork, GitHub Copilot, and connected platforms like Google Vertex or Amazon Bedrock.
+- Business Value & Use Case Taxonomy: Business Analytics maps user interactions to over 6,000 business use cases and calculates 'assisted hours' and estimated monetary return using a transparent formula factoring in task frequency, AI task completion share, and human time saved.
+- Real-World Scale at Royal Philips: Global health technology company Royal Philips scaled AI-assisted time from 2 to 5.5 hours per employee across 63,000 employees, successfully establishing four co-work user categories (from standard to pioneer) to manage adoption responsibly.

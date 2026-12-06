@@ -1,0 +1,231 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK297Speakers: Pablo Castro
+
+Pablo Castro: All right. Hello, everyone. 
+
+Thanks for coming. So I'm Pablo. And in this session I wanted to talk about the way we're thinking about context for grounding agents 
+
+how it is evolving and how from the Foundry IQ standpoint we can help you accomplish this end-to-end scenario of powering agents with the context and the data that is most important to you. Framing what we're going to talk about a little bit -- if the slides actually do it, there. ne of the observations that we make from the current way agents are being built is if you go back 
+
+time is weird these days I would have said a year but maybe six months back a lot of the agents that we were building were purpose-specific agents. So you would pick a model, build a tool-calling loop or grab a framework that connects it to a set of tools or maybe the particular database did you want to ground this on, and then off you go. 
+
+You have an agent. And then you would make multiple of these for each one of the tasks that you want to accomplish. Now, fast-forward to today, that's not quite how all agents are being built. 
+
+I think we'll still see purpose-built agents for a long time. That said, we also see these general-purpose agents emerging. This is a result of the models getting better, the harnesses getting a lot more rich, and the more general nature of the retrieval systems. So now a result of this is that now it's not like you have a specific dataset for a specific agent that you're putting together. 
+
+Sometimes you have those but sometimes what you need is to create a corpus of data a knowledge base that will stand on its own and then let these agents discover the right piece of data for the right scenario and then pull the right bits and pieces of data from it. So this separation of context and the agent makes us rethink a little bit how we organize the retrieval system, the context layer. It also means that some of these agents have to navigate enormous data systems or data assets. Think about this in terms of, for example, Cowork. 
+
+When you talk to Copilot Cowork, you're effectively asking these agents to navigate your entire company. So you want to be able to first have a centralized entry point where you can see everything so the agent can grab whatever piece of data is needed for a given task. And at the same time you want to know how to locate them, how to talk to each one of these things, and, if needed, how to tell how well you're doing and improve that part of the system. So the way we are approaching this in the context of the Microsoft stack is with Microsoft IQ. So we think of Microsoft IQ as this enterprise context management system that gives you a single entry point into an entire set of data assets that your company has. It doesn't mean that every agent that you build has to be general like that. You can always point a particular agent at a particular subset of your data stack and get the job done. And that's great. But for the general cases, you want to have a surface area like Copilot navigate any part of your enterprise context and then be able to also govern and monitor what's happening there with a single system. 
+
+And that's Agent 365 for us. Microsoft IQ brings together many types of data from structured data to the productivity content that you produce and manage in M365 to all unstructured content to what's out there on the web 
+
+along with a long list of connectors so that you can connect any other system that you may use as part of your organization. In this session, what I wanted to do is I want to dig into Foundry IQ. Foundry IQ is the place where you can create knowledge bases for unstructured content and connect that knowledge base either to your purpose-built agent or 
+
+in the context of Microsoft IQ to the overall Microsoft IQ ecosystem. So while most of the task of constructing a knowledge base tends to be aimed at technical users building agents or building knowledge bases 
+
+consuming knowledge bases needs to be something that is frictionless and you can push into the entire organization whenever you need to. This is a place where Microsoft IQ works very well with each of the individual IQs, like Foundry IQ. So, for example, if I go here, I'm going to go to my instance of Microsoft IQ. This is the brand new Microsoft IQ for Microsoft. 
+
+So this is my own. And what I did here is I created in this case it's just a fake business plugin that I just made up where the data we'll use for the rest of this talk is we took about 10 years of Microsoft earning calls transcriptions. And what I'll do here is I just created one for financial analysis. 
+
+And what you can see is I have some skills. I could have more details here. But also, I have a Foundry IQ instance already hooked up. And the process for that, if you're creating a new one, is pretty straightforward. 
+
+You can just add parts to your IQ. And if you know the name, you can either browse or, in this case, I know the name of the particular knowledge base. So you can just browse and discover all the knowledge bases that were already created and are available in your organization. And once you find the right one, you can say what is in it and when should Copilot or any other agent use it. 
+
+So with these two things, that's enough for us to go off. So now, if in a particular conversation or task that Cowork or Copilot are doing, they need information, in this case, about earning calls and whatnot, then they know where to look. So, for example, in this case, let me pull up my own Copilot. 
+
+So I did this earlier just so we can do this quickly, but then I asked, hey, some question that you would answer out of the earning calls. And you can see that we got an answer, and the answer is coming from Foundry IQ in this case. But most importantly, as a user, I don't need to know that. As a user, I ask the right questions at the right time, or my agents do, and Microsoft IQ will find the right business plugin for the case. And from there, it will point at the right sources. And in this case, this was just a Foundry IQ knowledge base. So why are we talking about Foundry IQ in particular? Well, so the reality is that data can be really messy. In particular, unstructured content is really hard to wrangle. It's not like this neatly organized data in tables that you can run queries on. 
+
+A lot of unstructured content processing for effectiveness involves content understanding, extracting layout information, extracting the text, interpreting images, finding latent structure in the data, and whatnot. And that's the job of Foundry IQ. We want to make it so that dealing with unstructured data and even mixing unstructured and structured content as part of a retrieval system is really straightforward. And the unit for this is a knowledge base. And so the tooling of Foundry IQ makes it straightforward to create and then deploy knowledge bases. 
+
+There is always more work for us to do in this space. So what I wanted to do in this session is talk about the work we're doing to make it easier to create Foundry IQ knowledge bases and, in general, manage knowledge in there. How much progress we're making on augmenting the system for quality and token efficiency. And then we'll talk about enterprise-grade readiness, including security and whatnot. Now, how many of you know or use Azure AI Search? Okay. 
+
+Well, actually, a lot of people. So think of Foundry IQ as this is the evolution of Azure AI Search. It's the same thing. You can go to the Azure portal or to Foundry and use it. Now, a key observation, as we evolved the stack, is that we found ourselves working in a lot of components of the system that are actually not about search. In the end, the job of the system is to find the right pieces of information for agents, no matter how you do it. Sometimes we do it through search-style methods, and sometimes we use different tools. 
+
+So, that evolution, we felt that it was time to use a name that was more general and not so specific to search. Now, you can think of the Foundry IQ stack as the most general-purpose system for unstructured and structured content retrieval. So at the bottom of the stack, we have lexical and vector search, where if you're looking for just a vector search database, you can just use Foundry IQ as that. Same with the lexical system. At the same time, we have reranking built-in, hybrid retrieval, and whatnot. 
+
+And all of this is already assembled. So all you need to do is choose what is the right mix. On top of that, we have an Agentic retrieval layer that helps you deal with more complicated problems on the spot. On the bottom, the data has to come from somewhere, so the bottom of the stack faces into all the data sources, so we make it straightforward for you to pull the data in. So with that backdrop, let's go through the three topics I mentioned before. Let's start with ease of use. So today, if you use Azure AI Search or Foundry IQ, you either start in the Azure portal or using the Azure APIs, or you just start in Foundry. And in many cases, if you're comfortable with that, continue using that. 
+
+That's great. In many cases, you live in Foundry, and all you wanted to do is create a knowledge base on the spot for an agent. We've been doing a lot of work to make it so that if you are in Foundry already, you don't have to go chase additional building blocks in order to have a working knowledge base and maybe even a working agent. So, moving forward, we'll have the option to have Foundry IQ knowledge bases entirely managed by the Foundry project they're contained on. 
+
+So there is nothing to provision, nothing to manage, no permissions to set up. And also, there's no fixed additional cost because we are basing this on the serverless version of Foundry IQ, which I'll talk about in a minute. Now, the experience for this is -- the biggest feature of this experience is that there's not a lot of work to do. So let me just show you what this experience looks like in practice. 
+
+So I'm here in Foundry. And I have a few knowledge bases already. But one thing that you can see is, when I list which instance of the Azure resource I'm using, I'm just using Foundry IQ resource. 
+
+What that means is I didn't provision anything. And when I want to create a knowledge base, I can pick either existing search instances, like the one I have here, or I'll just say that I just want Foundry to manage this. So I didn't do anything other than creating the Foundry project. I'm going to give it a name, and I can connect to other sources in more realistic scenarios. For a quick bootstrap of this, what I'll do is I'll just give it a bunch of files. So as I said before 
+
+I have about 10 years' worth of transcripts for earning calls so I'm going to call these "transcripts." And what this will do is it will import all the transcripts do chunking vectorization 
+
+all the things you'd need to deal with have an index ready to go and then save this as a knowledge base. So now this knowledge base is usable in a number of contexts. 
+
+You can, of course, discover it in Microsoft IQ. The knowledge base itself is an MCP server, so you can point any harness of any framework that you have, point at it, and it'll do retrieval for you. Or if you are here in Foundry, you can just say build an agent. And once you have an agent set up of either kind, then you can just point the agent at the knowledge base. 
+
+And we'll do all the wiring under the covers. So let me just give you a quick example here. So when you go to "Knowledge," you can just say "Add," and the one I just created a second ago is here. So once you publish each agent, this agent will just use this particular knowledge base. And of course, in this case, I created a trivial example, but you could have had multiple indexes, multiple data sources, and whatnot. 
+
+And also, this will maintain the state over time. So it will continue updating the data as it changes on the source. I mentioned that this is based on the serverless version of Foundry IQ. 
+
+This is something we've been working for a while, and I'm excited to announce that, coming in December, Foundry IQ Serverless will be GA. What that means is now this is ready for production use. And we've increased the limits significantly. So now we have this system that can scale to zero and cost only what it costs in storage. You can provision as many of them as you need. And they provision instantaneously, and they ramp up quickly. And each of them gives you a full industrial-strength retrieval system with all our quality components in place and a production-grade SLA. 
+
+As part of going from preview to GA, we're increasing index sizes to 10 gigs. And we're allowing up to 10,000 indexes per service. So that means you can go provision one search service and put 100 terabytes of data in it. And then you can keep printing more and more search services. The whole point of this is to make it very dynamic to create and maintain search services. 
+
+Now, from the experience perspective, the interesting thing about serverless is that they are fully compatible with the existing services. So you can still use existing, dedicated offering of the service, which is great for very large-scale scenarios or when you want dedicated compute and whatnot. And we have customers that run indexes with billions and billions of documents on those. 
+
+Now, in some cases where you want to create a more dynamic scenario where maybe you create and delete them quickly or you want them to go passive when they are not in use, then serverless is a great option for that. So if I go here in Azure, let me just show you the only real difference between these two services is when you provision it. What I'l say is -- I'll give it a name. 
+
+Let's pick a region. 
+
+[ No audio ]
+
+ Central. And then when I choose a tier, I can choose from the existing tiers, but now I can also choose "Serverless." And so . . . 
+
+when I choose Serverless, first of all, this is instant provisioning, and it actually doesn't incur any cost until you actually use it later. So very flexible way to manage services. And also, it's quick. 
+
+It's actually quick enough that the polling cycle of the client is slower than the creation of the thing. So if we manage to refresh once, we'll see it created. And so once it's created, this service will function in every aspect the same as the other dedicated services. So there you go. 
+
+[ No audio ]
+
+ Alright, so that's a quick pass on lowering friction to start. Now, ultimately, we do this enterprise-wide context work. We guide agents to the right data source. 
+
+Now we're there. And in the end, what matters is the agent needs a piece of data. Do we understand the information needs stated by the agent? And do we get the right data back? So that's a matter of quality. And can you do it token-efficiently? 
+
+So I'll give you a couple of examples where, if you do plain RAG, it can fall short. Actually, before I go there, like I'll say, in many scenarios, plain RAG is just a search index, and a lookup works really well. And when it works really well, no need to do more complicated things. Simple systems are better. So this is a set of tools for when simple systems won't do. Two examples: One that is very common is quantification questions. Again in the context of earning calls 
+
+somebody says "How many healthcare organizations did Microsoft mention using Dragon Copilot?" Well unless a particular chunk of the corpus says what is the answer to this 
+
+that's very hard to answer. And this is not how many customers Microsoft has that use the product. It's how many it mentioned in the transcripts. So how do you actually know that you scanned them all? 
+
+Well, you can brute force it. You can have the agent read every transcript and burn a bunch of tokens doing this. Or you can have some way to extract the structure of the transcripts into something that you can query, in this case, for a quantification question. 
+
+Another example is almost the opposite. If the quantification thing is a zoom-in question this is a zoom-out question where if you say 
+
+"Hey how did Microsoft respond when AI demand outgrew its infrastructure?" Well again unless someone said it in a call very specifically this is more of well what happened over time across multiple products 
+
+across multiple calls multiple regions. So there's no one piece of information that will answer this. But also, there's no full ordering of the results that you might retrieve that will contain all the little bits of information needed to answer this question. You need to understand the data better. So, what we need is more primitives for retrieval. So when you have to look for facts, the search system does great. So we'll continue improving that. 
+
+That'll do the job. Now, sometimes what you need is to understand what is the latent structure on the content, identify the bits and pieces and the relationships between them, and then be able to exploit it. That's the second example. And then the third example is sometimes what you need to understand what is the overall structure of the corpus at a high level, group teams together, and understand how they relate to each other. And these are things that are hard to model with only a search system. So what we're doing is we're introducing more primitives. I think it's important right now, where agents are so smart, that we think about the tools we give agents to get the job done. 
+
+And the more primitives we give them, the best they can do. So we've introduced, a long time ago, keyword and vector search and hybrid and reranking retrieval. Over more than a year, we've been working on Agentic retrieval, which we're improving significantly. But we're also introducing knowledge graphs as a native primitive inside Foundry IQ. Knowledge graphs work alongside the rest of the indexing system. So these are not disparate systems. This is a single system that can represent the same information as text, as vectors, and as graphs. So let's dig into knowledge graphs. 
+
+As part of constructing the graph capability, we realized that actually there are two sides of this problem, corresponding to the two questions I talked about before. Sometimes what you need is structure, and sometimes what you need is an aggregate view, like a summary view of the whole thing. So we are introducing two components to this: Entity Graphs and Topic Graphs. Think of entity graphs as a way to model data in terms of entities and relationships. And think of topics as a way to understand what the corpus overall talks about. Form sort of like a site map of the entire corpus, and then exploit that information for either better navigation or better diversification. In the case of entities, the point of entities is that you describe what are the key elements and their semantics in your dataset. And you don't have to describe everything. 
+
+You describe what matters to you. So in this case, maybe this is transcripts for earning calls. So maybe you talk about companies and products and people and how each relate to each other. So once you give us a schema, an ontology, that tells us what is the part of your data you care about. You can either push triples like edges of a graph to us, or you can point us at the raw content, and we will do schema-guided entity extraction. So we'll use your schema for entities and relationships. And we'll extract the content from that and land them in an index, along with the chunk index. 
+
+So in one go, we can extract chunks, chunk the content, vectorize it, all of that for the regular search, but also, we'll extract entities and relationships. And now once you have it, then you can use both together to answer questions. So, let me show you a little bit of this in practice. So one of the questions we asked about the -- By the way 
+
+this little playground thing where I'm showing here along with enough functionality to build all these ontologies the schemas drive the workflow I described 
+
+we packaged it all up and we're shipping it as a set of skills in a plugin. We felt that these days this is the natural way to help you navigate new technologies with something you can give your agent, and the agent will work with you. 
+
+In fact, if you download the plugin, you can say, just help me do the Ignite thing, and it'll help you do the exact same demo I'm showing you here, either on your data or in this dataset. Anyway, so the question I was asking here is similar to before, how many healthcare organizations we mentioned for that product. The Passages query was quick, but it gets it wrong because it's trying to look for one answer. And it just fishes out an answer that is said somewhere. But this is all the organizations using the product, not the ones that we mentioned in the transcripts. If you look at the graph answer, it actually finds the specific organizations mentioned. And it actually has a pointer to each one of the cases where we found them. 
+
+And if you look a little bit at the history of this, then you can see what happened under the covers. You see how the query planner ran, made a few searches, like in the unstructured sense. Then it produced a Graph query, ran the Graph query, and then ran Answer Synthesis over the whole thing. So you can use this this way directly using natural language. And we'll deal with choosing between the graphs and the regular index, and also, we'll deal with generating Graph queries for you. 
+
+If you want to peek inside, you can. And, for example, this is messy because it's the entire graph overlaid. But you can actually look at the ontology or the schema used in this particular case, where you can see the different slices of the dataset. 
+
+But in particular, you can say, look, on earning calls, they correspond to fiscal periods. There's people that talk on them and ask questions. There's people that answer. So this allows your agent to make very specific, very guided inquiries about the nature of the data. And you can combine this with Search as well if you have a search-side of the same question. Let me grab a quick query. The other thing you can do is, if you want, you can just give us a raw query. 
+
+Either you or your agent can write one of these. And GQL is an acquired taste. But in this case, what it does is, it says -- let me actually run it -- what it says is, find triples with this pattern. Whether it's an organization that has to develop and a product that it develops, and then it has another relationship with which capability the product supports. 
+
+So -- and the answer to this is, what products are developed that actually do workflow automation that Microsoft develops and where? And this is not all the products, are the products discussed in the earning calls. So this is the kind of scenario that, you can do it yourself, but most likely what we want is agents to be able to exploit this type of information when they need to be very precise about the question they are asking. And when we run evaluations, we see that this really works. 
+
+Again, if you run a case where simple RAG works well, this is not going to be better because the problem is already saturated. But when we have complicated scenarios, we see a massive increase on the number of questions we can answer. And we see in the order of 64% fewer tokens used to answer the same questions. So this is both better in quality and much better in token consumption. We publish all these evaluations so you can read them in detail. And as part of this I really like this pattern that the team built on where we also give you the patterns of questions that you can expect graphs to do better like which is X most than Y or things like what supports this particular fact 
+
+or how many like all quantification questions. Alright, so that's one side. The other side of graphs is topics. Again, if entities are a way to create crisp, zoom-in, perfectly defined entities and relationships, topics are a way to zoom out. So oftentimes, in order to answer a question, you need to be able to say, what is the entire corpus about? In this case, we run it against the same dataset. 
+
+This is the earnings dataset. And you can see that we found a hierarchy of topics. So sometimes we detect that queries are, what we call, local. And what that means is we're going to go all the way to one of these, and we want to only query for documents in that place. Other times, what we want to do is we want to get a cross-cutting view across multiple topics. And the fact that we have this information allow us to make that choice between local and global queries. So we'll do this automatically for you. 
+
+You have to ask, but if you run this step of the workflow, we'll construct a topic map for you and the underlying clusters. We will also, if you want, generate a sitemap that is human-readable. And we can also use it for two purposes once it's constructed. One is, it can help create your ontology, your schema, because now we know the overall shape of the system. So that can be a starting point. 
+
+Second, a common problem in information retrieval is called result diversification, where you can make the mistake of being too focused on ranking. So if you ask a question and you rank strictly by correspondence of the question on each document you may end up with all documents that talk about the same thing and no documents that are almost as relevant but they talk about the other topics you needed to cover. 
+
+So you don't have a good mix. When you turn on result diversification using topic graphs in Foundry IQ, we can really help you with that without you having to understand the intricacies of this problem. So, in this example, you can see the left side is vector search, where the color indicates the topic cluster. So you can see here that the vector search ended up ranking everything together on the same topic for the most part. On the right, you can see a much more diverse set of results from different clusters. 
+
+This is on purpose. This may not be the most relevant strictly comparing, say, in the case of vector search, their distance or something. But they're the most relevant of their cluster, and now we're going across clusters to maximize the diversity of results. And as a result of this, we are much more likely to satisfy the information need stated in the input for this particular query. Now, to give you a sense of what the topics look like when we extract them, this is the result of running topic extraction against the same, again, dataset, the earnings calls. And to do result diversification, we don't need the English text. 
+
+We just need the vector centroids. But you can choose to also reverse engineer English text so you can read it, and also you can feed it to agents to act as a sitemap to navigate the corpus. So you can see the extraction here. This is very reasonable, and this is completely unsupervised, which is pointed at the dataset and extracts this. And it also figures out a bit of a hierarchy. 
+
+You can talk about capacity and modernization, and inside these there are different categories. And each one of them is associated with a small set of documents that are related to this particular cluster. Now, does this help? Well, it does. So we see material improvement not only in quality, but also on efficiency. 
+
+For the same progression we were talking about before if you start with just RAG and then add entities and then add topics for diversification you can see the continuous improvement in quality in each stage of the way. Of course, this assumes your queries need this sort of capability. The other super impactful thing is half the tokens to get the same answer. So when you connect an agent to a knowledge base like this, the knowledge base is so good at finding the right facts that you just need less work to scan these. A lot of these questions you could answer without any of these systems. In fact, in the limit, you can just put all the files in your local disk and have the agent go at it. But then you'll burn some serious tokens scanning the entire dataset over and over. And at some point, it's simply not practical. 
+
+It's surprising to me how often I sit down with one of our customers and they go "We have several million PDFs in this folder." I don't know where these PDFs come from 
+
+but it's very common for them to be in the millions. These can be contracts. This happens in insurance companies. 
+
+It happens on industrial settings with specifications. It's all over the place. So at that scale, it's not even thinkable that you'll just let the agents loose. In a small code basis or a small dataset, you can just grab your way through this problem, but not at serious scale. At that point, you need the right primitives for the job. 
+
+And these are two examples of how those primitives can really power a solution that would be just impractical otherwise. So, I showed you the top of the stack experience for knowledge graphs. And again, there's a lot of concepts at play here. 
+
+So one of the things we did is we packaged a lot of this in a plugin that, when you download, you can use in your own environment, in your own, say, coding agent, to get things done. So you can just ask what it can do. And the plugin, it doesn't just do graphs. It knows Foundry IQ inside and out. It'll help you create indexes, ingest data, and whatnot. But in particular, it knows what it needs to know about graphs. And it knows how to reproduce full scenarios, including the one I'm showing you here. 
+
+The other thing is, again, I believe powerful primitives are important. So in addition to the complete experience top to bottom, we're also giving you direct access to the underlying machinery that powers the graph. So you can access the triple index that we build, the chunk index. 
+
+You can ask what is in natural. Or you can go directly into the GQL layer. Let me give you a few examples of this. And I'll say, by the way, I debated what is the right language to show stuff on these days, because agents code the stuff anyways. So I went with just HTTP because this neutral thing, agents will do it anyways. But it'll give you a good sense of the entry points into the system. I mean, of course, you can just point at the knowledge base and say slash retrieve, and give us a question in natural language. This is what we were just looking at. And by the way, every knowledge base out of the box is an MCP server, so you can point your harness to it. 
+
+And we will make all the choices under the covers. We will do regular search or Agentic retrieval or Graph retrieval, depending on the nature of the question. If you want to dig in or you want your agent to go use the primitives, you can. 
+
+Let me give you a few examples. So first, there is a triple index that we build during the process, and you can just use it. It's a full-on Foundry IQ index. You can see here it's actually a triple thing for those of you that work on graphs. This is a subject-predicate-object table. 
+
+You can see that these confidence factors, because these are probabilistically extracted from the source. And there is even a pointer to the underlying chunk. So the graph index and the chunk index are actually connected. So you can mix and match searching and graph queries. We also give you direct access to the underlying query engine. So, if you or agents want to write a GQL query, you can. And . . . 
+
+I just closed it. Again. And so you can guide it on the schema that you used to create this particular triple index. 
+
+You can write a query and then get it against the schema. This is useful for navigation, but also for things like if you have a quantification question, like the examples I had before, then GQL is very expressive for that. And GQL has its quirks, but the agent has to write it. 
+
+So it's their problem. So . . 
+
+. 
+
+[ Laughing ]
+
+ the other thing you can access is the actual chunk index. So this is still, you can use it as plain RAG when plain RAG is all you need. So you're not giving that up. So you can just use the search endpoint and search the underlying index. And you get fast, high-quality, all the properties of an Azure AI Search or Foundry IQ system. And finally, the same applies to topics. Again, internally, we build the topics as vector clusters. But if you want, you can produce a topic map. 
+
+And if you do, you get human-readable topics like the ones that you can see here. And then you can use this to power your application experience. You can show them to your agents to navigate the dataset or things like that. And finally, if you're doing regular search but you want to enable research diversification, you can just tell us to use the knowledge graph. 
+
+So now the search API supports being pointed at the topic graph, and that will enable diversification on the spot. And the scenarios that are fit for this will give you a boost by just enabling this capability. And by the way, so there's a lot to be said about graphs on top of this. 
+
+Tomorrow, we have a whole session on graphs. So if you're curious about this, I would encourage you to join BRK307, where we'll spend the whole session on this. So one more innovation in the retrieval space is work that we've done in Agentic retrieval. So Agentic retrieval is great because it allows you to answer questions that single-shot search can't. The problem, especially for someone -- I worked on Search for a long time, and if you tell me you're going to add 10 milliseconds or 100 milliseconds into a Search pipeline, that would be a very rough discussion. And now we do agentic retrieval, and it takes 10, 15 seconds, and everybody seems to be okay with that. 
+
+So, I don't like -- I mean, if you're not waiting, that's all right. But in the cases where you have interactive experience, I'm like, come on. So I'm excited to announce that we're rolling out two new models today: Microsoft Retriever 1 and Microsoft Ranker 3. Retriever 1 is a purpose-built model designed to drive, to be the orchestrator for Agentic retrieval. And it's designed to be fast, to be as good as the big models on this one specific task. 
+
+We've seen from other models out there, for example, Microsoft Decision One for decision-making, that if you pick a specific task, you can do very, very well on that task with a model that is small, fast, and economic. So we did the same for retrieval. The result of this is that we actually get sub-second agentic retrieval. You can see here in these two charts, you can see the result of Agentic retrieval in how we push the Pareto boundary to the edge. On the left, you see it applied to knowledge bases where the mode where we use automatic effort with Microsoft Retriever 1 enabled, we push the boundary for quality while staying sub-second. 
+
+And at the same time you also see the auto mode at the other end of the spectrum where if you want you can have us use the very best LLM that you may choose for us to push in quality of course as a trade-off of latency. 
+
+But now you have the choice. On the right, you see the same improvement on core Search where you pay about a second in latency or less, and you get a massive improvement in quality. Now, the other thing I really like about Retriever 1 is that, because it's a custom model built by us, there is nothing to provision, nothing to configure. 
+
+You just say that you want to run in Retriever mode. So, for example, here's an interesting question about Xbox games and how they run in competing consoles. And I'm running this in semantic mode. 
+
+That means -- Oops, let me run it again. So semantic mode means vectors plus keywords plus reranker. And if you look through the answer, look through the bits and pieces that might be corresponding to this question. But there is something that is not obvious here, that if I switch this to agentic, and by the way, that's all I need to do to enable Agentic retrieval. So I'm doing this directly against an index. And I'm running the Agentic retrieval mode for the index. And the interesting thing that happened here is we went in, did a first set of searches. 
+
+From the searches, the model learned something that my question didn't have, which is it turns out that there is this thing called Play Anywhere that is part of Xbox. So it learned about that and then reformulated a second set of queries using that information to get better documents. And then it decided that it had enough information, and it stopped. So all of that, including the reasoning of LLM and all of that, happened in under 700 milliseconds. So this is a completely different experience when it comes to Agentic retrieval. This model, of course, will not always compare to these enormous, largest Frontier models out there. But for many tasks, this is like a no-compromise option, where you get the performance of interactive Search with the quality of Agentic retrieval. 
+
+And you don't configure anything. You don't have to provision a separate model, get capacity -- it just works. You just need to say query type equals agentic. So -- and it actually delivers. So not only delivers on, you can see quality across the board, and we also captured each of the patterns where this works well but also 32% fewer tokens to answer the same question. Again, this is because we're shifting some of the poking and assessing of whether the data is right to the inner loop. 
+
+And now the inner loop is not a slow, huge model loop. It's a very fast loop driven by an orchestrator that is purpose-built for this task. Again, all these evaluations we publish. So there is a link at the bottom that you can go read about where we show a lot of detail about what is the methodology 
+
+what is the type of data we evaluate on and what are the results that we see.(Onscreen URL: aka.ms/FoundryIQ-Retriever1-evals) So if you want to hear more about not just Microsoft Retriever 1 but Agentic retrieval in general there is also another session later this week where we'll go in depth; we'll spend the whole session talking about Agentic retrieval. 
+
+And I would encourage everyone to attend it. Alright. So we said ease of use, quality with token efficiency, and last, we also said enterprise readiness. Now, all these retrieval metrics and hill climbing, this problem on this model and whatnot is great, and it's fun. But then you go do this for real, and the real questions start to come in. Like, do you have full network isolation so no one can interfere with your system? Do you propagate the access control information so people only see what they need to see? 
+
+Is this an industrial-strength platform? So the enterprise elements of these systems are just as important. And this is an area where we continue to invest. 
+
+So I'll give you a few examples of things that we are announcing today. So first, we continue to introduce more data sources. Foundry IQ already supports anything from Cosmos DB and SQL to Blob Storage to native search indexes for knowledge bases and for indexing. 
+
+We've also supported SharePoint and file uploads for a while. And I'm happy to announce that now both SharePoint and file uploads and SQL DB indexing is also GA. With those, we also do full permission propagation for those data sources that support propagation. I think it's concerning that in many cases there is this pattern of 
+
+"Hey let's dump a bunch of documents in a folder and then index them in some vector database and then query those and leave the access control information behind." Maybe in some niche scenario you can do this but in most enterprise settings permissions are a key way of how we work. So we want a system where the permissions flow just as seamlessly as the other information that is contained in these data repositories. We're also announcing public preview of OneLake shortcuts and Fabric Data Agents and Fabric Ontology support. So in general, we're expanding where the data can come from. We're expanding integration between Foundry and Fabric for hybrid structured and unstructured data mixes. And we continue to expand support for permissions across all these data sources. So as the data flows from system to system, we preserve permissions across the board. Finally, you'll find all this capability in Foundry. 
+
+But also, all of this is exposed through MCP. So that means that if you use a different stack for agent construction, everything we talked about applies just as well. And now, with Microsoft IQ, you can find this knowledge base in the Foundry IQ ecosystem as well. I think SharePoint support deserves a minute. 
+
+This is the number one ask that we get from customers when it comes to the list of ingestion sources. So this is now generally available, and it supports indexing content into Foundry IQ. This is useful when you want to have a very specialized processing of the content you want to transform it in ways that are very specific to your scenario or when maybe you want to use graphs and whatnot alongside the rest of it. And this supports full propagation of the Entra-based access control policy, which means that whatever permissions are in the source propagate to a target directly. And this -- you know, in practice, it's super simple. This is one of the checkboxes that you just do one thing, and you get a lot back. Where if you're creating a knowledge base in this case I'm doing this in Foundry 
+
+it could have been in Azure as well if you point at one of the sources that supports access control information -- maybe it's Blob Storage or SharePoint -- you can enter a lot of information how you want to transform the data and whatnot. But there is this interesting checkbox at the end that says just honor document-level security. 
+
+We'll set up an index that has proper, accurate information, and we will propagate the access control information directly for you. Alright. So if you found the discussion we had here interesting I would encourage you to attend the other sessions that we have on Foundry IQ that dig into the specifics of each one of the topics.(Onscreen URLs: aka.ms/FoundryIQ aka.ms/FIQ-plugin aka.ms/FoundryIQ-KG-evals) Also we published a general blog post this slash Foundry IQ 
+
+but also two very very interesting evaluation posts that are definitely an interesting read. I would encourage everyone to take a look. If you want to reproduce what I just did here, the plugin that you see the link there will help you get this going really quick. (Onscreen URL: aka.ms/MicrodoftIQatIgnite2026)And with that, I want to thank you for coming today, for listening to this conversation. 
+
+And I hope you get a chance to try Foundry IQ and see what it can do for you. Thank you. 
+
+[ Applause ]
+
+END

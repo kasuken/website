@@ -1,0 +1,13 @@
+## Short Summary
+
+In session BRK415 at Microsoft Ignite 2026, Brendan Burns, Steven Bucher, and Ruhiya Malathi presented the shift from AI assistance to agentic cloud operations in Azure. They demonstrated new capabilities including the Azure Resource Manager (ARM) MCP Server, Azure Copilot with persistent context 'Spaces', SRE Agent for automated and review-mode incident response, and governance through Azure Policy. Key announcements included the GA of Azure Copilot Deployment Agent and Azure Monitor health models, preview of next-gen Azure CLI and PowerShell, and limited preview of agents for SAP and Oracle workloads.
+
+## Key Takeaways
+
+- Azure Resource Manager (ARM) MCP Server: A remote MCP server connected to the Azure control plane that allows coding agents (like VS Code, Claude, and GitHub Copilot) to read, create, modify, and manage all Azure resource types using natural language with built-in human-in-the-loop approvals.
+- Azure Copilot 'Spaces': A new persistent context feature in Azure Copilot that stores business and operational context (such as SLA documents, architecture docs, and business calendars like peak production periods) to provide smarter, more relevant responses.
+- SRE Agent & Incident Response Modes: SRE Agent operates in autonomous mode (safely handling routine/approved tasks like restarting stopped databases, achieving a 7x growth and 10% autonomous mitigation rate at Microsoft) or review mode (providing diagnostic root-cause analysis and script commands for operator approval).
+- Automated Deployment Guards: SRE Agent supports workflow automation via HTTP triggers or scheduled tasks to run pre-deployment health checks (synthetic tests and latency checks) against staging builds before production promotion.
+- Azure Policy for Agent Governance: Azure's existing policy engine is extended to govern agents—allowing operators to restrict agents to approved model providers (like Azure OpenAI), restrict execution modes (enforcing review vs. autonomous mode), and block create/update operations on ARM MCP servers in production scopes.
+- Customer Success Metrics (Ecolabs & Microsoft): Customer Ecolabs reported faster root-cause analysis and incident detection, while Microsoft internal usage showed a 25x faster remediation time (reducing recovery from 100 minutes down to 4 minutes) and a 50% time saving on root-cause analysis.
+- Key Ignite Product Announcements: General availability of Azure Copilot Deployment Agent (providing architectural guidance and ready-to-deploy Terraform/Bicep code) and Azure Monitor health models; public preview of next-gen Azure CLI and PowerShell; and limited public preview of agents for SAP and Oracle workloads.

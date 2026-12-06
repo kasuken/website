@@ -1,0 +1,279 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK335
+
+All right. Hello, everyone. Thank you for joining us this Microsoft Ignite. Thank you for your bravery for signing up for a 4 P.m. Thursday session. Your fortitude is appreciated. 
+
+I'm Katarina Thanisiu, and that is my microphone. I'm part of the Microsoft Purview product marketing team. And I'm so excited to be here today. We have something extremely special. So many customers at the booth and in general are constantly talking to us about how do we get our data ready for AI, for Copilot, for agents. And today, we get to have an inside scoop. The people that manage, or two of the people that manage the Microsoft tenant, are here to give you a view into how they got Microsoft's data ready for Copilot. So a thread you're going to hear today is about how Microsoft Purview classification 
+
+sensitivity labels data loss prevention policies play an essential role in this as well as the rest of Microsoft security. 
+
+So I want to allow my co-presenters to introduce themselves. And I am David Johnson, a principal architect, responsible for our architecture and how do we govern the Microsoft tenant, everything employees do and create. In fact, a lot of this fundamental data, I think all of you have the same similar issues. All those SharePoint sites, all those teams, all those channels, all that data that gets created, how do we make sure we're safe with it? 
+
+And I'm Michael Bambrick. I'm a principal security manager for the CISO. I do security, so whereas David and team own the tenant, run the tenant, I enforce purview data protection throughout our internal tenant. 
+
+And can you say a little bit about how your two teams work together? Yeah, I think fundamentally, I mean, it's that critical intersectionality. It is a team support now, right? The roles have to partner. I think that is so, the fundamental thing we see now in the AI wave is effectively the silos are no longer silos. Your tenant team, your security team totally have to partner to be successful. We decide on CSO decides the policies we make sure we can implement the policies we configure the tenant we got large teams behind us to make sure we do the right thing and we partner to do it all. Yeah, and that partnership is really huge for the success of our data loss prevention program. So whereas we interact with each other, again, the world of AI and the world that we're in now, David and I, this is the first time we've actually met in person. 
+
+It's all been remote. But we know each other enough and we work with each other enough and both of our teams do that. So not only does my team implement the policies that we're enforcing, we also go in and we use DSPM, we use Purview Activity Explorer. We're watching the signals that come out of that to make sure that what we're implementing is effective and it's not hindering our business. All right, so before we go into getting Copilot ready, let's just digest the scale of Microsoft's tenant. 
+
+Can you guys just talk a bit about that? And I think part of this is, look, our principle is employee empowerment. So we let employees create things, go create a new SharePoint site, go create a new team. 
+
+That's totally fair game. We're going to put the right guardrails in place to manage it, life cycle, good data hygiene and good data protection. But we have roughly 700,000 SharePoint sites, not to mention all the additional loop sites and all the other experiences exist and all the OneDrives. 
+
+So a massive volume of content, 40 petabytes of files alone. And just to kind of add on to that and I know four blocks up there doesn't necessarily show you the full scale of our tenant but just to give you another idea 
+
+within SharePoint and OneDrive alone we have 6.6 billion files across our tenant. We're using that now. We have on the purview team, we have roughly 140 purview policies. We use the out-of-the-box sets. 
+
+There was 360. We created another 40 to 50. So we're using the out-of-the-box features in order to accomplish the majority of our work. And we're doing this all as a customer of ourselves. I think that's the first thing that I probably didn't say enough earlier, that we are a customer like you in terms of we're just running a tenant. We're trying to be successful in making our workforce happen, empowering business, while at the same time not getting into trouble. And then, okay, so it's a huge tenant. We have tons of data. 
+
+How did you decide, okay, we are ready for Copilot adoption. We're ready for AI. Yeah, and I think the first part of that is understanding about data risk. 
+
+What does it look like? Where do you have differentiation between those things that really matter as a company that are meant to be more safe and locked down versus the things that are okay to be wide open company wide. And so we'll talk about how do we do that. But point is understanding and looking at that data state within Purview and SharePoint Advanced Management kind of trying to figure out where do we have that risk and enrolling Copilot out in first and foremost to waves of people that were ready for that. I think you said before to me that a lot of that is done through intelligent defaults, right? 
+
+Yes, exactly right. And this is a critical thing for us. The fact is, a lot of data that employees generate isn't something that necessarily sensitive information type can pick up. It's the secret projects that a project team is working on something. 
+
+They're the best people to decide. secret project, that's how we're going to label it. Now, employees are our first line of defense. So we make them label their projects because they don't think about files. They think about projects. They think about the SharePoint sites. 
+
+They think about the teams. You get your work done in these places, label those places. So you label highly confidential SharePoint site internal only. That means we automatically set those file labels. labels to also be the same. 
+
+We set the doc library label default on SharePoint automatically to basically derive from the container label. That way it all works. The employee just drops a file or edits a file on that site. It's just going to be labeled right off the bat. And we do a very similar thing for OneDrive. Employees and our default, by the way, is rights protected. Our confidential inter only label we apply to OneDrive is not going to leave a tenant boundary. In fact, sometimes it gets us into trouble. 
+
+A seller will take a file that's on their OneDrive. share it with a customer and it won't work. By design, because by design, it's internal only. 
+
+It is tenant locked with rights protection. That is a good thing from a tenant standpoint, but it does take employee education. Okay, so you use the intelligent defaults to create a strong baseline. 
+
+And then where do you go from there in terms of understanding you're ready? And let me call out one thing, and everybody, I know everybody's been taking pictures of the screen to look at the screen. The one thing to note is we talked about how large our tenant is. You can see the basic scale of what we do for labeling. Labeling doesn't have to be complex. It doesn't need to be complicated, but it does need to be effective. So the lessons that we've learned is your labeling must be inherently easy for your users to understand what you're applying. Exactly right. 
+
+And I think the critical thing here is not too much choice. The employee is your first and last line of defense. They tell us what they think a project is. They will label that project. In many cases, they label files if they need to. They label meetings. 
+
+We're going to use DLP to detect and challenge that and verify. First things first, the employee has to get it right. And therefore, we want to make sure we've got a very simple label hierarchy. And by the way, it's not just about the label groupings. It's also about the label policies themselves. We don't have too many of those for employees to see either. 
+
+Things like internal only, Microsoft FDE, divisional only, like a LinkedIn only, for example, or gaming only. We'll have those labels and employees will only see ones relevant to them. You'll have the all companies set and you'll have the divisional set that is really only scoped to the right people but that division can therefore lock its own content to a division if it needs to. And from the security side, you're going to hear me say this several times today, that is we trust but verify. We trust that the end users are going to do and protect their data the way that they're supposed to as a purview admin and as a data admin and as a person that works within this space. I can't tell the owner of that data what their data is and what the consequence of that spillage is. 
+
+They have to tell me that. So we're empowering them as best we can, and then we come back and we validate. And I think that's a critical point within Microsoft. This fundamental construct of employee enablement, employee self-service, means the employee is, they've got manage their data. 
+
+They've got to be the people that are accountable for it at the end of the day. IT can only do so much to make them, we're going to provide good guardrails for them, which we'll continue to talk about, but they've got to tell us what that looks like. Okay, for labels, we hear all the time, it's hard to get right. So talk to us about your journey. 
+
+What did you learn along the way? Have there been instances where you got it wrong? And I think part of it is, even the label groupings, we made mistakes. The design by committee problem. 
+
+I mean labels can be you can get your legal and your security and your experience and all the teams getting together and go but I want this hierarchy 
+
+but these words must mean these things and I've got this legal definition behind it. It's like, no, it's got to be employee simple. We used to have labels like high business impact, HBI. 
+
+What did that mean? an important person would say, but I'm important. Everything I do is high business impact. That's not what it means. But that's the problem. Words must mean what they say. 
+
+They need to be incredibly simple. Otherwise, employees are going to get it wrong. That's one of the examples. And you've got some others. Yeah, well, and let's talk about that journey that we went on. 
+
+It always evolves. And it's one of those things where we can't say, well, we're still on the labels where we started at three years ago or four years ago. That's definitely not the case. As a matter of fact, we just changed one of our labels right before the weekend. So it's one of those where you constantly have to go back and evolve. As your business changes so does the requirements for that classification and for those data labels to make sure that you're staying appropriately secure 
+
+but also in tune with the business productivity. Because the one thing that we never want to do as security admins is become a hindrance to a business process. And so we talk a little bit about employees, right? the labels need to make sense to them, but we also need to make sure employees that we're all using data, we're thinking about how we're using sensitive data. 
+
+So talk a little bit about the cultural element of this. Yeah, and I think that gets back to your employees are now the last sign of defense too. They need to understand how to handle it. Now the nice thing is, and of reasons why labeling for us is such a big thing, because Copilot's going to extract information. It's going to generate A composite response out of context from where the employee is working. They're not necessarily going to see the Word doc or PowerPoint behind the scenes. They're going to see some answer. They better know how to handle that answer. 
+
+The example jokingly, but it's actually seen it, Someone created a poem for someone's 25th anniversary. And the poem came back with, talk about some of the projects this person did. And while one of those projects was still active and it was a rather sensitive project, highly confidential internal only project. So the poem came back, highly confidential internal only. Well, great, the label is there, Copilot did the right thing, but did the employee handle it correctly? We have to make sure the employees are trained that, you know what, when you see internal only, highly confidential, don't talk about, don't read that poem in a coffee shop. I mean, it's kind of obvious, but reality is people aren't necessarily thinking. They need to understand it. 
+
+Look for that shield. That shield is going to be color-coded to say what this means, and here's how to handle it when you see that data. That way, it's incredibly important. And we do literally annual standards of business conduct, which includes how to handle our data. We do annual security training to make sure we partner on how to collaborate successfully inside and outside the company. This is really important to get right because at the end of the day, employees can talk about things. They can take pictures of things. We want to make sure that they know how to handle that. If I can jump in for just a minute. So let me reiterate just one thing because some of you, I recognize some of the faces. 
+
+Some of you stopped by and talked to me yesterday at the hub. So part of that culture isn't just the training, but it's getting your users used to that. So depending on where you're at within your purview journey, getting them used to labeling and effectively labeling is a huge part of that training. And you have to make sure you accommodate that and you account for that as you go through. 
+
+Sorry, go ahead. So you heard it here. Do not ground your anniversary poems in highly confidential data and then read them in public, okay? And just in all serious We all have to be really conscious about what information we're putting into AI and then what we're doing with it afterwards with the output. So yes, people, still important. Okay. We're going to do questions at the end. 
+
+Is that all right? Okay, so I'm curious about overall the principle around how we think about data protection and AI enablement and maximizing productivity. Can you guys talk about that for a bit? 
+
+I can jump in here. So up on the screen, you see basically 3 levers that we look at. Those are three different controls that are in place that allow us to block content from Copilot. Now, let me say that yes, that is a big part of the slide. However, the biggest part of this slide is up on top, which is as Microsoft, we do not hide the majority of our data from AI. We want AI to ingest it because it makes it much more effective. But we want to do it in a smart manner. 
+
+How do we do that? Again, we go back to trust but verify with our users. So making sure that they're labeling the content. Part of our annual training lets them know is like, hey, if you put this label on your content, AI will not ingest it. That's putting the extract flag on it, which prevents Copilot from extracting the content and consuming it. You also have like DLP for Copilot which we can now specify guardrails around that to say we don't want you to find certain data out there in the larger group and we have special projects 
+
+everybody has financial business those types of things that we don't want AI to find. The other part is the restricted content discovery, very similar. 
+
+It's putting those restrictions in place. But like I said, the more you restrict the data, sometimes the less effective AI can be and Copilot can be. So we don't want to restrict that. We want to make sure that users get the data that they want. So we add that in. We make sure it's targeted correctly. 
+
+We use A365. We use DSPM. We watch what that AI interaction looks like. So we can see when people are struggling not proactively most of the time again because the scale of our tenant 
+
+I can't proactively watch everything but I can start to see trends. If people are mislabeling or if I see multiple prompts coming in that are looking for the same thing and they're not getting a response and We've all seen those types of things where people get irritated with AI. So it's those where we go in and we make sure that our labeling is effective. And we go back to that whole trust but verify with our users and making sure our data foundations are secure. Can you imagine, though, if we were to tell our CEO, oh, by the way, sorry, your labeled data, I know you're working on this merger, or this acquisition? not going to use copilot against it. 
+
+That would never fly. So yeah, even though secret things, the CFOs are going to be looking at, not going to be found. But passwords, that's one of the things you look for, right? Yep. Credentials is what we call one of our crown jewels. 
+
+We have several, but it's one of those out there that allows lateral movement. And the last thing that I want is to be able to type in and say, hey, I want to go check Satya's e-mail. What's his password and have it return that to me, right? 
+
+That's a terrible thing that could happen. And initially when we started the AI journey, that wasn't too far off of what was happening. And that's why this journey is so important. And getting your purview baselines and your purview foundations done right is why we have to do this the right way and make sure it's effective. Because Copilot will respect the label it will surface the label things generated from that will respect the label 
+
+automatically generate a new PowerPoint for example get the label inherited. 
+
+And of course, if you have grounding blocking, it'll block that. So of course there's this trade-off, right, between, or this kind of tension that we're always trying to balance between security and productivity. We want to make sure by default, we have strong defaults, so secure by design. but that simultaneously we're allowing employees to get the best possible answer with AI. So that requires having access to that data and lots of sensitive data. So talk to me a bit about how you're finding that balance at Microsoft, how you think about it. 
+
+This is a great question. So anybody that's worked in the DLP space for a while, I've been here for a little bit, knows that when we do our job right, nobody really notices. When we do our job wrong, everybody notices and it becomes a huge problem, right? So to say that we're in a good place in this journey, I'm comfortable saying that. 
+
+But to say we're at end state of this journey, we're nowhere near and we never will be. And that's one of the things that we have to learn is you have to balance. If you over restrict, people find ways around. They mislabel, they drop labels, they remove the protections from their content. 
+
+If you make it too loose then you have the oversharing problem right 
+
+where everybody can share data with everybody and they're stripping the protections themselves or we're inherently not adding protections to the data to start off with. This is another one where we're using DSPM, we're using A365, we're using Purview, to go out and watch for these things to happen, right? It's one of those where every time we roll out a new label, we just did it this weekend, We roll out a new label. The first thing that we're doing for us, we're watching XDR, we're watching the activity explorer to see where that label is being applied. 
+
+Is it being effectively applied? Are people then going and downgrading that label immediately? That gives me the sign that, hey, there's a trend here that maybe this isn't as effective as we want it to be. And that's part of the problem. So you always have to balance out that business productivity with your security. And the example you want to think we've talked about is the manager example, right? Correct. 
+
+Excel spreadsheet, for example. Yep, so the labeling when we first started, we did, okay, so I'll take ownership of that. My team, we made things a little bit too restrictive to start off with. So one of our labels blocked copy and paste. So to take that into scale, what you're doing is things like, so me as a manager, I have a team that works for me. 
+
+I want to write up performance reviews, so I'm typing them up in a Word document. Now it's slapping a label on it. I'm no longer allowed to copy that and move it into the tool so either I'm having to recreate the data completely 
+
+causing me double the work or I'm going to find a way around it where I'm downgrading the label and allowing me to copy and paste it. That's exactly the problem that we're trying to avoid. 
+
+And to say that we learned from that starting off is an understatement, and we've tried to get it right. But again, as data professionals, we're not always going to get it right. And we have to be willing to take that step back and look at that. And this is also where the tenant team is managing experience and the security team sometimes it's got to be healthy tension to do that discussion of what is the right balance there. Because both teams are coming at this positive intent, trying to figure out what the right answer is. 
+
+And tension's an understatement at times. Okay, so as we're thinking about work changing and where work happens changing, of course, there's AI apps, there's agents. There's also a lot of stuff happening in meetings, meeting recordings, all these different artifacts, transcripts. 
+
+How are you thinking about that? Yeah, and I think that's an important point that I like to talk about meetings a ton because quite frankly, it is where so much information and knowledge is coming from now. So many decisions are happening in meeting. And we let meetings be recorded internally. But meetings also get labeled. 
+
+The words mean the same things. The policies might be slightly different for meeting. Like you have who can join from the lobby, who's going to be blocked completely from the lobby, who can record a meeting, things like that. 
+
+But point is, it all intersects. So if I have a highly confidential file that I share in a general meeting, It's going to prompt the organizer, by the way, this is probably labeled wrong. Fix the meeting label. By the way, now that highly confidential internal only meeting, it's going to generate, first of all, that internal only meeting is going to get locked to tenant only. Teams literally will say the lobby policies, organization only. And then we do one more little thing in Teams and say, by the way, that lobby is locked. 
+
+No one can get out of it. So that lobby is completely locked to just tenant only. no matter what and that highly confidential internal only meeting 
+
+I think it's actually new in the last year that files generated from that meeting are going to automatically pick that up. So that meeting recording 
+
+that transcript the meeting notes and loop that's all going to pick up that meeting label meaning that therefore that highly confidential internal only meeting 
+
+highly confidential internal only files those notes cannot leave a tenant even if they wanted to. They'd have to be down labeled first, which at that point we'd know when it happens. So that's the key thing here. But the intersectionality that I mentioned earlier with things like SharePoint, same thing here for meetings. Things fit together by design. We want to make a very simple hierarchy. We want to make it fit together. Yay, great. Okay, so another thing we've seen in the last year is just an explosion in agents. 
+
+I don't know if you've heard, but it's in every single session. But in Microsoft's environment, we've seen in M365, it's been The number of agents has increased by 15-fold, and in large enterprises, it's 18-fold. So of course, that creates a new surface area for risk. Can you talk about how you're maintaining trust but allowing agents to happen? Yeah, and I think here's the thing, that we've had up and down on agent counts because quite frankly, we've done aggressive cleanup. And there was a session in a theater that my manager did previously done about how do we manage agents at scale and do the orphan and clean things out and keep our inventory manageable. That's kind of part of it. But the other part of it is not all agents are created equal. 
+
+Not all agents have the same amount of risk. And once you've done the data hygiene, guess what? All those agent builder agents built directly in Copilot, they're all going to inherit all those labels that were worked on. So if something is blocked, it's going to get blocked. 
+
+If something is labeled as internal only the generated PowerPoint that comes out of that Copilot answers that agent answer is going to be internal only the right things happen because the labels are there. So there's a class of agents I don't have to worry about the risk for. 
+
+There's literally none. There's nothing more than what the employee could have done themselves. So that's a huge part of the agent inventory, of all the agent builder agents. The SharePoint agents, same thing. 
+
+You get into more, you kind of grow up, and you say, well, now I've got kind of more app-like agents. And that's where you probably have a little more risk. Things like what is a pro dev agent in Foundry? Because of course, then data can get taken, it can leave a tenant. 
+
+You've got to decide what happens, when are you managing it? And at that point, we look at when are we granting access to data, how are we vetting the agent? And there are other sessions about how risk scoring happens. And we do that too to see where do we have data risk on an agent? How much data is potentially leaving the tenant based on this? And that will tell us if it's agents is writing at all, we will make for right risk reviews happen on an agent like that. Anything else to add? You're good. 
+
+Nope, I'm good. You covered it. Other than, I will add in, there was an amazing A365 session today. 
+
+If you didn't get to see it, I would go back and watch it. covers a lot of that as well. Great. All right, so can we summarize a bit? of what we reviewed today, how folks can think about AI and data readiness. Yeah, and I start by, I prefer the data to be the tenant boundary. That's kind of our general principle as a tenant. 
+
+Look, keep data in your workplace, invite guests in, create new teams, create new SharePoint sites. We let employees create things. Purview can therefore manage all that. 
+
+It's watching all that. We've got the right audit in place. So employee self-service, let it go, an Outlook group, go create an Outlook, a SharePoint site, go create an SharePoint, enter a group, go create an intra. And by the way, enter groups, even security groups now support labeling too, which is really cool. So all kinds of cool things happening in label space more broadly too. So let people create things. That's kind of point one. Part 2, the label simplicity, because we talked about earlier how important that is, getting that right. 
+
+If you don't already have it, Don't overthink it. It's got to be employee centered. It's got to be how does the employee work with it. 
+
+It's got to be intuitive. Words must mean what they say. Kind of we start there. 
+
+And then quite frankly since employees aren't going to label everything every individual file and DLP and all the sensitive information types are not necessarily going to cover every possible scenario 
+
+make sure you set intelligent defaults. In our case, our defaults are set to be Rights protected by default. We lock to the tenant boundary by default. But we also set the container labels. We say every SharePoint site must be labeled. 
+
+Every team must be labeled. From there, those files get labeled. And one of the cool stories I like to talk about here is OneNote supported labeling about a year ago or so. When OneNote came online supporting labeling, it was a matter of three weeks before every active notebook on the entire tenant was labeled. 
+
+We're like, sweet, that worked right. So highly confidential SharePoint site. highly confidential notebook. 
+
+It just worked. So the labeling inheritance is kind of a big foundation for that. But getting the training for employees becomes another aspect of this, making sure they know how to handle that data. And then the other part of this is effectively verify, watching for, it's a trusted verify model, watching for when employees are getting it wrong. The DSPM work, the work for DLP policies, watching for passwords that Mike was talking earlier. 
+
+That's a big part of that. And making sure we've got good lifecycle management. Those SharePoint sites, those agents, those things that shouldn't exist because no one cares about them anymore, they're not being actively managed. 
+
+We get rid of them. We clean house effectively from that perspective. And we're not only verifying in terms of the purview policies we're also using SharePoint Advanced Management and purview to tell us where do we have So an example for us is that our rule is a highly confidential thing is effectively means need to know. Well, if something's need to know, is it okay to share it with some giant security group? 
+
+No, of course not. So, SharePoint Advanced Management, the reports there are telling us that we can run the report and say, Here's all the SharePoint sites that are highly... highly confidential or there are files that are highly confidential that are shared with more than 5,000 people. 
+
+And SharePoint Advanced Management will come back, here's a list, here's a report. Then we can take action and run it and make sure employees do burn downs on that to actually get rid of that oversharing. So point is, by having the site labeled in place and using SharePoint Advanced Management together to kind of watch for that and actually take action, these things fit. And of course, it's all founded on the fact that Purview is providing the foundation for labeling itself and of course the verify side of the equation. And I'll just add on to that. So I'm not going to rehash all 10 steps, but just understand a few things. One is this is a journey and it's not going to be the same for every organization, right? 
+
+This worked for us. So maybe it won't work for you because there's other pieces that need to be involved in here. And the other part is some of you are further in this journey. Some of you aren't as far. 
+
+I mean, it's okay to be where you're at, right? AI didn't cause the majority of the underlying data risk. This was what we had that was our foundation for data protection before AI came around. 
+
+And it's just continuing to grow and mature with that AI boom that's happening. The other part of this is, again, trust but verify. Your users are the beginning of that security chain. Make sure they understand what it is that they're doing. Like I said, I don't know when they spill sensitive data other than if it's labeled correctly, then I know it went out and it shouldn't have. 
+
+But other than that, I don't know what their content is. So make sure that you empower your end users to do that. That's going to be the true way to mark your success is if your end users adopt this, make it easy, and make it part of their day-to-day business. Okay, well, if you want to see more of this content, you can go to aka.ms slash AI governance. And before I open for questions 
+
+I just want to ask what advice do you have for organizations that are trying to get their data ready for AI especially those without Microsoft scale or resources? And we've been joking about this. I say, Microsoft, we don't even work at Microsoft scale in all honesty. One of the amazing things that this tool set has given us is the ability to do this at a scale which is kind of mind-blowing. So you saw all the numbers earlier, the 6.6 billion documents, the 300,000 or the 700,000 sites. 
+
+We have roughly 390 events a second. We manage that from the security side with a team of five people and one program manager. The reason we can do that is because of the automations that come with Purview. It's the pieces that come through XDR, through Sentinel, through being able to watch these trends through A365, through DSPM. That's how we're able to do this effectively. Now, there's other teams that come to play in that, obviously, but from the security side where I'm watching where data is exfilling, That's the size that we run at. 
+
+So a lot of people, when some of you stopped at the booth, we were talking about, I'm one person deep. And I understand that. I get that concern because trust me, we have 330,000 users in Microsoft and we do this with five people. 
+
+So I get that. But there are ways to do this effectively. and the right way to make sure that your sensitive data is protected and stays where it should. And on the tenant side I think a big part of this is 
+
+look we've got a bigger team on the tenant side because you're talking about a lot of core services everything from Power BI and SharePoint and Copilot. So a lot that we're managing. But at the end of the day, we're trying to keep this simple and right. Let employees create things, have good data hygiene, turn on the services because there's a lot of out-of-box capabilities that exist to help you. But when you're thinking about the labeling side of it and purview side of a story, keeping it simpler is most effective from our perspective on this one. Wonderful. All right. 
+
+We will now be, thank you guys for joining us. We will now be taking your questions. There are microphones right there to make it a little bit easier to hear you. 
+
+I can talk with volume. Okay. You can ask your question, then I'll repeat it so the folks that are tuning in remotely can hear as well. Good point. So I was wanting to follow up on the poem point you made earlier and where you had a high confidentiality piece that came along with that poem. What would be the way if I didn't want to have it marked high confidential because I didn't intend that. It was an oversight. 
+
+How would I clean things up so that I could lower it back down again and get rid of the things out of it? So that whole process of, yes, it's something escalated for good reason, like you're explaining on this and other places. How could I then deal with that, clean up the thing, whatever it is, so that its level could be lowered? Okay, so I'm going to try to repeat your question. So we're going back to the poem that Copilot wrote a poem that's based on some highly confidential information. How do I, you want to create a poem but not have it ground on that one piece of highly confidential information? 
+
+Is that? Well, I wanted to remove that because I didn't intend it. Okay. 
+
+Okay, so we want to make sure that the poem is written based on content for broader distribution, for a broader audience. How would we do that? I mean, first of all, of course, from the IT side, you can and if you decide what labels you want to fully restrict. So it's not going to come back in the 1st place. It's like, this is, we can answer the question, but we're not going to ground on this data or we're simply not even going to extract anything from it, even if we know about it. 
+
+So that's kind of part one. And at the end of the day, the other problem is the business has to know that data. And they can, of course, kind of prompt Copilot again to say, well, tell me about what are the things in this that are highly confidential. 
+
+And one of the nice things, back to that question, Copilot will tell you at the bottom all the sources. It'll say exactly which of those sources that label. So the whole chat gets labeled to match 
+
+the shield will show up at the top and at the bottom of the copilot response it'll say 
+
+here's all the sources that were used and it will show you the label of each. And at that point, you can say, well, now recalculate this, exclude this, please. Yeah. Great. Next question. 
+
+How do you handle the... human experience working since 25 years with File Explorer Map Network Drive and having like a manual versioning because of copying files because they don't trust now SharePoint and the versioning and they do like manual copies and manual copies can be like wrongly labeled because nobody owns that. Like neither SharePoint nor Purview. 
+
+There's no mechanism to sort of show like there's multiple versions of files. Well, I'll take the first part and then you can take the second. The first part is I'll say, we've moved to a point that every device is enrolled in our company has OneDrive mapped to the documents folder. So when you're working on your device, you're actually working against OneDrive. So while those kind of core labeling policies are going to kick in. And that's sometimes the thing that gets, you know, I mentioned the seller scenario earlier. It's a good example because the seller In fact, we've seen this. 
+
+Sellers grab some PDF, drop it on their device, it automatically picks up the OneDrive document default label, and then they share it. And it's like, that doesn't work because it's right to protect it. Again, by design. So in our case 
+
+because the document folder is automatically directed that's kind of.1 for us is that is a part of the puzzle is getting OneDrive set up correctly in our case is all devices have it. But then I think you have other pieces of this puzzle too. So part of the other piece of that is from those file shares, from wherever you have. Again, we use OneDrive as our default. 
+
+So as users pick those up from the file share, it's then saved back into their OneDrive. So we start that manual process of moving things over. And again, that's the trust but verify. So users are going to automatically move over the pieces that they use the most often. And then we set up either retention policies or other pieces to say, okay, after 90 days, we're going to go through this. 
+
+If you haven't touched a document in 90 days or 120 days we're going to go ahead and find a way to archive those off because at that point they're not being used but we still need to keep them for e-discovery for other legal purposes. And that's usually the way that we handle that. And you have endpoint DLP, correct if I'm wrong too. We do have endpoint DLP. Okay, next question? Beyond the default labels, do you have agents reading documents and applying labels? 
+
+If so, can humans override those? So agents are not setting labels. Agents are reading the labels and you're inheriting based on the label. They're applying the label downstream on anything they create. They're not the ones setting the labels in the 1st place. Could we have an agent create a label or set a label? Yes, I guess depends on the permissions you apply because of course that takes additional and approval to let the agent do that, but we could. 
+
+It's nothing we have done today although we've been experimenting with SharePoint and SharePoint AI to go what would happen if SharePoint made some additional recommendations there? And then again, that is effectively AI running against it to recommend the label too. So it's all the labels are human decisions then, other than the defaults. 
+
+It's the defaults plus the DLP that Mike was talking about earlier. catches something, it's not going to be the default. Even if you label that file as, let's say, confidential internal only and Mike found a password in it, it's not going to be confidential internal only much longer. Gotcha. 
+
+Thank you. Do you also have for whatever reason externals with an internal account and how do you then deal with internal usage only? So externals, we allow guests in our tenant. So I'll kind of paraphrase with that. So we've got Vendors have accounts in our tenant, but they're not full-time employees. So we've got some labels that say every tenant member can get a decrypt. In other cases, it's only full-time employees who can decrypt. So when it comes to the tenant members, there's a differentiation of basically employment type, whether someone can open up the date or not. Then guests, a label would have to include the guests. Now, labels can do that too. Our core labels employees are providing are not guest aware, are not guest available. So you'd have to relay something to either remove protection completely or effectively use a label because maybe it's a project across company where you're purposely including guests in the label. I thought more about really internal accounts and not guest accounts. So it's external that for whatever reason gets an internal account or does that never happen at Microsoft? 
+
+No, we have externals who do get internal accounts. When I met vendors earlier, that's an example. We call them V-dash accounts. 
+
+So they're given accounts, they're minted an account on our tenant, so they're literally there as an identity on the Microsoft.com tenant in addition to the full-time employees. But they're delineated on what labels they have access to. Thank you. 
+
+So when I look at typical label schemas or taxonomies, especially yours, I see two different axes. One is on sensitivity, risk or impact, of disclosure or leak, if you will. And then the other is audience. And so you spoke about keeping it simple. where do you prioritize explaining that to users? Is it first on risk impact? 
+
+And if so, then how do you also get around public? Because if I look at your schema which if I'm not mistaken is non-business public 
+
+general confidential highly confidential under confidential and highly confidential You then have audience. 
+
+You have your Microsoft FTE and so on and so forth. So how do you think about that and how do you explain that to your users? So first is, yeah, what is that purpose from a sensitivity standpoint? 
+
+Just pure play. If you're just trying to talk about something, you know, the training of don't talk about highly confidential data in a Starbucks. That's pure, effectively, what is the sensitivity? How secret should this really be? But to your point, the audience I always call it max reach. 
+
+How broad can this go? And that's kind of how we try to explain it because permissions define who has access today to something. The label defines how broad could it go. You're clearly not going to share permission something to be all full-time employees. It might be a secret project that's highly confidential to all full-time employees, but not all are going to have. 
+
+So the simple answer is you have permission, which is for today's date, and the label, which is where can the data go. But it all starts by what is that sensitivity, which is that foundation of how critical is this to the company effectively and how should you treat the data in the end? That public data, to your point, there's no protection, of course, because it's public data. Literally go put it on the internet. 
+
+Did you want to add? No, you've actually really nailed that one. I think that answered your question already, I'm assuming. So for us, The user kind of dictates how we teach them about that, right? Is if the risk is usually we're talking to leadership, we're talking to the professionals that understand what that risk actually looks like. The audience is the people that are saying, I need to share this document with these people. So there is always going to be, that's the same as the balance of productivity with security. 
+
+There's always going to be that challenge. And it's case by case. And I know as a Microsoft person, I say the words too many, but it depends. 
+
+It's one of those where you really do have to take a look at it case by case. And the beauty of what we do is we're checking that. So as we work together to define the labels for the tenant we're then going back in to check and I'm watching those stats to see if people are downgrading labels or if they're changing because that means that maybe it's not landing the way it's supposed to. 
+
+And so it's always an evolution and it's always changing. All right, last question. So sometime I think in June, my understanding is that Microsoft by default started classifying all documents as confidential. And this cut out our account team who couldn't share marketing PDFs with us overnight and they had to go and reclassify them. 
+
+Maybe you can comment about what actually happened but to us it signaled that Microsoft is basically saying well 
+
+It's a secure default which is great but it's also recognizing that we can't really rely on the end users to make the correct decision out of the gate about their own data. And we're going to classify everything confidential and then let them worry about it. And again, I think it starts with a balancing act. That was a decision the tenant made with CISO around how we're going to do this. And we pushed out as a tenant. We said, here's a doc library default on all OneDrives. We pushed it out. 
+
+I think it was before June, but you may have only seen it at that point. But point is, yes, the employees were trained, this is what's gonna happen. But the first time, habits make people make mistakes, especially with habit. 
+
+You drag, I mentioned the PDF on your desktop scenario, when you try to share it out, it doesn't work by design, but you only make that mistake maybe once, maybe twice. You're probably not gonna do it again when your partners who you're sharing it with tell you, by the way, this doesn't work. And Again, it's the balancing act of, look, the employee needs to know to down label. It's clearly not an internal only document if it's sharing externally. So label appropriately. But we want to get at least a foundation right to get going. That way, if it is accidentally overshared, it's not going to work. 
+
+If it is left behind in a device, it's not going to work by design. But again, that is the balancing act like I was talking about earlier. And I'll add in just a little bit of insight. So when the decision was made to do secure by default, and that was a default encrypted label, the other part of that is there's an accountability piece to that. We always say trust but verify, right? 
+
+So if someone wants to take that document now and send it externally, there's an auditable event that occurs when they downgrade that label. And now this gives us traceability as that happens. And again, that's more from the security perspective. That's what we care about is more. But we did hear the complaints and we do understand. 
+
+It was one of those where the culture, maybe the training didn't reach out as well as it should have. And it was a learning lesson for us as well. All right. Well, thank you guys so much for joining us today. If you want to read more about what Microsoft's IT team is doing, aka.ms/InsideTrack, And let us know how we did. Thank you. Yeah, and please do review us. We're IT people. We're not marketers. So let us out of our cage periodically. 
+
+Not our marketers are bad. As a follow-on as well, if there's additional questions we didn't get to, David and I will be downstairs in the hub from 6 until 7. Feel free to stop by, ask questions, come in and hang out, whatever you want to do. 
+
+We're more than willing to talk. Thank you.    
+
+END

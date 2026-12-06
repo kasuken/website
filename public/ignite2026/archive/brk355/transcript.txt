@@ -1,0 +1,195 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK355
+
+Hi, everyone, and welcome. I'm Sachin, and with me is Ben, and we're going to talk about Raven and Fabric Apps. Over the last year, we have seen with the help of coding agents, people have built incredible things. You hand coding agent a task, and it can entirely figure out how to build your full application, including the backend infrastructure, what services need to be spun up. 
+
+However, in an enterprise, your agent needs to stay on the road. It needs to follow all of your company's governance rules. It needs to ensure that... And that's why we built Raifin. Raifin gives an agent a set of building blocks that enables it to spin up the backend for your application 
+
+which both scales for the application's growing demands as well as follows the rules for your organization. And because all of the backend is defined in code as primitives, we are able to spin up the application infrastructure entirely locally. So you can iterate on your application quickly. 
+
+And then without any code change, when you deploy the application to Fabric, it spins up a database if it needs it or Lake or connecting to your semantic models. All of that done following all of your governance rules and policies. And since The application is just another Fabric artifact. It also inherits all of the application's rules 
+
+such as it gives you lineage it gives you the ability to share and any of the governance rules that are applied onto the data 
+
+your application will automatically inherit. And since the launch at Build, we have had over 100,000 apps already built with Rayfin and Fabric apps. And the interesting thing that we are seeing with these applications is that they're not just built by your typical developer. You have designers, you have product managers, you have folks in finance and operations that are building these applications. And to show you this in action, I would like to invite Ben. All right. 
+
+Hello, everybody. For the next 20 minutes, I will no longer be Ben. I will be playing the role of Billy Strong, head of product at Cordoba Pets. And it's Billy's job to develop the next great pet food for Cordoba. 
+
+Or Caldova. Gosh, I'm going to get that right at some point. So you can see he's developed this beautiful California-themed line of pet food. And Billy's great at his job, but he woke up this morning to an e-mail from his boss announcing they have a real emergency on their hand. 
+
+They have costs are just going out of control and as a result, profits are way down. And his boss is entrusting in Billy to be able to come up with a product that solves this issue. Now, Billy is a very data savvy product person. And so when he gets a request like this, his instinct is to go and try to figure out a dashboard or report so he can understand where his costs are coming from, so he can develop the right product. So normally he would toss a request like this over to some analysts or some engineers. and wait for the days or weeks or months for them to go develop a new dashboard or report for them. 
+
+And this is nothing on the analysts out there. We see the exact same thing happening at Microsoft today which is as the volume of data grows and as the number of requests for things like reports grows with it 
+
+it's just impossible for analysts to keep up with that kind of demand. Now, fortunately for Billy, he now has Raven within the GitHub Copilot app. And so now he can describe exactly the type of dashboard or analysis he wants to do in natural language, and the agent will go and build it. So let's see an example. So I'm going to go ahead and ask it to build. 
+
+A cost-cutting planner using my Caldova Pets business semantic model. So I'll run this. And because the agent has the Raven SDK installed, it knows exactly how to scaffold up this application. 
+
+So you're seeing it's installing the raven.yaml file. This is where it defines all the configuration for the app. It's now asking where Billy wants his app to be deployed. We'll go ahead and choose the same workspace as his model. And now it's going to go actually build that application. So all the web pages needed for that app to run. And this can take a little while. 
+
+So I ran this yesterday. We can jump over and see a finished example. So here Billy has a completed scenario planner. Let me just expand that out. So this is connected to his semantic model, and it gives him the ability to basically toggle and adjust all the cost inputs and see the impact on their company's profits. 
+
+So let's go ahead and try it out. So if Billy changes packaging or something like protein, he can see, especially with the protein one, there's an enormous impact on the company's bottom line. If he can just drop the cost of protein a little bit, And so this is the exact kind of insight that he knows his boss is interested in. So the next thing he wants to do is actually add a little intelligence to his app. So the application can go ahead and summarize these kinds of insights so he can send it off to his boss. 
+
+So let me do that. Okay. So we'll just ask for a cost saving summary. 
+
+Somehow I will turn off teams. And it's going to go ahead and connect to Billy's Foundry model. And so what's going on under the hood is the Fabric app is actually creating a new function and that function is connecting to that Foundry AI model. So this is an easy way to be able to bring in intelligence into your application. 
+
+All right, so we'll just give that a second. All right, great. So he now has the ability to generate a summary e-mail. And so this is the exact kind of insight he was hoping to share. 
+
+So it's telling his boss that lower protein costs will lead to more profits. So he's going to go ahead and send that e-mail to his boss. And I'm going to hand it back over to my real boss to go through what's actually happening under the hood. 
+
+Oh, Billy. All right. Yeah, so we're going to go a little bit deeper under the covers to see what's going on. So the first scenario that Billy showed was he had a dashboard. And how Raven allows you to get to your data is it spins up a connector and then wires up the right authentication so you can go delegate that to connect to your dashboard. So usually you won't be looking into the code, but let's dive into it anyway. 
+
+And so here you have the connector, which is of a semantic model type, and you configure it with the workspace ID and the item you want to connect to. And you can also declare what type of authentication mechanism you want. In this case, it's delegated, and what are the operations that you want to enable on it. And so in this case, you just wanted to enable executing queries. And what that allows you to do is create a connector that can go execute against your semantic model. And it would go, let me just come right here into the client. And so you can see that it's creating DAX queries that can go straight against your semantic model. And what you're not having to do in your application is you don't have to wire up or provision an enter application, for example. Because it's a Fabric item, it will inherit all of the rules. 
+
+And because you're shared within Fabric, it will also respect any of the rules that are applied on the semantic model. And it does that automatically. The other interesting thing that Billy showed was functions. And so not everything needs to be spun up inside Rafin. And Rafin has the ability to go connect For example, in this case, a Foundry model. 
+
+And because the model is not available in Fabric, you can create a function that can call out to the model and use it. And often model will need tools to go access data. And these tools will again, will have the same idea. You would need to pipe in the right context. 
+
+You need to pipe in the right authentication credentials. And so in Rayfian, what you can do is you can define both the function that connects to the model, but also the tools that are going to go access the data inside your Rayfian application. And the Foundry model is able to use those tools so that it also still respects all of the auth and security policies that are set on the data it's trying to get to. And how that happens is, again, back in the Rayfian YAML, you enable the function service and you say that the type of app auth principle, it can be delegated, in this case it's application. And essentially you create a functions app where you have essentially a user data function that is defined 
+
+which automatically will get injected with the right authentication context and then you can just write whatever code you need to achieve your task. And when you deploy this to fabric, this gets spun up as user data functions and they will scale serverlessly. All right, back to you, Billy. 
+
+Okay, so Billy is back and he's now gotten an e-mail response from his boss. And his boss is delighted by the insight. So She says, great, this is exactly what we're looking for. But now she's really counting on Billy to now brainstorm what this new product is going to look like. Now, for a lot of people, this might be stressful, but not for Billy. 
+
+Billy is a cool cucumber. And so he's going to go do what he normally does when he's been given sort of a tough task. He's just going to go out on his skateboard with his dog and kind of give it a little bit of time to marinate. 
+
+So here's Billy, he's with his dog, and as he's going along, all of a sudden a cricket shows up, and his dog eats the cricket. And Billy, of course, is horrified at first, and he sits there for a moment, but Billy's an ideas guy, so he doesn't just sit here for long. Very quickly, he jumps from being horrified to thinking, no, this is genius. So with crickets, which my dog obviously likes to eat, I could turn them into protein meal. These things could be dog food, and it checks all the boxes. 
+
+It's high protein, it's affordable, it's great for dogs. Billy now has a product to run with. So In that first example we gave it was very much sort of the traditional analytical dashboard scenario where you're connecting to an existing semantic model and you're trying to build an application off of that. 
+
+Now Billy wants something different. He wants much more of a transactional app where he's going to take in data from his team. So in this case, he wants to start to move from this idea of a new cricket dog food into execution mode. And so for that, he's going to want some sort of planner app. So let's go ahead and build that. So we'll just ask to add a Kanban board for launching our cricket protein dog food. 
+
+Let's theoretically run this. Okay. The good news is if this doesn't load, we do have an existing example. Okay, let's just all pretend together that this is running. And instead we'll hop over to the finished version. 
+
+I can't click anything. Okay, let's go out. One second. Let's go back in. Okay. So here's the finished version of that app we were talking about. And so here he's got a planner. We'll expand it again so we can see it a little bit better. 
+
+And Billy now has the ability to move items sort of across different phases. So we do this all the time with our own team, where you go basically from your backlog to what's coming up next to actually like planning and execution. So his team now has exactly the type of application he's looking for. We'll go back to chat. But Billy often creates sketches and drawings and other ideas as he's building out a product. 
+
+And he wants to be able to add Now, fortunately, Raven now supports storage in OneLake, so this is a new feature for Raven, and so he can easily add images to his app, so we'll go ahead and attach images. Okay, this will just take one sec. Alright, great. So it looks like it's done. So now we can click on an item. And I see there's a new attach image button. 
+
+And let's just pick an image. Alright, great. So we can now attach images. So that's awesome. 
+
+He's almost done with this application. But there's one more request, which is his boss, as much as she likes Billy, doesn't really trust Billy to move items from in progress to complete. And so Billy's boss wants to put on a restriction there where only certain people who fall under a certain role have access to be able to actually move an item from one stage to the other. 
+
+So this is accomplished with a new feature called custom roles. And so here, Billy can ask to only have his boss and the CFO be able to actually approve items. So you can see it's creating a custom claim. All right, great. 
+
+Looks like it's done. Let's scan this over so it's a little easier to see. So now if Billy comes in and tries to move an item from in review to done, Billy gets an error saying that he doesn't actually have that role, that capability to move an item across. All right, so once again, Sachin's going to walk through what's actually happening behind the scenes. Yep. So your application required two pieces of infrastructure. One was a database and the other was a storage. And how this is achieved in Rayfin is so let's go and see how a database is spun up. So Billy had his work board set up and then how that shows up in Rayfin is it shows up as a class. And then you can use decorators like entity which tell Rayfin once this application is published to convert this into a real database and tables underneath it. And because your application will have custom RLS logic for example on database you can also declare them as policy decorators which allow you to tell what a user is able to do with a particular table or entity. And in a similar way, you can also do the same for images or BLOB items. 
+
+You have a BLOB decorator, which tells that it needs to be in BLOB storage. You can also give it additional options like what should be the maximum size allowed, what do you do on a conflict, et cetera. And the other thing that Billy showed off was custom claims. And Fabric has a certain policies that attach to your auth token but oftentimes if you're building an application 
+
+you might have really custom rules and you want that to be attached to your auth token as custom claims. So in this case, it's like, is this person one of the three, the CEO, CFO, or the boss? 
+
+And this function gets evaluated when your application generates the auth token, and then they get attached as claims. And then these claims can be validated in various functions in your app. And so this allows you to essentially have very much more granular controls within the applications than even what Fabric supports. 
+
+All right, back to you, Billy. All right, thanks. So Billy's had a little bit of time to actually go and develop this product. And he's come up with three great brand ideas. 
+
+And they're so good, Billy can't decide by himself which one to go with. So he would love you, the audience, to help him decide. So Billy's going to create one last application. And this is a public voting app. So you, the audience, can help him decide which brand to go with. He's got three ideas. One brand is called Bug Sur. Another is Jump Start. 
+
+And the last one is Hot Dog. So we'll go ahead and ask to build this app. And so this application is going to allow for anonymous data access, which is another relatively new feature with Rayfin that allows for these types of public app scenarios. 
+
+So as this goes, this may take a little while. So we'll once again jump to a finished version. And so here we can see we have a nice voting app with three different options on it. And if I go one more over, if you take out your phone, you should be able to scan this QR code and actually access this Fabric app. 
+
+There is a horrible, no, there's no virus. Okay, so while everybody's voting, we'll move on. Okay, so we have one last fictitious character to introduce you to. And this is Anita Cool. 
+
+She is the head of IT at Caldova Pets. And so Billy obviously loved Rayfin and Fabric Apps. Because all of a sudden, he as a non-builder, as a non-engineer, was able to build the types of applications he needed to do his job. So he was able to build the analytical application he needed. He was able to build the transactional app he needed. 
+
+And he was able to use an agent to do all of it. So there was no longer him going and begging some analyst or some engineer to build something out for him. He was able to really self-serve and build the apps he needed. And Anita loves Fabric apps for a totally different reason. 
+
+So as Sachin was mentioning before, you use that Rayfin SDK and CLI to basically define your application. But then once it's deployed, it lands as an artifact in Fabric. And so that gives you a bunch of great built-in governance features sort of right out of the gate. One is all of the applications come with private auth. 
+
+by default. And so that means that auth token you log in with, it will respect your row level security. So you'll only be able to access the data that you should be able to access. And it also has all of the other sort of Fabric artifact features built in. 
+
+So you get a lineage view, you get artifact level sharing, sort of all the niceties that you're used to with Fabric, the sort of single billing model, all work with Fabric apps as well. And we're introducing more and more admin controls. So somebody like Anita can decide whether a feature like we showed before, the anonymous data access, whether that can be turned on or off. 
+
+She gets a content security policy built in. And she's now able to have an admin center where she's actually able to block applications as well. And so in this case, Anita gets an e-mail saying that, my gosh, Billy is out of the office, but he has just shared his personal phone number on one of the marketing apps. And so ordinarily you would be in real trouble here but Anita can come in and in the OneLake catalog governance hub 
+
+is able to come and go ahead and choose that app and select to block it and just gives a reason. So in this case, Billy shared his e-mail. And she can now block that application. And this means that now only the application owner is able to access that app. Everybody else will get a blocked screen at this point. Okay, we have one last person to introduce. 
+
+Mark Sintel. He is the VP of Product Development at Craneware Group, and he's actually a real person. So this is exciting, and he's going to walk through a real life example. 
+
+A real life person. My name is Mark Sintel, and you've never heard of me. You may never have heard of Craneware Group either. but one in four hospitals have and trust us to deliver applications that help them run the business of healthcare. We try to help them make better decisions and we have some real wizards of smart back in the shop that look at new ways to envision healthcare data so that they can improve healthcare outcomes 
+
+ultimately trying to save lives to And so it's nice to have some meaning behind what we do and we're glad that so many people trust us to do that. And right now, we're in the business of transforming healthcare, but as an engineering team, we're in the business of transforming how we make the software to transform healthcare. And we discovered Rayfin not too long ago. 
+
+It wasn't launched that long ago. And we decided to put it through its paces. if you're an engineering organization or a product development organization like we are, you probably had an experience that was similar to ours. And I call this experience gates and weights, where we would talk to our customers who were trying to help them solve healthcare problems. 
+
+And a business analyst someone that knew the domain side of the house would spend time with the customer talk about what they needed and then they would come back and bring it to our shop where we would have some engineers build something. Well first you'd have to wait till the engineers 
+
+till they had room in a sprint and then they would build something and then they would deploy it and then they would take it back to the business analyst who could take it back to the customer. on that meeting two weeks from now. And so they would wait and then sit at a gate until it could open then they'd go through that gate and then they would share that with the customer and maybe it would come back again and they would end up through this churn of gates and waits where they would prototype something with the customer to come up with the next idea that might bring them value. And just to be honest 
+
+sometimes it took so long to cycle because we were waiting on that team the customer side team or we were waiting on internal team that by the time we even got a prototype to the customer they'd moved on to the next problem. 
+
+And I don't know if that's too real for anybody else. But not to make things just even a little different, we would Then we decided on this is what we're going to build for the customer, and then we would need to bring it in-house and build it for production. So we built it once for prototype, and then we had to build it for production. 
+
+And so we had a whole new set of concerns that had their own set of gates and weights where we had to get architectural approval and then we had to build it and then we had to send it through testing and then we had to send it to deployment and then we had to send it to documentation and we had to send it to marketing then we had to send it to Can anyone else relate to gates and weights? And that was, and it worked. 
+
+It worked. We have great solutions out in the world that really helped customers solve the business of healthcare problems that they faced. But then we discovered Rayfin and we said, let's change the way we work. And suddenly what we were able to do is encode the expertise of both groups, both the domain experts, the subject matter experts, and the software engineers who were professionals. And so we took the concerns of these data experts, and they knew what things meant. 
+
+They had terminology that the engineers really had even no idea what it meant, which I'll show you just in a moment. But the engineers also had concerns about data governance and about interfaces and how it fits into our broader ecosystem and things like that. And so what we found with Rayfin is that both groups could encode their expertise into a set of instructions and bring them to the Rayfin SDK and it could create a Fabric app that represented both sets of instructions. And so they built together. 
+
+And so just a number of weeks ago, we started this journey And it's literally a matter of, I don't know, two months ago we did this. We got the group together in a room of both subject matter experts and engineers. And we showed them Rayfin for the very first time. And we told them this is what it should be able to do. And the engineers started to type in some of their engineering concerns and said, when you build an app, make sure that it's written in Angular instead of in React. 
+
+When you build an app, make sure it represents the color styling and scheme of our app. And we hadn't built any Rayfin apps before. So the engineers just dropped a screenshot of our app into Rayfin and it rebuilt the UI of our, it was able to rebuild the UI of our app. 
+
+Wonderful. And then the subject matter expert, they said, we want to create a service line dashboard. And I had no idea what that was. or at least my engineers had no idea what a service line was. 
+
+It's a healthcare term. And so the expert, they went into Rayfin into a command line, or this is the Rayfin Fabricator, which is another app. And they just said, I'd like to add a new app. And see, I'll make typos because this is live. 
+
+I'd like to add a new app. to my sidebar and they would type something like it's called service lines and it should represent a particular type of care within a hospital and I want to analyze profitability and I want to get recommendations for improvement. And literally they typed something just a little more articulate than that, being a subject matter expert. And then I'm showing you now, let me open the service level dashboard And I didn't clean it up. 
+
+So it's not the prettiest in the world, but it's pretty. And it has something to do with service lines which is how they would okay they're analyzing orthopedics here and it's showing them volumes and it's showing them trends and it's showing them financial results and gross margin. These were the things that they had asked for that they want to see on their particular analysis. So I mean, the wow part for me was this is what came out of Rayfin 45 minutes or so after I introduced the non-engineer to Rayfin. All right. And so they went back to their colleagues and the subject matter expert, the business analyst that I had in the room, she ran off to her boss to say, you got to see this thing. 
+
+It's awesome. And as soon as she left the room, you know what the engineers did? They opened the code and they wanted to see what Rafin produced. And they looked to see, did it represent all of the concerns that we put in there from the start? Did it write it in Angular? Did it connect to our other parts of our system? 
+
+Could we embed this properly within a within a secure iframe within our application. And they had just a list of concerns that they had encoded. And they were like, prove it to me. And so they looked at the code to see where their concerns matched. 
+
+And sure enough, they were. So the engineer in the room, who was like a mid-level coder, he ran off to tell his boss, that's me, what he had shown. And so when they both came back from showing off the results of Rayfin to their particular supervisors, they both came back satisfied. The engineering concerns had been respected and the subject matter experts concerns had also been respected. One of the things that's particularly important to us in healthcare is how we protect healthcare information. And occasionally in the process of analyzing data, you see private data. And so super important to us. Like if we get this wrong, we're not in business. If we reveal improperly healthcare data. And we've already seen Microsoft, you showed us that there's row-level security, and that's one way to do this. But we have some other governance concerns particular to healthcare. So for example, if you're going to reveal public or private health information, you need to audit that. 
+
+There needs to be a trail that this person had permission and there was a reason for them to see that information. And so this is It's not particularly exciting what these charts and graphs are showing but what I want you to see here is that some data is hidden and it already knew that should be protected and there's an override that I'm authorized I should reveal this private health information or not. 
+
+And if so, that does, and this is fictitious data. But that being said, our concerns are able to be represented or respected. And so that gives us trust. we're still going to check it. 
+
+Of course, we're going to check it. We delegated to Rayfin to do some of the grunt work, and it did it swimmingly. But then we checked it, and we start to gain confidence that the encoded expertise of our engineers and the encoded knowledge of our domain experts all was represented in the same product. So pretty fun that we could get there and it represent all of our governance concerns as an organization. This morning, and again, I lead engineers and don't do much engineering, but I was like, you know what? 
+
+I'd like to try this myself. And so literally like 30 minutes before this presentation I went into Rayfin and said I'd like an experience that I could kind of make a slideshow of things that are happening within my application that I might want to show off 
+
+like in a demonstration for Ignite or if I was an analyst that I was wanting to show off results in my data to a CFO. And so I literally typed half an hour before this meeting create a way that I can tell a story by highlighting certain bookmarks and play them back so that I could share this as a story or an insight to give to a CFO. And with that being said, I let it spin. 
+
+It took about, I don't know, a minute and a half where I have my Ignite story that it takes me to screen #1 with some annotation across the top, and then I can have it take me to screen #2. And so I can tell the story whichever way I want. And it just made it really cool that I could come in, edit a story, add different bookmarks to it, maybe have it highlight something on a page. And it really just was a few words to let this become true. 
+
+So there, now I've added a story with a highlight, saved my changes. And let's go and run this story. And so now I have there. 
+
+And then at the next slide, it just started highlighting things for me to help tell the story just a little bit better before going to the next thing. So that's our Ray Finn story. We learned a few things along the way. Number one is that because our experts could become builders, it like doubled the size of my engineering team, which is wonderful because we have this thing called a backlog. And I don't like customers waiting. 
+
+I mean, in our context, I mean, and not to get too touchy-feely, But this is health care. We're trying to make sick people better. We're trying to keep hospitals open. 
+
+And our backlog represents opportunities that we haven't been able to act on yet to make health care better. And so when I have twice as many engineers, simply because we could have a tool in place, sign me up. So that was #1. 
+
+Number 2 I liked it too that It let our business people do what they love that they could rapidly prototype and get an idea in front of a customer 
+
+like super fast on their own like almost in the same meeting. Like let's meet in the morning, break for lunch, and come back for an afternoon session with a customer, and I can show them something. And that thing that comes out of that is so close to production ready that we don't have to go gates and waits through prototyping, then gates and waits through production. 
+
+And I guess coming out of that too, the humans still got to do what the humans loved to do. So we built along the way that Rayfin, we told it, the engineers told it. While the business folks are making things, could you create a list of opportunities for us to optimize or to look more closely at parts of what's being generated? For example, The business team is always looking for new calculations. Well, we know as engineers that might be something that's better handled upstream, like in the semantic model. 
+
+Maybe new measures should be put in a semantic model or even earlier in our calculation process in order to optimize or create better performance for the app. And so Ray Finn told us that. As soon as it generated the app that the business folks prompted, it also sent us a list of, hey, here's just a couple things that you might want to look at for optimization. And then the engineers still got to solve engineering problems, but they were the fun kind of problems, not the tedious kind of problems like debugging and documenting. Though sometimes at 2:00 you love just doing debugging and documenting, great, right after lunch. 
+
+Do that if you want to. But if some of the mundane of coding can be passed off and you can trust it, then you get to spend your time doing the stuff you love. And that's what my engineers loved. So I think that's probably enough for here on what we're learning. I would love to talk to anybody about our experience because it was a real experience. 
+
+And I guess I can validate what you're saying from using it for real. So thanks, guys, for building this. It's been really helpful to us. Thanks, Mark. It's been great working. 
+
+All right. And with that, so a month ago at FabCon Europe, we launched a set of capabilities into Fabric apps and Rayfin. And at Ignite, we have added a lot more, focusing more on storage and enterprise-specific features. And with that, I'm happy to announce that we are generally available as of today. 
+
+So what can you do? you can use any coding agent of your choice to go build a Rayfin application, but there's a few ones that I'd like to highlight. So you have your GitHub Copilot app. We are also launching Power BI Desktop for apps. So this helps Power BI report builders to be able to build these Rayfin applications. 
+
+We have also partnered with Replit, and you can use Replit to also build and deploy Fabric apps. And we also have an open source project called Fabricator, which you are free to use and also fork and make it your own. There's also some great sessions that you can go check out. Right after this, there's a theater session where you can see Chris Anderson build an application live on stage. 
+
+There are also four labs that you can walk in and try to build a Rayfin app yourself. There are also other great sessions tomorrow and on Thursday that you should attend. Finally, we'd like some thoughts, so feel free to take the event survey, which I'll put up in a second back. But I'd also like to see what the voting results are. Billy, you want to talk with us? 
+
+What do you think? All right, let's see who won. Oh, by a landslide, it appears to be hot dog. A great choice by the audience. So hot dog's our winner. 
+
+I liked Bug Sur, but it is a distant third. So thank you so much for your input. Billy's going to take this and go build hot dog food. 
+
+All right, thanks everyone.    
+
+END

@@ -1,0 +1,247 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK243
+
+It still says 5 seconds. What are we doing? 
+
+Starting early for everybody here. Hello, everybody. Now that this has changed, I can almost see everybody. Thank you for staying at Ignite long enough through what is some form of flooding monsoon judgment from on high, as far as I can tell, and coming to my talk today. I am here with Lakshmi. 
+
+My name is Glenn. I'm a product manager on Foundry. This is Lakshmi. He is my architecture partner in crime. I also have some special guests on the front row who we're going to call out later, Amanda, who also works on the Foundry team, and a special surprise guest that we're going to bring later. I actually don't know if it's a special surprise guest. 
+
+I suspect his name is on the actual thing, but he's just not on this slide. We will show you that at the end. So firstly, I am going to talk about some of the high-level Foundry stuff. The point of this slide is to say that building agents now is actually not that complicated. You can do it fairly easily. Coding agents can make them for you. 
+
+can get a long way without doing too much. But that doesn't mean that making them do something real for your organization in a way that you can trust with and continuously keep up as models evolve. some agent that you built on, I don't know, GPT-4 with a system prompt that looks like a Wikipedia entry probably doesn't perform particularly well. It probably is way cheaper on a newer model with significantly less text, for example. 
+
+How do you keep up? How do you operationalize? How do you trust? And Foundry is trying to provide you all the tools specifically professional engineers working in enterprises the tools and services and such that they need to be able to do the harder parts not specifically building. However, I believe my boss, Jeff and Tina, did talks about a lot of that. So you should refer back to their talk. You'll get a much better broad overview of Foundry and all of its components, probably also including these specific slides, I would imagine, right? So go watch that. It was on Tuesday. 
+
+If you're online watching this now, I'll wait for you, okay? Excellent. Now this slide what This is just walking through the kind of life cycle of building and running an agent and how the different layers and pieces that Foundry tries to provide to make it easier for you. So up on the top here, you have building an agent. 
+
+Use whatever makes you happy. And use whatever coding agent makes you happy. You want to write it by hand, go for it. does not worry us. It also doesn't worry us what framework you're using, what harness, what models, anything like that. 
+
+We love all of you. then you can deploy it onto Foundry. Like this is what the part of Foundry that I work the most in this agent service that allows you to deploy any of those agents that you build wherever you like ground it using the Microsoft all the things with IQ in the name. 
+
+There's probably three more of them since this talk started. Now then using your own tools and then memory and dreaming and various other services so that your agent can remember things over time. And lastly, but certainly not leastly, how do you observe, how do you optimize specifically? There's a lot of optimization features that have come out lately that are really important and interesting. And then agents are only useful if they appear in the place you need them to appear. 
+
+Sometimes that means teams. Sometimes it means in your line of business application. Sometimes it means e-mail, like there's lots of different places where you want to be able to interact with the agent. 
+
+You have to get it there. And so we do a lot of work, especially obviously within the Microsoft ecosystem to get them into Teams, to get them into Copilot app, to get them all over the place. But also just to let you embed them into your existing infrastructure, your existing architecture, have them running in the background. Every time an event happens, have my agent do something, so on. Foundry tries to provide you the tools to be able to do all of these things at scale. 
+
+Now, today what are we talking about though? We're talking about a specific slice of Foundry. We're talking about a few different ways of building and deploying agents. So there's two kind of categories of of agents in Foundry, there is these managed. On the left is where it says prompt agents. These are agents where we control and run and host the harness for you. don't have to patch it. 
+
+You don't have to keep it up to date. You don't have to worry about it. You configure it. You provide us tools. You provide us prompts. You provide us skills. We run it for you. 
+
+On the right, so we manage the harness for you is why I tend to call this side managed. On the right, you see hosted. That is where we host the harness that you provide to us. 
+
+If you're using LandGraph, Microsoft Agent Framework, any form of agent, you can host it on hosted. And then we provide things like automatically giving you a sandbox session per, a sandbox per session. So all different sessions are isolated. 
+
+from one another and you can rely on that. We do a bunch of kind of infrastructure work that is agent specific to make it so that when hosting your code with us is worthwhile and obviously in managed a lot lower total cost of ownership because you don't have to worry about the harness. And so today I'm specifically demoing the new Microsoft Copilot harness agent type hosted agents and a voice agent. 
+
+And what we will talk about is where each of those might fit, where you might want to use, why there are many of them instead of like one or two. And we're going to do that with this, I guess also as we go over this talk, we're going to start with basically very narrowly defined scoped controlled agents. agents that have one job and they do it well. 
+
+And then we're going to broaden it out. So each of the demos we show will be more powerful, more broad, more open. Until the very end, we'll have this awesome, amazing agent that can probably, I don't know, cure cancer, perhaps? 
+
+Something like that. So our demo scenario today is we are Building agents for a construction site. There is this official kind of pharmaceutical company demo thread that you would have seen across Ignite. We are pretending that we are working on constructing a new site for that company, and we have a couple of agents that are going to help us. So firstly is this site safety agent. It is a very narrow, grounded assistant that can answer any questions about safety rules across the job site. It can also submit a safety incident report should somebody do something dumb or not safe. 
+
+Now that's its only responsibility. And then we have though also this daily briefing agent. Every day a manager has to give the daily briefing to their team. It needs to pull data from multiple sources. It needs to know what is the planned jobs for today. Are there any safety that should specifically be called out because of the activity that we're doing today. 
+
+Does the weather impact it? We're going to use the crane. There's 35 mile per hour winds. Is there a safety rule saying we're not allowed to use the crane today? If that's the case, the daily briefing agent has to tell you. So the daily briefing agent needs to know the rules. 
+
+It also needs to know the weather. It needs to know the plan. It needs to know if there are any city events happening. There's lots of things it needs to know in order to be able to put together a good briefing. Both of these are constrained, they have specific jobs, and the daily briefing agent uses the site safety agent. So it's a kind of orchestrator over the more specific narrow domain agent. 
+
+Okay? Cool. If that makes sense, ask me absolutely no questions. Next, we're going to start demoing. So Demo one, is that right? 
+
+Let's find out. Yes, okay. Demo one. So this is my site safety agent. It is a, as I said, it's a managed harness agent. So it gives you an ability to configure my harness without me having any real kind of code in here. So I've created the agent in the portal. There is a code experience for this. 
+
+We'll show it to you in a bit. I pick a model, I have instructions for how this agent is supposed to operate. I've grounded it with a Foundry IQ knowledge base, this down here. So this has all the documents, all the safety documents. And under the covers, a kind of rad graph thing is happening there to make sure this agent always has the knowledge that it needs. It has a skill that tells it how to submit an incident report. It has an MCP connection, which is the external incident system that the school tells it how to operate in order to submit an incident report. And it has these built-in tools. 
+
+It happens to be not using any of them because it doesn't need to. One of the benefits of being able to use Copilot Harness-based agents is you get all of Copilot Harness's built-in default behavior. So if I needed internal sub-agents or I needed web access, I can click these buttons, check boxes, and that just kind of works. Similarly to how it would work if you were using Copilot's coding agent in the CLI or in the GitHub Copilot app, it would work the same as that. But this is for any agent purpose, not specifically for that coding agent scenario. So I've just configured each of these. And it allows me to do things like come here and say, can I use the crane if the wind is 100 mph? 
+
+I don't know what that is in units that I understand, but it seems fast, right? So probably not. And so it's going to, it analyses the knowledge base and says, no, we cannot do that. 
+
+161 kilometers an hour. So definitely don't use the crane. So this is the first use case. It's just like I want to ask about a scenario and find out if there's anything I should worry about. And then the other thing that it can do is I can make a new chat. This is also just the explore and play with the agent UI that's in Foundry. Obviously you would publish this somewhere else and you would consume it in some other way if you were doing it for real. But I could also say I want to submit an incident report. 
+
+And so, a rapport even. And so then it's going to figure out how to help me submit an incident report. I'm going to be able to say, you know, someone's doing something dangerous. Now, this I thought was fine. I was pretty happy with this, but then I showed it to Lakshmi. And Lakshmi said, I don't know about you, I don't got no time to be typing all that. And so what he did right before this talk, right Lakshmi? 
+
+Yeah, right before this started. So whilst he was standing up here earlier, he made a voice agent. Is it this tab that I should go to? 
+
+Yep, that's the one. And so what he made was a voice agent head for this safety agent. So that now, if the demo gods are with me, I have never clicked this button before. Hello, I would like to submit a safety incident. 
+
+Okay, I can help you file it. I'll first pull up the reporting. Wow. Then we'll collect the details and confirm them together. I'm going to quickly check the reporting standard so I can use the correct classification. So what's happening here is this is a voice agent that's gonna use a kind of other agent in order to be able to do the actual work. So it's just a voice agent wrapper around this other agent that we just talked about. 
+
+I don't know what it's saying. Lots of stuff. Yeah, my incident report is that Lakshmi keeps wandering around the job site. 
+
+He never wears any protective gear. I've had to send him home multiple times. No one's ever been hurt, but we have to do something about it. Okay, so this is our voice agent head, and this thing is now going to go away. So you could imagine now getting a phone number for this agent and then people could call it 
+
+an anonymous submit incident reports and that would happen without any person on the other end of the line. You can imagine a custom app or embedding it into your existing application. This is the way the kind of voice acts voice works. You can clone voices, make voices, put avatars in like it's cool. 
+
+Okay, it's never gonna stop. I'm gonna have to like end it over here. So that is managed agents. The idea here is you are configuring the harness, we're running it for you. 
+
+All of your sessions are still in sandboxes when they need to be in sandboxes, but you don't care what the code is, you just care that it gives you the results you want. So you don't have to worry about patching, you don't have to worry about updating, so on and so forth. Remember, that's what that is for. 
+
+Then, Lakshmi, though, he hates the idea of that with the fire of 1000 sons. He wants code. Therefore, he's going to do the daily briefing agent. Yeah, show me the code. I'm a developer. 
+
+So yeah, it's really cool that Glenn was able to build what he needs, and now he's like, take it to production. It's in production now, but he's not telling me this is very specific process I have to follow. give him a daily briefing. 
+
+It cannot hallucinate. It cannot make things up. There are a very specific set of workflow steps that I want the agent to do. I could try and do it with a skill, but I do need more sophisticated models to do that, which would follow the skill verbatim. If I go to a cheaper model, maybe. 
+
+I don't want to take the chance. So I wrote a custom agent using an agent framework. So effectively this is a workflow agent. 
+
+It could be LangGraph. The example here is using agent framework, but it really does not matter as Glenn mentioned before. So this is your typical agent code, right? Like there's nothing unique here. You have like a place to sort of handle the incoming request. 
+
+You have a workflow step that sort of defines what these workflow intermediate steps are, and it will execute that in that exact order. So concretely, here I have a step to read sources, like sources of data for the daily briefing, run some sanity checks to sort of say, hey, is this expected, is this unexpected? And this is the important part. 
+
+I chose not to rebuild the site safety agent. I could have, but it makes no sense. And we are seeing this with customers like you, where you want teams to own certain parts of the business and be owners of those agents. So the site safety agent here, let's say it's a line of business agent, and I'm a different business partner in the org, and I'm creating a safety, like a daily briefing agent, I just call into it. 
+
+I don't need to rebuild it, right? And then it finally writes the briefing. So now the cool part about Foundry is it comes with an entire development toolkit in VS Code. I love VS Code. So I've pre-installed the toolkit. I'm running that server locally, as you can see. 
+
+It's talking to localhost 8080. And I get the whole playground experience right here. So it's telling me, it can sort of give me a daily briefing. And then so let's say I'm just going to generate the daily briefing here for if the copy paste works. There you go. So this is the sort of a template it's going to give me. It's giving me for tomorrow. 
+
+I want it for today. And let's see. Let's see if this works. So this way, I'm running it locally. I've not even deployed it to the cloud yet. 
+
+So I can verify, I can see the traces, as you can see, as and when it's going through the workflow, it's generating these traces. And then I can single click deploy from here, or I can use AZD and your standard Bicep templates, Terraform, and deploy to the cloud. So this gives me a full end-to-end validation on my laptop. I don't need to go to the code. You can see some of the 
+
+you might not be able to read but some of the stuff that this thing finds is things like oh 
+
+the city shut down one of the roads towards one of the gates but you've also got a delivery going to that gate today. You best figure it out. It's like the kinds of things that would be kind of difficult to pre-figure out, like to write normal code to kind of handle all the cases of, right? Yep. So going back here, once you deploy to the cloud, you get the same playground experience there as well. And importantly 
+
+what sort of differentiates this from just a runtime as a full operating system as a full platform where you can observe is that you have all of these traces Like every single message conversation that flows through these agents comes with this detailed waterfall trace that tells you how long it took. 
+
+Like you may wonder, hey, why did this take 23 seconds? You can see each and every single tool call it made. You can also see the different steps in the workflow that it went through, right? 
+
+So for example, each of these edges that I defined in the workflow is captured as a separate node in this graph. You can see that it called an LLM to write the briefing. You can see, I guess, I don't know if you can actually see. Let me zoom in here. You can see it's invoked the agent, site safety agent. It got back the responses. And then it continued to invoke the agent with more follow-up information. 
+
+And this is what Glenn was showing that there were actually some conflicts. and that this agent had to resolve at runtime, right? So it had the agentic capability, but it still followed that specific set of steps. And this is what hosted agent gives you. Yes, nice. 
+
+Okay so I think something that might be interesting to highlight here let's start rolling into why you might use we've talked a bit about kind of why you might want to use these but I want to highlight something specific. So you can actually kind of shows you the code that he has here for his coded agent. 
+
+Zoom. Thank you. And the code for the other agents though is also here. So that was the daily briefing agent. See site safety is also here. So look at the difference. 
+
+You can absolutely, so you would check both of these in to maybe the same repo, maybe their respective repos. But so for a managed agent you have the skills for how it was supposed to be able to submit an incident report and this YAML file 
+
+which if I click it properly and this agents.yaml file which just defines what the agent looks like and then you can deploy this in your normal CI/CD flows. You can use the AZD CLI tooling and so on and so forth as opposed to daily briefing where you have 
+
+this is also the same you would deploy integrated in the same way into your systems but it is just actual like you would a normal application. This whole thing, in fact, is AZD upable and you can go to the repo and do AZD up or AZD down. It'll deploy the whole Foundry project with all of these tests, with all of these things inside of it. 
+
+Should I switch the content? Yeah, and then let's go back to some slides. Okay, so we touched a bunch on why you might use each of these. So with The far left here is the current GA used by lots of people to do lots of things, prompt agents inside Foundry. What it is it's the same UI that I showed you for that managed agent earlier 
+
+but it is the harness the kind of driver behind that is effectively the minimal implementation possible to make the responses API work. So it is responses API, if you've ever used the responses API protocol. And so it's good in that it's really fast at a bunch of scenarios. It is fairly simple. You can connect tools to it. 
+
+is cheap. You only pay for the token cost. None of the compute for actually running the harness or anything is passed on to you. It is good. But it can be limited. 
+
+It's not very goal seeking. It doesn't have sub-agents. It doesn't have like a bunch of things that Copilot Harness has built in. And so you can now, with the public preview that I showed you, use Copilot Harness to replace that. And then you have more of those kind of Copilot capabilities. And then On the right, you have hosted, which is where you bring code. 
+
+So to land the, oh, and then, so yeah, so to land when you use each of these, ultimately go from the left to right until it works, right? Because like over here, it's going to be cheap and fast and easy. If your thing works, then cool, because I don't have to worry about it anymore and progress until you have enough power and enough flexibility. except for, but the middle, these two on my left, which I get, over here, prompt and harness agents, as Lakshmi said, they aren't workflows, right? So If you want to do a specific agent type, you want to really control it like Lakshmi did, you want to deploy LandGraph, you want to use Microsoft Agent Framework, you want to use something. In order to have a more deterministic control, you have to use hosted agents, right? Or if you're using a really capable model, maybe you could get away with just putting the steps into skill and rely on the model doing it. It might work for you. might be okay with it. Use evals. See if you can trust it. 
+
+It's okay too. But you know it'll work over here with imperative code. Also, lastly though, especially since I'm standing right here, there's other types of things that you might want to deploy. You might want to deploy some really long running agent type, something like Hermes or something like that, which would have to use hosted agents because you want to use a custom harness. I don't want to imply, because we mostly talked about workflowy type agents, I don't want to imply that that's all that you use hosted agents for. It's actually just any type of agentic harness that you want to deploy. The most obvious answer for most of you all given the experience we've had talking to lots of people who are building agents today 
+
+is that you want these you're at the face of doing a lot of these workflow type agents. but it's any agentic harness. 
+
+And that's when you would use each of these. Awesome. Hopefully we landed the idea. Now, next step is we showed you this agent and we just did it in like the test explorer and we did it in the portal. So now Amanda is going to come up. And she's going to start by playing the role of, I don't know, maybe an administrator, but the role of getting the agent that we just built into teams. 
+
+Oh, you're starting as Lakshmi. Yeah, because daily briefing. Yeah, OK, well. Then I'll be an admin later. 
+
+Well, you have much longer hair now, Lakshmi. What we're going to do here is get this agent that we just showed you this daily briefing agent into Teams the idea being that the daily person is going to open up the Teams chat and say 
+
+give me the daily briefing there as opposed to in some custom web application or something like that. And then we are going to progress, because we're continuing our agents getting more and more capable as we go through this demo flow as well. All right. Demo one. 
+
+Oh, you've got slides? Yeah, well, not really. So we just saw the power of Foundry agents. Let's put them to work. And what better place than in Microsoft Teams? So Foundry. Foundry makes it super simple. 
+
+In just a few clicks, you can deploy to Microsoft Teams. In just a few clicks, you can publish it to teams. So I've already published a daily briefing agent, but I want to show you the flow. 
+
+So I made a few copies. So this is identical to the agent Lakshmi had. I just built some kind of nice UI on top, as you'll see in a moment. But all I have to do once I have my hosted agent is come here and I'll be able to select a few different options, but I'm going to select teams. These are the details that an end user would see. So I'll provide a description like, I don't know, send you a daily brief. But if you have a more kind of in-depth, complicated use case, this is where you would communicate it. And just put my name. 
+
+Lakshmi. Well, new name. And just like that, we'll have two options. For this one, I'm picking just me because I've built this personalized to me, my use case, and my needs. But I could have published it to everyone in my org. And I think that's really powerful. 
+
+Will everybody see publish to everybody in their org if they come here? Yeah, so if I publish my org and why I'm not demoing it at the moment is I would have to then go wait for my admin to do a review of this agent and approve it. But if I want to build one just for myself, then I will see it immediately, as you see in a sec. So I'll click publish. 
+
+Moment of truth. And then from there, it will be available in Teams and Copilot. And I'll actually have an entry point where I can click Teams and Copilot directly. 
+
+Signing me in. And it will pull up my agent right here. So this is the one I just published. But I actually want to show it off in Teams because I built some UI customized to that experience. So this is the exact agent that Lakshmi just showed. But I've kind of customized and showed off a lot of the behavior in a way through skills. So I can just say brief tomorrow or click tomorrow's briefing. 
+
+And this is super easy. So if I'm on my phone, I'm on the go, I have all of this at my dispense. So one of the things that you've taken advantage of here is implementing the actual Teams activity protocol, right? Which you can do in hosted. So when you're writing the code yourself and deploying to hosted agents that we saw earlier, you have a few protocols you could choose from. One of the things you can do is implement activity all the way down to your agent, which gives you really tight control over using Teams features like Amanda showed you here, which can be really cool. And also just to call out, this is all optional. So like Glenn just said, this is a hosted agent and I have the ability to extend it, build a custom UI. 
+
+Basically the world is your oyster. But I also, if I just want an easy, like one click experience, we've built a kind of default UI and a default experience and we're going to continue building that and improving it. But we know that people want personalization and with the Teams SDK and M365 agent SDK, it's super And all of these components basically come pre-built. You just get to kind of customize the code. But as you see here, this is the same daily briefing that Lakshmi actually showed. Just again, kind of rendered in a new UI. I get to see my routine work. I'll be able to look at the forecast for the day. Oh wait, it's supposed to come up below. 
+
+I'm going to see the forecast for the day. I can go back to the full briefing. I can see my work plan and so much more. So this really just took some code that to get to when I'm on the go wouldn't be super easy and made it something that is accessible anywhere I am at any time. Yeah. You see these red codes here, they are the exceptions that it's found, right? 
+
+The red in the weather output is saying that the weather there is blocking us from doing the job they're supposed to do in that hour and that's bad, right? Like it's bringing it really to the fore in a pretty easy and visceral way. Also finding it dynamically without us really doing that much work to figure it out. If you all look at this code, you'll see that there's not actually very much in any of these agents, but the power is pretty good. 
+
+Yeah and I think especially because building an agent has become so easy these days actually integrating it into your business And being able 
+
+obviously to govern it at scale but then get signals right when you need them in your flow of work is super critical and really helps you go that last mile of how do I take a capable agent and actually make it something that I will turn to every day. But now I'm going to show you kind of the next evolution, I would say, of this type of agent, which is what if I wanted this to perform a kind of much more in-depth set of tasks. And maybe I wanted it to be always on, kind of always working in a role, not kind of working reactive to the tasks I ask it. If I wanted to do that, I would create a brand new type of agent. 
+
+I had some slides, but the wrong one showed up, which you might have heard of the autopilot in the M365 Copilot app. In Foundry, you can build what I like to call a custom autopilot or a autonomous agent with a M365 account. Custom autopilot, I might accidentally say it for this talk. 
+
+Our name is kind of still in progress but what it truly is every Foundry agent has an agent identity but The step further is if you wanted this to 
+
+say work in a Microsoft Teams group chat where you have many people collaborating it can't use your own credentials because it might expose information that others in the chat don't have access to. So that's one of the core reasons that this new type of agent was created is that because so much work happens across M365 surfaces and so much of it is collaborative to bring it into those workflows it has to be treated like another member of the team. So that's why it got its own M365 resources including its own e-mail OneDrive like it can join M365 groups so it can access SharePoint sites and it really can do anything that another human coworker would do 
+
+within some limits of course which we'll discuss in a bit. So switching over to show you what one of these would look like and this will kind of set up the next part of the talk today which is I've actually built a personal autopilot using the Hermes self-hosted example because starting today 
+
+super exciting announcement but you can now actually deploy the Hermes agent to Foundry as an autopilot. And what that means is you can bring the most popular open source agent into your business because you can govern it exactly like you would any other user. It also runs on your infrastructure so you can bring your own VNet 
+
+you can have CMK all of these get a governed agent identity and it makes it so that you kind of get the best of both worlds of you get the powerful agent but you also make your IT team happy which you'll see in a moment of there is the full process and oversight 
+
+but it's super simple. So what I would do as I have my Foundry developer hat on right now, I would clone this and they have an image ready to go. So I would just be able to set up my infrastructure or most likely a IT admin would set that up for me. 
+
+I'd be added, I'd be in a Foundry project. I'd use this image, I'd create a hosted agent version, and then I would submit it to the Microsoft Admin Center for approval. So now switching to my admin hat, what I would do is this is Microsoft Admin Center, and specifically this is the Agent 365 experience. And I would come to the request tab. 
+
+I've already published mine and set it up. which you'll see in a minute why that's super important. But where I would find it on this tab is if you see the agents that have the numbers next to them this is how you know it's an agent or it's an autopilot or an agent with an account and not a regular agent. But really what it is, it's a blueprint. And that's why you see those numbers is what you're building is actually an agent as a service. So all I have to do in Foundry is build one agent or one hosted agent and then my entire organization can use it. And it's autonomous. So previously, if I wanted to build an autonomous agent, like say I was building an operations agent that managed my Azure infrastructure, I would build it. I would then give it access by assigning its agent identity Azure RBAC on our production infrastructure and our resource group and then it would be able to again start/stop the container get live alerts. It would be able to work totally autonomously, but the gap would then be, how would I share this? 
+
+Say I wanted every single... team in my organization to be able to have an ops agent. I wouldn't be able to, because by giving it access to my resources in Foundry, I'm also locking it down to my team. But with an autopilot you're actually building or an agent with an account 
+
+but really it is you're building a blueprint or a template where in Foundry I give it the ability to call the Azure DevOps tool. but I'm not actually giving it access to my Azure DevOps project. 
+
+That happens later on. So now putting back, going back to my admin hat, they would come here, they would be able to publish to the store. And this is again a more choosing who can hire and create one of these. 
+
+It's not something where people are going to have like 20 of these. This is definitely like more of a persistent type of agent. And that's why they'll have the control to select who can create one. 
+
+And there's not that option you saw earlier. So I can't choose to just bypass the admin approval step. Even if it's only for me, I have to go through this process because with such a powerful type of agent, you need the oversight. I'd be able to select the license. 
+
+And you'll see by default, there is enter policies purview policies and defender policies. And these are just what you get built in. You could go after this and set up your own conditional access policies on top of this. 
+
+I could choose to hide it from the directory. And really any control you have for a human user, you can apply to your agent user. And then they would also grant consent to the permission scopes. 
+
+Seems like this might be one of our hello world ones. So it doesn't have that. But on that screen, that's where the admin would grant consent. And once it's published, it would show up in the A365 registry. 
+
+I guess this one didn't make approval, but it's okay. What would have happened this one wasn't mine, is it would show up in the registry. You'll see my Hermes agent on Foundry has shown up right here. And this is where if I actually click into it, admins will get to see everything about this blueprint. And they'll see two different levels. 
+
+So first they'll be able to see the metadata and then they'll be able to see properties if you come down here like the Foundry resource 
+
+the project they'll be able to see activity when it comes in. And then they'll be able to see also the instance level metadata. So they'll be able to see like who manages the instance, if it had any specific instructions just on that instance level, any of the properties there. And so much more, they can block it, they can delete it. 
+
+Really you have the full control and that's why I wanted to kind of double click there. But now let's get to the fun part. and show you a little bit about what this agent could do. So this is my Foundry's Hermes agent. I think what's really hard about demoing these live is there's not really a great way to show you its power because it is working autonomously. 
+
+without it looking fake. So I'm just going to demonstrate some basic capabilities. But we actually have these live in the Microsoft tenant right now. You actually see on my screen, there's this Office of Amanda MSIT. 
+
+And that's because this is the tenant I use when I test my code, because I will test it in a test tenant and then test it in production as I roll out feature by feature. So I just asked it for the recap, but I'm going to ask it to create a Word doc with this recap. And while it works on that, just to tell you a little bit more about this type of agent. So this agent I have set up so I can tell it to schedule routines. I can do so much more with it. And it really can do anything like a coworker. I know I'm running out of time, but if I have a second account, Amanda 2, you'll see that this agent's already setting up meetings for me. 
+
+And this is actually from my Amanda One account to my Amanda Koo account. And it's really set up so it triages my inbox and it will actually go through the team's messages that I decide to forward to it on a schedule. So it is truly acting proactively. But now we have the creator of it all who made this possible. And we're going to talk a little bit about the motivation here, why they chose Foundry, and we're super excited to have him today. Let me switch to our slides. You want to introduce yourself. Hi there, everyone. 
+
+My name is Jeffrey Cannell. I'm the co-founder and CTO at Neuse Research, makers of Hermes Agent. Happy to be here. Will you talk to us a little bit about kind of the motivation behind Hermes Agent and what it can do today? Yeah, really the key differentiator with Hermes Agent is the self-continuous improvement pipeline. 
+
+We like to say that the more you use it, the better it gets. And that's really because in the background, as you're using it, it's constantly developing organically the skills that sort of you would have had to write by yourself. So as you continue to use it more and more it becomes personalized to you in a way that as you probably know now you can just say 
+
+Glenn told me this and it knows exactly from your previous interactions everything about that. And what it also does, in addition to building up these skills files, is do deterministic code generation for anything that you need that might be deterministic. So really, it's just a long-running autonomous agent that has an infinite time horizon and is constantly acquiring skills that are personalized directly to you and the way you use it. And that was sort of like the key motivator for it. But obviously the question for us was like, how do we bring this to an enterprise environment, right? And the reason that was difficult was because if you have just sort of these personalized agents, there's some amount of like knowledge that ought to be shared between them all, right? But to have that happen, that's where the question of like governance comes in, right? 
+
+Like you have stuff in your probably that are like unique to you that you don't want shared with anyone else. And we really needed like a mature governance infra that we could rely on for something we didn't have to all build ourselves. And obviously like across Entra, M365, Foundry, like that's already like built in production, like teams, like all of that exists ready. So the question was like, can we just leverage that and use that sort of thing? So that was our decision point to go onto Foundry. I know I'm really excited to try to get my Hermes agent in MSIT because I think you really called out the great thing of you really get to see the power the more you use this thing. I know you started talking about why you chose Foundry 
+
+but are there specific pain points you heard from your customers and why do you think Foundry is the platform that you went with to bring this specifically to an enterprise? Well, for one of us, we have we us as an open source project, right? So we're like 100% open source. really lean into the idea of data ownership and provenance, right? I think going into 
+
+probably people have heard this said several times but going into the future sort of as much as you can insource an AI IP to your organization that's going to be your edge right? 
+
+Because intelligence, even to some level like coding, engineering ability, that's just table stakes that anyone can access to. So the more that you're able to insource AI IP to your organization that's going to be your what you might want to call it Alpha and Foundry has all the primitives that we needed to have a credible story while still having the scale that you need. If you actually want to spin out 10 
+
+20 30 thousands of these and you think about organizations the size of Microsoft and even bigger you have like one employee has 10 agents each like suddenly we're talking. hundreds of thousands, millions of concurrent things running. 
+
+So for a lot of us, it was the governance story as a piece one, and then also the proven scale too was the other piece for two. Yeah, and they've already proven this model. I remember one of the things that stuck out to me when I first talked to your team was you had essentially assembled this yourself. You had gone and created the identity, you'd created the user account, you'd given it an e-mail, and. You called out, it just couldn't scale. 
+
+places that are already Microsoft shops of which there are many and many just having a story about how you can take this incredibly powerful technology these long-running autonomous agents that are out there literally like trying to solve the Riemann hypothesis and really doing cutting frontier edge stuff how do you put that into your enterprise brain right? 
+
+And what we found is the easiest thing is don't try to create an entire new paradigm people have to think about. Treat the agent like it's another You think about permissions like you think about it, provisioning resources like you think about another employee. And that just sort of like fits with a glove with how Foundry works now. Do you want to tell everyone about the two ways you could get started? The two ways you can get started, you can use hosted agents now in Foundry, deploy it to teams. And then we also have our own portal. 
+
+If you go to portal at newsresearch.com, our own team enterprise product that you can self-deploy. But that actually runs on Appicator sandboxes as well. So you're using a Foundry at the end of the day anyway. But yeah. Cool. Thank you. We will be here for a little bit. These are the other talks that you should go watch. They're probably all already over now, but check them out. These are all the ones from our team, in particular the one I called out earlier with my boss on it. 
+
+And then tell him I told you to watch it. So I don't know. Yeah, and try all this stuff out. Let us know what you think. 
+
+You saw everything from a really basic assistant all the way through to probably one of the most powerful harness agent types that you could deploy today on the very cutting edge all running on Foundry. And we want to see what you do with them. Thank you.    
+
+END

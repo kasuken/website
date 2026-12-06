@@ -1,0 +1,165 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK367
+
+Hello, everyone. This worked. Okay, cool. 
+
+Are we starting? Yeah, let's get started. Okay. Hi, everyone. Welcome to Microsoft Ignite. 
+
+Thank you so much for being here with us. My name is Madeline Egan, and I'm a product manager for Azure Cosmos DB. I'm Gal. I also work on Azure Cosmos DB. So Gal, what are we talking about today? Today we are talking about AI agents and designing the data layer for AI apps and agents with Azure Cosmos DB. 
+
+Now that I see the title right there. Okay. So why are we talking about the data layer? 
+
+Isn't everyone discussing models right now? Yeah, models are great, but it's important what they can reach, and that's data and the layer underneath that. So let's talk about how we're going to approach it. We've organized this talk into three main areas that your agent database has to cover. First is operate. What can the agent actually do? That's agents working directly with your application data in the database. 
+
+The second is remember. What does the agent hold on to? That's context and memory, so it doesn't start from zero every time. And 3rd is retrieve. 
+
+What does the data say right now? That's grounding the answers in current data. We'll take them in order, starting with operate. We're going to do a series of quizzes, so scan the QR code for our first quiz of the day. We are handing out Cosmos DB Cosmonaut plushies to people who get the most answers correct. We don't have them all here right now, but afterwards, come to the hub. You can meet us and grab your plushie. We only have one to demonstrate here. 
+
+They're very cute. Sorry, I forgot to say your name will be shown. Okay, let's get to the first question. So which one of these is agent memory? I'll give everyone a second to fill that out. Okay, let's see what everyone's been answering. 
+
+Okay, so a mix. I'll move to the correct answer. It's user preferences. User preferences can carry across interactions, and that's what makes the memory. Tool output from this turn is just the working state of the current task. Product documentation is knowledge, and public content lives outside the agent's own data. Keep that distinction in mind. 
+
+It's going to come back a few times. So far, we've talked about data as something an agent reads. Once an agent has tools, it starts working against live application data, and that changes what you need from the database. So Gaul, what does an agent need from its database once it starts doing real work? 
+
+We need an enterprise database that scales and also has permissions to control what it can do with your data. So let's start with how we get there. There's 2 key components I want to bring up in terms of using AI with Cosmos DB and agents. 
+
+The first one is agent kit. This is a critical piece because it loads into the skill. It's like 130 plus Cosmos DB tips and tricks and best practices, which makes sure that you set up Cosmos DB correctly. Partitioning issues, all that stuff is taken care of by AgentKit. Second is the newly introduced managed MCP server. 
+
+Nothing to deploy doesn't offer you read-only and Entra ID connections directly to your database and your agent. Madeline, once an agent can reach your data, how do we keep it in check? Great question, Gal. 
+
+The nice thing is you don't need anything new. We hold agents to the same 4 controls as any other app. First is identity. So the agent signs in with Entra ID, like you said, just like your apps do. Second, every call runs as the agent, so you always know who's asking. Third, you decide what it can reach with roles and permissions, which keeps your data secure, even if the agent makes a mistake. And 4th, everything is recorded in diagnostics logs, so you can see what happened afterwards. 
+
+The big idea here is that guardrails belong in the platform, not just your prompt. Now let's see that in action with a demo. Here's a problem. Zava Retail is a fictional retailer and support has escalated a problem. Customers can't see all their orders. Gal, you're the developer on this one. 
+
+Demo running? Is it? Yes. Okay. Right. So this is Resolutions Hub. 
+
+It's running on my laptop here with Cosmos DB. It's using the managed MCP to connect Cosmos DB. So my agent is talking to the hosted managed MCP and that connects on my agent's behalf to the database. And Azure Cosmos DB is also used in the newly introduced embedding generation live in Azure to create embeddings. 
+
+This is a fictional scenario. So what I'm doing here is I'm debugging an issue through Copilot and figuring out what the bug is with the connection. And Copilot is inspecting the data through the MCP server and proposes a small change to fix the code. The bug was found 
+
+it was fixed but we want to remember this bug in the future because if we run into similar issues we don't want people to have to do the whole step again and again and again. So we take the actual issue, we embed it, and introduce that semantic meaning into Cosmos DB so it can be looked up later in the future. So what exactly gets shared, Gaul? Again, only the bug and the finding that was fixed gets stored, not the whole log of conversation. 
+
+We don't want that. Another thing we want to introduce is Azure Backup for Azure Cosmos DB. This lets you have much, much longer retention periods managed for your backups. 
+
+It's up to 10 years daily backups with RPO, cross-region, cross-subscription, all the things that you need for your compliance. This is now GA and makes managing Cosmos DB much easier. in terms of backups. Try it today. So earlier, Gal mentioned that agents need an enterprise database that scales. 
+
+So let's make that concrete. An agent app sends far more requests per user than a typical app. And your users are spread across the world. 
+
+Cosmos DB replicates your data to any Azure region you choose. and multi-region writes keep latency low for every user and agent. Auto-scale lets request units rise and fall with demand, or you can go serverless. Automatic fallover and a 99.999% availability SLA for multi-region accounts keep you running through outages. The same database that holds your agent's memory scales with your users. 
+
+across all regions. Time for a second quiz. Everybody, get out your phones and scan the QR code. It's the same quiz if you have it already open. Okay. So before an agent writes to application data, what matters the most? I'll give you a second to fill that in. I think it's more emojis. 
+
+More emojis for sure. Okay, let's see what everyone's been. Yes, everyone's been picking the correct result. The answer is permissions, validation, and auditability. A prompt is not a substitute for the permissions, validation, and audit boundaries of your application. That's exactly what we just walked through. Now let's move on to what the agent remembers. 
+
+Over to you, Gal. Okay, let's talk about the second area, context and memory. What's the difference between context and your memory? It's what your agent is doing right now versus what it needs to carry forward and remember in the future. And each one should have its own life cycle in Cosmos DB. To dive deeper into context and memory, Gal, what kinds of data does an AI app or agent actually need? 
+
+Three different kinds. The first one is conversational history, memory, and of course, your operational data in your database. Conversational history is what's going on right now in the chat, so messages, turns, session, context. Memory is what you want to take out of your current chat, like the context, like Gal doesn't like sushi, for example, even though I do. 
+
+And remember that in the future, so it doesn't keep recommending sushi restaurants to me. That's memory. So extracting certain things from the context and remembering it in a database. And operational data is just your data you already have. All can go in Cosmos DB. So Gal, what does every team have to build? So does every team have to build this memory life cycle by hand? 
+
+No. So we have a toolkit that helps you build this. You don't have to build it from scratch. It helps you do all the steps I just mentioned in terms of extracting these memories outside of the context 
+
+storing it remembering it recalling it and of course curating and deleting things that no longer apply. Madeline, what happens when we have more than one agent working on the same problem? 
+
+Great question. The answer is that they all share one data layer. First, they share memory. When one agent learns something like a user's preference, like that you don't like sushi, Every other agent can recall it, so nobody starts from zero. Second, they coordinate through state. That state is stored in the same database, so each agent can see what's been done and what's still in progress. 
+
+And third, they're protected the same way a single agent is. Every agent has its own identity, and roles and permissions decide what each one can reach. Because memory, state, and operational data all live together in Azure Cosmos DB, the agents work from the same current information. Next, let's look how an agent actually finds the right memory. Before that, we have quiz check #3, so get your phones out again. I promise this is the second last one. The question here is, which choice should usually become durable memory? 
+
+Just remember the hint is sushi for this one. All right. Okay, the answer is the user stated preference for concise answers. Excellently done, everyone. A stated preference helps the agent across every future interaction. 
+
+Retry counts, transient errors, and spinners belong to a working state, and they should disappear when the work is done. Now the third area, grounding answers in current application data. Madeline, when is a simple lookup not enough? A simple lookup works when the user knows exactly what key or filter they want to search on. But a lot of questions are fuzzier than that. They need keywords or similar meanings. 
+
+or both. So the message is choose retrieval for the question itself, not the search mode for every job. Let's walk through how we choose a retrieval method. You start with one question. 
+
+Do you have an exact key or filter? If so, use a normal query for known keys and structured filters. What if keyword matters? Then use full text search for keyword precision. And if the user means something similar but uses different words, use vector search, which finds semantic similarity. What about when you need both exact keyword matching and matching by meaning? That's when you use hybrid search, which gives you precision and meaning together. And the big benefit here is that you ground the agent in current application data without copying everything into a separate system. Let's watch retrieval find a real problem in a brand new conversation, continuing our demo. Now I'm the 2nd developer. 
+
+I'll pick my profile and I want you to notice the conversation is empty. I'm seeing a problem which I describe in my own words. The retrieved finding is Gaul's investigation, and the full finding ID matches the one he just published. The hosted MCP search receipt shows it was found through scoped retrieval, published findings only, before ranking. 
+
+That's the handoff here. The assistant checks the current report code and live data. It finds the problem has a related cause with a different fix. It runs the tests and they all pass. 
+
+I don't publish a second finding since Gaul already documented the known problem and fix. So the shared memory pointed to a lead and verification shows the fix worked. We publish once and retrieve in a fresh conversation over and over. Retrieval for agents works best as two steps. Search, then rank. Step one is search. 
+
+This is where you find candidates such as vector retrieval, which matches on meaning rather than exact words. Step 2 is rank. Semantic reranking reorders what search found, so the most relevant results come first. Semantic reranker is now generally available, so everyone can use it. Together, search casts the net and ranking puts the best answers on top. 
+
+Both run against your current application data, so the agent stays grounded without copying everything into a separate system. And again, this is all in Cosmos DB, so we're trying to keep it as simple as possible for everyone to do this AI we know with their data. Part of this roadmap of ours is actually introducing today a brand new model from our research team called Microsoft Embedding One which is a multimodal embedding model. meant to do this exact kind of retrieval. 
+
+And by multimodal, I mean it takes text and images and creates an embedding out of it to extract semantic meaning. And the benefit of that is most data is multimodal in a way. So this actually does a great job of doing that. It's also top of the leaderboard right now in terms of performance. And it has usage-based pricing, just like Cosmos DB, based on text or images. We'd love for you to try it out today. 
+
+It's a preview starting today. And that's a picture of the leaderboard that's very hard to see, so we will skip it. It's online for you to see. Okay, time for our last quiz of the day, everyone. And after this, we'll see a leaderboard of who gets a Cosmos DB plushie. 
+
+OK, let's see the question: Which method handles both exact codes and similar meanings? All right, let's see how the room did. Hybrid search. That is correct. It combines keyword precision with semantic similarity. So for the questions that need both, you use hybrid search. Now let's see the leaderboard. 
+
+Well done to everyone who answered questions and got all the answers correct. Everyone who contributed today, you're welcome to come over to the hub and grab a plushie when it's open again tomorrow. And for #1, you get to have it now. Ready. 
+
+Okay, we're glad to welcome Nick Blake to the stage. He's a senior software engineer at Willis Towers Watson. Nick, thank you so much for being here today. 
+
+What am I doing? Hello, that's loud. All right. Hello everyone. 
+
+My name is Nick. I work at Willis Towers Watson. Since we're doing quizzes today, who has heard of Willis Towers Watson? Very good, very good. Just as I expected. 
+
+Who thinks it's a law firm? it's not. It's not. WTW is a global large company that does many different things in the areas of corporate risk, capital, and people. But I specifically work in our benefits outsourcing organization. We help our clients large employers administer benefits for their employees. And we build and run the technology platforms to support that experience. 
+
+Has anyone recently completed annual benefits enrollment at work? Right, okay. Chose a medical plan, set up HSA account contributions, things like that. If you have, chances are you have used our tools. And if you haven't, you should. Okay, so we have this suite of AI capabilities. 
+
+We call it Violet as a color or the flower. So Violet supports our clients, their employees, and our own delivery teams. We have an employee-facing web application, and within that, Violet acts as a AI-powered assistant and concierge. It answers questions, but also proactively helps people navigate their enrollment flows and benefit-related decisions throughout the year. 
+
+Now, the origin story of Violet is that it started almost a decade ago as a humble chatbot. We built it on Microsoft bot framework. using early cognitive services like language understanding, Q&A maker. It remained pretty much an intent detection and FAQ-based bot up until this past summer when we transitioned to generative AI and agent-based orchestration. And that transition changed fundamentally what we needed from our data. 
+
+All right, so benefits are complicated and people make important financial decisions when it comes to benefits. So they need very focused, individualized, tailored answers, not generic ones. We support millions of participants across many employers. 
+
+And each employer has their own benefit program, plan design, terminology, eligibility rules, plan design documents, and so forth. So obviously a general purpose frontier model cannot handle it on its own. It's only as good as the data that we give it. And the data we give it generally falls into two categories. There's employee-specific, indicative, and transactional data that lives in our platform and our relational databases. 
+
+We surface that to the LLM with deterministic MCP tools. But knowledge data is different. It needs to be searchable by meaning in the context of the conversation but also needs to be filtered by that employer by that employee 
+
+by their eligibility by their access. So with those requirements in mind, we needed a backing data store to ground the model's context that houses three things. The knowledge content itself 
+
+the vector representation of that content and the metadata that governs partitioning filtering 
+
+attribution and things like that. So we searched for that backing store. We did some research. We did some proof of concept. 
+
+And you'll never guess what we picked. Yes, Cosmos DB is what we picked. Yes. And here are some of the reasons why we picked Cosmos DB. 
+
+First it gives us a single operational store where a single searchable record contains the data the metadata and the embeddings all in one place with no need to synchronize it across multiple systems. Number 2 is hybrid retrieval. Gal and Medlin talked about it. Vector search alone is great for matching the meaning of the question, even if terminology is off. Full text search is great for specific terms like client specific plan names, vendor names, acronyms, things like that. So Cosmos lets us combine the two and then merge the results using reciprocal rank fusion. 
+
+Say that three times fast, reciprocal rank fusion. Okay. RRF. 
+
+Number 3 is reactive ingestion. The source data changes often without a warning. And Cosmos' change feed lets us react and trigger asynchronous processes that will embed or re-embed the content. And that way the vector presentation follows the data almost in real time. Number 4 is it fit our existing infrastructure quite well. Like I said, we have a bot built on bot framework. It already uses Cosmos for bot state management and conversation history. So adding another container for semantic search fits nicely into our existing Azure resources and our DevOps practices. 
+
+And last but definitely not least is the cost. We only pay for what we use with consumption-based request unit model on Cosmos. There's no separate fixed search tier to pay for, no separate vector cluster. Next I want to show you our end-to-end architecture, at least a portion of it that deals with grounding the LLM context in knowledge data. It has three stages, populate, embed, and retrieve. So on the left here you see that we ingest source data from multiple sources controlled by clients. 
+
+They have their custom knowledge bases, FAQs, benefits education content, plan documents, plan design documents, PDFs, things like that. We have deployment pipelines in place that synchronize the data into Cosmos. And in Cosmos we keep it either as individual articles if they're small enough or as chunks of PDF documents that we ingest and parse using document intelligence. And then we enrich those documents with the metadata needed for determining provenance, attribution, partitioning by tenant, and filtering by access. 
+
+And then second stage is automatically embedding. that data. As soon as something changes in Cosmos we have Azure functions that consume the change feed and then trigger asynchronous embedding or re-embedding process and then write the vector right back into that record. Third stage happens at go time 
+
+at runtime at conversation time when An employee asks a question we vectorized their utterance and form a query that includes that vector 
+
+the full text and some metadata criteria for partitioning by tenant and for access. Cosmos runs hybrid search for us. And with the results we further filter them by metadata and then use semantic re-ranker to re-rank them by meaning in the context of the previous conversation. And then the top N answers or matches make it into the context window of the model. in the prompt. Okay. 
+
+I'm not going to linger on this slide for very long. It just shows an example of a sample Cosmos record and how it makes it into the LLM context. The key point to emphasize here is that the text in the vector and various metadata lives happily in the same searchable record. The last thing I wanted to share are some of the lessons we learned, sometimes the hard way as we were implementing this. First, you want to nail down your vector and full text policies early. If you have to change those policies 
+
+you have to drop the container and recreate it which is all fun and games until your container is full of production data that you cannot take offline. Second, evaluate your complete hybrid query or multiple queries. A vector only search query is fast and cheap 
+
+but once you throw hybrid and RRF in the mix that gets materially more expensive in terms of RU consumption. Number 3, test everything under realistic load in terms of concurrency. Everything works great in a happy path with a single user. Once you throw millions of conversations in there plus the asynchronous embedding batches they start competing with each other and things go south pretty quickly. And the last thing is keep an eye on your telemetry for signals. 
+
+on pressure and performance. Watch for latency retries and especially the throttling 429 responses. All right, I think that's what I wanted to share with you. If you have any questions, I'll be happy to chat later. Thank you. 
+
+Thank you so much, Nick. So we're coming to the end of our slides here. We have a few exciting announcements. 
+
+One of them is some of the new generally available things, and that is semantic re-ranker and score projection for full text search. We also have a new public preview, and that is embedding generation, as we were talking about earlier. If you scan this QR code it'll take you to a page with all of the resources that may be useful to you and links for you to try this out and learn more on your own. We also have some exciting promotions that you can see on the right side, and you can scan those QR codes as well. to take part in those. And most important, we also have additional plushy dolls in the hub, so please go and take them. 
+
+We have too many. Please come and have one and talk to all the PMs and folks and engineers working at the hub as well. We're happy to take questions from anyone here in the room. We have some time. Do you wanna come to the mic? Actually, that way the folks can hear him. 
+
+Am I audible? Yeah so thanks for giving a walkthrough of Cosmos DB and what's the art of possible and what are the capabilities and how you can actually leverage the data layer across the multiple agents. I know Microsoft also has a similar product. I mean, we are leveraging AI search on top of Cosmos DB. 
+
+Now with this functionalities do you still think there is a need to have the AI search on top of Cosmos DB for for known reasons or can we actually eliminate that step and just leverage Cosmos DB? 
+
+Yeah, that's a great question. I think it really depends on where your data lives. So just to repeat the question, the question is we also have a great service called AI Search. And how does that live alongside Cosmos DB? I use it? 
+
+When should I not use it? When should I just use Cosmos DB? I think it starts from where does my data live? If it's operational data that you're interested in searching, you should start from that and go with Cosmos DB because your data is already there. 
+
+However, if your data is all over the place, SharePoint, PDFs, many connectors that AI search has, that would be a good option to start there. So it's more like transactional database versus data spread all over the place in your organization. Okay, that helps. Thank you. Of course. Also, if anyone has any questions for Nick, feel free to ask now. 
+
+All right, going once, going twice. Yeah, thank you so much, everyone, for joining us today. We really appreciate you guys coming. 
+
+Please go to our booth in the hub tomorrow when it opens again to get a free plushie and chat with us. Thank you.    
+
+END

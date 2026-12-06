@@ -1,0 +1,315 @@
+Microsoft IgniteNovember 17-20, 2026Session: BRK242
+
+All right. Good afternoon, everyone. And thank you for joining us with the session. 
+
+As I said, the room is full, so there are a few seats for those that are looking for them. But thank you so much for joining us for this session which Naomi is still updating the slides here we go which is on building your self-improving AI platform with Microsoft Foundry. I am Steve, and I'm here with Naomi, and we're both product managers on the Foundry team. So thank you for joining us. Look, we all know that the year has changed A lot. 
+
+if we were here talking a year ago we would have been talking about how do you build an AI application that summarizes content well and maybe an agent that will automate actions on that content. But frankly, that's not enough anymore. 
+
+The bar has shifted. Customers don't just want automation. They want action to be completed on their behalf. And for you as technology builders, for you as people that are implementing this, the question that I have all the time is how do I build the system that continuously improves? And that's what we're actually going to talk to you about today. Better than talk to you, we're actually going to demo how to build a self-improving system. And on top of all of these demos, we're actually going to be showcasing this within the context of Foundry. Now if you don't know what Foundry is Foundry is our AI platform at Microsoft that gives you access to all of the models the agent framework and agent service capabilities the knowledge that comes from search and IQ the tools that allows you to do things like translate or speak to your agents and of course the safety systems that surround all of that. 
+
+So today's session is going to be a cliffhanger session. It's going to be one that actually outlines a whole bunch of new capabilities and new features. And the good news is there's a bunch of deep dive sessions following later this week as well, and we'll outline those too. So with that context, let me dive in. 
+
+And also, my clock's not running, so if we can get that running so I don't run out of time, that would be awesome. So as I said We are now in this world where if a customer interacts with an AI agent or a bot that you've built and it gives them answers to information but it doesn't actually resolve their problem 
+
+customers aren't going to be pleased with that. Customers want resolution, they want outcomes, and they want actions. And so in order to build those outcome-driven systems, we actually follow a three-step process that we're going to be walking through here today. The first step will actually start with how do I actually build the system? What are the business outcomes? How do I define that? 
+
+How do I measure those outcomes? And how do I actually build against those outcomes as my spec? Secondly, it'll be how do I improve it? So now I've built it, it's in production, but how do I make it better? 
+
+How do I optimize it? How do I improve the cost, improve the quality, improve the performance? What are the specific tools that we make available that helps you do that. And then once you've improved it, the question will be, how do I scale it? 
+
+How do I actually build a system that can scale to hundreds of thousands of customers, hundreds of millions of consumers at the end of the day? How do we achieve those kind of global scales with our systems? These big questions is what we're going to be answering today. So for this scenario, as I said, we're not just going to be talking about it, we're actually going to be demoing it. So the demo application that we're going to be walking through is a travel application. And this travel application has three key use cases or three key personas that we're going to be tackling. 
+
+The first is going to be the frequent traveler. Like they just want their trip submitted and approved. Just I want it done. The second is going to be the compliance manager. They want to ensure that people understand the policy and more importantly, they adhere to the policy. And then the third is actually the CFO who wants to ensure that you're staying within the financial budgets. Now travel is probably something many of us can appreciate having come on this trip, but this scenario could also be like any process for a business organization really. And so as we go through this scenario, as I said, we're going to aim to optimize. Now for any of you to build an AI system, which is actually a strategic advantage, it's not just about accessing the right model. Everyone has access to models now. It's not just about automating that with an agent. Most people can automate. It's actually first and foremost about your context, right? 
+
+The knowledge that you bring, your organizational and your customer-specific context. So that's where the optimization journey will begin. It will begin with context. 
+
+But it doesn't end there. It's really from the context that we will get into the detail about how do we improve the task how do we actually select the right model for the right task and how do we optimize the system around that model and around that task. So with no further ado, let me hand over to Naomi here, who's actually going to walk us through the first step of this. Wonderful. 
+
+Thank you so much, Steve. So we have a lot to do, folks. We have 3 steps. 
+
+We're going to make it work, starting off with that. And then we're going to walk through all of these different areas. All of the code for this session will be available to you all. There's also an amazing lab that's happening during Ignite. So please check it out. 
+
+Nitya has an amazing lab for this. So if you want to go developer experiences, you'll be able to go even further as part of this too. So let's start off. 
+
+Let's make it concrete, right? We're going to think about this too. As Steve said, it's really about the business outcome. Like what is the outcome that you are trying to generate for your organization? Before you choose a model, before you want to get into any of those details, we've got to think about what is that business outcome that you want to generate. 
+
+And then within that, what is the grading criteria and what's the specification that you want to generate against? And this is such an important step, right? If there's only one thing you take away from this session 
+
+please make sure that you have your spec read out first and make sure that you have the success criteria before you go into the amazing mix that we have in Foundry for models. And so making sure that we have all of these models available to you making sure that the grading criteria is there so you can actually evaluate these pieces and making sure that we have of course what's going on 
+
+which models are actually the best ones and the clear ones for your bar. So let's go into a couple of demos to make all of this live for you as well. There's a lot of cool things happening as part of this. So I want to show you a couple of different areas. So as Steve mentioned, we have the scenario where we have a travel portal here. We're going to make sure that the travel portal is actually going in and building it out. 
+
+We're going to use GitHub Copilot to make sure that we've connected to the Foundry MCP server, and then we're going to hand it the spec basically and have it all built out for us. So here we go. We're going to check this out. 
+
+So this is Cal. Essentially, we're building here, Cal Dover. This is the travel agent, essentially. 
+
+So you'll see here there are instructions here as part of the spec. And so I can help employees to plan and submit travel. We're going to follow that travel policy. Now, nothing has run yet, but we're going to create our evaluator. Number one, we're going to create that evaluator. 
+
+So in this case, it's a rubric evaluator. So you can see I'm selecting a rubric evaluator. I'm actually going to build out from the agent's instructions as part of this. And there are options here. 
+
+I can add additional context for the content itself. I can take that same context across multiple prompts, across the agent and the system itself. And then I can also add as part of this the evaluation criteria. And you're going to see here in just a second, like it's going to propose actually the dimensions here. 
+
+So Foundry has come back. It's actually got proposals for the dimensions that we want to do. So task completion is here. here, you'll see policy, compliance, and grounding. 
+
+And each of these are basically a weight that is being rolled into that score. And so a part of this, we can then say, I'm going to create that evaluation against the agent. It's going to ask me about 100 questions as part of this. 
+
+And then it's going to grade every single answer across that rubric. And so thinking about this, this is really about how we help to write that evaluator, and then how do we use that to mean our code, or whether it's a hand-built judge prompt before. Now it's literally one step from that amazing spec that you defined up front. And now we have one number that helps us to track every single change against. So we just saw one of the new features, just to call it out here, which is task-based rubric evals being generated from the spec within that. And so there's a whole deep dive observability session, but this is one of the most critical features that I think we want customers It's a great point. 
+
+So these are new things, folks. I hope you experiment with them and see how clever and important it is to have that specification up front. So goodness, after all of that, you've now done your spec. Now you get to dive in. 
+
+I know you want to go. Like there's 11,000 models on Foundry. You know I get so excited about this because we have an incredible catalog that's out there, right? We want to bring you the depth and breadth and choice across all of the options that you need. 
+
+But how do you think about that choice? We have a whole set of announcements that I'm going to walk through in a second. But how you think about those evaluators, how you use these models for the right tasks for the job is really important as part of this. So we have a foundation here that lets you look across these quality, safety, and business criteria as part of this too. And that helps you to not have to rebuild your AI stack every single time. So the choice of these models keeps growing. So let's walk through some news. 
+
+So this morning, just this morning, at 10 A.m., we shipped GPT 6.2 Astra and Sol. And so team has done incredible efforts just to make all of that happen, just so you all would have this right for Ignite. So we're really excited about this. It's a really great set of models here. You can see that they're even more efficient than the models that we had previously. 
+
+And so with Sol of course really is about production agents making sure we have long running times as part of this and ensuring that Astra is actually used for frontier reasoning 
+
+really long complex jobs even more importantly than the previous Astra models as well. And of course, it's all enterprise ready. It's built into Foundry from day one. And so you get all of that security and safety stack that you love as part of what we do. So that's one announcement. 
+
+First off, of course, then we have FAL. So FAL has recently launched on Microsoft Foundry. So it's not just about the reasoning models. It's now about how do we take things like text image to video and making sure that we have video production as part of this too. I'm really excited about this because so much of the content that we deliver every day now is in part of multimodal content. And so making sure with file we have things like LTX is there for a very fast turnaround on your demo videos. 
+
+For example, if you're doing a quick training video, you want to use LTX, something like that. If you have high reasoning models essentially you want to do a demo asset 
+
+very high quality then I would suggest things like Cling that are available as well and the Minimax models. So lots of goodness there. So Fallon Foundry is already available. Please do check it out. It's a great public preview and give us your feedback on what else you would like to see as part of those models too. And then of course, Microsoft AI. We have a whole set of new models that have launched as part of this too. So this really is about building out your enterprise use cases and making sure that we're training from essentially the use cases that are most important to you. We of course test all of these models in-house first. We test them on our own products first, make sure they're actually hitting what you need as part of this. And so you'll see this spectrum here. We've got code models, we've got reasoning models, we've got image models, transcribe models, and speech models all as part of this. 
+
+And of course cyber here too. So we run a think about what are the jobs that customers are running the most and then ensuring as part of that we're shipping all of these new models to you as well. So there's a whole array. Please do investigate them. Many of them are available today for public preview. 
+
+You'll see them in the model catalog and then you'll see additionally pieces coming as part of GitHub and as part of the Azure speech area as well. So MAI Code 2 I will call out specifically. So Code 2 Flash is available in public preview right now in Microsoft Foundry and making sure that that's a great piece and a great model for you to use. 
+
+And then image 2 and image 2.7 and 2.7 flash are also available just shipped this morning as well. So please check it out. Very cost efficient, great image models as part of this too. And then one more announcement here. So we have Meta Muse will be coming to Foundry. 
+
+It's not available yet, but we're working hard to bring those models. So we're going to bring Muse Wander, Muse Spark, 1.3, and then of course, Ember, the 9 billion parameter model too. And so we already have Muspark open is already available on managed compute today. So if you're interested, you can check that out. And then of course, we'll be bringing the latest model as part of this too. So lots of goodness there. 
+
+And then base 10. Woo, I'm excited about this. Yes, I'm excited about this. So An amazing, amazing partnership here. 
+
+We're really, really excited. And so I want to just stress for you all as customers and developers as you think about this great choice that we have with Foundry. One of the things that we're really proud of is to bring you that frontier ecosystem. Really thinking about how we help to differentiate what we're offering to you. And hey, we're not afraid to have other providers be directly on Foundry and expose the goodness that they have. So amazing capabilities in open source models and making sure that we give you choice both on the routes and the type of models that you're able to use. It's a really important part of the value proposition we have in Foundry. 
+
+Make sure you have that choice you have inference providers that you can really work with and making sure that you have the accessible models for you that are actually fit for your business case. And so, of course, we want to think about this, and I wanted to talk a little bit more about Base 10 altogether. So I'm very excited. 
+
+We've got Amir Haggad, who's joined us. Thank you for joining us. He's the co-founder of Base 10. And I wanted to just show just a minute here. Tell us a little bit about, Amir, on why customers should even be looking at Base 10 on Foundry? 
+
+Yes, thanks for having me. Honestly, I'm super excited to bring Base 10 to Foundry. This has been a long time in the works, and we're finally here. But let me give you some context. Let me tell you a bit about us. 
+
+So Base 10 is 7 years old. We're focused on inference. And customers are companies like Datadog and Canva and Coinbase who are running open models on Base 10. So why do they choose Base 10? So for this part, let me tell you what it takes to do inference well, in general, at least from my perspective. 
+
+It's really two pillars. One is around the runtime level. So think of this as the model ways running on a single GPU, let's say. 
+
+Are you able to get the most out of that hardware? Are you able to optimize for latency for the use cases where that matters? Are you able to optimize for throughput and cost for the use cases where those matter? So we've done a lot of work over here with our own custom runtime, with custom kernels that we used to write by hand, and now it's just agentic. creation and verification of those 
+
+speculative decoding and lots of other techniques like KV compaction for increasing the context size to be able to compete there and be able to show up well really in customer POCs and bake-offs and beat everyone on performance and on cost efficiency. But this is not enough, because at the end of this first step, you have your model running very efficiently. At some point, it gets too much traffic, then it cannot handle, and you need to horizontally scale it. That's a different problem. 
+
+That's not a CUDA problem or a PyTorch problem. That's A distributed systems problem. It's an infrastructure problem. And we've worked a lot over there to ensure that we're able to scale up and scale up fast so the tail latencies don't go through the roof. to be able to guarantee certain SLAs to customers, certain uptime to customers, and certain security constructs and guarantees to the customer too. And so what I'm really excited about today is bringing these two pillars to Foundry 
+
+bringing inference for open models and day zero support for different models but bringing it to a place where a lot of you already are where your compliance work is being done where you get to reuse all of the access control all of the governance 
+
+have ZDR and then lastly be able to just pay through billing on Azure already. Last thing I would say, and I'm not here to say that open models are the end all be all. I think that the present and the future is going to be a combination of open and closed models. I've been here long enough that I've seen enterprises and their adoption curve and they all understandably 
+
+I would do the same start from closed models but then they start integrating open models. Why? 
+
+Sometimes, oftentimes it's cost, and sometimes it's latency, and sometimes they want to own the intelligence and be able to post trend using their own data. And so that's the journey that I've seen. And the stuff that Naomi said around evals are going to be very important for you to then choose which closed model is the right one for you but then also start bringing up open models into that mix too. So it's available in public preview. 
+
+We will GA in a couple of months. And just excited to bring all these together. Yeah, it's great. Thanks so much, Amir. 
+
+It's great to have you. Thank you. Thanks. 
+
+Amazing. So go try it out. Go try it out, folks. It's fun. 
+
+All right, let's go. One more step here. Let's make it work, Steve. Okay, so you've finished the selection process, picking the task-specific model based on the eval. Out of that huge catalog, what do we do now to optimize? No, that's a great, great question. So let's think about a couple of different things here. 
+
+So I'm in GitHub Copilot here. I'm gonna connect to some of the amazing Foundry skills that we've talked about and hand it that spec. And Copilot is actually gonna go ahead and build the whole front end for me. So that hosted agent, it's gonna deploy it actually as a frontier model. And in this case, no SDK knowledge is needed. 
+
+You can just steer it. And so then the portal is live. You'll be able to check it out. 
+
+You can see here there's a Foundry playground. I will show that in just a second. And then you'll see that the safety and quality checks are happening as well. And so then we're going to look at the compliance pieces as well as part of this. So I want to make sure that we are looking at a coding agent. We're actually checking out which model we should be picking for each piece in this case, and then making sure that the images are coming through as well. So I wanted to show you just a little bit about how that portal comes to life in just a quick demo over here too. Okay. 
+
+So that was actually amazing. So GitHub Copilot took the eval and actually fired up and created the portal for us against the spec in the eval that you created. Now, in parallel, what you don't know is Niama's machine is running out of juice. And so it's literally pairing up right now because we put it to sleep. And so while it's doing that, I'm going to foreshadow a little bit of what's coming. 
+
+I don't want to Go for it. Go for it. I don't know if you noticed within that portal demo, though, it actually also generated a whole bunch of content from the context. And that content included things like travel blogs and reviews of the actual content that's coming through. 
+
+And so while you actually get that loaded, how about I'm going to move on. Let's talk about decision models. We'll talk about decision, get that thing loaded up. 
+
+Hopefully we don't run out of juice. So the other announcement we had this morning, decision 1.1, general availability. Decision model 1 was already one of the most popular models in its category around the world available to Foundry. We saw customers doing amazing things with this model, as Satya said this morning, making it part of the engineering system. use cases I saw is a customer who's actually using it to select which context to feed into the agent. A little bit like a search retrieval system, but actually reducing the amount of context it needs to save cost. Decision 1.1 is even better. It's significantly faster and significantly cheaper. 
+
+So with that, Naomi, cutting over to you. Yeah, all good. So let's take a look at our amazing travel This is what GitHub Copilot created. You saw in this case, we took the spec, we put it in, and you can see here, this is what it created automatically, right? So all of this beautiful styling and everything else that's part of here is also in that spec too. Now tell me about these images. There's a bunch of images. 
+
+You didn't feed those in, did you? No, we use these amazing new image models. So MAI image 2.7 was creating these images here. We just gave it the spec to understand a little bit about what the compliance content is and what context we should be putting as part of this too. And are you about to tell me the videos were generated as well? 
+
+It's amazing, isn't it? So in this case, you can check out, look at this. Hi, I'm Cassandra Dunn, Caldova's compliance manager. That's it. 
+
+Cal never bypasses approval. So I just want to pay your attention here. This is LTX being used on Foundry. I did not give this anything else other than a quick spec about what we actually needed to create here. 
+
+And you can see immediately that the lip sync is great on this video. You can check out that the voice is awesome and very natural as part of this too. And then you can check out this video, which is actually a multi-CD one, actually using a more advanced model here from fall to her Paris hotel. She checks the folio total, not just the room rate. That's pretty awesome. Thank you. It's all good. 
+
+It's all good. This is all live. Make it so easy. So I wanted to show you just one other area here. You can see the audio briefings as part of this too. So you can see this again has automatically generated this. You can see MAI voice 2.0. And I can change this into French because why wouldn't I? 
+
+And a pretty good accent too, I'm going to say that. And then lastly here you can see a bunch of policy rules that are created as part of this too. And so those policy rules have automatically been extracted as part of my policy checker and I can check these out and make it simple for people to understand. So I just wanted to show you that because that is live in the system. It's a very simple thing. 
+
+It was able to be created directly from GitHub Copilot and invoking all of the amazing power that we have as part of the GitHub Copilot and the Foundry areas too. Now what is evident in there but I just want to call it out so we're all aware I'm positive that took more than one model to complete all of those tasks because you were generating audio 
+
+you're generating video you're generating a website you were generating images as part of that. So there's multiple models underway. So how did the system actually work through that? Let's dig into it more. 
+
+That's great. That's a great question. So thinking through a little bit more, we can actually check out the different models that are being used as part of this too. 
+
+So we want to check out the right size models. In this case, we want to think about also budget as part of this consideration too. So in this case we'll use the decision model that Steve mentioned earlier and we'll put that in front of our frontier agent to actually make sure that it's a policy gate here as well. So you can see here, in the portal type, in this case, I was actually interpreted a request here that we maybe nobody planned for, right? This often happens. 
+
+We start using things, and in this case, I want to bring my family to Ignite. And so you'll see here that the agent Cal is actually finishing. Decision model has already flagged it. 
+
+The companion and personal expense needs approval. And then you can actually check out the traces for that specific request. And then every call and every token that's in here, that frontier agent is able to track that spend and make sure that it reaches the same answer. And so we've put that decision model in here, right? It's in front of this as a gate and it makes sure that we don't pay for additional work where we don't need to have a reasoning model turning on itself. 
+
+And if ever times we see that the agent is actually disagreeing with it, this is a great place to actually say, hey, this is a signal to go closer and look closer as part of this. Decision models really help with performance as well. Like I remember we actually originally built this without a decision model just using a large language model to actually read through the policy and make the decision if it's aligned or not. 
+
+It took about 10 seconds. I think the decision model is about 1.3, 1.2 seconds. So significant performance gain from that decision model as well. That's a great point. That's a great point. 
+
+I really I would love for you all to take away decision 1.1. Check that out in your systems and you can see in this case. So just where we got to, right? How has Agent Cal improved as part of this? So we've done one change at a time. So we started off with this version, right? 
+
+We're scoring against the same test questions and we did 3 rounds of each with the same rubric. So we're comparing and making sure we have like with like. So we started off, we've got our baseline essentially as part of this too. We are running this on our frontier models, in this case SOL, but we want to check out, we're at 71% or so of those test questions. And then this is kind of the number that really cares about from a CFO perspective, right? We want to make sure our finance folks are happy. So this is still quite a lot, right? 
+
+It's 2 1/2 cents or so per request. That's about $14,000 a year, so 50,000 requests a month. So we need to be better than that. And let's think about that area too. So how do we improve? We have a working portal, but working isn't the goal, as you all know, right? We want to think about how well it's working. 
+
+How does it fail if we need to do that and deal with it, and how do we fix it if we don't want to break something else? And so we think about this as that continuous optimization loop here as well. And so we want to make sure that each version is measurably better than the last one that we have too. And so there's a few pieces here, right? You can think about improvement and understanding a little bit more about that improvement. We want you to ship with confidence, right? An agent can work beautifully in a demo. You've all had that experience, yes. And then when it becomes a black box, when it goes into production. 
+
+And you're like, no, I want to stop that. So how do we think about when things go wrong as well? So the team is asking, What is it the model? 
+
+Was it the prompt? You have to go back and debug and understand all these pieces. And so we want to understand what we can observe, right? How can we observe these capabilities and what can we see in order to be able to improve as part of this too? So we want to make sure if we can ship with confidence essentially that quality needs to be there make sure that we have safety in there too essentially making sure that we also have fixing in minutes and not days right? 
+
+You heard even Amir talking about that, right? Things that can go faster and faster over time, but we want to improve as part of this observability cycle and make sure that we're actually keeping it working, right? Maybe we can catch as part of that quality, the drift if there's any pieces there we need to look at for cost creep and making sure that we're part of these too. So without observability, every stage of this step, right, because it would be a guess if we were just looking at it from a non-observability standpoint. So I want to make sure that once you understand that system, you can understand where to optimize next. So big things here. This is kind of one of the most important capabilities we talk about today, because it's really important to understand what you're optimizing is the system. 
+
+We talk a lot about models, and I'm guilty of this too, because I love models and all of the things that go into them. but we really want to think about how do we optimize for the system. And so when a system is missing a target, the instinct is, oh, I need a better model. 
+
+No, you don't, right? It oftentimes has nothing to do with the model. And so I want to make sure that you take that away from this session too. There are really 3 control surfaces that you can look at here, making sure that those, changing those things while the model is keeping fixed. So that's instructions. 
+
+You can think about prompt optimization and structured outputs and task decomposition. And this is why it's so important, as we mentioned at the beginning, to have that business outcome and have that evaluation be your spec. We've got to think about the context and tools, what they can do from caching and memory and what else we can do for model strategy itself. So each of these things can raise a success point and then we can think about cutting waste, maybe reducing latency, improving quality without any retraining. So I want to make sure that you're thinking about optimizing the system as your default thought, as opposed to actually modifying the model here as well. Make sense? Yes. Okay, I see head nodding. Good. Checking, checking. 
+
+All good. Thanks. So let's think about that loop, right? It's really that loop, and we can decompose that loop even further. So we were thinking about tracing first off, right? 
+
+How do we observe what's going on in the system? What is actually happening in production? So how can we trace this down? Can I just jump in the middle of that one now? Because this is actually one of the areas for me, I've seen customers in production with massive scale applications with no tracing strategy. 
+
+And it breaks my heart for two reasons. It breaks my heart, number one, because they can't optimize. But it also breaks my heart for #2, because every agent decision that shows up in the trace is actually IQ that your companies own. And so unless you have a strategy for what are you doing with all of that knowledge, you're effectively throwing it away. you're effectively getting rid of it. 
+
+And so together with evals was our first key primitive. Tracing, making sure you have a clear observability strategy that every agent in your organization is channeling its decisions into a central system that you can optimize on. That is the second most important decision here. That's a great point. 
+
+That's a great point. And then folks, we do have things like agent optimizer here as well. So that's the other piece we should talk through a little bit today. So we can do that. We can propose changes directly in here. And then of course, validation is part of this gates too. All right, I'm going to keep us moving. So we did all that. You're like, OK, that's great. 
+
+I made it better. We're improving. We keep going. 
+
+We keep going. And now we're going to think about how do we scale even further. So let's go into this. First off, I'm going to take a quick demo here. So I'm going to ask Agent Cal in this case to send 100 real-world questions, and I'm going to capture every single trace as part of this. So you can see here the insights exactly, they actually group all these traces together. 
+
+And then it actually looks for patents, right? It's understanding the severity and what the proposed fixes are as part of this too. And so we can see if there's unsupported questions, right? 
+
+People ask random things in here. Are there unverified flight details as part of this too? And then I'm going to use all of that data in this case to actually understand deeper and then rebuild the rubric that I need as part of this. And so you can see here, I can trace back the policy decisions that are there, the enforcement, and then thinking through these pieces too. And so then you'll see me go in and actually change this out. So here's the rubric itself, and then I'm going to use optimization to help here. Now you can see agent optimizer in this case is one of the levers. 
+
+I can actually take the instructions. It can actually help me improve the candidate prompts as part of this too. And then it will help me to score each of these prompts with the same rubric and see which one wins. And that's a really, really cool piece here, right? If I can use that optimization, it would actually help me to show the diff and actually show what's actually the most important one. 
+
+In this case, it happens to be version 2. So in this case I get to trace it I get to understand it I get to evaluate it I get to promote it right 
+
+the version that I want and then making sure that it actually ships what is actually beating our baseline. So given all of that goodness, what are all the things that we want to do as part of this? So I can actually check out what it did for our numbers. And so in this case step 2 our agent optimizer it actually rewrote our agent Cal's instructions and a person reviewed the result and removed it right where the answers had prompts memorized or something else. So that looked a little bit like magic, I just have to say. And there is a deep dive session specifically on the optimizer, so go check the one out. 
+
+I think it's tomorrow. Definitely dive into it because it actually is one of those experiences that when you use this, it's like, wow, that is magic. I fed my traces, I fed my evals to this optimizer and boom, suddenly I got a better result. Better improved results, right? So our quality went up as part of this. 
+
+So we can see our pass rate went up from 71 to 79% and that's eight points. And our quality gate in this case only needed a few more as part of this too. So let's talk on just a little bit more on model router. So in this case, we don't want to think about just having one model make our decision for us, right? We want to think about that model decision for the whole application. So in this case, requests, they do vary in complexity a lot as you're going through. So model router is actually looking at every single prompt. It includes the system messages, the user messages, and the tool definitions and history, and actually helps us to understand how we can optimize further for this. 
+
+You can use cost, quality, or balance the two. You can look at throughput as well. Simpler requests go to smaller models. And then, of course, complex ones go to more larger models. And so in this case, we can make sure that routing works really well for chat and reasoning agents. 
+
+And so we still are looking for the future here for where we want to go for image and video and decision models. But at least right now, it works great for chat and reasoning models too. So let's understand just a little bit more and make sure that we can put Cal or agent Cal here into that model router piece too. So we used our version 2. We're actually answering better here, but we want to take one more step and say, let's change one more thing, right? And so in this case, you will see the model router monitor is actually requesting by model. You see how fast it is and estimated costs. And then our simple questions went to the small, cheap model. 
+
+It actually went really, really fast. And so complex trips in this case went to the frontier model. And I can then compare the same request, and I can do that side by side. 
+
+So you'll see this here in the playground. I can compare those same requests, and then the model router is actually answering with a smaller model. It's faster, and it's a fraction of the price. So I get the same quality. I get much lower cost, and that is our finance organization's answer. 
+
+It's pretty cool, right? That's pretty awesome. Yay. Because you want to make finance happy. All good. 
+
+All good. All right, last piece here. So where does that leave us in our scenario, right? So you can see I took the model router. 
+
+I have the same optimized instructions, but now model router is actually choosing the model for each request. It sent 62% of these calls, in this case to SOL, and 36% to 6.1 Tera. And then the quality is holding, right? This quality is still good, 79%. 
+
+And then that score moved up. And so the cost has dropped just a little bit. And that's the version that went live. And then, of course, we want to optimize the system, as I talked about. So we asked that optimizer to search for a cheaper model. And we let it do that sort of held out test to make sure it's deciding not just on the practice scores. And in this case, you can see 5-4 mini look like the best thing on the practice. 
+
+And so 5-6 Luna match the baseline's quality. So in this case, finance essentially gets options. We can say option one is an option A in this case is live You get better answers, and it costs you 19% less. 
+
+Option B is Luna. You get the same quality and the baseline, but it's a lot cheaper. And then, of course, we didn't want to look at some of these other areas where quality wasn't good enough. And so a number of different pieces here that really make this exciting, right? We can think about that optimization and what we really want to push in our system. So the next lever we might look at essentially is making, again, our finance folks happy and thinking through where the CFO's decision and endpoints come as part of this too. And so when you think about the optimized prompt here, made our agent, Cal, actually 30% more expensive. 
+
+But we looked at the cost and quality alongside each side. And so that trade-off is kind of an option. Essentially here, we are given options to our finance colleagues and making sure that we have a menu here instead of a surprise. 
+
+All right, let's move on. Do you want to think a little bit about core optimizations here and where they're coming from? Yeah. So what we've just seen demonstrated was up to over 60% in this specific case of potential costs just come from optimizing the model and optimizing the harness. But sometimes there are applications that will make a material difference if 
+
+as Amir said you decide to actually fine-tune your own model if you actually decide to build something that is specific to your organization. So this is definitely not the starting point, but this can be a place to go next. That's. 
+
+Great. So a lot of pieces to add as part of this. So as Steve said, most of the leverage comes from those steps where you don't want to do fine tuning of the model. But when you do want to pull that lever, right, there's a lot of things here. So if that system level isn't enough and you get most of the benefits from doing system optimization, then it's about how do we train that model as part of this too. So we want to think about, are the gaps persistent here? Why would I even train this model? I want to think about prompts, context, tooling, making sure that those haven't already solved for that problem. 
+
+And then is the gap actually measurable? Is this something we can really work on? So we can look at an evaluation metric and make sure that we're learning a pattern as part of this too and making sure that metric can help me to understand where the system is failing. So it's a really important set of decisions of like, should I even invest in looking at this model training as well? So if all of these three things essentially are true so if I think it's persistent if I think it's measurable and if there's a behavior right where I have to actually teach as a pattern 
+
+if I have all three things to be true then I should go ahead and think about model tuning here. And so customization might be it, and then we can think about fine tuning as part of this too. So lots of pieces that come together, and then make sure that we're actually helping to evaluate the model based on the criteria that we had at the beginning too. So training is the big lever here. So there are a number of new options. 
+
+You'll see they're announced today. We've got a whole suite of training tools that are available to you. We're really excited to bring these to life for you all and think about the different sort of weights of training that you want as part of this too. You'll start off with managed training. 
+
+In this case you can see it's low complexity thinking about bringing your own data and thinking about how Foundry is bringing that training as well and making it easy for you to do it. And so You can look at these different options here. And then programmed training is something new, bringing it into preview today as well, making sure that you're writing the loop. And in this case, Foundry is helping you to run the GPUs. And so you get to use which approach is actually the most useful for your organization 
+
+how much investment you want to come to get to the business outcome and then ensuring that you also have a high strategy if you need it. So you want to look at custom training? Custom training is highly complex, right? There's a lot of work that goes into it. But if it's really worth the outcome for you, then you can really bring your own stack. 
+
+You can. Think about algorithms, the infrastructure, everything that you need is part of that. And we can adopt that on Foundry as well. So lots and lots of options here from simple clicks, right, all the way to absolutely full control as part of this too. 
+
+And again, we have an awesome deep dive session coming up on that. So if you want to go deeper particularly into the new program training API and the custom training with AKS attached to Foundry we're going to be going into both of those deeper later tomorrow I think. 
+
+It's tomorrow. Yeah, awesome sessions. So lots of goodness. All right, one last piece here. This is the whole system on one page. Because if you're like me and you're a diagram person, you need to see everything and all of the boxes together, you want to think about this. 
+
+How do I put that system all together? And so in this case, I want to make sure that you understand that loop, that we're doing continuous improvement here. We can think about our progress. We can think about how we look at our agents, how it's hosted on Foundry and they can be brought in from other places too. That's the other wonderful thing about Foundry, right? We can bring in other agents that you might have built elsewhere and still have those operate too. You can also use observability to keep every single trace up to date and then make sure that those traces are then used inside of your training data, right? 
+
+Think about that, right? Your production system is helping to train your next system to be better and better and so we can iterate over time. And then when that's not enough, Foundry is able to then take that and actually use things like program training to make sure you're tuning the weights and the RL environments too. 
+
+So lots of goodness there. We've got graders, rubrics that we showed earlier, and making sure that every candidate is checking in as part of that too. And then you can actually ship things only when they're better. And so making sure you can prompt it and bring that whole loop all together. So that is the basis of our self-improving platform here. We've put MAI in the center there, some of those models, but of course that is changeable from whatever model you might be using and of course appropriate to the task as well. So finally, we go to our system. Good? 
+
+Still with us? Yes? Okay, just checking. All right, how are we going to scale it, Steve? Fantastic. 
+
+Thank you, Naomi. So this is the durable advantage. You've now built it. You've now optimized it. Well done, team. 
+
+Now you've hit the home run. You've got hundreds of thousands of customers flooding in the door, and you need to help this thing scale. And so Foundry as a platform is also built for you to scale. Now, just like at the beginning, we said that there's not one model for every task. 
+
+We also don't believe there's one shape that fits every workload. So a big part of Foundry and the way that we're making these models available is giving you multiple shapes to be able to fit every task within the agentic system. Not every task needs to respond right away, but some do, and other tasks can run overnight. So we built the shapes that help you balance between cost optimization, responsiveness, and predictable capacity. So let me unpack the six shapes available in Foundry to you quickly. 
+
+First in the middle is the workhorse shape. That's what we call standard. That is the pay per token that most of you will be using when you're developing your systems. It's kind of like taking public transport. It's always there, usually reliable. 
+
+Sometimes you're sitting, sometimes you're standing. Then if you have workloads that require a little bit more priority like catching your own Lyft or Uber or Waymo if you're here in San Francisco then you go into the priority tier. This, you have a latency guarantee associated with it. 
+
+Yes, it costs you more than public transport, but it actually is a guaranteed experience still on a pay-per-request basis. Now, on the other side, There may be some tasks that actually they can run overnight. Maybe it's a policy checker. 
+
+Maybe it's a system update. Maybe it's a set of evals that you want to run. They don't need to happen immediately. 
+
+They can happen later. For that, we have the flex skew. This will happen sometime later, but it's still a real-time API call with about a 10-minute timeout if we can fulfill that task and it's significantly cheaper. Then you have tasks that actually are a scheduled job. This is like indexing a whole bunch of documents or going through a whole bunch of cases and preparing for the next day's work. That is great for batch, where you can queue it for up to 24 hours, and those jobs will be completed overnight when there's lots of excess capacity. 
+
+Again, cheaper. But what if you want to own your own transport? What if you actually want dedicated capacity that you know is always going to be there, then we've got the provisioned offering for you. This is where you have your dedicated capacity. 
+
+It's specific to you. have it and you know that it's there. And again, most of our customers use a variety of these. It's not about putting everything in provisioned or everything in standard. 
+
+It's about matching the workload to the shape. Now I'm excited to also be announcing the managed compute general availability today. This allows you to take any of those 11,000 open weight models in our catalog and deploy it to compute that gives you then controls over how that is being served. 
+
+And as part of our GA we also have US and EU data zones which a lot of customers have been excited to get 
+
+as well as models from our Hugging Face catalog from NVIDIA from AMD and other key partners as well. And we have the ability to bring your own weights. So if you've been training or tuning that model on another platform you can actually upload those weights to our supported SGLang or VLLM containers and you can inference those on our platform in Foundry. 
+
+So this gives you a whole lot of flexibility, including LoRa support within those weights as you update it. So now that you've selected the serving type, the next key decision is your data promises. Where do you want your data to be stored and where do you want your data to be processed? 
+
+Now by default, your data is always stored in the geography of your resource. So if you choose a resource in the US, it will be stored in the US. Choose a resource in EU, it'll be stored in EU. Choose a resource in one country like Canada, it'll be stored in Canada. But then you can choose the processing zone. Global is the cheapest and it has the most capacity available. That, it sounds like, means your data is processed in any one of our geographies around the world. 
+
+Go to DataZone. We have three of them. There's one for the US. Data stays in the US. One for EU stays in the European Union data boundary. And then one for APAC, which is great for latency purposes, knowing that it's staying within that geographic area. And finally, we do have 32 regions around the world. where your data will be processed in that region. Yes it is the most expensive and the most limited in terms of model selection 
+
+but it's there for those highly critical highly regulated use cases that require that local data residency. Now, really quickly, I want to just rapid fire through a couple more things I'm excited about. This is 1 worth pausing on. Have any of you asked for quota and Foundry before? Anyone in this room? A few of you? Come on, I'm sure most of you. 
+
+It is one of the most painful experiences in the world. And I'm so thrilled to say that we are improving this experience with the new Foundry quota capability. This is actually integrated within the platform rather than being an external form. It knows which subscription you're in it knows which region you're in it knows what offer type you want and it will actually help us take the average quota time which is currently 
+
+I hate to say it seven days down to sub-minutes in approval. So we're super thrilled to be unlocking this and getting quoted to you at the time you need it so you can be far more reactive with the system as we go through it. I am also excited to talk about trusted access. Now as I talk about trusted access, I need to take a minute and talk about security. 
+
+Security is something that is keeping us all up at night right now. We want to make sure the systems we have are secure and that starts with the code. And the best way to ensure your code is secure is by actually scanning it with one of these new cyber models. So the trusted access program here actually gives you access to cyber models to be able to scan the code within your systems in your environment. 
+
+We also have access to the new GPT Roslyn model, which is a healthcare-specific model, as well as some of our new MAI programs as well. But security doesn't stop at the code. Security has to continue through the system. And the next most important system is identity. In the same way that I ensure that my identity remains secure, I need my agents to have secure identity too. And Enter ID for agents allows you to actually provide specific permissions just like a user account in your environment giving it access to read or write files 
+
+read or write calendars specific controls just like a user. And so Enter ID is a critical part of your security position too. As is then Defender, which provides that real-time threat protection on your machines. 
+
+Purview, that actually acts as the immutable store where all of your traces could be put if you want to keep that for legal reasons. And then Agent 365, which is our overall control plane that gives you control of your agents in Foundry, and M365 and out of the systems. So I'm right on time and I'm landing the ship here. The question was, how do you build a continuous system that gives you a durable advantage in the world of AI? I know we've raced through it as we walked through first defining the success with evals picking the right model 
+
+optimizing continuously from the traces that come from your system and then scaling with continued improvement. Now I'm sure you all want to know more, which is why we have a whole bunch of, first a whole bunch of announcements we just ran through. and a whole bunch of sessions that you can follow up with. So I encourage you to go to these sessions, dig in, learn more about all of these features. Thank you for joining us on this AI session. 
+
+Thank you very much, everyone.    
+
+END

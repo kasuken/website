@@ -1,0 +1,13 @@
+## Short Summary
+
+Microsoft Ignite 2026 session BRK242 outlines how organizations can build a self-improving AI platform using Microsoft Foundry by unifying inference, observability, evaluations, optimization, model selection, and RL into a continuous learning loop. Presenters Steve and Naomi demonstrated an end-to-end travel application workflow showcasing GitHub Copilot integration, task-based rubric evaluations, and agent optimizers to drive quality and cost-efficiency. The session featured major announcements including GPT-6.2 Astra and Sol, a partnership with Base 10 for open-source inference, Decision 1.1 general availability, intelligent model routing, and flexible compute scaling options.
+
+## Key Takeaways
+
+- Task-Based Rubric Evaluations & Agent Optimizer: Foundry enables generating rubrics directly from agent specs to grade hundreds of questions automatically, while the Agent Optimizer uses production traces to iteratively rewrite and improve agent instructions (boosting pass rates from 71% to 79%).
+- New Model Announcements & Base 10 Partnership: Microsoft announced the launch of GPT-6.2 Astra (frontier reasoning) and Sol (production agents) in Foundry, along with MAI Code 2 Flash, MAI Image 2.7, video models via FAL (LTX, Cling), and a strategic partnership with Base 10 for enterprise-ready open-source model inference.
+- Decision 1.1 General Availability: Decision model 1.1 launched in GA as a fast, cost-effective gating mechanism to check policy compliance before invoking expensive frontier models, cutting evaluation latency from 10 seconds down to ~1.2 seconds.
+- Model Router Capability: The model router dynamically inspects prompt context and tool definitions to route simple requests to smaller models and complex tasks to frontier models, successfully maintaining 79% quality while reducing costs.
+- Flexible Compute Workloads & Managed Compute GA: Foundry introduced six distinct compute shapes (Standard, Priority, Flex, Batch, Provisioned, and Managed Compute GA) alongside support for Hugging Face models, NVIDIA/AMD integration, and bring-your-own weights with LoRa support.
+- Data Residency & Sub-Minute Quota Approvals: Foundry offers flexible data processing options (Global, US/EU/APAC DataZones, and 32 regional zones) and a revamped platform quota feature that slashes approval times from seven days down to sub-minutes.
+- Enterprise Security & Governance Stack: End-to-end security is enforced via cyber models for code scanning, Entra ID for agents (providing user-like individual permissions), Microsoft Defender threat protection, Purview for immutable trace storage, and the Agent 365 control plane.
