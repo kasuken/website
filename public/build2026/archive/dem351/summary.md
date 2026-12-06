@@ -1,0 +1,14 @@
+## Short Summary
+
+Matt Erni (Global Skilling, Microsoft) and Shreenidhi Bindinganavile Ramanuja (engineering manager on AI Skills Navigator) demo Microsoft's official destination for AI and Copilot upskilling through a fictional enterprise, Zava, ramping a team to ship a production-grade agent. They show role and preference-based personalization, AI-generated team playlists, podcast-style summaries, skilling sessions with an AI coach, credentials, shared progress tracking, and the Learning agent in Microsoft 365 Copilot. The conclusion is a call to sign in, build a profile and join the upcoming Skills Fest.
+
+## Key Takeaways
+
+- **One Destination**: AI Skills Navigator combines Microsoft Learn content, skilling sessions, credentials, applied skills, LinkedIn Learning and Microsoft YouTube videos. The shift this year is from workforce transformation to work transformation, applying AI to the job in front of you.
+- **Personalization**: Onboarding is light, asking for roles of interest (for example AI Engineer, Data Scientist) and learning preferences (visual, reading, hands-on or interactive). These drive a "For you" page, and the explore page filters content by level and modality.
+- **Team Skilling Playlists**: A lead can chat with an agent describing objectives, tooling, level and time (the demo used 4 weeks at 8 hours per week for mid-level developers on Microsoft 365 Copilot agents with Graph, SharePoint connectors, Foundry evaluation and Power BI telemetry). The tool shows its reasoning (goal, topics, catalog search) and produces a sectioned playlist that can be assigned to teammates through Teams.
+- **Podcast-Style Summaries**: Learn modules can be turned into roughly five-minute, two-voice conversational summaries grounded in the module, not simple text-to-speech.
+- **Skilling Sessions with AI Coach**: Sessions combine an AI virtual trainer and a coach grounded in the course and Learn content that is aware of progress, answers questions and offers knowledge checks and recaps.
+- **Learning Agent in M365 Copilot**: Generally available as of the session day to all M365 Copilot users, found in the agent rail. It uses Work IQ for starter prompts and task recommendations, searches across Navigator, LinkedIn Learning and enterprise sources, and offers admin-led upskilling and reporting. AI Skills Navigator content in the agent is "coming soon", as is Copilot Chat availability.
+- **Applied Skills and Credentials**: Applied skills are hands-on, lab-based assessments. The full Microsoft credential catalog is available, including agent-related ones such as Create agents in Microsoft Copilot Studio, AI Agent Builder associate and Azure AI Apps and Agents developer associate.
+- **Progress and Next Steps**: Leads can view shared progress by playlist to see where the team is stuck and align playlists to sprints. Skills Fest runs June 8 to 12 with registration open.

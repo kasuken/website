@@ -1,0 +1,245 @@
+Microsoft BuildJune 2-3, 2026Session: BRK243Speakers: Amanda Foster, Glenn Condron, Shawn Henry
+
+Shawn Henry: All right, let's start again. 
+
+How's it going everyone? Welcome to Day 2 of Build. My name is Shawn Henry, I am here with my colleagues Glenn and Amanda. We work on Microsoft Foundry which is Microsoft's AI platform for using models and building AI applications and agents. So we're here today, we're going to talk about "claws" and agent harnesses, and some of those concepts of how to deploy your more advanced and sophisticated agents into Foundry. So I'll just get us started here with a bit of a -- Actually, how many of you -- I can barely see any of you, but how many of you got a chance to check out Tina and Jeff's session yesterday that was an overview of Foundry? A few folks? Few hands up? 
+
+Not too many? Okay. Well, this follows on from that, where we're going to dive deep into a few of these layers. When we think about how to build agents, today, they start at this base layer at the bottom here of intelligence. 
+
+These are the models. In Foundry we have thousands of models available, hundreds of models available for using with agents. And then on top of these, this intelligence layer, we add a runtime. This is how we host agents in Foundry, how we deploy agents into Foundry, and how we manage them. And then finally, on top of that runtime, is the human and agent collaboration layer. 
+
+And this is where we have our agents actually meet us where we're working. So this is how we get our agents to work with us through things like Teams, or M365 Copilot, and enable us to work better every day. All of this, within Foundry, is wrapped within a layer of trust and security, and manageability, and observability, and evaluations, and all of those things that you need in order to run your agents in production. And one of the great things about Foundry is that you can choose the level of simplicity or control that you want for your agents. You can start by building very simple agents, prompt agents within the portal, or you can move to more advanced agents which is what we're going to be talking about a little bit today. Agents where you're writing them in code, where you're bringing in your own libraries, where you're connecting them into other systems. That's what we're going to focus on. We're going to be looking mainly here today at the agent runtime and some of the agent collaboration stuff. 
+
+But I want to back up a second and talk about what we've been seeing over the last six months. I did a similar session to this at our Ignite conference six months ago, and since then a lot has changed. I think we've all experienced that the best frontier models have gotten really, really good at coding. And this has been -- this change, almost, in the role of Software Development, where we're now having our coding agents do most of the actual coding, and we're supervising them, and we're making sure that they're building the right thing. And that's with the help of these tools and these coding agents. We've seen things like GitHub Copilot, and Claude Code, and Cursor, and all these tools that have made it much, much more powerful for Software Engineers to build applications. 
+
+We then saw things like OpenClaw become available which was this agent that runs locally on your machine and runs with your credentials and you interact with it over messaging and it's constantly running and waiting for you to interact with it. 
+
+Then the second generation -- we'll talk about Hermes a little bit later -- came on, of these "claw-style" applications. And what we're seeing now is, these things that we've learned with these agent harnesses on top of coding agents, and on top of "claws", with "claws", we're now applying them everywhere to enterprise applications. That's what we want to show here, is how you can take some of these agent harness techniques, some of these "claw" techniques, and make them available for your scaled enterprise applications. So first of all, I've said things like agent harness and "claw", what actually is an agent harness? And you can find dozens of definitions for agent harnesses. I'm going to take a stab at what we think it means here: an agent harness is really that shell, the set of tools that you put around your agent in order to make it be able to perform on longer, more complicated tasks. I've heard a good analogy that if you think of your agent as the motor, as the engine, then the harness is the car. 
+
+And a motor by itself is not very useful, you need wheels, you need a steering wheel, you need seats, you need all of these things to actually make it useful. But we still need that core piece, so of the components of the agent harness, the core piece is what we call that agent loop. This is what we think of these traditional agents, where we're giving them a set of context, and we're giving them a set of available tools, and we're calling the LLM to ask it to provide a response based on that context. 
+
+Often it'll come back and it'll ask us to execute some tools, we'll execute all those tools, give that response back to the LLM, and then we'll continue in a loop. And this loop will continue until our agent has reached a goal. So this is the core concept, that nugget, that engine, that motor, of an agent harness. 
+
+Around that we add a few things. We add context management, so as we're adding this context to the agent, we're adding things like prompts, we're adding things like messages, tools, skills. That starts growing in context, we want to keep that nicely contained, so the agent harness is very proactive in maintaining that context and keeping it under control. To do things like context compaction, to look at all of the stuff that's inside the agent's context window and then compact it down to something more manageable. 
+
+The other thing of course is skills and tools. Agents have always had tools, now we're seeing skills becoming a lot more common to be used. So skills of course are text-based capabilities that you add to your agent and then tools and MCPs -- tools can be over MCP 
+
+OpenAPI but one of the things we're finding with agent harnesses also is kind of these tools that give an agent a computer are very 
+
+very powerful. So if we give the agent access to the file system, to read and write files, we give it the ability to write code that it can execute, or the ability to execute programs on your machine. Now your agents are able to do more human-like tasks, because you've given them a computer to work with. The harness also manages your agents, orchestrates your agents together. If you have specialized agents, for instance, for something like web browsing, or executing code, or synthesizing documents, those are all managed by your agent harness as well. Memory and session persistence. As your agent is executing, and as it works over different sessions, you want it to be able to remember. 
+
+Remember things about you, remember things it's learned in order to improve over time. The other important thing with memory and session persistence is that this means the actual runtime can be stateless, and so we can have the runtime hosted on different environments and different deployments. This is really important as you start deploying your agents where they're running for long periods of time. Lifecycle hooks go without saying. You want to make sure that you can connect your agent, through the agent harness, to your existing applications at all cycles. So before the agent runs, after the agent runs, before it calls the LLM, after it calls the LLM, before it calls tools, and after it calls tools. And this is the place where you can apply your policy and your logic, specific to your application, to your agent harness. 
+
+And then last but not least is human in the loop. As these agents are more and more powerful, they're doing more advanced things, you want to make sure you can have communication directly with humans. So the harness will provide those channels and those capabilities, so that your agent can ask a human, if it's doing a higher risk tool call, or a higher risk execution. So if it's trying to access the file system to write files or execute code, you want to have a human in the loop, and the agent harness provides those kind of things. So there's a few other things for agent harnesses, but these, we think, are the core capabilities that we see across all agent harnesses. So that's what agent harnesses are. We're going to now look at a few different ways of how we get agent harnesses deployed into Foundry. So the first thing, we're going to have Glenn come up, and he's going to talk about getting Hermes deployed into Foundry. 
+
+Glenn, come on up.    
+
+Glenn Condron: Hello everybody, hopefully my microphone works. I talked just long enough to get it to turn on, excellent. So thank you everybody, first of all for coming and finding your way here, to the as far away possible conference room, as far as I can tell, to have this talk. 
+
+So first of all, there's a couple of things I want to talk about whilst this slide is here, on the screen. Shawn mentioned -- he gave a lot of detail about harnesses, but he mentioned this "claw-style"or "claw-like", and I thought I wanted to give a little bit of color on that, and then get into demos. So what a "claw-like", in our instance -- one of the main things I wanted to show to you all today is that there is a pattern of building agents, where you take a harness, and it has memory, and it owns its environment, maybe its sandbox or its VM. It has tools, it has autonomy, it's able to execute for long periods of time, deciding how to take action, what to do. It typically has a communication platform to be able to communicate with you where you want to, you're on Telegram, you're on Slack, so on and so forth, right? This is a particular way of taking a harness, mixing together a lot of things around it in order to build an experience that is really amazing. OpenClaw popularized this way of doing this in its architecture and then there are many things that are literally "claws" 
+
+or a particular flavor of "claw" NanoClaw and various things that are literally "claw" and have "claw" in their name and then there's Hermes. And Hermes has the qualities of "claws", like we described, it has a lot of those same features, those same ingredients that we just talked about. 
+
+But it is not necessarily literally an OpenClaw clone, or a fork of OpenClaw, or anything like that, they do a lot of their own things. And so Hermes is an agent that you can deploy and can run for you, it has all of those ingredients we just talked about, can run in many environments. Today I'm going to show it running in Foundry Hosted Agents. 
+
+It can appear in the kind of communication channels you want, and it is focused a lot on what the -- this bottom layer, this collective wisdom, this constant self-improving, getting better. The more you do particular tasks with Hermes, the better it gets at doing those tasks, and it has a few techniques of doing that, and I like them a lot. So this is Hermes. My demo today, what I'm trying to show though, because another thing about these claw-like architectures is, today most of them are optimized for running on a machine, like on your machine, or on a VM that they own. And if you remember the early days of the Cloud, and pets versus cattle, and those kinds of analogy, that means these things are like pets. 
+
+You name them, literally name them. They are the most pet-like thing we perhaps have invented since the beginning of cloud computing. So what I wanted to do was create a slice with Hermes, where the backend was on Foundry, but where the agent was always available, I could always talk to Hermes, but it would shut down when it wasn't doing anything. And so it felt like I always had this Hermes there, doing whatever I wanted, but I wasn't paying for it all the time. So in my case, I've got the backend on Foundry, I live in the terminal, therefore the place I want it to be is in the terminal. I'm running Hermes -- I'm not using Open-Shell today, I left this in here because you may want this, depending on how you're going to deploy a setup like this. Foundry Hosted Agents has a sandbox built in, so I am just relying on that for my purposes. 
+
+So let's get to it. This is the Hermes TUI. So this is running on my machine, but when it started up, what it did was connect to a Hermes agent running on Foundry Hosted Agents. 
+
+I can say "Hello." I can get it to go do things and then it will -- It's using a model that is running on Foundry 
+
+it is using my local Azure default credential to be able to connect to this endpoint it is then using the same entry credentials to get a model from Foundry. So it's using a Foundry model, and I'm using OAuth to connect. And then we'll get to this maintenance thing in a minute. And then very importantly something else I can do is 
+
+I can say "Can you see this file on SharePoint called BuildDemos.docx?" If any of you watched Tina and Jeff's session then -- if you have not watched it you should go watch it -- and then this document is -- oh no 
+
+the MCP didn't work. So what this document is the actual demo that -- the demo script for their session. So what's going on here is, networking is bad, and my Hermes agent is failing to connect to the MCP to be able to download the document, because -- But my point that I'm making here though is, you can see up here, this says, "MCP, FTB, WorkIQ, SharePoint". So this is Hermes. My Hermes instance is deployed to the Cloud, it has a toolbox connection. The agent is using its identity and yours to be able to connect to a Work IQ MCP, and it is able to get to SharePoint, normally. 
+
+And for some reason, in my demo today, it is not working, so. But I'll show you this in a second, because there's a couple of interesting things about this terminal setup. So what happens with Hermes is, it starts to generate files, it starts to generate skills, it starts to generate context. So the more you work with SharePoint, or you work on your tasks you're going to do, the more stuff it generates on disk, and that can start to cause problems. 
+
+So I'm going to jump over to my Foundry page here. This is the agent that I was just connecting to. It has a Foundry agent endpoint, the TUI connects to this agent. And then it has this thing here though called "Routines" that you might not have seen before, because this is new, it is in preview. Now, what happens with -- Hermes has a set of maintenance routines that it can do; curates the skills, it'll delete old skills that get stale, and so on and so forth. 
+
+So in my setup when I am talking to Hermes -- and I don't want the sandbox running forever so it can't really just do those maintenance tasks whenever 
+
+because otherwise I'd have to keep the sandbox alive forever with this agent running in it and I don't want that. So my agent shuts down after 15 minutes of idle time, and these routines spin it back up when it's time to do maintenance and time to do that thing. So you can see here I have this maintenance routine that ran, and you saw that maintenance routine was at the top of the terminal when I launched it earlier. That's because a round had happened of the maintenance routine. And then the way this works is, if I come over here. 
+
+So you can see I ran this shell script that sets up some environment variables and then runs my TUI, this is just the pointing the TUI to the backend. And then there's this string, it's called "georgethebuildhermes", that's the session ID for Foundry. Every session ID controls the file system that this agent is going to get access to. Which means if I change this to, I don't know, let's say "jeffthebuildhermes". . . 
+
+Now this is a brand new Hermes. It's a brand new file system, it's a brand new VM. It is recreated from the snapshot that I deployed when I created my Hermes agent. And when the agent launches for the first time, it creates a new maintenance routine automatically, is what happens here. And so, let me rerun this, because once again, I'm dealing with an agent split across two regions on conference internet, is what is going on right now. And so what happens in here is that, Hermes, when I connect to this setup, it creates a new routine that does nightly maintenance. 
+
+That nightly maintenance routine will delete old scheduled skills, it will delete a bunch of different stuff that it might need to do to curate the files, and importantly it will back up Hermes. So it'll put it into -- I'll create an independent backup of Hermes, to be able to make sure that the files are always on disk. And so routines are a feature where you can get the agent to react to external stimuli. They can go and create -- they can prompt an agent to go do something. So if you go "Create a Routine" in here, you can select an agent, you can select a session, and you can give it a prompt, and give it some recurrence. But importantly, the agents can create them themselves, to come back into the same session. So that's what's happening here is I didn't create any of these routines 
+
+that's why they have weird names is because each one of these was created by an agent in order for it to be able to do maintenance on itself because it knew it needed to be able to do it. 
+
+So this is this overarching setup that I have here, where the Hermes is running in the Cloud, there is a TUI on my local machine, there is a proxy to connect, and proxy the TUI protocol over the network, to get to the Hermes agent that's running in the Cloud. I have this routine, that is then managing and looking after the context of that agent. And the, and the -- let's see if I can -- see if I can make sure that. . 
+
+. this runs, so that you actually get a better experience of seeing some of this, first of all. And then every new session stays around. 
+
+And so that leads me to the one of the main points that I wanted to make, which is that the state is really important. So I made a bunch of decisions in how I designed this. I wanted it to shut down, therefore I decided that I needed to do things like externalize the way that the maintenance routines were going to happen. If you don't care about that, if you're running on a VM, you can just run it forever, or if you want to be okay. 
+
+And so my main point is that -- Let me switch to this slide for a moment. My main point here is that the agent state creates these unique environments. So every Hermes instance, every agent in one of these claw-like patterns becomes unique, by design! You want it to be unique, because you want it to have all of its own skills, you want it to have all of its own content, you want it to be constantly learning, and evolving, and getting better, right? So that means that you always want uniqueness. And unfortunately what that means though, as we learned painfully over the course of building our cloud applications, is that that uniqueness causes pain when it comes to recovering and resuming from errors, all right? 
+
+So now I went and spun up a new one, because the internet was bad, and now it's just working. So you need to decide how you want to handle that state. In my case I was good with a backup, making sure I, every night, put it onto Blob Storage. And I'm going to rely on the fact that Foundry Hosted Agents keep the sandbox's file system around for at least -- it's basically 30 days after inactivity. 
+
+So if I don't do anything to it for 30 days, we will delete this file system that this is based on, but otherwise, if I'm still using it, it'll be forever. I'm good with that as my constraint. It's now running in a sandbox, it's isolated, it has access to my Work IQ. You can see it knows that this document here was made by Jeff Hollan, I could access it and I could start getting it to do stuff. This new instance that I just spun up also created a new routine, as I said it would before. 
+
+So you can see I have this routine now, targeting that same name, and I can go and do routine test runs to be able to execute the routines. So this shows you, with the mix of ingredients that you have on Foundry, you can put together a nice experience for being able to build something based upon a Hermes, or some claw-like experience, if you want. And as long as you take into account what you're going to do with all the state, and where you're going to put it. You either need to do something like what I've done, where you optimize and you change things, or build something custom, which is where the next demo is going to take you. And so my last point before I hand over is: if you want to do this 
+
+if you want to use Hermes and you want to use it to be able to build things yourself doing things like what I've just described come see me at the end.
+
+(onscreen URL: aka.ms/agent-framework) 
+
+I have all the code available for everything I've done you'll be able to do it. It's a proof of concept at the moment, I'm going to keep evolving it, but come talk to me, so I can help, we can help each other make these things real. And also come talk to me if you want to use routines, and you're interested in, just generically, "How do I trigger these agents?" Okay, we'll be here at the end, and I'll be in the booze after this. Okay. Thank you very much, sorry for the hiccups, but you still saw what I was going to show you in the end. And now I'll hand you off to my buddy to talk about custom agents. 
+
+[ Applause ]
+
+Shawn Henry: Thanks, Glenn, very cool. And Glenn wasn't kidding when he's saying he's continuing to work on it. He's making PRs directly into the Hermes repo to fix things up and improve it, and make it work better with Foundry, so be sure to check that out. So that was taking an off the shelf agent harness and getting it working inside of Microsoft Foundry. I'm going to focus here a little bit more on building your own custom harness with Microsoft Agent Framework. So if you're not familiar with Microsoft Agent Framework, it's our library, our SDK for building AI applications and agents at Microsoft, in Python and C#. And we released it late last year, in October, into preview, and we recently went to Version 1.0 a couple of months ago. And I'll do a quick overview of it -- where is the clicker? 
+
+Here we go. It's composed of three parts, and these are familiar from some of the earlier slides: we have the agent loop, we have workflows, and we have harnesses. So when you first look at the agent loop this is our Microsoft Agent Framework AIAgent construct and what it allows you to do is it allows you to build these loops that talk to Foundry models Foundry tools 
+
+and host directly in Foundry but also allows you to connect to tools and capabilities from elsewhere in the AI ecosystem. You can connect directly to OpenAI, directly to Anthropic, you can use Gemini models, or you can use Bedrock models, you can use local models with Ollama. You can connect to any tool you want over Open API, or MCP, or even directly through code, and then you can deploy it anywhere. You can deploy it into Foundry hosting, like I mentioned, with Foundry Hosted Agents, or you can deploy it into Azure Functions, into Azure Container Apps. 
+
+You can deploy it into AWS if you want to -- I don't know why you'd want to do that. So that's our core agent construct. We also have connectors for different types of agent, so we can abstract away other agent providers that are out there. 
+
+You can connect directly to Foundry Prompt Agents, these are agents that are built declaratively, directly in Foundry. You can connect it to Copilot Studio agents you can connect it to Claude Code agents you can connect it to GitHub Copilot CLI Agents 
+
+a lot of folks doing that connecting their agent systems through Microsoft Agent Framework 
+
+into GitHub Copilot. Or again, you can connect with the ecosystem using the A2A protocol. That's the agent loop. On top of the agent loop we have workflows. So workflows are, first of all, are built-in constructs for building multi-agent systems. So you can have flows like "Sequential", one agent talking to another, handing off between agents where the context moves as well, these "Author/Critic" patterns, where you have agents constantly refining their output. And then one that we've built with Microsoft Research called "Magentic", which is this planning one, where you have a supervisor agent that generates a plan, and then has sub-agents work through that plan. 
+
+You can also build your own custom workflows. We have a full, directed workflow capability within Agent Framework. And you can have workflows that combine agents with regular code, which is also really powerful. Not everything needs to be an agent, you can have workflows with a little bit of code in them and a little bit of agents. 
+
+And you can build those through code, or you can also build your workflows declaratively using YAML. And then the latest thing we've added are these agent harnesses. So the agent harness capability is, again, like I said, it's the shell that we build on top of the agent. So we start with things like some common tools. 
+
+Tools for file system access, for code execution, for shell execution. Some built-in context, building that context, you build the chain of context by bringing in your prompts, and your skills, and your agent memory, combining that all together in a smart way and handing that to the LLM. Also some planning capabilities. We've found that these agent systems work much better, often, not always, but often, when you have a planning phase, and you have sub-agents that can specialize in specific tasks. And then 
+
+finally extensive middleware so that you can do things like context compaction you can do tool selection you can have different algorithms for how you want to select tools 
+
+and how you define permissions and capabilities what are your agents able to do what tools it's able to access. This allows you to build things like deep research agents coding agents like GitHub Copilot and Claude Code content generation agents 
+
+any of these goal-driven agents where you want to give an agent a more abstract goal and have it figure out its own plan to get to success. And of course, because we're a framework, you can build your own custom agent, your custom harness, and you can mix and match. 
+
+You can build harnesses into workflows, you can have workflows and harnesses, and you can build all those things together. So that's an overview of Agent Framework. We'll focus a little bit now -- I'll just go over to a coding demo of some of these agent harness capabilities. So yeah, here we go, demo. 
+
+So my agent told me the network is not great, but we will give it a try. All right, first we'll start in code. As I said, Agent Framework, everything is feature parity between. 
+
+NET and Python. I'm going to show this demo in C#, also available in Python, if you love Python, you can work in there as well. So if you've used Agent Framework before the first few lines are familiar, this is setting up your chat client. This you can think of as that core agent loop. And what we've done is we've added the ability to slap an agent harness on top of any agent. And so I can take that chat client and I can call "AsAgentHarness". And this is a minimal agent harness here, and actually these two lines, 79 and 80, these are things that actually we won't need soon. 
+
+While we're in preview we have those but those will be optional. So it'll be very simple to create an agent. And what happens when you add this agent harness, it gets all those tools built in for free, it gets that compaction built in for free. If you were using Agent Framework in the past, it was like a bunch of Lego bricks, and you had to attach things together and build what you wanted. 
+
+If you approach it from the agent harness, the thing's already built, and you define -- maybe you take some Lego bricks away, maybe you swap some out for other pieces. So very simple to build an agent that has all those capabilities already in it, and to get you going very quickly. But you may want to customize it, so here's an example of customizing agents. This is a research agent here, and you can see that we have many more things that we've configured. So I obviously gave it a name and a description, that's great, some metadata, but I've also given it some tools. This is a tool here that converts a webpage into a markdown file. I can specify things at the model level, like the reasoning effort. 
+
+I can specify where I want it to store files, where I want its memory to go, what files I want to give it access to, with the file access store. I configure where I want the telemetry to go, it spits out the full complement of OTel from the GenAI spec, so I can have that go up to Foundry, I can have it go up to anywhere where I want to see my telemetry. And then I can give it some preconfigured background agents, so I have one here that does web search in the background. And then, finally, to make things a little bit easier to run, and to demo, and to prototype with, we've built a harness console. So this is a TUI interface Text User Interface similar to what Glenn showed with Hermes 
+
+or what you're familiar with with a lot of these harnesses that helps you build and iterate on your agent and work with it so that you can then deploy it later. 
+
+So we'll take a look, let's see what we got here. So here we're just creating -- we're running this agent through our console. We're taking that research agent I built before, and we're just running some configuration, and some listeners, and observers, and handlers for some of the events that are coming off of the agent. 
+
+Let me show you here that running. Yeah. So we'll just get this started. Let's try something like, "Write a blog about Microsoft Agent Framework announces at Build 2026." And while it's kicking off I'll give you a quick tour of what that's doing. 
+
+Hope you guys can see this all right, it's down at the bottom. But again, this is just a sample that we built on top to show how you can use an agent that's attached to a harness. You can see it's working away here, but you can see at the bottom it's in plan mode. So you can see here it's in "plan" mode, it's -- hold on a second, there we go -- that it's in "plan" mode". We can have different modes, we can have "plan and execute" mode. We can have it show its current list of "todos'. We can have it export its session, so all the stuff that it's been doing over time, we can have it export that from the sample. But you can see here it's calling a bunch of tools, it's figuring out which mode it's in, it's figuring out what memory it might have in the background that it needs do, and it's loading a bunch of skills. 
+
+So I'd already built a skill for blog outlining, it's done that, it's reading some files, and it's building a "todo" list. And so while it's doing this -- hopefully it's still running, yeah, there it goes. And now, so it's downloading a little bit of information to try and build an outline. So it's in this plan phase, it's going to try and build an outline for us. 
+
+Why does it keep scrolling up? Okay, so now it's asked us, while it builds the plan, it wants to know what type of blog it wants to build. So now we have this human-in-the-loop, where it's asking us for more information. This is an event that's coming off of the agent harness, and we're listening to it here in the console. So we'll say, what do you guys think? 
+
+Should we do "General tech audience"? No, that sounds boring, let's do "Developers building AI agents". So it gives us options, it's going through, and it's continuing to build its plan. And while it's doing that, I'm going to flip over here back to the code, and we can actually take a look at how it's doing. So I'm not sure if it's built its plan yet, but we can look at one I ran earlier. 
+
+So here we can see, this is the run I'm doing now. And yeah, so it's building out its plan already, I think it's still working on this. Here's maybe a longer one up here, under "Plans", that I did earlier. Where it builds its plan this is how it wants to build out its blog it's building on this 
+
+iterating this and then once it finishes its plan it's going to show me the plan and be 
+
+"Hey are you okay if I execute on this plan?" So I'll pop back over it looks like it's still working. So while it's working away I'll just move on to my next demo. That's the great thing about these harness agents, is they run in the background and do work over long periods of time. So that's our sample agent harness console but we know that when you actually want to build these agents for your customers your customers don't want to use text user -- maybe they do maybe some of them do 
+
+but a lot of them don't. So we've done a lot work with AGUI and the CopilotKit folks, to make it really easy to build UI on top of your agents. So I'll just come back to here, look, we got a plan, and we're just going to say, "Approve and execute." And now it's going to write our blog post for us. 
+
+But while we're doing that, we'll pop back over to here, and I'll show you how easy it is. So we had our running in harness, and then here, if we wanted to run it in AGUI, again, just a couple lines of code, this is the important one right here. Where we, if you've used things like ASP.NET before, in C# we just enable AGUI on top of our agent here, using an app and giving it our agent. 
+
+Very similar in Python as well. And what this does is, it gives our agent an AGUI endpoint. And if you're not familiar, AGUI is an open standard for UI that talks to agents, and there's a number of libraries that can talk directly to that. CopilotKit has provided a nice one that can talk directly to this AGUI interface, so we'll take a look at that. That is running here. 
+
+I'll just do this real quick. So I can ask -- I'll just click one of these. So this is a different agent where I've given it a sales.csv, but we can see the same thing. We can see the same type of things from the agent harness going through, where we can see its tools calls, we can see them as they complete. 
+
+Obviously you can remove these if you don't want to have this in your end application. We can see it executing, now in a nice UI. So you can use your agent directly in a workflow without any UI at all. 
+
+You can use it in the console application, or you can use it in a UI like this. And one of the nice things with CopilotKit, they have a bunch of controls built in, so we can actually give our agent the ability to build charts like this. There was no extra code I had to write to do this, I just had to tell the agent that it can generate these controls and charts, so we get this nice result coming from it, basically for free. Okay, and then the last thing is that, of course, because this is just an agent, we can deploy it directly to Foundry. So we can use our Agent Host Builder, and we can create a responses endpoint. And if we run it through the responses endpoint we can now interact with our tools. And I'll just give a shoutout here for the Foundry Toolkit Agent Inspector, which is a great tool when you're building agents. You can see I have some previous responses and events here. You can connect your agent directly from this tool, and you can debug it through here as well. 
+
+So that's a third way. And then of course, once I've done this I can deploy it directly into Foundry. That takes a few minutes when I hit the "Deploy" button, but I did one earlier today, so here's my agent here, up and running -- it's actually this one, up and running in Foundry. And now it's just like any other agent. And I can interact with it here, I can see the traces, I can see all the things that Foundry gives me in order to manage, monitor, and evaluate my agent. 
+
+Okay, so that's a quick tour of Agent Framework and how we think about Agent Hsarnesses. Now that I've got my agent up in Foundry, Amanda's going to come here and talk to how we can get these agents to actually show up where your customers are actually working, in Teams and in Copilot. Thanks. 
+
+[ Applause ]
+
+Amanda Foster: Hello everyone, how are we doing? Switch back to the slides. Okay. So like Shawn said, I'm going to talk a little bit about now what comes next. You have an agent, it's built, and now you want to put it to work. Most of the time you don't want a standalone UI, you want to put it in the surfaces that you use every day. And that's why Foundry has this great, one-click "Publish" to Teams and M365 Copilot. I'm going to show you exactly how this works in a minute, but essentially, in Foundry, once you have your agents deployed from the portal it's super simple. There's a one-click dropdown, you fill out a few key details, and then your agent is instantly available if you choose to just keep it scoped and visible to yourself, but then there's also an option to share it with your entire organization. So let's jump into it, and I'll -- I can show you this better than I can tell you. 
+
+Switching. Demo three. Okay. So like I said, I have an agent. This is just a simple prompt agent, but for the purposes of this demo, I want to show you what the publishing experience looks like. So once I have a version that I've tested, and I'm happy with, what I'll do is, I'll come here to the "Publish" dropdown. And I'll click this "Publish to Teams and M365 Copilot" button. 
+
+Just for sake of time, I've already published this one, but this is the exact experience, is I'd click "Publish". I'd be taken to a dialog where I'd get to name my agent, provide some key details -- and these are actually what end users are going to see when they interact with your agent. So these are more of the actions it can perform, not necessarily the internal implementation details. 
+
+And then, on the next page, I have two options. I can either make it available just to myself, and that's where it shows up immediately and I can start using it. Or I could submit it to the Microsoft Admin Center for approval. And then, once approved, it will be available to everyone in my organization. 
+
+And there's also another option to download and customize, but like I said, I've already published this. So this is what the agent would look like in M365 Copilot. I could just ask this one what products we sell, because this is a Zava customer and product support agent. 
+
+Do we sell? But what's great as well is, I'm only going to show you Copilot for this agent, but in a second I'm going to show you Teams. With just that one experience, I get both UIs out of the box, and I don't have to build anything else. And yeah, the agent's now listing information about my products. But let's now pivot to what I think is going to be the more interesting, new part of the demo which, going back to our slides -- Going back to the slides -- You're probably familiar with the first two types of agents. In Foundry today, until really recently, we had assisted agents and autonomous agents. All of these agents still had a unique E ntra-agent identity, but they didn't always act using that identity. 
+
+So with assistive agents typically it's like you build an agent and you give it one of the Work IQ tools and it's a personal productivity agent that can send emails on your behalf 
+
+draft Teams messages on your behalf and most of its functions are really all just an extension of you. There's also the autonomous agent category, where this is typically an agent that runs in the background. You can actually assign this agent's identity, permission, on an Azure resource group, or on a storage account, and then it can, again, be triggered from a non-human, chat-based trigger, and then perform actions on its own behalf. 
+
+But the key callout here is there are limitations because the same actions that I described with the assistive agent like with the Work IQ tools there is no way to do those in the autonomous agent case unless 
+
+until bringing us to the third type of agents. We have this new type of agent called Autopilot agents. I actually demo'd them a little bit, snippet, yesterday in the keynote, but this type of agent, also just like autonomous agents, always acts on its own behalf. But the difference here is it actually has a user account, which gives it its own email address, alias, the ability to send Teams messages on its own behalf, create Word documents on its own behalf. So it essentially now can do any action, even those that typically require a user account. So now let's dive into what this looks like, how I would build one. 
+
+You've probably heard of the announcement of Scout. In Foundry, how to think about autopilot agents here is, we're giving you the platform to actually build any type of autopilot agent. Whereas Scout is one example of an out-of-the-box autopilot agent. So switching back over, and this is also in the repo for the breakout session. But at Foundry, we've focused on giving you a hero scenario, which we call our Workstream Manager Agent. I think a key unlock for this type of agents is group chat behaviors so we've tried to create an agent that shows you how to -- it will automatically track open items it can answer questions about everything in your Teams chat and there's even an onboarding flow. And I know I don't have that much time so I'm just going to -- once you've deployed this sample 
+
+you would go to the Microsoft Admin Center in the "Request" tab once it loads you would approve your agent and then you would come to Teams and hire it 
+
+essentially. But once I've actually created this agent, I think this is the cool part, is I would initially, because I'm the one that created the instance, would get a message that would be an onboarding message. And it would ask me, "Who should I be able to talk to?" Because, by default, only I can talk to it. And then I can give it people that it's allowed to talk to, so here I'm telling, "Seth, Elijah," and other teammates. And then this agent will then be able to respond to them one-on-one in group chats. But if I didn't give someone access, I can give you an example right now of, say I throw Burke, and then this workstream manager agent into a chat, and I say, "Hi." I guess I already said, "Hi," well. 
+
+I say, "Hi." No. Everything's live, so. I guess I've already done it here, but let's see if the agent will respond. 
+
+Burke is not someone who has access to this agent. Moment of truth. Hopefully the agent woke up this morning. 
+
+Yeah. So again, we've created a sample where you have complete control of who can talk to it. And I'm going to quickly now show you what this looks like in a group chat. So like I said, there's a few out of the box capabilities that we have added. The first is, every message that it's going to respond to, it will like, to just signal that it's actually working on a response. If I directly @-mention the agent, it's going to @-mention me back, but you'll also notice, if you see here -- wait, not (inaudible). You'll also notice, if you see here, I'm asking other members of the chat to do things, and this agent isn't responding to all messages, so that's definitely a critical behavior for agents in group chats. Don't have much time left, so we're going to have to wrap it up there, but please start building with the code sample. 
+
+We've provided you a set of examples, but this is really meant for you to tailor it to your team's needs and behavior preferences, but I'll pass it back to Shawn. 
+
+[ Applause ]
+
+Shawn Henry: Thanks, Amanda. Cool stuff again. We will -- let's go forward here a little bit. I'll actually -- we'll wrap this up, we've only got a couple of seconds. We looked at -- I'll go back to here. 
+
+We looked at three things. . . we looked at three things, we talked about agent harnesses -- it's not going back. 
+
+There we go, whatever. We'll get it here in a second. So we talked about agent harnesses and we showed three things. We showed taking an off-the-shelf Agent Harness with Hermes, getting it deployed into Foundry. We showed building custom harnesses with Microsoft Agent Framework, getting those running in Foundry. And then Amanda showed you how to actually get your agents, when they're up in Foundry, get them where your customers are in M365 and inside of Teams, with a couple of different ways of how those agents can interact within your enterprise. So we're excited with what you can build with this. All our code is available on GitHub, there's a link in a second. 
+
+If you do build something great there's the Agent League Hackathon which you can join grab this QR Code it's still running until the 14th 
+
+there's fabulous prices you can give that a shake.
+
+(onscreen URL: aka.ms/AgentsLeague/aisf) 
+
+I want to say "Thank you."
+
+(onscreen QR code: https://build.microsft.com) 
+
+There's some more sessions going on for Foundry and agents that you can take a look at or you can take a look some of the ones yesterday you can go watch those online. 
+
+(onscreen URL: aka.ms/build/evals)
+
+And then finally, yeah, you can explore the session, we've got code and resources available up on GitHub if you want to try out all the things that we did. We've got a couple of seconds we're going to be here, but then we'll also be over at the Foundry Agents booth if you want to come chat with us. I have stickers. 
+
+If you want stickers you can come get some stickers from me over there.    
+
+Glenn Condron: And I want to hear about what y'all want to build, if you want to build with -- 
+
+Amanda Foster: Yeah, let us know what you're building! 
+
+Glenn Condron: Come talk to us. See youse all. 
+
+Shawn Henry: Thanks everyone.
+
+(onscreen URLs: ai.azure.com aka.ms/build26-brk243 aka.ms/foundry/discord) 
+
+[ Applause ]
+
+END

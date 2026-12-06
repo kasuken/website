@@ -1,0 +1,14 @@
+## Short Summary
+
+Caroline Matthews, an applied AI architect at Anthropic, walks through four "frontiers" of agentic coding with Claude in Microsoft Foundry: what agents may touch, how they know they are right, what they can perceive, and when and where they run. She demos Claude Code auto mode, an adversarial reviewer ("Oracle") agent, Opus 4.8 high-resolution image reasoning for security review, and Opus 4.8 dynamic workflows that built an arcade game while she talked. The message is to keep humans reviewing only the risky or high-value items while agents run long and autonomously.
+
+## Key Takeaways
+
+- **Model lineup in Foundry**: Opus 4.8 (released about a week earlier) is for the hardest, long-horizon work; Sonnet 4.6 is the recommended cost-effective starting point for coding; Haiku suits fast, high-volume summarization and classification. Prompting and safety carry across models. SWE-bench Verified rose from 49 to 87.6 over six model generations, and benchmark runs have lasted 14.5 hours.
+- **Auto mode (research preview)**: A classifier sits between requests and the model, allowing low-risk actions (reading files, running tests) while still asking about risky ones such as arbitrary destructive bash. It is presented as a safer alternative to dangerously skipping permissions, with a stated 0.4% false-positive rate; over-eager actions remain a known issue.
+- **Build the evaluator first**: Use a separate judge agent rather than the one that wrote the code. A planner, generator and evaluator pattern was described, with a case study where 16 parallel agents building a C compiler were judged against GCC. Invest most effort in tests and evaluators.
+- **Adversarial reviewer demo**: In a split terminal, a generator wrote a bill-split function; a separate reviewer told to be as tough as possible wrote a failing test (dropped cents), and the writer then fixed the code.
+- **Perception**: Claude in Chrome (real Chrome) and computer use let agents see what they build. Opus 4.8 handles higher-resolution images; a pen-testing vendor reportedly went from 58% with Opus 4.6 to 98% success, and the Foundry demo found several security risks in a screenshot that the audience mostly missed.
+- **Dynamic workflows (new with Opus 4.8)**: A single "build an arcade game" prompt spawned three design agents, a picker agent chose "Neon Ascent", four agents tested it, and issues were fixed, all in about 15 minutes; the `/workflows` command shows the agents.
+- **Run anywhere, longer**: Agents can run from the terminal, be approved from a phone, use loops and scheduled tasks, parallel work, ultra plan, and voice. Claude Code's rewind lets you reset files and the prompt state.
+- **Keep humans where it matters**: The goal is not to remove humans but to focus them on risky and high-value decisions.

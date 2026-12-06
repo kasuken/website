@@ -1,0 +1,838 @@
+WEBVTT
+
+00:00:00.360 --> 00:00:01.920
+Anush Elangovan: Good
+afternoon, everyone.
+
+00:00:01.920 --> 00:00:03.780
+Can you hear me okay?
+
+00:00:03.780 --> 00:00:06.540
+Perfect. Awesome.
+
+00:00:06.540 --> 00:00:08.820
+Thanks for joining
+us this afternoon.
+
+00:00:08.820 --> 00:00:13.170
+So we're going to
+speak about AMD,
+
+00:00:13.170 --> 00:00:17.370
+AMD software stack ROCm
+and, more importantly,
+
+00:00:17.370 --> 00:00:23.500
+a pervasive software platform
+that goes from client to cloud.
+
+00:00:24.750 --> 00:00:30.760
+So we're going to talk about
+speed, speed of execution
+
+00:00:31.770 --> 00:00:37.020
+in the era of AI, and why
+execution speed matters most.
+
+00:00:37.020 --> 00:00:39.660
+Then we'll talk about
+the ROCm stack itself,
+
+00:00:39.660 --> 00:00:44.640
+unified AI software layer
+which is fully open source
+
+00:00:44.640 --> 00:00:49.530
+and is available for everyone
+to hack on, move at the speed
+
+00:00:49.530 --> 00:00:53.910
+at which you can execute, and
+then talk about some tidbits
+
+00:00:53.910 --> 00:00:56.050
+about AI and production.
+
+00:00:57.210 --> 00:00:59.910
+So why speed the moat?
+
+00:00:59.910 --> 00:01:02.340
+So I think one of the
+things that we got
+
+00:01:02.340 --> 00:01:07.850
+to recognize is previous
+platform shifts took years
+
+00:01:07.850 --> 00:01:08.540
+to play out.
+
+00:01:08.540 --> 00:01:12.710
+Mobile, internet, all of
+this played out over years,
+
+00:01:12.710 --> 00:01:16.700
+and you could actually adapt
+to it over multiple months
+
+00:01:16.700 --> 00:01:19.440
+of processing such a change.
+
+00:01:19.440 --> 00:01:24.060
+If you looked at the
+mobile transition, cloud,
+
+00:01:24.060 --> 00:01:29.640
+all of them were multiple
+years in motion.
+
+00:01:29.640 --> 00:01:34.740
+But this time it's happening
+in mere months or even weeks.
+
+00:01:34.740 --> 00:01:38.820
+Something that was really
+important last week is no longer
+
+00:01:38.820 --> 00:01:40.620
+important today.
+
+00:01:40.620 --> 00:01:45.870
+Models that everyone
+was talking about is --
+
+00:01:45.870 --> 00:01:50.760
+I don't know if people still
+remember, even six months ago,
+
+00:01:50.760 --> 00:01:55.470
+RAG was the thing, and now it's
+like if you ask someone RAG,
+
+00:01:55.470 --> 00:01:57.450
+they're like, "What RAG?"
+
+00:01:57.450 --> 00:02:00.240
+It's moved on so fast.
+
+00:02:00.240 --> 00:02:04.620
+So the advantage is not
+the technology itself.
+
+00:02:04.620 --> 00:02:08.040
+The advantage is how fast you
+can adopt to the technology,
+
+00:02:08.040 --> 00:02:12.780
+and when software becomes
+tokens, the advantage shifts
+
+00:02:12.780 --> 00:02:14.400
+to execution velocity.
+
+00:02:14.400 --> 00:02:17.790
+And so what we want to focus
+on is execution velocity,
+
+00:02:17.790 --> 00:02:22.020
+and at AMD, we are super dialed
+into this to make sure that,
+
+00:02:22.020 --> 00:02:25.680
+one, you have all the
+tools, all the software,
+
+00:02:25.680 --> 00:02:30.090
+and the ability to
+act at that speed.
+
+00:02:30.090 --> 00:02:34.980
+And increasingly, what happens
+is, what you used to do
+
+00:02:34.980 --> 00:02:39.900
+for regular syntax
+implementation, all of that kind
+
+00:02:39.900 --> 00:02:43.620
+of disappears, and value
+moves upstream to intent.
+
+00:02:43.620 --> 00:02:47.700
+So you start with what you
+want to do and you define what
+
+00:02:47.700 --> 00:02:51.780
+that is and then let
+agents operate for you.
+
+00:02:51.780 --> 00:02:56.130
+And then that is also why you
+can massively parallelize the
+
+00:02:56.130 --> 00:03:00.480
+wingspan of what strong
+individual contributors are able
+
+00:03:00.480 --> 00:03:03.180
+to do is immense.
+
+00:03:03.180 --> 00:03:08.970
+It's like multi-threading
+in an AMD CPU core.
+
+00:03:08.970 --> 00:03:11.430
+You get so many
+threads to operate on,
+
+00:03:11.430 --> 00:03:15.990
+and each one is operating
+for you continuously.
+
+00:03:15.990 --> 00:03:22.080
+And all of this compounds, and
+so when you execute in parallel,
+
+00:03:22.080 --> 00:03:25.800
+what you're doing is you're
+actually evaluating in parallel,
+
+00:03:25.800 --> 00:03:27.990
+you're building in parallel,
+you're testing in parallel,
+
+00:03:27.990 --> 00:03:31.380
+and all of this moves fast, and
+then that starts to compound
+
+00:03:31.380 --> 00:03:37.980
+with the feedback brought
+into the entire pipeline.
+
+00:03:37.980 --> 00:03:43.830
+So let's take a look at
+what AMD's software stack
+
+00:03:43.830 --> 00:03:45.840
+and hardware stack looks like.
+
+00:03:45.840 --> 00:03:49.980
+So AMD's hardware is pervasive.
+
+00:03:49.980 --> 00:03:55.950
+AMD is uniquely positioned in
+laptops, desktops, workstations,
+
+00:03:55.950 --> 00:04:01.410
+edge AI, physical AI,
+cloud, and data center.
+
+00:04:01.410 --> 00:04:03.960
+Across the entire
+spectrum of compute,
+
+00:04:03.960 --> 00:04:06.360
+you have AMD's presence.
+
+00:04:06.360 --> 00:04:09.390
+With this pervasive
+AI hardware layer,
+
+00:04:09.390 --> 00:04:12.630
+now what we're doing is building
+a pervasive software layer.
+
+00:04:12.630 --> 00:04:16.980
+And so what this provides us is
+the ability to operate not just
+
+00:04:16.980 --> 00:04:22.170
+in your personal space, on
+your laptop, on your desktop,
+
+00:04:22.170 --> 00:04:27.900
+but increasingly to burst
+into other areas of compute,
+
+00:04:27.900 --> 00:04:30.720
+like the cloud footprint
+
+00:04:30.720 --> 00:04:35.490
+or AMD Instinct GPUs
+in your data center.
+
+00:04:35.490 --> 00:04:41.460
+So ROCm itself has
+a deep philosophy
+
+00:04:41.460 --> 00:04:47.370
+that we all rally around,
+which is, it is open.
+
+00:04:47.370 --> 00:04:50.610
+We strongly believe that
+open source allows us
+
+00:04:50.610 --> 00:04:55.020
+to not just move fast, it lifts
+the boat for everyone, right?
+
+00:04:55.020 --> 00:04:59.460
+It's a common good.
+
+00:04:59.460 --> 00:05:04.500
+And so the philosophy of open is
+very important for us at ROCm.
+
+00:05:04.500 --> 00:05:07.500
+And then increasingly,
+what we had been investing
+
+00:05:07.500 --> 00:05:11.940
+in is abstractions, whether it's
+kernel programming, inferences,
+
+00:05:11.940 --> 00:05:14.520
+inference engines, serving,
+
+00:05:14.520 --> 00:05:17.940
+and what this provides us
+is the ability to kind
+
+00:05:17.940 --> 00:05:21.390
+of give you the right layering
+for developers to rely
+
+00:05:21.390 --> 00:05:24.870
+on our SDKs and our
+platform without having
+
+00:05:24.870 --> 00:05:26.280
+to worry about the details.
+
+00:05:26.280 --> 00:05:28.710
+And when you get to things
+like kernel programming,
+
+00:05:28.710 --> 00:05:32.100
+using languages like Triton
+allows you to get away
+
+00:05:32.100 --> 00:05:36.473
+from very, very deep
+nuances of the GPU or --
+
+00:05:36.511 --> 00:09:34.143
+[ No audio ]
+
+00:09:34.320 --> 00:09:38.710
+For you to build on top
+of ONNX Runtime GenAI.
+
+00:09:40.500 --> 00:09:43.350
+There are some banner
+numbers with this.
+
+00:09:43.350 --> 00:09:47.700
+With the new ROCm EP, we see
+about 3x faster prefill
+
+00:09:47.700 --> 00:09:52.200
+and about 40% faster
+decode using the ROCm EP,
+
+00:09:52.200 --> 00:09:54.120
+and I think that will
+have an immediate impact
+
+00:09:54.120 --> 00:09:58.380
+in anyone using AMD GPUs.
+
+00:09:58.380 --> 00:10:02.400
+It also supports unified memory
+on Ryzen AI for APUs and up
+
+00:10:02.400 --> 00:10:07.160
+to -- and for models even larger
+than 100 million parameters,
+
+00:10:07.160 --> 00:10:10.520
+and the impact of all of this is
+that you can enable a variety
+
+00:10:10.520 --> 00:10:17.340
+of dense and MOE models on AMD
+platforms just seamlessly.
+
+00:10:17.340 --> 00:10:22.860
+So with that said, let's
+talk about a little bit more
+
+00:10:22.860 --> 00:10:26.070
+on use case-driven
+routing solutions.
+
+00:10:26.070 --> 00:10:28.860
+This is a very interesting
+and exciting topic
+
+00:10:28.860 --> 00:10:33.810
+because until now you had to
+build -- you had to choose.
+
+00:10:33.810 --> 00:10:36.570
+You had to either use
+a frontier model,
+
+00:10:36.570 --> 00:10:41.280
+and I'm sure you dread seeing
+the user limit when you hit it,
+
+00:10:41.280 --> 00:10:43.560
+or the API throttling
+on the other side.
+
+00:10:43.560 --> 00:10:44.430
+It's not your problem.
+
+00:10:44.430 --> 00:10:47.430
+It's still the
+services throttled.
+
+00:10:47.430 --> 00:10:52.320
+What we have built is a
+solution that can start
+
+00:10:52.320 --> 00:10:58.920
+with seamlessly processing
+your intent and then routing
+
+00:10:58.920 --> 00:11:03.810
+to either local LLMs
+or to cloud providers,
+
+00:11:03.810 --> 00:11:08.700
+not just for cost reasons,
+but also for privacy reasons
+
+00:11:08.700 --> 00:11:13.860
+and being able to give you
+a scalable burst capacity
+
+00:11:13.860 --> 00:11:21.660
+of thinking, burst capacity
+of just cost, even,
+
+00:11:21.660 --> 00:11:25.770
+like when you need to do your
+quote/unquote ultra-think,
+
+00:11:25.770 --> 00:11:30.120
+it's okay to go to the frontier
+model, but for most of your send
+
+00:11:30.120 --> 00:11:33.960
+and search and grep, it
+can all run locally,
+
+00:11:33.960 --> 00:11:35.520
+and you can save a lot
+
+00:11:35.520 --> 00:11:39.870
+of API calls just
+going up to the cloud.
+
+00:11:39.870 --> 00:11:42.600
+So what we're going to
+do in a couple slides,
+
+00:11:42.600 --> 00:11:48.270
+we're going to show you a
+demo of this, but yeah,
+
+00:11:48.270 --> 00:11:56.520
+so this gets you the ability to
+go from different prompts and go
+
+00:11:56.520 --> 00:12:00.390
+through a semantic router,
+your Lemonade SDK and then
+
+00:12:00.390 --> 00:12:04.770
+to the corresponding back end.
+
+00:12:04.770 --> 00:12:07.500
+So just walking that
+forward a little bit,
+
+00:12:07.500 --> 00:12:08.460
+this is a little overview
+
+00:12:08.460 --> 00:12:12.300
+of how we would be
+doing hybrid workflows,
+
+00:12:12.300 --> 00:12:15.540
+and so your client applications,
+which are your web, email,
+
+00:12:15.540 --> 00:12:19.440
+internal tools, etc., use
+your normal OpenAI endpoint,
+
+00:12:19.440 --> 00:12:23.520
+and it is terminated
+on your on-by-proxy
+
+00:12:23.520 --> 00:12:27.870
+with the vLLM semantic router,
+and then that allows you
+
+00:12:27.870 --> 00:12:32.130
+to select which model you
+want to hit in the back end,
+
+00:12:32.130 --> 00:12:34.530
+and that pairs up with
+the Lemonade router,
+
+00:12:34.530 --> 00:12:37.590
+and that gives you the
+ability to choose based
+
+00:12:37.590 --> 00:12:42.360
+on the complexity, the task,
+which of these models you want
+
+00:12:42.360 --> 00:12:45.570
+to pick up, and that
+could be your Qwen 3.5
+
+00:12:45.570 --> 00:12:50.230
+or any cloud frontier models
+that you want to leverage.
+
+00:12:51.720 --> 00:12:53.070
+So now that we have this,
+
+00:12:53.070 --> 00:12:55.530
+let's see if we can see
+this in a live demo.
+
+00:12:55.530 --> 00:12:57.360
+I'm going to get Satya on stage.
+
+00:12:57.360 --> 00:12:59.170
+Satya, come on.
+
+00:13:05.100 --> 00:13:05.940
+Satya: Thank you, Anush.
+
+00:13:05.940 --> 00:13:10.170
+So this is a live demo of
+what Anush has just shared.
+
+00:13:10.170 --> 00:13:13.800
+So for this, we're using
+vLLM semantic router.
+
+00:13:13.800 --> 00:13:16.890
+It's an open source
+framework from VLLM.
+
+00:13:16.890 --> 00:13:20.100
+So what it essentially does
+is, it takes LLM stacks
+
+00:13:20.100 --> 00:13:23.130
+and then routes it to a right
+model at the right time.
+
+00:13:23.130 --> 00:13:27.540
+So it does this using a
+predefined configuration file
+
+00:13:27.540 --> 00:13:29.850
+where we define our
+routing logics.
+
+00:13:29.850 --> 00:13:32.760
+So as you can see here,
+we have a bunch of layers
+
+00:13:32.760 --> 00:13:36.120
+where we define domains,
+keywords, and complexity,
+
+00:13:36.120 --> 00:13:38.940
+context, length, and then,
+like Anush was saying,
+
+00:13:38.940 --> 00:13:42.180
+we also define our
+jailbreak and PII prompts,
+
+00:13:42.180 --> 00:13:46.560
+and based on these routing
+layers, the router decides
+
+00:13:46.560 --> 00:13:49.500
+where a specific
+prompt has to go to.
+
+00:13:49.500 --> 00:13:53.190
+So we have three
+models loaded here.
+
+00:13:53.190 --> 00:13:55.560
+One is for classifying
+a given prompt
+
+00:13:55.560 --> 00:14:00.480
+into 14 different domains,
+like computer science,
+
+00:14:00.480 --> 00:14:02.010
+sociology, or biology.
+
+00:14:02.010 --> 00:14:03.660
+These are some of the examples.
+
+00:14:03.660 --> 00:14:06.210
+And then we also have
+a jailbreak detection
+
+00:14:06.210 --> 00:14:08.490
+and also PII detection.
+
+00:14:08.490 --> 00:14:12.360
+So this is the brain of
+the VLLM semantic router.
+
+00:14:12.360 --> 00:14:17.200
+So if we take a look at
+the -- one of the --
+
+00:14:20.340 --> 00:14:22.140
+So if we take a look
+at one of the layer
+
+00:14:22.140 --> 00:14:25.560
+where we have jailbreak and
+PII, so this gets routed
+
+00:14:25.560 --> 00:14:32.280
+to a local model running
+on the Ryzen AI laptop,
+
+00:14:32.280 --> 00:14:35.010
+and for any other complex
+prompts, it gets routed
+
+00:14:35.010 --> 00:14:38.040
+to a cloud model where we
+have Azure plugged in.
+
+00:14:38.040 --> 00:14:42.720
+So if we go to the playground,
+and then I'll start
+
+00:14:42.720 --> 00:14:49.930
+with a simple prompt, like my
+phone number is, put nine --
+
+00:14:57.540 --> 00:15:01.230
+So the idea is, since I'm
+sharing private data,
+
+00:15:01.230 --> 00:15:03.240
+it is supposed to go
+to a local model.
+
+00:15:03.240 --> 00:15:06.300
+So as you can see, it flagged
+it as a sensitive PII
+
+00:15:06.300 --> 00:15:08.880
+and then it went to
+a Lemonaide server.
+
+00:15:08.880 --> 00:15:13.380
+So this is open source, so like
+with AMD, it runs efficiently
+
+00:15:13.380 --> 00:15:16.200
+on our AMD hardware,
+and as you can see,
+
+00:15:16.200 --> 00:15:18.630
+it loaded a Qwen 3.5 9B model,
+
+00:15:18.630 --> 00:15:22.560
+and all the entire prompt
+got processed locally.
+
+00:15:22.560 --> 00:15:26.380
+Now, if I send a
+complex question
+
+00:15:27.510 --> 00:15:30.210
+which might not
+need a local model,
+
+00:15:30.210 --> 00:15:34.260
+so the idea is this should
+go to a cloud model.
+
+00:15:34.260 --> 00:15:38.310
+So in this case, it's
+going to a GPT 4.1 mini.
+
+00:15:38.310 --> 00:15:39.840
+So this is hosted on Azure,
+
+00:15:39.840 --> 00:15:45.240
+and we can efficiently tune our
+configuration file, this brain,
+
+00:15:45.240 --> 00:15:49.020
+to route our questions between
+any set of models as long
+
+00:15:49.020 --> 00:15:52.290
+as the model is
+exposing an endpoint.
+
+00:15:52.290 --> 00:15:55.630
+Let's go back and --
+oh, it's still running.
+
+00:16:01.860 --> 00:16:04.380
+Yeah.
+
+00:16:04.380 --> 00:16:04.770
+That's it.
+
+00:16:04.770 --> 00:16:05.980
+Thank you.
+
+00:16:07.650 --> 00:16:09.340
+Anush Elangovan: Thanks, Satya.
+
+00:16:12.120 --> 00:16:13.320
+Thank you.
+
+00:16:13.320 --> 00:16:16.270
+So I hope that was not your
+real phone number (laughter).
+
+00:16:17.340 --> 00:16:21.690
+But as you can see in the demo
+that Satya showed us, we have --
+
+00:16:21.690 --> 00:16:25.590
+oh, I think -- is that good?
+
+00:16:25.590 --> 00:16:26.334
+Let's do the demo.
+
+00:16:31.592 --> 00:16:37.260
+Oh, that's okay.
+
+00:16:37.260 --> 00:16:41.490
+So as you can see in the
+demo that Satya showed us,
+
+00:16:41.490 --> 00:16:48.210
+the ability to semantically
+choose which model you hit
+
+00:16:48.210 --> 00:16:50.790
+and where you hit is
+the important part
+
+00:16:50.790 --> 00:16:53.160
+of our overall client
+to cloud story.
+
+00:16:53.160 --> 00:16:56.550
+This allows you the
+flexibility and the security
+
+00:16:56.550 --> 00:17:01.440
+to use the models that are
+most relevant for your task
+
+00:17:01.440 --> 00:17:04.800
+with the safety, the safety
+guards that we want to have
+
+00:17:04.800 --> 00:17:07.950
+in place, like your phone number
+or Social Security number
+
+00:17:07.950 --> 00:17:11.640
+that you don't want to
+expose in a public setting.
+
+00:17:11.640 --> 00:17:18.570
+With that said, I think our key
+takeaway message now is software
+
+00:17:18.570 --> 00:17:24.120
+is now tokens and time, and
+what that literally means is,
+
+00:17:24.120 --> 00:17:30.390
+if there is any gaps in anything
+that you see which is attributed
+
+00:17:30.390 --> 00:17:32.970
+to software, it is
+a matter of time
+
+00:17:32.970 --> 00:17:35.100
+and just applying
+the right tokens.
+
+00:17:35.100 --> 00:17:38.970
+With that said, we definitely,
+at AMD, are like super focused
+
+00:17:38.970 --> 00:17:42.060
+on applying those tokens to
+cover the entire breadth
+
+00:17:42.060 --> 00:17:47.670
+of software, from our ROCm EP
+to our client to cloud story,
+
+00:17:47.670 --> 00:17:54.090
+and just base enablement of the
+entire software stack to agents.
+
+00:17:54.090 --> 00:17:58.410
+Increasingly, we think it is
+going to be a very agentic world
+
+00:17:58.410 --> 00:18:03.930
+and that is fast accelerating,
+and we are here to support that.
+
+00:18:03.930 --> 00:18:07.140
+So with that, I think
+I'll wrap it up.
+
+00:18:07.140 --> 00:18:10.590
+If there are any questions,
+happy to answer any questions.
+
+00:18:10.590 --> 00:18:16.020
+You know, just we'll
+see if there's -- cool.
+
+00:18:16.020 --> 00:18:16.520
+Thank you.
+
+00:18:16.520 --> 00:18:20.860
+[ Applause ]

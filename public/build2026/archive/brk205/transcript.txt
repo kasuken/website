@@ -1,0 +1,741 @@
+Microsoft BuildJune 2-3, 2026Session: BRK205Speakers: David Folwer, David Fowler, Maddy Montaquila
+
+[ Music ]
+
+Maddy Montaquila: We are live. Hello, everybody. 
+
+David Fowler: Yay! 
+
+Maddy Montaquila: This is the coolest demo happening at this time slot, I promise. 
+
+David Fowler: This is overflow -- it's not. 
+
+Maddy Montaquila: It's not overflow. Thank you for coming. If you have any problems hearing, I know it's loud in here because there's other sessions happening. There are headsets in the back, so you can actually get your own volume and turn it up manually. 
+
+David Fowler: Can I get one? 
+
+Maddy Montaquila: Keep it low because we talk really loud. So, you know, but if you need that. Welcome to Aspire for Agents: Transform How You Build and Deploy Distributed Apps. How many people here think they are building a distributed app? Okay, how many people have a website with a database? Okay, that's a distributed app. So, good job self-identifying. I'm Maddy Montaquila. I am a PM for Aspire. 
+
+David Fowler: I'm David, the boss. 
+
+Maddy Montaquila: He thinks he is. No one's allowed to report to him. That was written out. 
+
+David Fowler: It'd be a bad day. 
+
+Maddy Montaquila: We are going to try and show a lot in 45 minutes, but we have Beth on our team at the booth, and then we'll go back to the booth right over in the DevTools and Framework section after this talk for Q&amp;A if people want to come by and get a sticker and say hi. We are here to talk about Aspire. Who has used Aspire? 
+
+Oh -- oh, we got a good room here! So the slides we're going to try to blow through because we want to mostly do code. The reason I'm going to show the slides, A, is so that if you watch the recording back, you can pause it, and B, so that you can screenshot them and send them to your coworkers when they ask you what Aspire is. Right, easy peasy. The latest way we've been talking about Aspire is that any modern distributed app, you can pick anything out of any of these boxes. It is confusing, right? The second you go from just one NPM run to NPM run and Docker Compose up, or to NPM run and a.NET run, and you have to make sure the ports are in the right places, or your agent starts running an NPM run, and then it trips over itself and stops it, and then it's like, oh, the app died. 
+
+Oh, I have to restart the app. The second any of that starts happening, apps get complicated. And what we do in the Dev Loop doesn't always translate well to deployment. So when you have something that works on your box 
+
+it may work in isolation but then you try to put it up in a containerized environment or an app service or in a vanilla Kubernetes cluster or your own hand-rolled deployment runtime and it doesn't work or feel at all the same as it did when you were developing it locally. And that was originally the premise of Aspire. It was twofold. One was to turn on things that we thought you should turn on in an app, which is much less important now because Copilot does that for you or your agent. But the other was to glue, stick together all the individual pieces of your stack so that when you run locally, it feels as close to real life as possible, and you're able to compose and debug that in an actually meaningful way instead of everything in isolation. 
+
+So the one-liner, Aspire is an agent-ready code-first tool to compose, debug, and deploy any distributed app.    
+
+David Fowler: That's one line? 
+
+Maddy Montaquila: That's one line. It's almost a run-on sentence, but grammatically it is correct, and it uses an Oxford comma. 
+
+Thank you very much. I expect that to be used always. If people say, what's Aspire? And we're like, well... 
+
+I've seen a bunch of people who have been by the booth this week, too, just asking what it is. And we're like, it's a tool, it's a tool. It's kind of like a Bootstrapper. It's kind of like Docker Compose, replacement, better types. You have to really dive into it to get it, but there's a lot of individual pieces, and what's good to know about Aspire is all of the pieces can be wielded on their own. So we talk about the CLI as the thing that actually runs everything 
+
+all the other pieces but there's this app host file which is where we're going to spend most of the time today talking about how to build out an app host to be a custom developer experience for your app. There are our integrations, which are how we package up what we think the right way to turn on, run, and connect to resources locally and in the cloud are, and you can totally overwrite those however you need. And then we have a dashboard, which you can run completely in isolation of an app host. You don't need to have a fully Aspire-ified app to use the dashboard. There's a really good demo on the VS Code YouTube right now of using the Aspire dashboard as just a standalone open telemetry viewer to see what your Copilot is doing, because it emits telemetry now. 
+
+So you can see all the tokens and things it's doing and all the tool calls and turns and everything. There's a lot.    
+
+David Fowler: The best way to onboard your team is to use the dashboard as a viewer, and that becomes the Trojan horse for more stuff. 
+
+Maddy Montaquila: Yeah. That's how we sneak Aspire into everything. We say one of our main principles for Aspire a lot of times is, how is this different than Pulumi? How is this different than insert cloud IAC thing here? Aspire really is about the developer experience first, and then taking the developer experience and translating that into something that's ops-appropriate, ops-friendly. So we have never thought -- originally when we started building Aspire, we were in no way trying to replace deployment manifests. At this point, the app host has become so mature that you can use the same file to generate manifests and assets to run on whatever deployment runtime you want. I do it, I have apps that a couple hundred people hit every month that are fully -- my CI is Aspire Deploy. 
+
+David Fowler: Your side hustle? 
+
+Maddy Montaquila: My side hustle. I mean, it's bingo. It's not really, it's not good. 
+
+[ Laughs ]
+
+ The point being your app host that one file becomes a single source of truth for both dev and deploy and there's no config drift. Which is very helpful, especially in this world where we're moving like a million miles an hour. Our integrations, we have 110 hosting -- we have a lot. 
+
+The point of Aspire and all of our integrations is that they're all built on the same primitives. So you have access to every single thing that we use to build out custom experiences for Redis or for Azure Container Apps or for Elastic Cache. Like, insert thing here. Those same primitives are accessible to everyone. So your app host can literally be just like, run LS. 
+
+Run Grep, and that is a fully valid app host. And everything is built on that. So it's code, it's code. 
+
+You can comment it out, you can IF statement it. You can use launch profiles, I don't care.    
+
+David Fowler: We had an Aspire Fridays where the team that built Codespaces came on, and they turned their random script in the repository into an app host, and it made it super nice and organized. 
+
+Maddy Montaquila: It was amazing, it was so cool. And then this is a screenshot of the dashboard. I'm not going to dissect it here. It's more fun to do it -- click clacky. But if you don't know what OpenTelemetry is, OTel, we'll call it OTel for the rest of the day. OpenTelemetry, it's the eminent standard of tracing. 
+
+David Fowler: Telemetry, tracing logs, metrics. 
+
+Maddy Montaquila: Yeah, and it works in container resources, backends, front ends, a lot of stuff. And then in the last, I don't know, year-ish, I don't know if anyone's heard of this thing called, like, AI. It's, like, around a little bit. 
+
+David Fowler: Hold on, who here has heard about OTel or OpenTelemetry? 
+
+Maddy Montaquila: OTel. Oh, that's good, that's awesome. 
+
+David Fowler: Okay, who here is using coding agents? 
+
+Maddy Montaquila: Good, good answer, good. If you ask your coding agent to put OTel in your app for you, it will do it in one shot. That works now. So, very exciting. We have spent a lot of time building certain features of Aspire out specifically to optimize your coding agent's interaction with your app -- experience, usability. And so what we've done, I think the last, like, seven, eight, nine months -- 
+
+David Fowler: That's the old slide-- 
+
+Maddy Montaquila: Oh, yeah, we have more skills now. 
+
+David Fowler: There's more skills. 
+
+Maddy Montaquila: But this slide is better. What we do with Aspire is we try to give your agent, we do give your agent, a deterministic harness on how the app runs and how it all connects to each other. So when you start up a new session, you don't have to -- it doesn't grep through all the files and figure out your read me and, oh, I need to start this and then I need to start this and just fall over itself. There is a single source of truth for how your app runs and how everything connects to each other that your agent can just, one CLI command. 
+
+David Fowler: Inspect it. 
+
+Maddy Montaquila: And we've built a ton of features into the CLI, specific for agents that you can use. 
+
+They're just CLI calls. But we do -- we'll show a little bit, but we do things like, we manage your ports for you so that if you're doing multiple agents and multiple work trees, you don't have to deal with everything trying to launch on 3000 or 8080 and them all conflicting. We have a bunch of integrations specifically for getting more information back out to the coding agent. So we'll show you how you can debug a browser and actually get your F12 developer logs into the coding agent without having to take a screenshot and paste it in. There is a whole bunch of stuff we do. But Aspire is really dev first, human first, person sitting, typing or prompting or whatever it is now. 
+
+And then we just try to bring the same experience we give you to coding agents and on the other side, like to people new to your team coming in and sitting in and onboarding.    
+
+David Fowler: Yep. 
+
+Maddy Montaquila: We make it really easy, so -- how did I do? Oh, my God, I said under 10 minutes. 
+
+David Fowler: Pretty good, pretty good. 
+
+Maddy Montaquila: Nailed it, I nailed it. 
+
+David Fowler: Okay, so we're going to just to give a -- has everyone seen the Aspire site? Wonderful. The docs are updated super often now. We have AI, we actually automate docs -- humans review them, but every change that goes into Aspire gets sent a PR to the docs repository. So now our docs should be pretty up to date with our product, which is a big win for us because it was not that way in the beginning. So, go here and get information. We change Aspire -- we ship every four weeks. 
+
+Maddy Montaquila: Ish. 
+
+David Fowler: Four-ish weeks. And there are big changes, so it's worthwhile if you want to keep up to date with what's going on, look here to figure out what's new. 
+
+Maddy Montaquila: Aspire.dev. Easiest thing to remember. 
+
+David Fowler: Aspire.dev. That was fun to get, to buy. We ship 13.4 on Monday at, like, 3 p.m., and there's a 13.42 now. 
+
+Maddy Montaquila: Yeah, we serviced it. 
+
+David Fowler: We just shipped two patches, oops. Bugs, but whatever. So I will not update in the talk live because that will be fun, I will do it at the end. 
+
+Maddy Montaquila: Yeah. 
+
+David Fowler: But I want to show you the app we have for Build. So this idea, we're all about agents now. 
+
+So agents need to exist. And you can imagine a problem where you want to book an appointment in your calendar, right? So you do it, you book an appointment. But you want the agent to go off and do really smart things. Like, tell me on that day if I should wear, like, long pants or short pants. 
+
+Tell me if there's going to be a conflict. Tell me if I can prep somewhere earlier in the day before the meeting happens. And then for that meeting, if there's an agenda, like, tell me what I should prep for the agenda. I think it's kind of what you would expect coming from, like, Google or Office. We built, like, a mini version with Aspire. And the thought process was, how would you build that kind of system, right? 
+
+And it's never one thing. It's, like, the web front end, the backend, the agent runs in the background. It has to be secure. It runs in the sandbox and the container. So when you're dreaming up this system, you're trying to figure out, okay, how do I snap the parts together? What should exist, what should I build them in?    
+
+Maddy Montaquila: I have these Lego bricks. And you're like, how do I get them to all... do the same thing? 
+
+David Fowler: To play together-- so Aspire gives you what you call the Lego baseplate. 
+
+Maddy Montaquila: The little green thing that you stick them on? 
+
+David Fowler: Yeah, and you can just, like, front end, backend, agent, and then do this, right? So this app host was slopped together. 
+
+Maddy Montaquila: In the last 48 hours, by the way. 
+
+David Fowler: Three days, not two days. So I'm going to run Aspire start. So when you use Aspire, you install the CLI, the CLI you get from Aspire.dev. If you go on this wonderful site, there's this button here that no one can figure out what it means. 
+
+Maddy Montaquila: Glenn. 
+
+David Fowler: It's a download link to get Aspire. 
+
+Maddy Montaquila: That's the button you were looking for. 
+
+David Fowler: We are, as of yesterday, in WinGet. So you can WinGet and install Aspire.cli. We are going to be in Homebrew... pretty soon. 
+
+Maddy Montaquila: Pretty soon. 
+
+David Fowler: We'll figure that out. And we'll be in NPM soon. So you can get it from anywhere, so that should just work. So I have the CLI installed. You can run -- it'll help. See the old commands that Maddy loves. So many commands, Maddy. 
+
+Maddy Montaquila: So many commands. 
+
+David Fowler: And then, Aspire, oh -- Apsire. 
+
+Maddy Montaquila: Apsire start. 
+
+David Fowler: Aspire start runs the app host in the background, this is new. Start happened because as coding agents run these long-running commands, they get confused -- 
+
+Maddy Montaquila: Yeah, coding agents hate blocking processes in general. 
+
+David Fowler: Yeah, and some got better at putting it in the background, but for the most part, they're trying to see when the command ends to know when it's done. So start just kicks off the app host in the background, dumps a bunch of information. And now, I can look at my app host, which is an MTS file. This is a big change. If you were not paying attention, Aspire supports both C# and TypeScript now. 
+
+Maddy Montaquila: Yep -- for the app host. For the definition of your app model. 
+
+David Fowler: For the app host itself -- yep. I mean, we support every language in the actual app host itself, but you can offer the app host in C# or TypeScript now in 2026. 
+
+Maddy Montaquila: 2026. And Aspire run is the blocking command version of Aspire start. So we even made shirts that were like, Aspire run, we're so cool. 
+
+David Fowler: Exactly. 
+
+Maddy Montaquila: And then we were like, oh man, we're going to change that. But they both exist, so you can use them both. 
+
+David Fowler: The benefit to this I can kind of see what's on the machine, so I can do Aspire PS and see the running Aspire is on my machine. You can control them, stop them, see the versions. It's kind of a nice way to manage your overall Aspire runs. So I am going to show the app first, and then we'll talk about the dashboard features and what it gives you. 
+
+Maddy Montaquila: Yeah, so what just happened when you did Aspire start is, like, a lot of different things. Aspire is not a runtime. It is not something that's going to host your threads. It is literally a process starter and stopper. 
+
+David Fowler: Process and other things. 
+
+Maddy Montaquila: And other things. But if you think about it, everything's on a thread, right? Somewhere, whether that thread's in Docker or not. So what Aspire just did, if you look at his app host, it ran a couple NPM installs. So it found package JSONs. It said, oh, you have dependencies. Let me make sure those are restored. It ran an NPM run dev with a custom port for the web front end, which is how we handle our port management so that we don't conflict in work trees. It ran -- 
+
+David Fowler: It ran the container image. Postgres and PC web. 
+
+Maddy Montaquila: I mean, you had the container image because we weren't going to make you watch a Docker pull live. But if he did not have the Postgres container, it would go into Docker or Podman or Rancher and pull the container image and then open it up, make sure that the connection values and strings on everything are good to go. And then it starts everything. Everything has a different way of saying it's healthy or not or we just take our best guess. It says everything's healthy, cool, thumbs up. 
+
+David Fowler: Educated guess. 
+
+Maddy Montaquila: Educated guess. So let's look at the app. 
+
+David Fowler: So the app is a really simple app. And because we have Aegis now, you can over-engineer all the UI to make it look beautiful. 
+
+Maddy Montaquila: To make it look like -- 
+
+David Fowler: Beautiful, beautiful. Beautiful. So I can just, like, drag on -- oh, this is so nice. I can drag to book a meeting. 
+
+And I can hit book. So the idea is this, I book a meeting. This is clipped, oh my gosh, I got to fix it. Anyway, it's clipped. I book a meeting and the agent goes off and it runs this background process and it will tell me things like I should book my prep time at 10:45 
+
+10 to 10:45. It's going to be wet in Seattle. I mean, I think this is fixed because it's always raining in Seattle, so it's always wet. 
+
+So wear a raincoat. Travel time, and then a build checklist. So this is the overall demo. 
+
+Like, you book a meeting and the agent runs and it tells you stuff, it's a very simple experience. But behind the scenes, a lot of stuff has to happen to make this all work end-to-end. So, I was making this demo. And I thought to myself 
+
+what are some super useful things you would want to do if you were developing -- I've lost like my thing. 
+
+Where's the browser -- oh, here.    
+
+Maddy Montaquila: Go back, yeah. 
+
+David Fowler: I've lost the plot. So, the app starts. And I was thinking, what would be useful? So you have an app that has events. And I want to be able to kind of clear the calendar to start over and, like, play around, right? And that's a useful thing to have in your app. But it's not really part of the app. So what you would do is build an admin UI somewhere in your app or somewhere, like, on your app. And it would only be for admins. So you'd have auth behind it. The Aspire dashboard. 
+
+Maddy Montaquila: Or you'd just swagger or scaler or something and just, like, raw hit the end point. 
+
+David Fowler: Hit the end points directly. 
+
+Maddy Montaquila: Yeah, it's always fun. 
+
+David Fowler: But for these admin things that aren't part of your app, you can put it somewhere else. So the Aspire dashboard has a way for you to author commands. And commands show up on individual resources. Each one of these is a resource, a container, a process, all these things. 
+
+Maddy Montaquila: Two-finger scroll. 
+
+David Fowler: No, it's, like, much-- it's different. You don't want the zoom? 
+
+Maddy Montaquila: No, I want the nice zoom. 
+
+David Fowler: You want this zoom. 
+
+Maddy Montaquila: Control, two-finger scroll. That zooms, see how nice that is? It zooms. 
+
+David Fowler: What's better? Yeah, okay -- so I added two commands. One is to make a random calendar. And the other one is to clear the calendar. So I can just click on this, ask for a confirmation, clear the calendar. 
+
+And in my app, now they're all gone, right? No more events, pretty cool. And then I can generate a calendar based on Build or based on something random. This is, like, database seeding. So you all have a script NPM script or a script or a CMD script that is 
+
+like run this giant bash file that no one keeps up-to-date. It's always stale, never works. New dev joins your team. 
+
+They run the command, it fails. And their readme is out of date because no one takes care of it, right? That can be part of your app. It can be part of the thing that you run so it's always working. So the goal here is to let you express behavior for individual apps and your projects in the app host. So I can see it with, like, Build information. It should show me a bunch of events now that are, like, Buildy, whatever that means. And this UI is driven by code in the app host. So if I go to the app host --    
+
+Maddy Montaquila: Nope. 
+
+David Fowler: What? 
+
+Maddy Montaquila: We need to show people the dashboard. We have not even shown the-- 
+
+David Fowler: Which dashboard? 
+
+Maddy Montaquila: This dashboard. 
+
+David Folwer: Oh, the features in the dashboard. 
+
+Maddy Montaquila: Yeah. So the dashboard, this is the Aspire dashboard. I know a lot of you are familiar with already using Aspire. But for those of you at home who haven't, there are a lot of things here. It is a really good command center for your app. 
+
+David Fowler: Yep. 
+
+Maddy Montaquila: And like Fowler said, it's all driven from this app host. It's all driven from one file. What we do is we just show it to you in ways that are useful. So the best example, like, click on a resource row here. We know everything about this resource. We know the thread it's running on. We know where it's running from. We know what process it is. But if you keep scrolling, we also are able to -- keep going, keep going, keep going. We are able to actually see and manage all of the config that's been injected to it, mostly through environment variables, right? So in the case of a front end, the number one thing you need in there is your backend URL. 
+
+David Fowler: Yep. 
+
+Maddy Montaquila: And a lot of times you just hard code it and you say, my backend runs on 8080 and that's that. But then your work tree throws up. And so, what we do is we actually are just using environment variables to override common config. It's really not magic. 
+
+David Fowler: Hold on. 
+
+Maddy Montaquila: It feels a little bit magical. 
+
+David Fowler: So team appreciation. 
+
+Maddy Montaquila: It's amazing. 
+
+David Fowler: The amount of stuff we made to work. So for example, this is running on HTTPS. 
+
+Maddy Montaquila: It's using dev certs. 
+
+David Fowler: You have to create certificates. You have to inject certificates for every language, for Node, and they're all different. So each of these integrations, they add Node.js, they add C Sharp. They all encapsulate behaviors for build, debug, dev, deploy for that thing, for Next, for Ubicorn, for Python. And you can encapsulate those behaviors in an integration and they appear as these things. So this looks pretty simple. It's like you call the single line, like, add Node.js app. But it had to inject the OTL config for that specific language. It had to inject the certs for that language. It had to inject the Node environment. This is a, like, Node-specific value. And .NET is different. So we have to understand each language, each integration, and then kind of explain how to convert the Aspire behaviors into that language. 
+
+Maddy Montaquila: The reason I always bring this up is just because a lot of people are like, what magic are you using? 
+
+David Fowler: It's magic. 
+
+Maddy Montaquila: And we're like, we're not. We're just sticking environment variables in the right place. We just have really smart people who know which environment variables need to be set and when. 
+
+David Fowler: Exactly. 
+
+Maddy Montaquila: So it's -- yeah. So if you go to the Traces tab on the side. So this app is instrumented with open telemetry. It's going to pull, like, every second and it's really annoying. If you hit the pause button up top to pause collecting traces -- 
+
+David Fowler: You can pause. 
+
+Maddy Montaquila: You can pause. It's very nice. 
+
+David Fowler: So nice. 
+
+Maddy Montaquila: So open telemetry, like we said, standard for viewing and traces, metrics, and structured logs. 
+
+David Fowler: Yep. 
+
+Maddy Montaquila: So we have a console log viewer. So all your console logs, instead of being between seven different terminals or seven different background tasks in a coding agent, we can consolidate that all here in the dashboard. And then you can filter by resource, of course. You can download all of these and export them, by the way. So when something's really broken, you just download the logs and then you send the whole log stream to your team. And you say, why is this broken, guys? 
+
+David Fowler: You can do it here and I export the logs and traces and metrics. 
+
+Maddy Montaquila: Yeah, there's a lot of buttons. But the traces -- there are. There are a lot of buttons. 
+
+David Fowler: A lot of buttons. 
+
+Maddy Montaquila: The traces, if you click into one of these, we have a full end-to-end trace of when Fowler clicks on a button or when we pull the database or when the agent asks if there's been any changes or anything. You can see this is just a 204 from the worker, which is where the agent runs, into the API, which then hits the Postgres database. 
+
+David Fowler: Yeah. 
+
+Maddy Montaquila: And you can use this to not only debug your flows and see what's going on, but you can also use this to actually profile your app. 
+
+David Fowler: Performance, yeah. 
+
+Maddy Montaquila: Performance-wise. So this is a really good way to be like, why does this call take so long? Oh, it's because it's calling the database 17 times. Like, we could probably streamline that. 
+
+David Fowler: And this is cool for humans. So like, the dashboard, the visuals. 
+
+Maddy Montaquila: If you go back to the Resources tab and you open a browser -- 
+
+David Fowler: Open a browser. 
+
+Maddy Montaquila: Down, down, scroll. There is a way, and we'll show how we did this in code, to annotate web front-end resources as well with the ability to open them in a tracked, debuggable browser, which means that the logs from your F12 can come back into this dashboard and whatever other place you're exporting. So if you also, if you use something like Grafana or Prometheus or whatever, Honeycomb, if you use those for local dev, you can have Aspire also -- Seek is one, Seek. 
+
+David Fowler: Yeah. 
+
+Maddy Montaquila: You can have Aspire export to the Aspire dashboard as kind of the control plane of the actual app and also those tools if you have really built-in reporting and if you're advanced with OTel. 
+
+David Fowler: The theme is just that if you can visualize all the parts of your app, if you can see connections between the front-end, the client app in the browser, the backend, the database -- and you can drag it around for fun for hours, the graph -- it makes it easier to debug these more complex apps. If you have a single app, it's a static file or a database on disk, maybe you don't need Aspire because it's not doing enough for you. But the moment you build anything more real that requires a database or a cache or anything like a front-end and backend, this becomes invaluable. 
+
+Maddy Montaquila: Yeah. 
+
+David Fowler: Right? How many times we've been on stream when the front-end is buggy or it works for five minutes locally, then you deploy it, then it's broken? And just having the end-to-end trace, having the end-to-end loss between client and server, it not only helps us, but it helps agents. So we made a big change in 13.0 where we said everything in the dashboard must be visible to agents. 
+
+Maddy Montaquila: Yep. 
+
+David Fowler: So this is just UI over an API, and the API has to be exposed to both the CLI and the dashboard. So now, in 13.4 and beyond, the agent can do the same things humans can do. So if you said to Copilot or Claude or whatever else 
+
+hey tell me when the app is slow it'll open up Aspire the command line Aspire Aspire OTel and it will get traces 
+
+export them analyze look at the code make changes rerun 
+
+trace again in its loop. And you can kind of optimize a bunch of things. So as a fun story, for 13.4, I was trying to profile why Aspire start was so slow for non-apps. And I instrumented the CLI, the dashboard, the orchestrator, the RPC. We run, like, five things when Aspire start happens, right? And I added it everywhere, and then I added a command that booted the dashboard, ran the thing, got all the traces, and the agent just read it in a loop and optimized, like, four parts of it. Super incredible. 
+
+So once you start giving the agent information, Aspire helps you close the loop.    
+
+Maddy Montaquila: They call it giving the agent eyes or senses or whatever it is. 
+
+David Fowler: Give it eyes, yeah. 
+
+Maddy Montaquila: So okay, so flip back. Let's look at the app host. So Fowler mentioned this. Right now, you can orchestrate, you can author of the app host, the orchestrator in TypeScript or C Sharp. Python, Java, Go, coming soon, God knows what's next. 
+
+David Fowler: Rust. 
+
+Maddy Montaquila: But the way that Aspire works, the way that you build out your app host or app model is with a set of resources. So a resource is the individual line of a thing that shows up in the dashboard. 
+
+David Fowler: So out of the app is one resource. 
+
+Maddy Montaquila: That's one resource. Sometimes it has children resources it brings in, too. 
+
+David Fowler: Yeah. 
+
+Maddy Montaquila: Like, we'll bring in the NPM installer-- 
+
+David Fowler: Yep. 
+
+Maddy Montaquila: by default. You can switch it to PNPM. Like, yes, it works with that. Like, stop asking us. Does it work with this? Yes. It is. It is just -- 
+
+David Fowler: You can ask us still. 
+
+Maddy Montaquila: You can ask us, but I'm going to say yes, just for the record. 
+
+David Fowler: It works. 
+
+Maddy Montaquila: And integrations are our opinions on the right way to turn on a Vite app and to run it. So there's the dev certs, the OTel environment injection. In this case, we're overwriting the port variable for you so that we can manage the port and not Vite. 
+
+David Fowler: And just to appreciate how easy and difficult some of these things are, if you want to enable HTTPS in Vite or Redis, like, that is a whole day of work or a week of work just to figure out how to configure it for that one thing. And then when you want to connect that thing to a separate thing, there is, like, four weeks of work. So take that to everything that you have in your app. I want a Postgres, a front end. So you're using, like, four different technologies because every app now has four different things, right? And you're trying to make sense of it. And the app host helps you reason about all the parts, how they connect, how they pass data across each other, and then how calls work at runtime. 
+
+Maddy Montaquila: Right. 
+
+David Fowler: So we're trying to give you a model for expressing that overall intent, right? 
+
+Maddy Montaquila: So yeah, we give you a lot of, basically, methods that you add on to your builder, to these resources, that let you define the model of your app, how things relate to each other, and in what order. 
+
+David Fowler: Yeah. 
+
+Maddy Montaquila: And what can access what. So the web app here, the Vite app, it is waiting for the API to start and report healthy or 200 before it starts. And then it knows the API exists. It has that reference. So that's passed in as API under HTTP, underscore HTTP is what was in there. 
+
+David Fowler: Yeah. And if you look here, like, you don't see any port numbers, right? That's key. So this thing is saying, add a Vite app with a computer environment, ACA, set the environment variable API-based URL, but get the endpoint from the API reference. 
+
+This is how you pass. This is passing in a specific endpoint called HTTP from the backend to the front end. And this is important because when it resolves locally, it is some local host address that's random. When you deploy it, when you go somewhere else, when you change the environment, you have a reference to the endpoint. 
+
+You don't have, like, the value. You don't have hardcore port 8000. You don't have the HTTPS or HTTP port. And we spend so many hours, like, trying to figure out how to go from, like, local environment working, working well, you're super happy. You deploy it to Azure, somewhere in Azure or somewhere remotely, and the endpoints change. Or HTTPS isn't on. 
+
+Or HTTP is on. So we handle that for you. We handle, if you use references, if you use our model, we will do the work to kind of, like, figure out, in that environment, what are all the quirks? 
+
+How do you manage HTTPS in this environment? How do you configure it to start to that environment? And we do all the mapping to turn this super simple-looking model into, like, if you want this to work in that environment, this environment, these five things. 
+
+So it's this, like, master configurator for your, like, dev app, right?    
+
+Maddy Montaquila: So scroll through this a little bit, because there's a lot in this app host. We'll talk a bit about Foundry. 
+
+David Fowler: Can you see all? 
+
+Maddy Montaquila: God, you give me heartburn. Yeah, go back to the top. Let's see what we have here. We're doing a bunch. This is a chunky app host. But the first thing in here is just turning on the database. So this is builder.addPostgres Postgres is an integration that we have that pulls down the Postgres database image. You could add on to that. Oh, you have it. With PGWeb, which adds the Postgres web viewer for the database. You could do something, like, with Postgres MCP. 
+
+David Fowler: Yes. 
+
+Maddy Montaquila: Where we will wire up the MCP for you now. You can define that in here, so you don't have to pull and install the MCP on your own anymore. We'll give it the ports that it's running on and whatever. With MCP. 
+
+David Fowler: Where's this thing? 
+
+Maddy Montaquila: With MCP. MCP? 
+
+David Fowler: With MCP server. 
+
+Maddy Montaquila: Oh. Sorry. I don't know what the command is called. I thought it was Postgres MCP. 
+
+David Fowler: IntelliSense. Bad IntelliSense. 
+
+Maddy Montaquila: Bad IntelliSense. Yeah, I'm terrible at IntelliSense. 
+
+David Fowler: You're bad at IntelliSense. 
+
+Maddy Montaquila: We're checking in some environment variables here. We're saying, hey, is this running in this mode? Should we enable inference with the Copilot SDK here or not? We're processing environment variables to kind of determine the run mode. What's cool about environment variables, if you use the built-in Aspire parameters, is what we call, like, strongly resourced environment variables that you define in the app host. You can set and unset and change those within the dashboard or over the CLI. 
+
+David Fowler: I should do that, shouldn't I? 
+
+Maddy Montaquila: You should do that. 
+
+David Fowler: Okay, let me do it. So I'm going to set this environment variable. 
+
+Maddy Montaquila: What? Go into the dashboard. 
+
+David Fowler: What? 
+
+Maddy Montaquila: Oh. 
+
+David Fowler: Let's go all the way. 
+
+Maddy Montaquila: You misspelled inference. 
+
+David Fowler: Did I? 
+
+Maddy Montaquila: Inferece. There you go. 
+
+David Fowler: No, this is -- 
+
+Maddy Montaquila: Aspire stop. 
+
+David Fowler: Just this. It'll work, right? 
+
+Maddy Montaquila: I don't know. I don't know if this is going to work. 
+
+David Fowler: Probably. 
+
+Maddy Montaquila: Okay. 
+
+David Fowler: Hopefully. Keep going. 
+
+Maddy Montaquila: So did it work? 
+
+David Fowler: Yeah. 
+
+Maddy Montaquila: Okay, good. 
+
+David Fowler: Of course. 
+
+Maddy Montaquila: Good. Okay. So what that just did was turn on a whole new resource that's defined in the app host. That's Microsoft Foundry. So Foundry is a -- 
+
+David Fowler: Our agent PAZ, our agent platform. 
+
+Maddy Montaquila: Agent PAZ, yeah. I think everyone's probably heard about it. 
+
+David Fowler: Has anyone ever used Foundry? 
+
+Maddy Montaquila: Any Foundry? 
+
+David Fowler: Azure Foundry? 
+
+Maddy Montaquila: Oh, nice. 
+
+David Fowler: It's brand new. 
+
+Maddy Montaquila: You can go bother Glenn with your issues after. 
+
+David Fowler: In the back, yeah. 
+
+Maddy Montaquila: He's shaking his head. He's in the scally cap. So I'll just argue with him. What we do with Foundry is at dev time, if you are authenticated anywhere on your machine with Azure, whether that's the Azure CLI or VS Code or EZD, what we do is say, hey, we know that you have an Azure account. Would you like us to provision a resource for you to develop against? So the dashboard pops it. This comes in as part of our Foundry integration. The dashboard's going to pop it and say, hey, I need resources for your Azure subscription. So if you hit "Enter Values" -- 
+
+David Fowler: This happens for any Azure resource, not just Foundry. 
+
+Maddy Montaquila: Yes, any Azure resource. You can also build this experience out for anything. 
+
+David Fowler: Super important. 
+
+Maddy Montaquila: Super important. 
+
+David Fowler: This is not in Aspire. 
+
+Maddy Montaquila: This is in a package. 
+
+David Fowler: Aspire lets you pop dialogues and show all these fancy UI. This is in the specific Azure, like the Azure-based libraries. It says, I need auth to do anything in Azure. And it says, I'm going to query the Azure CLI on your machine, find your application, and then show you a dialog that you log in to Azure. So normally when you're doing this, you have a readme somewhere in your apps that's out of date. 
+
+Maddy Montaquila: And a.env. 
+
+David Fowler: And a .env. And then some dev joins your team, and then they have to figure out where the creds are. How do you enter my credentials for my subscription? Or maybe it's shared. 
+
+Maddy Montaquila: They have to go into Add Portal. 
+
+David Fowler: Yeah. 
+
+Maddy Montaquila: They have to find the dev sub, they have to copy-paste the subscription ID, and then they have to go and put that in env. 
+
+David Fowler: Put it in env. 
+
+Maddy Montaquila: And then they have to go back and they have to get the tenant ID, and then they have to put that in env. 
+
+David Fowler: Yeah. 
+
+Maddy Montaquila: And then they have to figure out if they want to make a new resource group, they have to do that manually, or they have to, God forbid, use the AZCLI to do it by hand. That's terrifying. 
+
+David Fowler: Yep. 
+
+Maddy Montaquila: The AZCLI now exists solely for Copilot. I will never use it again. Never again. Too many commands. We're picking Sweden and central, because that's where we know the model will probably deploy and run right now, because the Swedes are asleep. 
+
+David Fowler: Woo! So this is cool, because it does a lot of things. It is going to provision the resource in Azure. This model is very much each dev gets their own subscription to be a sandbox. You aren't sharing resources. I can imagine a model where you want to share the same subscription, but you want to have different resource names to avoid conflicts. But we heard from developers that one big source of pain is, like, I am sharing a subscription with my team, and we conflict on the same thing in Azure all the time. So how do you make it so each dev gets their own play space? And they don't have to worry about connection strings or going to the portal or figuring out how to, like, grab the right URL to put into their app once they have it provisioned. 
+
+Maddy Montaquila: Yeah. 
+
+David Fowler: This experience just says, you know, add a foundry resource with reference, passing the value of the foundry resource to my app, and then we populate the data in your environment to make that just work. So we're doing the things you do already. We just, like, codify those as patterns. So you don't have to, like, think about, okay, let me grow here, copy and paste that value, put it in a secret file, do it over here. It just codifies the entire experience into this model. 
+
+Maddy Montaquila: Yeah. So with Aspire, you're able to clone and run an app with provisioned resources, whether they're in Azure or wherever, or just external endpoints somewhere, without having to open any portals. Like, there's no click ops involved in getting it set up. I mean, the click ops are clicking in the dashboard to click your thing. 
+
+David Fowler: Yeah. 
+
+Maddy Montaquila: You can also have the agent do it. The agent's able to set parameters and secrets like that. So what's cool about our parameter system is we don't save it in your environment. We don't do a .env file. We actually put it in your user profile. So it is unique per work tree. 
+
+David Fowler: Yeah. 
+
+Maddy Montaquila: Which means you can test against different subs and different work trees. But, more importantly, you cannot accidentally commit it to source, which is a big issue right now with Copilot. 
+
+David Fowler: It is. 
+
+Maddy Montaquila: It's gotten a lot better at it. 
+
+David Fowler: Yeah, yeah. But, for a while, like, you know, if you didn't ignore things the right way, people were pushing tokens off left and right. It was a whole thing. They still do. 
+
+Maddy Montaquila: This is also for Azure resources. I know at Build, we have a lot of Azure people who are actually, like, real ops people. So you see stuff like this and you're like, that will never work in my enterprise environment. 
+
+Like, blah, blah, blah. We're actually, we've worked with all the Azure teams for the integrations we have. And AWS is an integration for us. We have vanilla Kubernetes. 
+
+We have vanilla Docker Compose. It's not vendor lock to Azure, but we work for Microsoft. So we did spend a lot of time talking to our friends on the Azure team. We are not only provisioning the resource group and the Foundry project and deploying a model but we're also provisioning roles so that only the correct things inside of my app host can talk to that resource. So I am doing security things now at this point. 
+
+And I'm saying the front end is what knows about Foundry. So that role gets now assigned to that resource in Azure, meaning I can't have some random person come in and hit this from the internet.    
+
+David Fowler: Funny story. It's so secure, I couldn't do it myself. So the app could talk to my agent, but I couldn't see it. 
+
+Maddy Montaquila: Yes. It is very funny. Okay. 
+
+David Fowler: Good rules. 
+
+Maddy Montaquila: Let's talk about how to transition all of this into deployment. While this is deploying, because we'll show the demo with the agent after. It takes about five to seven minutes, depending on conference Wi-Fi. 
+
+David Fowler: So we didn't show the web browser logs. We spoke about it, but I think it's worthwhile showing you how it works. So like, when you add the -- there's a piece of code in your app that is this with browser logs method. This is new. It's an integration. It's an Aspire hosting browser. And when you add it to a resource, it will open up the track browser with the debug port, and it will scrape. It'll ask for logs from the console and network requests. So you can imagine how annoying it is to debug, like, client-type failures. You're always, like, in your app in a terminal trying to debug your thing, and then you're in the browser, F12 in this, like, little cramped space. 
+
+Maddy Montaquila: Cores everywhere. 
+
+David Fowler: And cores is not working and you're super unhappy. So this resource is added to that project and I can launch this little track browser thing and it spawned the browser 
+
+and it looks normal. But what's happening behind the scenes is I open up this log panel. You can see the network traffic and the console debug logs. So this is just showing Vite output, and it's showing all the requests from the client. You can use this to debug your entire stack. 
+
+Your full stack, right? Your, like, client to backend to database, entire thing. The beauty of this thing is that the agent has the same information. So if I now go into my console and I were to run Aspire logs, it can dump the whole, the same information. So the agent can just use this, and it can search. So I can do Aspire log search -- like, I don't know, bugs, whatever. I'm going to find things, but in general. So you can search logs. You can search traces. You can search all the information all that information in the dashboard in the model 
+
+is exposed to the CLI for agents and the dashboard.    
+
+Maddy Montaquila: Do you have an agent open anywhere? 
+
+David Fowler: I have lots of agents. So here's an app where Maddy was telling me I should add another language for fun because why not? Just for a talk. So I told the agent, like, tell me what I should add, and they added Python for some reason. No, hey, I love Python. And it, you know, added the Python app to my application. And has anyone here used the GitHub app? It's brand new. 
+
+Maddy Montaquila: It's awesome. 
+
+David Fowler: It came out, I think, like, last week. No, last week. And it became available today. 
+
+Maddy Montaquila: Yes. 
+
+David Fowler: So if you don't have it, here's a preview of what it is. 
+
+On the left, there's sessions. This is my demo app. I have a bunch of different things that I made work before this talk. 
+
+And they were all in work trees. So each one of these is a unique work tree. And the benefit of using Aspire with agents here is that I have this, like, there's this "Run" button. I have this configured script. 
+
+The GitHub app lets you configure scripts to run an app. And it can do whatever. But what it can do is you can say whenever you start a workspace or start an app, run the app host -- isolated. 
+
+Let me -- yeah. Isolated. That says, take all the ports that I had in my application and randomize them. Make sure there's no conflicts. Because when I want to run many sessions, I don't want port conflicts across work trees. 
+
+Any state that I had that were secrets for my dev environment, make a unique one per work tree. So it does that. And then, on stop, it'll delete the work tree. And it will get rid of the app host. It will tear down. 
+
+That lets me preview multiple app hosts in parallel while working in the same, like, source tree. Right?    
+
+Maddy Montaquila: And if you scroll up in here, did it use any Aspire commands that we can look at in the session? I don't know. We have a set of skills that we give you now with Aspire. So just straight up, the CLI, like, we don't even need an MCP or anything. We do have an MCP, but it's, you don't need it. You can just use skills. 
+
+David Fowler: Yeah, so, yeah. 
+
+Maddy Montaquila: If you run Aspire agent init, if you're already using Aspire, that gives you the option to add or update or add the new Aspire skills. We have a whole repo of them. They do a whole bunch of things. Like, one of them is literally just the right way for the agent to monitor the app. One of them is how to wield custom commands and resources. So if the agent wants to see my database and knows how to search what custom commands are available and use them. 
+
+David Fowler: Exactly. 
+
+Maddy Montaquila: And one of them is wait. That's a great one. Wait for this thing to happen or be healthy or be successful. So you don't have to have the agent go, okay, I'm going to sleep for 120 seconds, BRB. 
+
+David Fowler: You can probably show -- 
+
+Maddy Montaquila: There's a lot of stuff going on. 
+
+David Fowler: There's a lot of stuff here. So I'll just -- 
+
+Maddy Montaquila: But anyways, just, yeah. You can ask -- like, if you ask the agent or the -- 
+
+David Fowler: There it is. 
+
+Maddy Montaquila: Yeah. 
+
+David Fowler: So I told it to check the logs, and it's looking at the skill to monitor the app. Found the skill, and it's going to start running commands, like Aspire logs, Aspire all these things to figure out what's going on. And the app is pretty cool. The app can actually launch a browser in the terminal to kind of see the browser and do things with it. But, yeah. So Aspire is agent-ready. I would say it is optimized for agents. So you can use it to kind of performance profile, look at logs, do development, and it helps you, like, completely close the overall loop, agent loop. 
+
+Maddy Montaquila: Okay. Go back to the app. We need to talk about deployment. 
+
+David Fowler: All right. 
+
+Maddy Montaquila: Four minutes. Four minutes. 
+
+David Fowler: So I am, like, lost, but it's here. 
+
+Maddy Montaquila: Okay. So at the very top of this, I believe -- yes. So this is deployed to an Azure container app environment. We pulled in add Azure container app environment, which is also an integration, same building block, but this one's specific for deployment. And so, each of these individual resources know how to generate themselves into a Docker file or whatever the deployable asset that makes sense for them is. What Azure container apps environment integration does is how to take those things and translate them into Bicep or YAML or whatever. Whatever makes sense. I don't know. Name your integration here. 
+
+And how to overwrite properties on that so you don't actually have to manually hand edit Bicep ever. So if you run Aspire publish -- Fowler pre-deployed this because we weren't going to wait for it. So if you run Aspire deploy, it will generate assets. 
+
+It will use whatever the correct thing for the runtime based on that integration is to deploy it to the cloud to a container apps environment connect things together 
+
+make sure everything is seeded correctly. Oh, what did you do?    
+
+David Fowler: In theory, it works. 
+
+Maddy Montaquila: In theory, it works? 
+
+David Fowler: Add more things to it. 
+
+Maddy Montaquila: Did you break something? 
+
+David Fowler: Yeah. 
+
+Maddy Montaquila: Open a different work tree. I don't know. 
+
+David Fowler: Good point. It's good. 
+
+Maddy Montaquila: Yeah. But you can also do something, Aspire publish. We kind of give you escape hatches along the way for deployment. 
+
+David Fowler: We do. 
+
+Maddy Montaquila: Because it really depends if this is a greenfield app, if this is an app that has a really advanced DevOps team. Like, your DevOps people or the DevOps people here do not want you just black box running a single Aspire deploy and them having no idea what's actually happening. 
+
+David Fowler: Not in production, but for ephemeral environment, it makes sense for devs to have an environment you can spin up, see the entire thing working, but then when you promote, you want, like, more lockdown, more rules, more whatever else, right? But Aspire is really good for both stages. 
+
+Maddy Montaquila: Right. 
+
+David Fowler: Or if you're a smaller team or smaller apps, you can do the entire end-to-end with Aspire. 
+
+Maddy Montaquila: And you can overwrite things. Are you -- oh, is it going to work now? 
+
+David Fowler: No. 
+
+Maddy Montaquila: No, he says. 
+
+David Fowler: It failed before. 
+
+Maddy Montaquila: It should be fine. It should be fine. Okay. Well, just go into the code because I want to show customizing, configuring it. 
+
+David Fowler: I see what happened. 
+
+Maddy Montaquila: Oh. So if you go into, like, the front end -- 
+
+David Fowler: The front end? 
+
+Maddy Montaquila: I'd go to a resource. 
+
+David Fowler: So one example is that we're setting the capacity for a Foundry resource. 
+
+Maddy Montaquila: Oh, there you go, great. 
+
+David Fowler: When you add a Foundry project or deployment, we're adding a ChatGPT-5 mini model, and when deploying, it will set the capacity to 10, whatever it is. It means, like, 10 times something. 
+
+Maddy Montaquila: Right. 
+
+David Fowler: But we expose the entire Bicep object model. This is not our team. The Azure SDK team actually built this. We express the Bicep model in your language, so C Sharp or TypeScript, and you can mutate all the properties you want to mutate. We don't lock it down. 
+
+Maddy Montaquila: Right. 
+
+David Fowler: We give you defaults, and then your job is to customize it and do more things from there. 
+
+Maddy Montaquila: Right, so then you can create the correct Bicep for your use case. And what's really nice about this is you can literally do a wait, chat, dot, and then scroll through all of the things, like, everything that you get on your container app resource or your app service or your helm resource. 
+
+David Fowler: Yep. 
+
+Maddy Montaquila: So this is deployed. 
+
+David Fowler: To show the deployed version before we land, this is deployed in Azure Container Apps for the front end and the backend for the agent. 
+
+Actually, there's a front end website. There's a backend worker process in Azure Container Apps, and there's an agent container sandbox in hosted agents. So there's a bunch of different Azure resources hosted in different places. 
+
+In Foundry, you can see I have two agents here hanging out. So this system is, like, spread across multiple platforms, multiple compute environments. Doing that is completely non-trivial by default because you have to span not only ACA but, like, Foundry hosted service. And the way Aspire makes that easier is you can kind of say in Aspire, my front end and my application can be in ACA. This is the compute environment. So I'm saying take my API resource and the worker and the front end, put it in ACA. But I want the sandboxes to be in the hosted agent service because it's secure. I can spin up one on the fly and have it go away. I can have my coding agent, you know, crap on disk and then not worry about messing with other customers' information.    
+
+Maddy Montaquila: Right. 
+
+David Fowler: So I'm kind of building that design with Aspire. And it becomes, like, pretty trivial to do. 
+
+Maddy Montaquila: Yeah. The online stream cuts off in exactly 15 seconds. So that's why I'm switching back to the slides. 
+
+David Fowler: Yep. 
+
+Maddy Montaquila: Aspire.dev is where everything is. 
+
+(Onscreen text: aka.ms/build/evals)
+
+(Onscreen text: aka.ms/build26/brk205) 
+
+Join our Discord. Join us most Fridays. We live stream to YouTube. Please fill out the session evaluation and get some details. The sample code for this app will be uploaded tonight. 
+
+David Fowler: Yep. 
+
+Maddy Montaquila: And then for those of you in the room -- I nailed that timing. That was pretty good, right? 
+
+David Fowler: You did. 
+
+Maddy Montaquila: I can chill now because the stream's offline. No, for those of you in the room, we're going to go hang out at the booth for the rest of the afternoon or until one of us falls over. 
+
+David Fowler: Immediately. 
+
+Maddy Montaquila: Immediately, yeah. So we're more than happy to talk. We would love to hear, if you're using Aspire already, how you're using it, what has been easy to sell people on your team on, what's been hard. The best way to learn what Aspire is, is to use it or to show it, and so it does make it hard to explain what it is. But we're really working on arming our fans, the people who are using it and get it and our contributors, with the tools to help people explain and use it. 
+
+David Fowler: Yes. 
+
+Maddy Montaquila: Because once you use it, you're never going to be able to go back. I promise you, Chris Reddington, who did all the setup for the machines and the dev tools and frameworks area, he said that he only just used it for the first time two weeks ago because we made him install it on everything. And since then, he has not been able to create a project without it. He won't stop using it. So anecdotally, like, you will get hooked, and we're going to make it easy for you to get hooked even further. So thank you so much. We really appreciate it. 
+
+[ Applause ]
+
+END

@@ -1,0 +1,13 @@
+## Short Summary
+
+Inbal Sagiv, Principal Product Manager for local AI at Microsoft, presents the public preview of Foundry Local on Azure Local for enterprise, sovereign and fully disconnected environments. She motivates it with customer constraints such as outages, regulation and geopolitical risk, then covers the model offering, agentic RAG with tools, and solution templates for chat and video agents. The message is that AI must keep working when connectivity fails, with consistent governance through Azure Arc.
+
+## Key Takeaways
+
+- **Sovereignty and Resilience Drivers**: Use cases such as public safety command centers and energy or rail infrastructure need AI that runs with no external calls and survives network loss; the speaker cites 1.3 billion agents by 2028 and 82 percent of organizations adopting agents within three years.
+- **Azure Local as Foundation**: Azure Local is GA for connected and fully disconnected scenarios, with pre-validated CPU, NPU and GPU hardware, Arc-enabled Kubernetes, and Foundry Local installed as an Arc extension; identity uses Entra ID with JWT validation, TLS and API key or token auth.
+- **Two Model Options**: Model as a platform (customer-managed community and open models, ONNX Runtime for single node, vLLM for multi-node, 71 models in the catalog, plus bring-your-own via an OCI registry such as YOLO from Hugging Face) and model as a service (Microsoft-managed frontier and partner models like Mistral and OpenAI, with eligibility criteria, for customers with sovereign or EU-only restrictions).
+- **Multi-Node Support Announced**: The Foundry Local catalog (single-node since February) now extends to multi-node inferencing across Azure Local form factors, serving predictive and generative models via OpenAI-compatible REST endpoints.
+- **Deployment Experience**: IT adds the "Foundry Local on Azure Local" extension in the portal; developers can use SDK, CLI or API. The PowerShell demo deployed gpt-oss 20B on vLLM and a Mistral model through POST requests.
+- **Agentic RAG with Tools (Preview)**: A local RAG pipeline plans queries, selects sources, merges grounded answers and loops with rewritten queries until confidence or an effort limit is reached, all locally with source traceability; it can now take actions through custom or catalog MCPs, with SharePoint and Exchange Server (Microsoft 365 Local) as sources in a POC.
+- **Solution Templates**: Microsoft Foundry solution templates offer a local chat UI (demoed with a Mistral model and a model-switching dropdown) and a video agent that analyzes CCTV content with Video Indexer on Azure Local. Registration for the preview and a blog with code samples are provided, and the team asks for feedback on which MCPs and local sources to add.

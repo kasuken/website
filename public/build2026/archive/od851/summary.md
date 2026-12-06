@@ -1,0 +1,12 @@
+## Short Summary
+
+Andrew Leader and Maha Bayana from the Windows ML team demonstrate how developers can run custom and open-source AI models locally across CPUs, GPUs, and NPUs on Windows to achieve better privacy, lower latency, offline support, and cloud cost savings. Using a customer support sentiment analysis dashboard as a running example, they walk through converting and exporting a Hugging Face model with the Windows ML CLI, running it in a browser via ONNX Runtime Web and WebNN, and moving it into a native WinUI 3 floating overlay app with dynamically acquired execution providers. They also highlight 2026 platform updates including Windows ML 2.0, ONNX Runtime 1.24, plugin-based execution providers, and WebNN integration with Windows ML.
+
+## Key Takeaways
+
+- **Broad model and hardware compatibility**: Windows ML supports ONNX models (over 40,000 on Hugging Face, or 229,000 PyTorch models convertible via WinML CLI or PyTorch), runs on Windows 10 and newer, supports C, C++, C#, and Python, and works with both packaged and unpackaged apps using self-contained or framework-dependent deployments.
+- **Windows ML CLI (`WinML Hub`)**: A new command-line tool lets developers browse, export, convert, and optimize models per independent hardware vendor (IHV) without bundling hardware-specific SDKs.
+- **WebNN with ONNX Runtime Web**: In an Edge/Chrome web demo (`onnxruntime-web/experimental` with developer preview flags), switching `createContext` from `cpu` to `npu` accelerated local sentiment classification and real-time charting while keeping everything 100% local after initial model download.
+- **Native WinUI 3 & dynamic Execution Providers (EPs)**: Using the framework-dependent Windows App SDK runtime saves ~40 MB, and Windows ML dynamically acquires vendor EPs (such as Qualcomm's QNN EP) via Windows Update instead of bundling ~80 MB of providers—using `ORT` environment creation, `FindAllProviders`, `EnsureReadyAsync`, `TryRegister`, `GetEPDevices`, `AppendExecutionProviders`, and `AddSessionConfigEntry` (e.g., to disable CPU fallback).
+- **2026 platform releases**: Windows ML 2.0 introduces ONNX Runtime 1.24, plugin-based execution providers, faster local LLM inferencing in Windows ML ORT GenAI, and WebNN backed by Windows ML on Windows, with samples available in the AI Dev Gallery app.
+- **Microsoft Foundry on Windows positioning**: While Windows AI APIs and Foundry Local provide ready-to-use, system-wide pre-optimized models, Windows ML serves developers who need custom or open-source models.

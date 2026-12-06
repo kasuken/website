@@ -1,0 +1,227 @@
+Microsoft BuildJune 2-3, 2026Session: BRK252Speakers: Alisha Shah, Filisha Shah, Sebastian Kohlmeier, Vivek Bhadauria
+
+Sebastian Kohlmeier: Welcome everybody to our session from Observability to ROI for AI Agents On Any Framework. 
+
+We're excited to walk you through Microsoft Foundry Observability, we'll start with an introduction. But then we'll get right into a variety of demos that cover the end-to-end agent DevOps lifecycle. Where we'll walk you through how you can observe any agent on any framework, run through a code-first end-to-end observability, talking about both inner and outer loop. Optimization, how you turn traces into action for continuous improvement. And then finally, how you prove the value of your agentic workloads through agent ROI. Now, we all know that agents are non-deterministic. Creating new reliability and consistency challenges for developers and operators. 
+
+This is where observability comes in. Microsoft Foundry Observability covers four core pillars. Starting with tracing, that let you view the full end-to-end execution workflow of your agents. Then going into evaluation. 
+
+Which are all run off of the traces so that you can assess the quality and safety of your agents. Transitioning to monitoring, where you can run the same evaluations that you run offline, in an online setting, so that you can detect issues in real-time. And then finally, leading to optimization so that you can continuously improve your agents. Now Microsoft Foundry provides all of the building blocks that you need to create reliable and high-quality production agents. 
+
+Observability's part of the control plane that spans across all of the capabilities that you need to build agents, including our agent service, models, IQ for knowledge, tools, and machine learning capabilities such as fine tuning. What we're going to cover today, in this session, is we're going to walk you through the agent DevOps lifecycle. We're going to show you how traditional DevOps is evolving for the age of AI agents. 
+
+We're going to start with getting started show you how you can get out of-the-box observability and then we'll transition into the inner loop where developers plan code test and release all with observability at their fingertips 
+
+directly within the IDE. And then as a transition into the outer loop they can leverage the same observability capabilities to monitor their agents analyze results and get insights 
+
+optimize and then feed those signals back into the inner loop for continuous improvement. Now before we do that, let me walk you through our demo scenario. Our demo scenario builds on the data center scenario that you saw in BRK241, which was the other session on developing production agents. And we have a vendor history analyst agents for Microsoft's data center operations. What this agent does is if I'm a vendor manager and I'm managing vendors that are fixing and addressing issues in data centers 
+
+I want information about how those vendors are doing so that when I have a conversation with those vendors I can have a data-driven conversation to get outcomes. And what this agent does is it summarizes vendor job history, surfaces insights, highlights key learnings to help me have those conversations. Now, in the first part let's go into the getting started experience. Here, we'll walk you though how you can get out-of-the-box observability and we'll start with the beginning of the inner loop. 
+
+Going from plan to code, test to release. And for that I would like to welcome Filisha on stage, she's going to kick it off with a live demo to help us get started. Welcome Filisha.    
+
+Filisha Shah: Hi Sebastian and thank you everybody, I'm so excited to be here to show you the end-to-end loop and especially the agent lifecycle and the inner to outer loop journey. So, as you have probably seen in one of the talks that Jeff and Tina did, all about how we deploy a hosted agent and what hosted agents are about. I'm going to start with an existing hosted agent. And this is the agent that Sebastian was talking about. It provides us with details about the vendors and what are things that they're probably doing, is there any investigation or insight that I need about their work? So this is the playground that 's in our portal. You can send it a query and see what it does. I've sent it a query, the basic query of something a user might type. And soon you will see on the right side that the logs will start streaming in so you know that this has been sent to my agent. 
+
+Sebastian Kohlmeier: Oh that's great, awesome. 
+
+Filisha Shah: Yeah, and I'm hoping to get some result back to understand how my agent might actually do in production. And what's really important is when we start playing with agent, it's really hard to assess if their trustworthy, if they actually have good health. And I don't always know how well I can do that. 
+
+Sebastian Kohlmeier: So how do I do that? How do I figure out how to evaluate my agent? 
+
+Filisha Shah: Yeah so, evaluation is the keyword over there. The thing that I want to see is, can I setup my agent in a way that I can evaluate for a bunch of different types of questions that a user might ask, so it can cover a wide range of cases. This agent is thinking for a little bit but while it's doing that, what I'm going to do is go ahead and show you the various ways in which we can actually do evaluation, but the one interesting thing I want to demonstrate today is something we call our rubric evaluator. So, a rubric evaluator is a really interesting new feature that we've added to Foundry and it gives you a multidimensional evaluation score. 
+
+Sebastian Kohlmeier: That's cool. So, I have no data. How can I get started? 
+
+Filisha Shah: Okay, so that's a good question too, let me see if I can, actually, first start with a rubric. I'm going to just show you how I allow this rubric, so what I'm going to do for this rubric is, I'm going to name it something and suggest that it be a rubric type. I'm going to give the system prompt that my agent uses. Select a model and the target for it is the hosted agent that I just showed you. And then I'm going to go generate the rubric. 
+
+Sebastian Kohlmeier: Oh, this is cool, so this is where I can add the context that, to go and generate an evaluator. That's awesome. 
+
+Filisha Shah: Yeah. So, you can always upload a more context files from your code, you can, obviously, do this in-code as well. And once this is gone ahead it will create something like this. Over here you will see that my rubric is generated across eight different dimensions, and they hold different weights. And it's really interesting that Copilot -- not Copilot, Foundry is able to actually do this based on the prompt and the agent that you have suggested. 
+
+Sebastian Kohlmeier: So this really simplifies evaluation for me because I can see everything across a full set of dimensions all within a single evaluator, that's really cool. 
+
+Filisha Shah: Yes. Now I, obviously, want to see how well my agent did, so let's go back to my agent, so it has replied. And you can see over here that it didn't think for 0.0 seconds but, it's contradictory, the evidence is they're not sure whether this vendor actually needs some management from my side or not. 
+
+They have a recommendation -- great. So, this is something that I would want to investigate. So let's go to the traces over here where you can see let me pull up the traces of other types of queries that this agent might have interfaced with so I know exactly whether there is an issue with the way it's replying 
+
+is it actually a good reply or not a good reply? You can see that these traces are being run because we've set up continuous evaluations and jobs. So, it's pulling production traces from app insights for me and I can see all of them represented over here. And you can also see the evaluator that I had previously created running against these traces and it gives me a score as the traces populate in. You can see over here that the scores are varied based on the kind of question the user asks. Oh, interesting -- you can see one score over here, which is a little bit low, and I want to investigate that so I'm going to just look at that trace and then click on this "Trace ID". And as I open this trace ID, it gives me this really rich view. In this view you can see that when I'm invoking the agent, I am able to look at the evaluations against them. 
+
+And, okay, I see the detailed view of the fact that both task completion and the vendor history rubrics score are both low.    
+
+Sebastian Kohlmeier: Can you click on the "user view" so that I can see what actually happens, so that I can analyze the explanation? 
+
+Filisha Shah: So let's look at what this prompt was that generated this low score. So it seems like the user asked a very specific question, and it seemed like the agent lacked the exact data that it was supposed to provide, which was referenced by the user. 
+
+Sebastian Kohlmeier: Yeah, that makes sense. So, it's effectively "hallucinating", it's pretending to say, "Hey, this vendors performing well", but it's not actually giving the correct response. 
+
+Filisha Shah: Correct. 
+
+Sebastian Kohlmeier: With the context that the user was requesting. Awesome. Yeah, this is very cool, Filisha, love the demo. We're going to do a quick recap of everything that we've just saw in this demo. One of the exciting things that we are looking forward to announcing today is the open ecosystem support that Foundry provides. So, what you saw within the tracing experience and the evals being run off of the traces is a core part of Foundry's value proposition. Not only can you evaluate Foundry agents, but you can also evaluate Foundry and non-Foundry agents that are built with any framework. 
+
+So that includes the most popular agent frameworks that are out there: LangChain LangGraph OpenAI SDK Microsoft Agent Framework -- and you get complete visibility into the full agent execution workflow and eval signals that are produced directly from the traces. Now, from there you get full stack observability through Foundry's partnership with Azure Monitor. Within Foundry we give you observability for your apps agents and all of the AI platform components but then all of that data goes to Azure Monitor where you can get a full-stack view across all of your Azure resources your data 
+
+your infrastructure and so forth. And then we read that data back into Foundry so that you have centralized observability for all of your AI workflows. The other thing that you saw Filisha present is our rubric evaluator. We're really excited to announce that the rubric evaluator is now available in public preview. It gives you out-of-the-box and context-specific observability for your agents. 
+
+Whether you're creating a new agent and you have no data, or you have an existing agent that already has traces, you can use rubric evaluator to auto-generate a multidimensional evaluator and use that both for your offline testing and for your online evaluation. Now, let's take it one step further and let's move into the full agent DevOps loop, covering both the inner and outer loop. We covered a little bit of the getting started experience, but I'm going to hand back to Filisha again for the next part of the demo. 
+
+Where we'll show you how you can use our code-first observability.    
+
+Filisha Shah: Yeah, awesome. So, we were in the portal as you may have seen, and I am now in my editor. And what I want to demonstrate is how we can use the Foundry MCP server and the Foundry Skill to better understand, analyze, and even do actions on behalf of Foundry from your developer environment. 
+
+Sebastian Kohlmeier: So, how do I get access to the Foundry MCP? How does that work? 
+
+Filisha Shah: So, the Foundry MCP and the Foundry Skill are both packaged under the Foundry Toolkit, which is an extension in VS Code. Eventually, we will be working with other coding agents and other editors that you can use it over there, but today you can go and access it from there. What I have done right now is, just prompted Copilot Chat inside VS Code to go and get that eval result that you saw me hook up earlier on the portal. 
+
+And to give me some associate explanations of why you saw that 0.4 that I pulled out from the traces, why is that score showing up low and what are opportunities for improvement? Now the cool part about using this skill is that a skill is ultimately an opinionated flow that we as Foundry creators are providing to you as an end user to say 
+
+"Hey this is how you should observe and analyze and perhaps optimize your agent this is the loop that we would recommend you do." So when you use this skill it already knows what part of the observability loop you are in and it can suggest you things that from Foundry 
+
+or perhaps it could be like coding issues. 
+
+It could be either a client-side thing or a server-side thing; it helps you connect both those layers to suggest improvements for your agent so --    
+
+Sebastian Kohlmeier: -- So, wait a minute, I don't have to to go through hundreds of traces and eval results anymore? 
+
+Filisha Shah: Yeah, I mean, the power of being able to actually use this skill. And you can see over here it's using a Foundry MCP and getting the evals. And it's going to run this entire thing for me for a little bit. So what I'm going to do is show you a run that I did previously over here. And here you can see the exact same query that I just sent a couple of hours ago. I was using my project endpoint and it got all these evaluator, ran eval_get. And it got the evaluator definition in the last run and all of that. And it's giving me the last eight-hour evaluation analysis. And here is the entire summary. 
+
+Sebastian Kohlmeier: Wow, that's cool and it's even, all of us were trying out this agent and it's showing all of our evaluation runs, that's awesome. 
+
+Filisha Shah: Yeah, we're a great team. It looks like my runs actually didn't do as well as, perhaps, Vivek's, but that's fine. So, it's also giving your a per dimension breakdown and it's also telling you which dimension is actually the weakest. 
+
+Sebastian Kohlmeier: Oh that's really cool. So within the rubric, right, we have a bunch of different dimensions and being able to drill into the dimension that has the lowest score is a really great way to get insights. 
+
+Filisha Shah: Yeah, and you know it's always well and good if my monitoring tab is showing me something's off, but what I actually do about it? 
+
+I mean, that's the real challenge. And over here it's actually giving you a pretty detailed explanation of what could have gone wrong. What are the patterns and what are the recommended improvements. Over here, the other thing that I want to drive home is that, this is something that you can trust more than, obviously, just putting that result in a general LLM because it is grounded, first of all, in your repo context and in the skill context of Foundry. So, it just makes that more actionable and trustable as you analyze the failure patterns that are coming up. So, here it's recommending that I can perhaps do a system prompt change and it tells me the reasons for that and also, perhaps, how I should change my harness and evaluator to better do that. So, what I'm going to do is I'm going to actually say -- -- that's what I did, I said, "Yeah, draft the system form", and I'm going to set it off, and it's going to come up with, like, a new prompt for me. 
+
+And it did come up with a new prompt, like, a new system prompt which -- -- Oops, I actually deleted that file earlier but what I can do is I can, like, actually set out a new baseline and see if it actually helps improve the score on the rubric.    
+
+Sebastian Kohlmeier: Yeah. The cool part is that first one, metric definition block addresses exactly that trace issue that we saw earlier, but how do I do this at-scale? You know, is there -- -- I can do this, kind of, one-off, but what can I do there? 
+
+Alisha Shah: So, the cool thing about Foundry and it all being all-in-one is that, you can actually pull these traces back into your data set. And what that helps you do is, it helps you regression-proof these things later on. So, if you're just a developer working in your inner loop, you can run the changes that you may be locally staging for your agent against a data set and then push that code to production. 
+
+Sebastian Kohlmeier: That's awesome, really great demo. Thank you, Filisha, and we'll we'll do a quick run-through again of the core set of capabilities that we just highlighted. Including Code-First Observability for Foundry agents, which we're super excited about the skill-based guided user experience that you just saw. Where you can not only run evaluations but you can also analyze the evaluation results you can do comparisons across you can look at traces and then seamlessly transition to optimization and making improvements to your agents. 
+
+And that's all available in VS Code, GitHub Copilot Chat, CLI, and so forth. There are a number of other additional public preview capabilities that we're excited to announce. Including multi-turn evaluation, which is a new capability within the Foundry. Previously, everything was single-turn, but now you can look across an entire session. 
+
+Where this is really powerful is an agent might succeed at the end of the session, but if a session took 20 minutes, that's not a successful session if you expect the session to take five minutes. So, we can do that with multi-turn evaluation. Another feature that we're shipping that goes along with multi-turn evaluation is user simulation. User simulation enables you to automatically generate realistic conversations. So, if you don't have multi-turn data available, to run your first evaluation, user simulation helps you get started. 
+
+And then, the other bit is -- and Filisha eluded to this already -- is, what do you do with all of the signals that are generated? Well, you want to be able to feed traces back into the inner loop to improve your test coverage. Your initial test coverage is only going to get you so far. If you have 20 test cases, that's not going to cover everything that you see in production. 
+
+So now, with traces to data sets and smart filtering capabilities, you can select traces and feed those back into your data sets to improve your test coverage in the inner loop. Now I'll quickly walk you through our evaluator catalog. So, you also saw this earlier, we have a very comprehensive evaluator catalog. In the Foundry with built-in evaluators that span across quality, risks, safety, and agent evaluation. Several of our evaluators are now multi-turn, as well groundedness, coherence, task completion, customer satisfaction. And our rubric evaluators are also multi-turn so that you have the ability to create both custom LLM as a judge and code-based evaluators, and rubric evaluators and make those multi-turn. We recommend that you use a variety of these evaluators. Rubric covers, obviously, multi-dimension, but custom evaluators, including code-based evaluators -- especially for non-deterministic scenarios, -- are highly recommended. 
+
+For example, if you want to do a regex check, or look up something in a database, you can do that with a code-based evaluator, you don't need an LLM as a judge to do that. Now let's move on to the next part of our session, which is optimization at-scale. So, for that I would like to invite Vivek on stage and he's going to walk us through the next demo.    
+
+Vivek Bhadauria: Thanks Sebastian. 
+
+So happy to be here. Let me start with a quick recap. So, we started with, we have an agent that's working well, it's hosted in Foundry. We have a set of -- we have a data set which is a list of representative tasks that we want our agent to be doing. And we rubrics, which tells us how good it is on those tasks. Now, what comes next? We know that how good it is we want to still improve it we want to fix specific gaps and we want to we want that agent to be 
+
+in general doing well across all of those tasks. This is where AZD AI Agent Optimize comes in. There's a new feature that we're launching. And we'll able to see, live, how it works. 
+
+I'm going to start. . . and it starts with a warning. Optimization will create new versions of the agent. This is a key feature that we are just not recommending with this optimization, what the next system prompt should be. It also trying out, it is deploying those versions for the agents trying across those tasks and assessing on rubrics and then it's writing on it. The prompts or the context that works, it doubles down on it. 
+
+Which doesn't work, it tries another strategy for it.    
+
+Sebastian Kohlmeier: That's awesome. So it's -- it's real, it's live. 
+
+Vivek Bhadauria: Yes, it is live and it is intuitive. 
+
+Sebastian Kohlmeier: Yeah. 
+
+Vivek Bhadauria: The next thing is eval.yaml. And just to quickly state 
+
+we already recapped it what I need to get started is an agent that's hosted a data set that's my data set that I wanted to be doing well 
+
+it's a 40-query data set an evaluator this is my rubrics that Filisha walked through of how I'm assessing how good that agent is on those tasks. And that's all. 
+
+So, I'm going to say "Yes" for this one. It's reading my instructions file, so this is a system prompt that I've given for my agent, I want it to be trading on it. I can also trade on skills, I have not considered skills for this agent, so I'm not going to say anything here. Again, also a trade on my tool description and pattern with a description. Because that also goes into your agents' context and affect how agents use those tools. I'm going to want to improve that too. And there's also one more thing where we can also trade on, if there's a set of models and I'm not sure which one is good one for me, again I'll specify a list of models here. 
+
+And it can recommend the model that's best performing for my agent on those tasks.    
+
+Sebastian Kohlmeier: Why is that important? 
+
+Vivek Bhadauria: Well yeah, this is one of the things that, there are new models every time, there are trade-offs between costs, latency and you need to be able to run these evaluations multiple times to figure out what good this model is. As a developer I've done it a lot of times in a very non-streamlined way. Where I try a new model and then figure out what it is and then have to (inaudible) many of the tasks. This one is where I can figure out the best possible combination of model, prompt, dual definition and skills, all together. 
+
+Sebastian Kohlmeier: Awesome. 
+
+Vivek Bhadauria: So in this one just to recap. We just, I'm selecting only a model, a system prompt and tool definitions to be optimized. This is asking me to select an optimization model. And this different from a agent model. This is a model that's going to be used by the optimization job to self-reflect. To read traces, to read evaluation rubrics, and then decide what needs to change. The better model, the better it is, so even if your agent might be running with a smaller model, using a better reflection model here really helps. Okay. We have started -- 
+
+Sebastian Kohlmeier: How long is that going to take? 
+
+Vivek Bhadauria: It can take minutes, tens of minutes to -- 
+
+Sebastian Kohlmeier: So I can walk my dog and get coffee in the meantime? 
+
+Vivek Bhadauria: I've already run this before, so we can jump into it. 
+
+Sebastian Kohlmeier: Okay. 
+
+Vivek Bhadauria: A prior run of it. So this is my agent. I did the same agent that Filisha had. And I wanted to optimize it. So, this is an in-progress job that we just started. But we can look at the last job that I have been hill-climbing on. And first up, we got a 27% boost, over what our base system prompt was, tool definitions were, with just context engineering. And this one I didn't have to sit through read the prompts, read the addresses, evaluations. 
+
+Sebastian Kohlmeier: Wow that saves a lot of time. Yeah. 
+
+Vivek Bhadauria: Yes. And it happened in 25 minutes. But more importantly, we can walk through it. It created four candidates for me. The first candidate, so just just start a system prompt that made 38 out of 40 tasks work for me. Then the next one is system prompt and tools, then tools and then finally a candidate four, which works all the time for the other 40. And has increased the baseline score from 0.577 to 0.7. 
+
+Sebastian Kohlmeier: So it keeps trying new things and then adjusting along the way? 
+
+Vivek Bhadauria: Yeah. And that's the big beauty of it, that it is figuring out the right thing to change, trying it out, learning from that, and then it reading and then testing the new thing. 
+
+Sebastian Kohlmeier: Awesome. 
+
+Vivek Bhadauria: We can quickly see what it has changed. And I really love this view. That you can see that the system prompt has been changed. Grounded more on the traces and your data and your rubrics. And it is also changed tool definitions. So, the description of the tool has changed. And we remember earlier that was hallucinating on one of the vendor details that was not there. This is exactly those things that it has addressed here. 
+
+Sebastian Kohlmeier: That's really cool. That's awesome. 
+
+Vivek Bhadauria: You can dive deep into this view score details and you can see your evaluation results. So this is a real evaluation that has been drawn for this agent iteration. And I really like this view where I can, I can go and see, view the details, I can see for a specific task what this task is, why it has been scored, and also read an analysis of it. 
+
+Sebastian Kohlmeier: So, is this a one said-and-done thing or what do I? 
+
+Vivek Bhadauria: Yeah. It's not one said and done. So I've optimized on these 40 tasks, but my agent will do many other tasks. It's a thing where you have to keep looking at your traces, figuring out what are the right set of traces are, smart filtering will help there. And then keep doing this optimization; keep hill-climbing for an agent based on what users are trying, domains are changing, model is changing and even your tool definition and tool implementations are changing here. 
+
+Sebastian Kohlmeier: That's awesome. Thank you Vivek for the fantastic demo and "Agent optimizer" is now in private preview and will public preview soon. We're really excited about this feature, as you saw, it enables you to try different combinations and then pick the best combination for the job you're using. 
+
+Evals and running through those combinations and then surfacing the results back up to you. Now, let's walk through the final part of the session which is, walking you through how you prove the value for your agents. So, return on investments for agents in Foundry. 
+
+This is the final step. So, once you've, you setup your inner and outer loop, how do you prove the business value of your agents? Well, you have to do math. You have to figure out whether or not your agents are generating sufficient value, it's worth the cost that you're spending on your agent workflows. So for that, I'm going to walk you through a demo and we'll show you the new ROI, Agent ROI feature that is in private preview and will also public preview soon. The way this feature works is, it looks at all of the agent invocations, and based on the settings that you specified. 
+
+So, you can go to the settings, enable the feature here. You select an evaluator and then you assign a business value to the evaluator. Now, you have to do the math to figure out what the business value is. We don't have that information available 
+
+but let's just say for this vendor analyst agent every time this vendor analyst agent successfully completes its task and gives me an analysis that saves me $5 worth of time that I would've spent running a query 
+
+or looking up the information elsewhere. And that is the business value that's generated by this agent. Now from there, I can go into optional settings and one of the things this feature does, is it automatically pulls in the token cost of your agents and then you specify the tool costs of your agents. So, that's something, again, that we can't provide and you have to, sort of, average out across your agent invocations, but that's the other part of the feature. And then once enabled, I can track over time the net value that my agent is generating. 
+
+So, you can see I have, in this case, three different versions. And then, over time, I can see the difference between the value and the cost and the net value. And it's interesting because I can see that the tool calls are actually costing me more than the LLM, and that's something that I could, potentially, figure out how to optimize. 
+
+And then at the bottom I can also see how the ROI's changing across versions and one of the other features that we'd be providing as part of this capability is for the ability to then drill into traces so that you can look at traces that are low ROI. To give you a really good example, if you have an agent invocation that is, an agent call that just doesn't succeed, that is all negative costs. That's something that you obviously want to drill into. 
+
+You can use the code-first capabilities that we provide to root cause and analyze what happened. And so we're very excited about this. As I mentioned earlier, this is now available in private preview within the Foundry. We are going to make this available soon in public preview as we collect more feedback. And if it's something that you're interested in, we're more than happy to talk to your sales team and we can engage with you and have you try out the feature, give us feedback and so forth. Now, we walked you through your end-to-end observability in the Foundry. We started with building reliable agents, so Filisha showed you how you can test out your agents in the playground. 
+
+You can then create a rubric evaluator that is context specific, you can look at traces to test out the agent and look at the evaluation scores. Then we went into the IDE, we showed you our code-first capabilities with Foundry toolkit and our Foundry skills so that you can debug it. Finally, we gave you the ability to optimize and then you get that sort of broader view with the agent ROI feature. Foundry Observability covers, broadly, all of the capabilities that you need to ship your agents with confidence. 
+
+Giving you tracing, evaluation, monitoring and optimization. So, we covered on a lot of these features today. I will just briefly go through and emphasize a few key capabilities. For tracing, we continue to invest heavily in open telemetry as the standard that underpins both tracing and evaluation. Our engineers are heavily involved in the open source community. We're contributing new semantics, for example, for memory. We just contributed new semantics for memory that are coming soon into Foundry. 
+
+That is something that Microsoft is committed to as part of the open source effort. And then for evaluation, we also have, beyond the rubric evaluator, the built-in evaluators that I showed in the catalog. We have red teaming agents, CI/CD integration and so forth. For monitoring, we also, in addition to running evaluation and production, give you access to all of the operational metrics that you need to understand how your AI applications and agents are performing. And then finally, for optimization, we have the Agent Optimizer, but we also provide single-shot optimization, that's another option that's available for you. 
+
+We have a number of customers that are already using our observability capabilities, like NTT DATA. Who are using Foundry together with Azure Monitor to transform AI into an enterprise-grade, production-ready system. With all the built-in capabilities that we provide. We're very excited about this, we would love for everybody in this room to give it a try, give us feedback. We launched a bunch of new capabilities that we're super excited about at Build. We have a lab where you can get your hands on, sort of, experience with a bunch of these capabilities. 
+
+You can also take the lab with you. So, that we're excited about as well, everything is available online. Now, as a reminder, Microsoft provides all of the building blocks and the agent for the agent platform. You can start building in GitHub and then within Foundry you get all of the capabilities that you need to be able to run your agents 
+
+evaluate and optimize and then get all of the governance capability and so forth and all the building blocks that you need. And then finally, you can distribute agents to your users, through M365 Copilot, Teams, Apps and APIs. 
+
+Now, what's next? We have a bunch of sessions. still coming up tomorrow, so if you missed any of today's sessions they are here. 
+
+I encourage you to watch the recordings. But tomorrow we have a breakout session on A365 that also covers how Foundry Observability aligns with A365. So, if you're interested in that topic, highly recommend that you attend that session. We have a demo session that goes into a little bit more detail on the interoperability story that we just talked about. And then we have a lightning talk that covers how Azure Monitor fits into the picture. We'd love for you to attend that as well. 
+
+Here's a link to all the resources. 
+
+Onscreen URLs: ai.azure.com 
+
+aka.ms/build26-BRK252 
+
+aka.ms/ai/discord
+
+Like I said, the lab is going to be public available, so if you don't chance to attend the lab here, you can get access to that. And we encourage you start building and we'll take it from there. Thank you everybody for attending. Have a great build. (onscreen URL: aka.ms/build/evals) 
+
+[ Applause ]
+
+END

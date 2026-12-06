@@ -1,0 +1,223 @@
+Microsoft BuildJune 2-3, 2026Session: OD805Speakers: Bruno Capuano
+
+Bruno Capuano: Hello everyone. Welcome to this session. Let's talk about how we can use AI. Let's see the AI building blocks that we have to build an application in.NET. 
+
+My name is Bruno. I'm part of the Dev Project team at GitHub/Microsoft. I'm excited to talk about this because we have so many things to talk about. I'm not sure if we are going to be able to see everything, but let's give it a try. We have a lot of content to show. Let's start with the final application, with the real application. We have our Zava application, which is the content showcase of applications. 
+
+Here, what we are going to see -- let me go back to the app. It's literally a full support application that we have. This is a support center application where we analyze incidents. This Analyze Incident is for a user who is going to also improve the application and more. We can see here in the chat that the user can generate images, then can analyze some payment errors, a very specific incident, and we will have some responses of data analysis of the incident. Then we have, okay, make it two tier. Make a deeper analysis, and you know what? 
+
+When you finish the analysis, display why are you giving me this feedback. In the last question here in the chat, what we are going to have is we are going to say, okay, this is the feedback of this incident, this payment incident, and it's tied to this information. This is external information. What we've just seen here is the standard ABC, and more that we have here in an application, because behind this support application, everything is coordinated with Aspire. We have Aspire here -- let's take a look at the graph -- that is running three services. We have a web UI. 
+
+This is a Blazor.NET application that is interacting with two services. It's interacting with a Microsoft Agent Framework agent that is doing some image generation, data grounding, and more here, and it's also interacting with another agent. In this scenario, it's an NVIDIA NeMo agent. 
+
+NVIDIA has a toolkit. It's called the NeMo Toolkit Agent or Agent Toolkit. We also created one agent there that is doing the data analysis, and it's all put together. We have a lot of elements here. We can go to the traces, and we can see in the traces. Every time that we have these scenarios we have the generated data for the MAF interactions 
+
+but at the same time if we go back to the information for the data analysis we should see here that this also include 
+
+given this is a NeMo agent we can see also here the generative AI information here. We put it all together right now, and what we have is we are basically using building blocks, .NET AI building blocks to have this, and let's basically start to deconstruct the magic. Let's start to focus on what we are going to talk in the next 30-35 minutes. We have different layers. 
+
+I split this in five. You can do it in more or less if you want to, group some of them, but let's start with the foundation. The foundation is Microsoft.Extensions.AI. Then we'll start to talk about data, we probably start to talk about vector data, data ingestion, and more. We'll talk about tools, and MCP comes here. We'll talk about agents. We'll talk about agent framework, and then we have, in this specific scenario, the connection between two agents using agent-to-agent, but there are other topics. Like in example, you can see like when you have AG-UI in other sessions and more. As I said, the third topic to talk is Microsoft.Extensions.AI. 
+
+Microsoft.Extensions.AI is a chat abstraction, which is provider agnostics, so you can connect. Let's start by the beginning, by a chat, but you can connect to chat that runs in the cloud, in example, in Foundry, or in another provider that runs locally. The idea is that when you have this interface, which by the way, is IChatClient interface, you can start to interact with those LLMs. 
+
+This is the key part. This is where we start. Another topic here 
+
+which is important is that Microsoft.Extensions.AI and depending what library or what backend are you using in example if we use Foundry we are going to have the chance that instead of using the standard endpoint URL model name and API key you can use integrated security 
+
+integrated identity and you can use -- pass their Entra ID your Entra ID to authenticate this. By the way, if you're using Foundry, this is the way to go. Let's give it a try and start to see this. In order to take a look at all of this, all of this content, what we are going to have is we're going to base our content in two main resources. First of all, the official documentations that we have in AI app for.NET developers. This is important because this covers all of the topics that we have, Microsoft.Extensions.AI, evaluation libraries, data ingestion, ingestion, and more. The samples that we are going to use came from the generative AI for beginners in.NET, so it's a mix between real samples -- you probably know me, I started with a demo. 
+
+I love the code. We also have the foundational documents and most close samples here. If we start by the beginning, if we start with that, what we are going to see is that, let's basically open one of the samples that we have here. We are going to use here a file-based application, and this file-based application is using some libraries. 
+
+Let's zoom this a little. We are using Microsoft.Extensions.AI, of course, and then Azure AI. I am running these samples against a backend. This is my current Foundry backend where you can see I have different models. 
+
+I have a GPT-Image-2 to generate image, GPT-5 Mini, Kimi. I have a Grok model text embedding. There are a lot of samples here to support this. Going back to the code, I have these libraries, and the main idea here is that I am using -- I am going to use integrated security, so I don't need to pass an API key. The endpoint and the model will come from some user secrets that this application is using. By default, I think the default values is GPT-5 Mini. With this, what I am going to do is I'm going to create an Azure client. 
+
+Once again we can see the difference here using an API name endpoint and API key 
+
+or in this scenario I'm going to use a CLI credential because I have my demos running from the console and I already did the az login to identify myself. Once I have this, these are the three lines that make the magic. Create the client and then get an IChatClient. That's it. This is as simple as we can start to interact with the chat. The important part here is that, later, what we can do is we can pick up the response from the question. I think the question, the first question that we have is, what is your model name? We can show the question online, so if I run this sample here, I am in the file. 
+
+Yes, let's do.NETapp.ts. We are using GPT-5 here. We are asking, what is your model name? After a couple of seconds, we are going to have the response saying, "Hey, I don't have a personal name. I am an AI assistant based in an OpenAI GPT model." So that's fine because usually the models doesn't -- you can probably ask for the model card, but they usually don't give you the name. 
+
+However, I can go back to my code and let's change the deployment name to use Kimi K2.6. This is the version that we have, and if I run again the sample, I can't remember if Kimi replies with a name, but we are probably going to have a different answer. This is how easy it is to change models. This is how easy it is to change model and say okay "Yes 
+
+I am Kimi an AI assistant developed by Moonshot AI." Remember both of those samples are running in Azure and the nice part about our using chat the chat elements in Microsoft Azure for AI is that you can connect literally to everything that supports that chat interface. How about if we want to run local models? Let me switch to one of my demo environments here. If we want to run local models, I have here running Ollama. Ollama is a provider. You can do this with Ollama, LM Studio, or Foundry Local. 
+
+Foundry Local is very, very good. In this Ollama instance, I have several models installed here. I have Nemotron, Phi-4-mini, Qwen, Llama, and other Gemma models, so this is all of the models that I have here. I am going to start a small application that is called Ollama Monitor that is going to show me in the taskbar here, which models are loaded and which models are waiting to be run. I am going to run one demo, which is going to be very similar to the one that we have, but let's take a look at the code in this one. 
+
+In this scenario, what we have is the -- where is the Ollama? There it is. What do we have? Let's close the monitor for a couple of seconds. We are going to create a new Ollama chat client. This is running locally in the port 11434, and I'm going to use Phi-4-mini, and I'm going to ask, hey, I'm going to give you some sentences. 
+
+Analyze the sentiment of these sentences, and then, give me an overall sentiment average of all of this. Remember, this is all going to work locally. Once I have this, I'm going to get the response, and I'm going to print the response. Let's switch back here to our samples, and let's do the samples, core samples, and I think this is the basic three. Once I am here, I am going to -- let's launch here the Ollama Monitor so we can see that it's running, but we don't have any model loaded, and let's run this. This is the first time that we run this in a while, so Ollama doesn't have the model loaded in memory. 
+
+It's going to take some time. Then very similar will happen if you are using Foundry Local in example, and there it is. The model is loaded, Phi-4-mini, and after a couple of seconds when the model is loaded, Ollama is going to start the answer, and we are going to start to see what we have. 
+
+Remember, we have here the full analysis of the sentences. It's the same interface the same procedure to work with local models Foundry Local 
+
+Ollama in example with cloud models 
+
+with your provider the one that you want to use with Foundry where you can use endpoint 
+
+model name and API key or you can use endpoint 
+
+model name and integrated security. Again, this is what we suggest, and it's very, very good, very, very easy to use. So we see here basically the foundation, which is working with the chat, how well it works. If we move forward, let me minimize this small machine. 
+
+If we move forward, we've seen that, hey, this is the stack that we have. Again, this is kind of LLMs, Gen AI 101, working with the chat, and we have it there. However, the next step usually is, okay, I want to work with data. We all know that the model has constraints. They don't have access to every data that we have, so usually the next step is, okay, I want to do RAG, and RAG seems to be very complex or simple. 
+
+Everybody understands RAGs in a different way. For me, it's a pipeline of naming the steps. We have, in each one of these, the steps, reader, chunk, enrich, embeddings/embedder. 
+
+We have different building blocks. In example, the vector data is going to handle the storage and similarity search. Data ingestion is read, chunked, enriched, and more. Embeddings are the ones that are going to allow us to basically convert this text to a vector that represents the meaning of embeddings, and you can use embeddings locally. 
+
+We found the local in example. You can use embeddings on the cloud. I think I showed you how I have a text embedding, a small text tree embedding, small from OpenAI. In Foundry, you can just go here and more. There are different embeddings models. Locally, if you want to start and test, I suggest you to use one of the ONNX models. The mini-LLMs are great, and you're going to start to play with this. The nice part about that is that you can run the scenarios like they are doing RAG or doing vector and data and more locally to learn, and then switch to the cloud to more powerful models. In example: A couple of local models that you can use are very small. They are 50 megabytes, 80 megabytes, and they are great. You can put your text, and they are going to generate an embedding. 
+
+However, if you want to have embeddings that are multilingual, because remember, embedding is going to create a vector where you are going to have the meaning of the text. You can later query based on meaning, but you can do the query also using another language. For those moments, probably, the models on the clouds are going to be better for those scenarios. Once again, let's give it a look at how this works, so let me close here, and let's switch to the next block. One important topic that you are going to see here in the resources is that everything that we've seen is represented here in specific lessons on the.NET in AI. In example before, we see that this is the homepage for AI apps for.NET developers. This is the moment that we start to -- we can see the official documentation talking about extensions, the AI library. 
+
+You have a quick start where you can build an AI application using OpenAI or Azure OpenAI to chat with.NET. If we move forward, and this is where we are right now, we can see, hey, this is the concept of embedding. So even if you want to learn more later, you can always go back to the.NET AI documentations and take a look at these concepts. Here we have, of course, tutorials and we have step-by-step and we have more libraries. 
+
+There are many, many things that you can do, but let's go back to the samples. Let's close this one, and let's go to the basic element that we have here. What we have here in the core samples is one RAG scenario, and you can see there are many, many samples, one RAG scenario, that is doing the following stuff. Of course, start with using these libraries and getting endpoints. I am going to use the embedding deployment from the cloud, so I am going to use large language model from the cloud and I'm going to use, also, an embedding deployment from the cloud. 
+
+Let me double check which one do I have? In Foundry, we have this text embedding 3-small. Yes, it's the small one from OpenAI. Going back to the code, I already did my az login, so I am ready here, and I am going to create an embedding generator. This is the next step. This is what we need to do. Then on top of that, we are going to create an in-memory data store, in-memory vector store, where we are going to store information. For this specific scenario, our sample is going to be focused on storing movies, and we are going to create a stored collection. 
+
+Just in case, for the mobile process, the collection is going to be -- delete, and I'm sure it's going to be created again. Then we have a small supporter here that is going to give us a fake -- I think it's 5 or 10 movies that we are going to work and each one of these movies is going to be created as -- first is going to be created as a record that is going to have a key then a title and description and the embedding. The embedding is going to be based on the description of the movie. This is what we are going to use later to make the search using these libraries. The important part here is that once we have these and the movie, and we see that for each one of the elements we are going to insert here, we are going to run two questions here. 
+
+Okay, the first one is going to be, hey, give me a family friendly movie that includes ogres and dragons and more. The second one is going to be give me a movie that is a hacker who discovers reality is a simulation. You probably see where this is going. The important part here is that for each one of these queries, each one of these questions, we are going to create from the string and embedding, and then we are going to do a search. The search is something that came out of the box in the extension service that we have, and this is the moment that we are going to have some vector-to-vector call cosine. They are going to apply some algorithm to find which one of the vectors is closest to the query that we ask. The important part is that the response will be, hey, this is the movie that is closest there, but also, we are going to have a score. The score is going to represent how close is this? For an example, we are going to ask a question and the first answer we say, okay, this is Movie A and the score is 98; 98 is very good. 
+
+In a 0 to 100, this is amazing, so it's probably a good result. The second is going to be, okay, and this is Movie B and the score is 40, so maybe that's not a good one. Remember, here it all depends on how well we build our pipeline to do the data ingestions, to do the queries and more, but we have all of the elements here. If you are wondering how this is represented, this is the record of the movie where we have a key. This case is going to be a string, depending on what are you needing to use here? Then we have the title and descriptions, also a string. 
+
+At the end, we have the embedding, which is going to be a vector-store-vector that we are going to have here, and we are going to use cosine similarity for the distance function to do the queries. The important part of this demo is that it's going to start as a memory sample to search the information, but we can easily switch this to use ChromaDB or any vector database that we need to do this. Let's take a look and let's run this. Ware in core samples, ragsimple.o2. Let's go here. 
+
+Let's go up and do ragsimple.o2. Let's clear this and let me refresh. I think this is -- yes, this is a standard. This is a C# project, so let's do a.NET build first, and then let's do a.NET run. Remember, the first step is going to create the list of movies, and we have here the movies, popular movies, as you've probably seen. 
+
+The first question is going to be, "Show me a family-friendly movie that includes ogres and dragons." Yes, we have Shrek here and we have 0.494, almost 50% of chances here, and we also have the Lion King. We probably need to work better in the description of these movies to get a little bit closer and the second question is 
+
+show me a movie about a hacker who discovered reality is a simulation and yes The Matrix is the first result 
+
+but we also have Inception because probably in the description of Inception we talk about simulations and reality and more so there are relationships here. Everything that we show here, it shows two results because if we go back to our code, we are going to see that we asked for two results here and we show each one of them. Our steps as the developers, once we understand these libraries and these building blocks, is to later start to play with them, to figure out the best way to work with this. 
+
+Maybe I only want to have five and then do another re-rank of the results. There are hybrid search strategies. All of the libraries are here to basically work with this, and how about if we want to do the direct ingestion? 
+
+This was a very, very simple one. We literally pick up some strings and put it there in the vector store, but there are more complex scenarios. I example, let me open the data ingestion sample, data ingestion, a simple one. In this scenario, what we have is, again, we read the chat model embeddings and models and more. We create a logger. We create our clients using the CLI credentials. No keys, don't use keys if you're using Foundry. 
+
+Go always for default Azure credentials, CLI credentials, or whatever fits better with your scenario. Then we are going to do the steps. Remember the steps, read, chunk, and more, so the first step, we are going to create a markdown reader. The markdown reader, very obviously, what it's going to do is read, markdown, and then we are going to split those documents -- they may be big -- into chunks so all of the content must stay together. This is important. This is one of the strategies that we need to follow here. 
+
+Remember, we are going to use, in this scenario, a pipeline, the ingestion pipeline, that is going to be the markdown reader first. Then we are going to have a semantic similarity chunker. We are going to have the summary enricher and the vector store writer, all of these using a SQLite vector store to basically run these. This is kind of a closer approach of something that you are going to run in a real application. 
+
+We define here the size of the tokens, the max token that we want to do, and then we create a semantic similarity chunker. The next step is enrich, of course. We are going to have a short AI summary for each chunk to basically have a better retrieval quality. We want to have something that really, really represents what we have there, and then we are going to do the write. This is the moment that we are going to have a connection stream to the vector store. Remember 
+
+this is only a local store and once we have this similar to what we did before we are going to have the collection 
+
+which is the vector store collection and we're going to do delete and ensure the collection exists. This is just for demo purposes. 
+
+You probably don't need to do the delete every time. Once we have this, we have the chunk writer here to write this, and we are going to create a pipeline. This is what I really like. You have all of the steps here, a reader, chunker, writer, a logger factory, because we want to have logs here, and then, for each one of the documents that we have here, we are going to create and proceed with this. The final step is how we do the search. 
+
+This is a Q&A scenario where we are going to ask questions and based on what we have, what we ask -- so we have the query from the user, and we create an embedding. We are going to do a search, showing three, to have all of this. This is all how it works, and as you can see, we start with a very simple scenario. We start with a very simple, just as starting a string that represents movies to something that is much more complex because we can pick up markdowns or PDF or any type of information that you want and follow the steps. 
+
+Follow all of the necessary steps that we have here to do the vector data and data ingestion, which is Reader, Chunker, Enrich, Embeddings, and Vector store. If we do a recap right now of where we are, we talked about chats; we talked about embeddings; we talked about vector data; we talked about data ingestion. At this moment, this is probably when we start to evolve with this scenario, we start to get out of, let's get out of Microsoft.Extensions.AI. Let's talk about tools, because this is the moment that we probably need to talk about internal tools or MCP. MCP is a wire protocol, it's a standard wire protocol, created by Anthropic a couple of years ago. Everybody's on MCP right now, and for me, MCP is the way that we have today to connect external tools. You can do internal because you can run MCP locally on local servers but external tools with our applications. The important part here is that we have a first-class SDK in C# to work with Microsoft.Extensions.AI and MCP. 
+
+It's amazing. It's maintained by very, very amazing people here. Also, you can connect, literally, any public MCP that is around using this SDK. Today, I'm going to do a demo using the Microsoft Learn MCP server. 
+
+If you want you can go to the MCP registry that we have in GitHub and see a list of MCP tools that we have there where you are going to find the Playground MCP super popular if you want to do automations or the GitHub MCP and more. For this demo, what we are going to do, we are going to create a console application that is going to use a chat client using MCP tools. The MCP is going to be connected to the Microsoft Learn MCP server, which provides access to the latest documentation that is published in Microsoft Learn, and we are going to ask a question two times. I think the question is, give me the latest version of -- can't remember -- Microsoft Agent Framework and the URL to get this. 
+
+The Model 1 probably doesn't know where it works, where it lives, but the second one, when it's connected to the MCP, we'll have the answer for that. Let's switch quickly to the MCP and start to take a look at the samples here. If I go here to core samples, and of course, the name for this one is MCP Microsoft Learn, like this. This is the MCP server. It's located in learn.microsoft.com/api/mcp. We are going to ask the same question twice, without MCP and with MCP. What is important, what is really, really useful, is to take a look at the code here. This is the question that we are going to use. Of course, what is the latest version of Microsoft Agent Framework for C#? 
+
+Answer with the version number and the link of the official documentation. This is the system prompt, your.NET documentation assistant. This is what the chat client is going to use and more, and then we create the chat client. The important part here is that we have the endpoint, we have the CLI credential, we have the deployment name, but we add function invocations. Why do we add function invocation? 
+
+Why do we have this? Because at this moment, this is part of Microsoft.Extensions.AI, this chat client will be able to invoke external tools. In this case, the tool is going to be MCP. 
+
+There are different ways to do this, so bear with me. I am going to show you one, but if you take a look at the documentation, and you can put all of the tools -- when you create a chat client, you can use the tools on every call. As I said, there are different ways to do this. The first scenario will be, okay, let's create a list of messages. For each one of the messages, we are going to display the answer, and we have the system prompt and the question. The question is, what is the latest version? This is also important. 
+
+I haven't mentioned this before. The chat client in Microsoft.Extensions.AI supports, literally, different ways to work. Right now, there are chat completion, responses, and more, and on the client side, when you ask a question to a model, you can wait until the models give you the response, or you can stream. If the model supports streaming token by token you can stream that question and this is very important if we want to have a nice user experience 
+
+because streaming token by token gives the user the sense that oh this is working. 
+
+I like it. I can really, really see what is going on in real time. This is what you see in your, probably, in your standard GPT or chat application that you have with AI right now. Going back here, what we have is that in the first scenario, we are going to ask the question to the chat client, and we are going to show the answer. In the second scenario, what we are going to do, we are going to create an MCP client transport. First, this is part of the MCP SDK, where we are going to define where is our MCP server? This Microsoft Learn MCP doesn't require authentication or anything else. 
+
+If you are working, for example, with a GitHub MCP server, or with a Hugging Face MCP server, you will need to also add all of the necessary auth features or tokens or everything that you need to do to make it work. This is a simple one for demo purposes, but you can take a look at other samples that we have here, in example, with Hugging Face. Once we have this, we are going to create an MCP client. Again, there are different ways that you can do this. Take a look at the documentation. 
+
+This is one that I think is good enough to read. We are going to create the client that is going to use the client transport that represents the Microsoft Learn MCP. Then we are going to ask the tools. What are the tools that are supported by this MCP server? We are going to show the list of the tools. 
+
+Then we are going to ask again the question, literally the same, but this is the main important difference that we have here. Once we are doing -- when asking the question, we are going to add new chat options element to the question, and we are going to pass the collection of tools that the MCP provides. As I said, there are different ways that you can do this. You can pass one tool, all of the tools, here in each one of the calls. You can add the tools when you create your chat clients. 
+
+They can be there. You can filter the tools. One important topic here is that if you want to pass all of the tools and you have MCP clients with thousands of tools that's going to use a lot of context here 
+
+you maybe want to do a filter first working figuring out which are the tools that you need and really want to use here? This is the moment that the library, the building blocks, provides a lot of flexibility to support you, to support the creation of an application. If we run this model, if we go back here to the code, this is MCP 3, so let's go back here. Let's do MCP 1, 2, 3, clear. Let me double check. This is a program file, so let's do, again, a.NET build first and do a.NET run. We are going to -- let's clear our.NET run. 
+
+Oh, not read me, run. We are going to see that first, it is going to try to answer the question about the latest version of Microsoft Azure Framework and the model. I think I'm using the standard GPT-5 Mini that I use for most of the demos, is going to try to answer the question. It takes some time, but we can see here the token-by-token output format for everything. 
+
+We see here that -- I don't have live access to external documentation from here, so I can't fetch the current latest NuGet version. This is the before section where we don't have any answer from the model because it's not connected. In the second one after, it's going to say, yes, we are connected to the Microsoft Learn MCP server. 
+
+We have these tools, Microsoft Doc Search that is doing all of this. We have patterns and more, and on the question, somewhere here, users pattern more, asking the model. Oh, we don't have a single GA version yet, but we have the Microsoft Agent Framework.net packages, Microsoft Agent AI and more, and they are published here. You can take a look here to the Microsoft Framework overview. If we take a look here, let's click this one. 
+
+Oh, it's opened here. We can see that it gives us access here to the Agent Framework, and somehow, we didn't get the version. The version is somewhere there. It tested, and it's also GA in Microsoft Agent Framework, but hey, this is how the MCP tools work. We are providing the agent, in these steps, access to information using data and more, and we are providing the agents, also, access to external tools that can be, in example, like MCPs. 
+
+As I said, there are so, so many tools that we can use. So wrapping up a little before moving to the next one, we have extensions with chat, embeddings, data, and more. We have tools, and it's all come together, right now, when we start to talk about agents. 
+
+Remember agents a fast way to describe an agent an agent can be an LLM -- choose the one that you really like -- that uses a set of system instructions to define how the agent is going to behave and then uses tools to provide the agent features like in example 
+
+memory or access to third-party services that we've just seen with the Microsoft Learn MCP and more. With all of these, we can go from a very simple agent to a more complex one. The important part is that when we start to talk about the agent 
+
+we also bring to the table other topics like in example workflows and connections to external agents 
+
+as we say agent-to-agent is a protocol the one that we used before to connect an ML agent from NVIDIA with the Microsoft Agent Framework. We can also talk about durable functions, durable workflows, and more. 
+
+There are so many things. Let's take a look at this, and let's see how we can implement this. Going back to the code, and before we forget, and before we move forward, remember each one of these sections, we are, right now, in MCP. We have in the.NET and AI documentation, you have the "Getting Started with MCP." You have how you can create a minimal client. 
+
+Important, and I almost forgot about this. I show example how we can consume an MCP, and you can create your own servers, and you can expose your resources, tools, and more with MCP. This is also part of the documentation, so it's also going to be all here. Going back to our Microsoft Agent Framework demo, what we are going to see -- let's open the "Hello World" of the demo. So here, let's switch to Microsoft Agent Framework samples, and let's open the 01. This is how we are going to work, so we create a chat client. Once we have the chat client and this is important 
+
+right now Microsoft Agent Framework provides on top of the chat client a new interface which is the IAgent and we are going to have the chat client here and then we are going to say 
+
+hey chat client create a new agent. The minimal agent definition will require a name and a description and instructions. 
+
+We have here, the name is going to be a writer, that is going to write a story that they are engaging and creating, and that's it. That's the minimal expression of an agent, which is kind of a wrapper. When you do this, it's just a wrapper on top of the chat client, but it makes sense, because we are going to see here the same exact pattern and capabilities that we have before. We are going to have this StreamingAsync, and this is a writer. 
+
+The writer is going to write a short story about a haunted house with a character named Lucia. If I go back here to -- we are in core samples. Let's do MAF and let do MAF01. 
+
+Oh, my God, we have so many samples here. So MAF01, let me see if this is a -- oh, this is a program, so.NET build. Let's build this first and let's run this..NET run and what we are going to see here is once again using integrated security 
+
+or if you want you can even do this using only local with the local model your Phi-4 mini model locally and you have your agent locally running here. 
+
+This is going to take some time, so in the sense that, hey, we start to see here the token by token, the generator of the story, that Lucia has not met. This is running with an agent. However, the agent allows us to put it all together. 
+
+If we move to another sample, let's take a look at the MCP sample. We have here agents MCP01, and we'll take a look at this. We should see here that we create an agent. 
+
+We have, literally, the same pieces of code to work with MCPs, and this applies also to functions and more. Then when we have the tools, we are going to provide the tools here. We are going to describe and list the tools that we have here, and we are going to create an agent. In this agent, on the definition, on the creation of the agent, we are going to add the tools, so this is the part where we are going to have the agent that is going to use the tools. Let's ask the same questions, agent framework for C#, and also once we have this, show this in the StreamingAsync. 
+
+Let's switch to the MCP01. This is MAF, MCP01. Let's do a clear, and let's do a.NET run directly to run this in one shot. There it is. This one was fast because the first step is to connect to the docs search and show basically the tool that we have here which is Microsoft Docs search 
+
+and at the bottom we are going to ask the agent and we are going to start to get the information. We can see here how small steps here are performing when we have external tools in the agent. 
+
+It was very fast. We have the description of the tool and more, and then we have here the agent information. We can see here, hey, we have the version here. We have the Learn API configuration, how to agent config, so this scenario is working with us and is giving us this version. I think it's mostly because the system prompt in this one is better than the previous one, so we have an agent answering the question. We can do more because, as you remember, we can start to talk about different agents. How about if we have two agents? 
+
+I have here MAF1, and I have here MAF2. How about if we have two agents here? I can have the same chat client that's going to provide access to the LLM that is going to create, first, a writer agent and then an editor agent. 
+
+This is important. Microsoft Agent Framework will provide, later, different ways to start to build this agent orchestration. You can manually call an agent, process the output, provide the output to the next agent, process the output and more. Microsoft Agent Framework also provides some patterns, more patterns. 
+
+In example, the sequential, call one to another, one to another one, which are based on round-robin scenarios where you can call on one to the other. They all, at the same time, there are different patterns that you can use there, but these are the key lines of code. You can create a workflow. In a moment, we're going to start to talk about workflows, and then, you can add your agents or your nodes or more. 
+
+There are so many ways that you can do this. If we use this, we should see that you have Agent 1 calling Agent 2, and at this moment, we can run this workflow as an agent because internally the workflow is an agent, and we can run this using a StreamingAsync. If you're also using this in a web application, there is a super-cool tool, which is called DevUI that allows you to, literally, see in real time how the agents are working in a visual interface. You can test your workflows there. You can test your agents there. 
+
+You can have traces, tool calls, and more in a single -- in a very nice UI application, which is very, very cool. This is how easy it is to work with agents. If we go back here, this is an example, going back to the first scenario, when we have this Zava application and we have two agents. 
+
+Maybe the approach there is something like this. Maybe we have an agent that is involved and it's, basically, using A2A for this. One of the A2A agents is a Microsoft Agent Framework and the other is this NVIDIA agent, so we can make it work well altogether. Once again, we have the building blocks to do this. 
+
+If we take a look here at the samples, another sample that we have here is the A2A agents. Let's close this, and what we have is we have a writer agent that is going to live in the URL, in the local URL, that we are going to run. Then we are going to create the second agent that is going to be running the second one. 
+
+To map the A2A, we need to have access to what is called the agent card, which is I think is /.well-known/card.json. It's basically a description of how the agents work. You can see that in real time to say, oh, that's my agent. This is how it works. 
+
+Going back to the first scenario you see somewhere here in the internal application we have -- this is the NeMo one and if I go back here to the resources and I take a look at the NeMo URL oh we don't have it here but this slash -- oh 
+
+where is this? Well-known, and you have information from the agent here. We can take a look at the code here for this one later, but here, we can see how both agents working in two URLs are talking. We have the server with the A2A, agent to agent server with the agent to agent agent. That is going to be consumed for the A2A clients. By the way, A2A was initially created and opened by Google. 
+
+As far as I remember right now, it's part of a Linux Foundation, so everybody's doing this. I think it's a very, very nice way to run and connect agents from different versions. If we go back to Foundry here, we should see that in the tools option that we have in any Foundry scenario, in any Foundry project, we have the chance to go to Custom Scenarios and add an A2A agent. This is the moment where you can provide the name and then you have the input. This is what I can't remember is the URL, which is /.well-known/agent-card.json that described this. Of course, here, you also have the chance to see how you're going to authenticate with your agents. All of the same, you can do it with Microsoft with the libraries that we have here for.NET. We have here the sample and, hey, we have one client talking to the other and then creating this, but we also talk about image generation, how we can put together everything to have an image generation. So again, this is all part of the building blocks, and we are covering just a small piece here of everything that we have. If we go back here to the last scenario demo that we have which is MAF image generation -- where is my image generation with Foundry -- what we see here is that 
+
+first we are using a library which is text to image generation that is going to work with the GPT-Image-2 models on the cloud that requires an endpoint 
+
+API key a sample of how we can do this and a client. Then we are going to have -- and this is the important part -- we are going to have here a task that is going to generate an image that has a couple of descriptions 
+
+and this is the Generate Image that is going to be used later as the tool. We are going to create an agent here, and in this scenario, we have the name and instructions, and we are going to create a tool to do this. When we ask the agent to create an image, it's going to come here and it's going to talk to these tools. Everything is coming together to see this, and you can test this and see this, and it's going to create an image if you have deployed them. 
+
+Wrapping up, we are at the end of the session. We talked about agents, MCPs, Microsoft.Extensions.AI, there are so many things. By the way, this is all libraries. This is all C# libraries that you can take a look and you can start to use. There are images, chat answers, everything that we've seen in the previous application, no black boxes there. It's all available for any.NET developer, and there is more. This is the important part. You can take a look at all of the foundational libraries. Microsoft Agent Framework doesn't stop at simple agents. 
+
+It supports AG-UI, as I mentioned. Take a look at the other sessions and do whatever workflows. There are so many other things that you can use right now, and there are so many other building blocks. Go back to the documentation to see what else you have. This is the end. Remember, the two main links that you need to have right now is the Generative AI for Beginners.NET for the code samples, and the official AI.NET documentations. 
+
+With all these extensions, AI, C#, and Agent Framework, there are so many things. Hey, I hope you enjoyed the session. See you all in the next one, goodbye.    
+
+END

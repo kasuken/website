@@ -10,6 +10,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { products } from "./src/data/products.ts";
 import conferenceArchive from "./src/data/dotnetconf2026/index.json" with { type: "json" };
 import igniteArchive from "./src/data/ignite2026/index.json" with { type: "json" };
+import buildArchive from "./src/data/build2026/index.json" with { type: "json" };
 
 const site = "https://www.emanuelebartolesi.com";
 const conferenceUrl = `${site}/events/dotnetconf2026`;
@@ -29,6 +30,8 @@ export default defineConfig({
         ...conferenceArchive.sessions.map(({ slug }) => `${conferenceUrl}/${slug}`),
         `${site}/events/ignite2026`,
         ...igniteArchive.sessions.map(({ slug }) => `${site}/events/ignite2026/${slug}`),
+        `${site}/events/build2026`,
+        ...buildArchive.sessions.map(({ slug }) => `${site}/events/build2026/${slug}`),
       ],
     }),
   ],
@@ -40,7 +43,7 @@ export default defineConfig({
     server: {
       watch: {
         // Imported media and Amplify's copied output need no development watchers.
-        ignored: ['**/public/ignite2026/archive/**', '**/.amplify-hosting/**'],
+        ignored: ['**/public/ignite2026/archive/**', '**/public/build2026/archive/**', '**/.amplify-hosting/**'],
       },
     },
   },

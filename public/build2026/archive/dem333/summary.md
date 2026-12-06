@@ -1,0 +1,14 @@
+## Short Summary
+
+Facundo Santiago (Principal PM) and Nagkumar Arkalgud (Senior Software Engineer) build an "OpenClaw-like" general-purpose agent live using open-source pieces, then deploy the same code to Microsoft Foundry without a rewrite. They layer on LangChain and LangGraph, MCP (Work IQ Mail), skills, Playwright CLI, OpenTelemetry tracing, hosting via the Responses API, and agent-to-agent calling over A2A from Copilot CLI. The conclusion is that composing components through open interfaces lets you swap any piece at any time.
+
+## Key Takeaways
+
+- **Minimal Agent**: A model plus an agent loop is enough. The demo used a LangChain chat model with LangChain's `create_deep_agent`, and since most Foundry models expose OpenAI-compatible APIs, changing the model target is configuration, not a rewrite.
+- **MCP for Tools**: The agent connected to the Work IQ Mail MCP server, discovering Microsoft 365 mail tools (search messages, get message details, draft replies) at runtime. Any LangGraph agent can add these as tools, and Work IQ also covers calendar and Teams.
+- **Skills as Playbooks**: Tools are verbs, while a skill such as inbox triage is a playbook written as a markdown document with a small formatting block. With the same model and tools, the agent called more tools (such as get message) and produced a triage summary with category, recommended action and reasons.
+- **Playwright CLI over MCP for Browsing**: Browser work creates a large tool surface, so the demo exposed Playwright as a CLI tool with one argument string and an optional browser session. Snapshots and details enter context only when requested, which is more token efficient. The agent could not find a Microsoft-branded cup on Amazon, which they diagnosed via traces.
+- **Foundry Hosted Agents**: A thin adapter wraps the same LangGraph agent with a Responses host server exposing an OpenAI-compatible Responses API endpoint, and the Foundry server host is initialized before building the graph so OpenTelemetry LangChain instrumentation attaches. The same code runs locally and in the cloud.
+- **Observability**: Foundry integrates with Application Insights and OpenTelemetry (Microsoft OpenTelemetry distro, GenAI semantic conventions). The Traces tab shows invoke-agent and chat spans, latencies, inputs and outputs, tool calls, token counts, and trace replay. Because the standard is open, tools like Grafana also work.
+- **A2A Interoperability**: The hosted agent exposes an A2A endpoint with an agent card. Copilot CLI used a small A2A directory exposed as an MCP server with search-agent and call-agent tools to find and invoke the Foundry agent, which used LangGraph, Work IQ MCP and the triage skill. None of the components knew about each other.
+- **Takeaway**: Repo with every stage of the agent is available, and the message is to compose open standards (OpenAI-compatible API, MCP, skills, OpenTelemetry, Responses API, A2A).

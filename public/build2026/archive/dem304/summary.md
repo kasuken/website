@@ -1,0 +1,14 @@
+## Short Summary
+
+Mads Torgersen (lead designer of C#) and Dustin Campbell from the C# team demo union types, coming in C# 15 in November and already in preview. They first group unrelated pet types into a `union Pet`, then model a generic `Result<T>` of success or error, showing compiler-checked exhaustive switches. They then reveal the struct-based implementation underneath and the extensibility hooks for custom unions. The conclusion is a deliberately "Goldilocks" design, nominal and runtime-aware rather than TypeScript-style, that took about five years to settle.
+
+## Key Takeaways
+
+- **Declaring a union**: `union Pet(Dog, Cat, Bird, ...)` groups existing, unrelated types into a closed set. Case types convert implicitly to the union, a type outside the set (a shark in the demo) is rejected at compile time, and lists can be `List<Pet>` instead of `List<object>`.
+- **Exhaustive switches**: A switch expression over a union is proven exhaustive without a default case. Removing a case type brings back the warning, and adding a nullable case (such as a nullable bird) requires handling null too.
+- **Members allowed, no extra state**: Unions can declare function members (computed properties, methods, static members) and be generic, but cannot add state, because the union's state is just the case value inside it. Case types can be interfaces or type parameters and may overlap, as long as they convert to object.
+- **Result-style modeling**: A generic union such as `Result<T>` over `Success<T>` and `Error` records (declared fresh, like discriminated unions) lets you deconstruct values in a switch. The compiler reminded them to handle the error case, and the demo printed 42 then threw on the error.
+- **How it works**: A default union is compiled to a struct with a public `Value` property of type object (a boxed single reference field), a constructor for each case type, and an `IUnion` interface exposing `Value`. Both the `[Union]` attribute and `IUnion` are already in .NET 11 Preview 4.
+- **Custom unions**: Put the union attribute on your own struct or class, supply the `Value` property and a creation constructor per case, and the compiler gives you conversions and exhaustiveness. Reasons to do so are avoiding boxing for performance (separate fields plus a tag), or upgrading hand-written union-like types you already have.
+- **Why not TypeScript-style**: TypeScript unions are structural and erased at compile time, but .NET types must exist and be queryable at runtime, so C# unions are named and declared. A library of `Union<T1, T2>` types could return some structural feel and may come later, and the design took about five years.
+- **Try it now**: Preview Visual Studio and .NET 11 preview support union types, and the VS Code C# extension (pre-release or insiders) was about to gain it. Release is targeted for C# 15 in November.

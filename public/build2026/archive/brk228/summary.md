@@ -1,0 +1,12 @@
+## Short Summary
+
+Abhimanyu Varma, Adity Agarwal, and Shobhit Garg present Azure's agentic AI resiliency capabilities across the full lifecycle—Start Resilient, Get Resilient, and Stay Resilient—covering infrastructure, data, and cyber resiliency pillars. Through live demos using Zava Payroll, Zava Commerce, and Zava Ask HR applications, they show how the Resiliency Agent in Azure Copilot, Azure Advisor tools via the Azure MCP Server in VS Code, and AI-powered prioritization help teams design zonally resilient templates, remediate brownfield workloads, configure vaulted backups, and validate reliability via failure drills.
+
+## Key Takeaways
+
+- **Azure Infrastructure Resiliency Manager (Public Preview):** Enables application-level zonal resiliency management using service groups, resiliency goals, Advisor-powered recommendations, Chaos Studio-backed resiliency drills, and ordered recovery plans.
+- **Start Resilient with Resiliency Agent in Azure Copilot:** Converts natural-language architecture intent (e.g., VMSS, PostgreSQL Flexible Server, Key Vault in East US) into zonal resiliency reports, modular Bicep templates, and direct GitHub pull requests from the Azure Portal.
+- **Shift-Left IaC Checks via Azure MCP Server:** Developers using VS Code (with GitHub Copilot, Claude, or Cursor) can run a single prompt against Azure Advisor tools to scan ARM or Terraform templates for reliability risks—such as Basic ACR SKUs or retiring F-series VM SKUs—and apply inline fixes before deployment.
+- **Get Resilient for Brownfield & Cyber/Data Protection:** Service groups aggregate application resources (using tags and Azure Resource Graph queries) to evaluate zonal posture, enable HA on PostgreSQL Flexible Server, and configure vaulted Azure Backup protection (up to 10-year retention) via Azure MCP Server.
+- **Azure Advisor AI-Powered Prioritization (Limited Preview):** Filters hundreds of cross-subscription recommendations down to a top-5 prioritized list ranked by blast radius, criticality, deadlines (e.g., 30-day storage retirement), and cost, exporting 30-day/3-month action plans with upcoming Jira/ServiceNow work-item generation and resource-level ranking.
+- **Azure Chaos Studio Workspaces (Public Preview June 11):** Reimagines chaos testing with application-centric workspaces, new outage scenarios, and an agentic service (`aka.ms/AzureChaosStudio`) to continuously rehearse availability zone failures, AI workload degradation, and throttling cascades.

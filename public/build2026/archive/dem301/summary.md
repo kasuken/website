@@ -1,0 +1,13 @@
+## Short Summary
+
+GitHub product managers Salil Subbakrishna and Denizhan Yigitbas show two ways to escape the "commit, fail, commit again" loop in GitHub Actions. First, GitHub Agentic Workflows, Markdown-defined agent workflows (demoed with a "CI Doctor") that automatically diagnose failed runs. Second, a sneak peek of an Actions debugger that connects to a live runner via the Debug Adapter Protocol. Agentic Workflows go to public preview the following week, while the debugger is still internal and has no date because of security concerns.
+
+## Key Takeaways
+
+- **Actions growth**: Weekly jobs grew from 550 million at the start of 2026 to 850 million by early May (a bit under 60 percent in a few months), with much of the growth driven by AI and agents. CI remains a primary use.
+- **Agentic Workflows**: You write the workflow in Markdown, run `gh aw compile` (from the GitHub CLI extension) to produce a `.lock.yml` Actions file, and commit both. Prebuilt templates exist for CI Doctor, issue triage, PR triage and automatic documentation, and the Markdown can be edited, shared like any repo file, and customized with Copilot (for example adding a slash command).
+- **CI Doctor demo**: A Python script failed on string values in a data file. The agentic workflow triggered automatically on the failure, produced a root-cause issue (strings rather than integers, no type casting), suggested fixes such as casting and a data validation step, and the issue could be assigned to a coding agent or a person. The compile step warned that triggers should be restricted to the main branch.
+- **Debugger sneak peek**: For runs that succeed but behave wrongly, the debugger lets you rerun a job with debugging enabled, then attach from VS Code (via "GitHub debug running job" in a modified Actions extension). You then browse GitHub context, environment variables and redacted secrets, and run commands on the runner.
+- **Debug example**: A workflow that should list all modified Markdown files in a PR showed only one. In the debugger he found the base SHA was wrong (it compared the last two PR commits), located the correct base in the `github.event.pull_request` context, and verified with `git diff --name-only` before changing and committing.
+- **Open protocol**: The debugger uses the Debug Adapter Protocol, so any DAP-capable client works; the lead engineer uses Neovim.
+- **Availability**: Agentic Workflows enter public preview the following week (quick start on the preview site, with multi-repository coordination in progress). The debugger is internal only, and the team is investing in security and abuse protection since it gives direct runner access. Feedback is requested on GitHub's public forums.

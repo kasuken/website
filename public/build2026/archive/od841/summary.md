@@ -1,0 +1,13 @@
+## Short Summary
+
+James Brotsos, a Product Manager for securing code and applications, demonstrates a multi-model agentic scanning harness that links Microsoft Defender for Cloud and GitHub Advanced Security. The demo follows a vulnerability from the developer's terminal, VS Code and pull request through to the security manager's posture view, cloud attack paths and AI model security. The conclusion is that security can live where developers already work, with AI agents that explain findings and propose fixes, and the Defender CLI is available today.
+
+## Key Takeaways
+
+- **Code-to-Runtime Correlation**: Defender for Cloud and GitHub Advanced Security connect a code vulnerability to its runtime risk and, in reverse, trace a cloud risk to the exact repository, line of code and developer who can fix it.
+- **Defender CLI Powered by MDASH**: The CLI (codename MDASH) orchestrates over a hundred specialized agents across frontier and distilled models in a five-stage pipeline: prepare attack surface, scan candidate paths, validate by debating reachability and exploitability, de-duplicate, and prove the bug with triggering inputs. It found logic flaws in the Benchmark Python repo that pattern-matching scanners miss.
+- **Scan, Find, Fix Locally**: Results come as a SARIF file and a fix command has Copilot rewrite the vulnerable code; changes are reviewed side by side in VS Code before testing and committing.
+- **Pipeline Gate and PR Annotations**: The same engine runs in GitHub Actions as a gate, and the pull request shows context, for example an XPath injection explained with Copilot's suggested fix of parameterizing the query with a bound variable.
+- **Security Manager View**: The AI code security initiative rolls up findings from CLI, pipeline and agentless scanning into a prioritized view, correlated with the cloud so the same bug is scored differently when in an internet-exposed container with a path to sensitive data.
+- **Attack Path to GitHub Issue**: Filtering by internet exposure and sensitive-data path leads to a code-to-runtime view (repository, build pipeline, registry, cluster); an issue created from there is assigned to Copilot, and in the demo a package update (0.21 to 1.13) would fix a critical finding plus three additional CVEs.
+- **AI Model Security**: Defender discovers models across Azure ML workspaces and registries and flagged a pickle file carrying a malicious serialization payload (the speaker cites weaponized Hugging Face artifacts); remediation is to unpublish, disconnect and redeploy a clean version, and the CLI can scan model artifacts in the pipeline to stop them earlier.

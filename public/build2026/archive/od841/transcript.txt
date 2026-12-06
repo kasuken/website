@@ -1,0 +1,89 @@
+Microsoft BuildJune 2-3, 2026Session: OD841Speakers: James Brotsos
+
+James Brotsos: Hi, everyone. Welcome. 
+
+I'm James Brotsos. I'm a Product Manager working on securing code and applications. Today, I want to show you something that I think changes the game for how developers and security teams work together. 
+
+It's a multi-model agentic scanning harness. It's exactly what it sounds like -- AI agents that just don't flag problems, but actually help you fix them at the speed you're already shipping code. Now, the title of this session is "Ship Fast, Stay Secure." And I chose those words carefully because for most developers, those two things have always felt like a trade-off. Either you can move fast, or you can be secure. 
+
+Pick one. What I'm going to show you today is that you don't have to choose anymore. Here's the reality we all live in. Application security is a team sport. You've got developers on one side, security managers on the other, and somewhere in the middle, hopefully they're collaborating. 
+
+But let's be honest. In most organizations that collaboration looks like a security team dropping findings on developers' desks two weeks after the code shipped or a developer ignoring a scan result because it didn't have enough context to act on. The intent is good. The workflow is broken. What if we could actually close that gap? Not by adding more process, more tools, more dashboards, but by embedding security directly into places developers already work: your terminal, your pull request, your IDE. 
+
+That's the bet we've made. So let's get specific. On the left, the developer's world: code, dependencies, infrastructure as code, pull requests, security alerts, issue tracking. On the right, the security team's world: security posture, running workloads, attack paths, exploitability, business criticality, recommendations. The magic happens in the middle, where security lives. That intersection is what we've built. Microsoft Defender for Cloud and GitHub Advanced Security working together so that a vulnerability found in code can be traced all the way to the runtime risk in your cloud environment. 
+
+And the other direction, too. A cloud risk can be mapped directly back to the line of code and the exact developer who can fix it. And now, with AI agents in the loop, we're not just connecting these dots. We're explaining the findings, suggesting the fix, and in most cases, opening the pull request. All right. 
+
+Enough slides. Let me show you exactly what this looks like. Let's jump into the demo. All right. 
+
+Let's get into it. I'm here in my terminal, sitting in a repository called Benchmark Python. It's an open-source project with some real vulnerabilities buried in the code, the kind of thing traditional static analysis scanners would typically give a clean bill of health to. I'm going to run the Defender CLI powered by what we call code name MDASH. Here's what makes it different from every other scanner you've used before. 
+
+MDASH doesn't rely on a single model doing pattern matching. It orchestrates over a hundred specialized AI agents across an ensemble of frontier and distilled models, and it runs them through a five-stage pipeline. It prepares the attack surface. It scans candidate code paths. It validates findings by having agents actually debate whether the bug is reachable and exploitable, de-duplicates, and then proves the vulnerability by constructing triggering inputs. 
+
+The model is one input. The system around it is the product. Now, that's the same engine that is running right here in my CLI. Let me kick off a scan. 
+
+Look at that. It caught vulnerabilities that traditional pattern matching completely misses. MDASH understands systematic logic flow, and it's not looking for known bad strings. It's reasoning about what the code actually does, the way an attacker would. And all of this happened right here in my terminal. No waiting on pipeline. The shift-left started right here before the code even touched the repository. 
+
+Okay. So now that we've found some vulnerabilities, this is where it gets really interesting. I just don't want to have this list of findings. I can fix them right here, right now. So let me issue the fix command. 
+
+So, in here, I find my result file, which is a standardized output SARIF file. And I am going to now submit a fix for it. What's happening right now is that Copilot is analyzing the vulnerability, understanding the context of the code, and making the actual change to fix it. 
+
+No context switching, no filing a ticket for later, no copy, pasting. The AI understands what's broken and rewrites the code to fix it. So this is the developer loop: scan, find, fix. 
+
+All without leaving your terminal. So the CLI found the vulnerabilities, and Copilot generated fixes, but I'm not just going to blindly accept them. So I'm going to switch over to my VS Code, where I can actually see what changed. In the background, I do have a scan that ran, or a fix earlier. And you can see here that it'll read through all the files, apply its logic, edit those files, and then write the new files with the fixes itself. So for these next steps, I'm going to review the pilots and then re-run the test to make sure, and then I can commit those changes into my repository. Here's the beauty of this workflow. I can see exactly what Copilot changed side by side. The vulnerability code on the left, the fix code on the right. 
+
+It's not a black box. I can review it, understand the reasoning, and accept or reject each change, just like I would do in a code review. This is what developer-first security looks like. The scanner found it, AI suggested the fix, and now I'm reviewing it in the same editor that I use every day. No context switching, no separate security tool, no ticket that sits in the backlog for two sprints. Now, let's look at what happens when the code hits a pull request. The same finding that the CLI caught locally and the pipeline enforced, it will show up right here in the PR. And look at this. It's not just a red flag saying "XPath injection found," Defender is telling the developer exactly what's going wrong. The header value is injected directly into the KPath query, letting an attacker alter the predicate and disclose data they shouldn't see. And right below the finding, Copilot's suggested fix. 
+
+Parameterize the KPath query, pass the input as a bound variable. Even tells you to verify the fix works. This is the developer security loop in action. The CLI catches it, the pipeline gates it, and the PR annotates it with enough context to fix it in minutes, not days. All right. Now let's pivot. We've been living in the developer's world: terminal, VS Code, GitHub Actions, pull requests. 
+
+Now let's switch hats. You're a security manager, and you need to answer one question: Across all my repos, all my pipelines, all my teams, where is my application security posture? This is the AI code security initiative. Think of it as your team's single pane of glass for everything we just saw on the developer side. Every finding from every scan, the CLI, the pipeline, agentless code scanning, it all rolls up to here. You can see the overall score, the number of recommendations, which repositories have findings, and how they're trending. There isn't a list of alerts that you have to go hunt for. It's all curated, prioritized view of your application security risk. 
+
+And here's what makes this most powerful. These aren't just code findings sitting in isolation. Defender is correlating them with your cloud environment. 
+
+That XPath injection we found in the CLI if that code is running in a container that's internet-exposed with a path of sensitive data it's going to surface here with a completely different risk score than the same finding in an internal dev tool would have. Each recommendation, it traces back to the source, the repository, the line of code. The security team sees the risk, the developer sees where to fix it, the same data, but with a different lens. 
+
+So let me go a little bit deeper, even more. Let me show you what an attack path looks like when one of these code vulnerabilities is actually running in production. So we just saw initiative, your security posture across all your repositories. 
+
+But a list of findings isn't enough. The real question is, "Which of these findings actually puts me at risk right now?" That's what the attack path answers. Defender doesn't just find vulnerabilities in isolation. It maps them to your live cloud environment and asks, "Can an attacker actually reach this? What can they get if they exploit it?" If I take a look at one of these vulnerabilities I can actually filter on the risk factors 
+
+such as being internet-exposed and having sensitive data path. This is really where we can start prioritizing and filtering on what we consider to be the riskiest applications running in real time. So to me, those things combined -- internet exposure, a path to something valuable, a known vulnerability. 
+
+Any one of those alone might be a little priority, but together, that's your biggest risk. I'm going to take a look at an attack path. I know that this one is in Azure. I'm going to look at this one in the Azure portal itself. So here you can see that this attack path, as I mentioned, has internet exposure. It has high-severity vulnerabilities. I'm going to take a look at these vulnerabilities itself. With this recommendation view, I can look at all the known vulnerabilities for this container. This package actually was in the news relatively recently. And I'm going to take a look to see the actual code-to-runtime phases. 
+
+To me, this is a very powerful view. So, in this view, I can see, going from code, the repository that the source lies in. Build, the pipeline that built it. 
+
+Ship, the registry that contains the container. And runtime, the actual cluster that's actually running this container. I can see the actual source that built it and this is very powerful because I can look into here and I can look at the source vulnerabilities that were identified in this one 
+
+and I can start prioritizing this one even higher because I know that this container that's running this application it has these vulnerabilities inside running in an internet-exposed and accessing sensitive data. So you can see here, I have code injections. I can start prioritizing these code injections knowing that this is a critical asset. Even better, one of the biggest issues and problems that security teams have is tracing back to exactly where or who needs to fix the vulnerability itself, right? They can put it into some kind of tracking board or issue board. 
+
+It might get lost in the backlog. They can take a lot of time to actually find the developer and find the repository. But with our GitHub Advanced Security integration, it allows you to take action immediately. And with this action, I can create an issue directly from this view. 
+
+This one has already been created, so I'm actually just going to take a look at it right now inside GitHub on what it looks like. So it creates an issue in GitHub. But it does more than just create that issue. It actually will assign it to Copilot. You can see that if I fix this package, I will actually fix three additional CVEs as well. 
+
+So not only that one critical we found, but there's two additional ones other than that. It will go in and identify the exact place and the exact code where it needs to be fixed. What used to take developers hours to identify, Copilot will find it immediately. 
+
+In this case, it's just to update and package it from 0.21 to 1.13. But it could potentially be buried in your base images or other packages that have a more transitive property. So going back here, this is our GitHub Advanced Security integration with Defender Cloud, where you can -- where security teams can meet developers exactly where they work at. Let's go back to the cloud inventory and talk about something most security teams are even thinking about yet. AI models are flowing into your environment every single day, from Hugging Face, from internal training pipelines, from shared registries. How many of them actually have been inspected? 
+
+This isn't hypothetical. Earlier this year, attackers on Hugging Face were weaponizing model artifacts, using pickle serializations to embed malicious payloads inside what looked like a normal PyTorch model. You download it, you load it, and the moment pickle deserializes that file, it executes arbitrary code. And even though the industry is pushing towards safer formats like TensorFlow and SafeTensors, we still see a massive amount of PyTorch in production. This is what Defender gives you: discoverability first. 
+
+Customers I talk to are genuinely surprised. They didn't know how many models were actually running across their workspace and registries. There's no central location by default. You have models across multiple Azure ML workspaces, across multiple registries. Defender finds all of them and tells you exactly what you have. 
+
+You see these models with the yellow bar? That means Defender found something. Right now, we're populating recommendations specifically on models that contain malicious or vulnerable content. So if you see a recommendation here, pay attention. It means the scanner found something real. 
+
+Here's the model properties: version, type, criticality. And let me go into the asset page to find even more information. You can see the security recommendation Defender has actually pushed. And if I go into the threats and the vulnerabilities, I can now see -- there it is. 
+
+Right there. I can see that the scanner found that this specific pickle file contains a malicious serialization payload. This is the same type of attack we just talked about, except now, it's sitting in your production environment, potentially connected to a live endpoint. So the remediation is pretty straightforward: disable or unpublish the affected model version in the registry or workspace archive it 
+
+disconnect it from the endpoint then deploy it with a clean version. It's the exact same principle as a container image. 
+
+It's an immutable artifact. Replace, don't patch. But what if you can catch this before it's ever deployed? That same CLI scanner we showed earlier, it can scan model artifacts, too. So we just saw what happens when a malicious model is already in your environment. 
+
+Now, let me show you how it stops them from getting there in the first place. I've got a different repo here. This one has machine learning training scripts, model artifacts, and a deployment pipeline. Now, watch what happens when this pipeline ran. You can see that it found low-severity vulnerabilities here. 
+
+Meaning, if we do find any kind of vulnerability, you should consider it to be very risky. Looking into the pipeline itself, you can see us scanning using the Defender CLI, and the pipeline actually catches it before it actually finishes here. This is end-to-end AI security. Discover what you have, scan it in the pipeline, flag what's dangerous in production, and give you a clear path to fix it, from code to deployed model. 
+
+So let's bring this all together. You saw a complete security lifecycle, from the very first line of code to a running workload in the cloud. A developer scanned locally with the CLI -- -- got AI-powered fixes, and reviewed them all in VS Code. The same engine ran in GitHub Actions pipeline as a gate. The PR got annotated with findings, and Copilot suggested fixes. The security team saw everything roll up to an initiative view discovered attack paths that connected code vulnerabilities to real code risk and traced a running container all the way back to a commit that introduced the problem. A GitHub issue was created, Copilot wrote the fix, and the loop was closed. And then we went even further into AI model security, catching a malicious pickle file in the pipeline and managing the AI security posture across your entire model inventory. Thanks for watching. Go try it. 
+
+The Defender CLI is available today, and everything you just saw is built into Microsoft Defender and GitHub Advanced Security.    
+
+END

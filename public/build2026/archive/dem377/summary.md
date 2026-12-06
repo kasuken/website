@@ -1,0 +1,14 @@
+## Short Summary
+
+Moderated by the Azure Community Lead, this panel features community leaders Mitchel Sellers (.NET), Prashant Bhoyar (Washington DC area Microsoft user groups and Global AI) and Rie Merritt (Microsoft principal PM manager for Azure data community and events, who also runs the Atlanta Azure Data user group). They discuss how they became leaders, how newcomers can get involved, how to start a user group, memorable community moments and lessons from mistakes. The advice is to start small, find your sweet spot, learn from an existing group and know your audience.
+
+## Key Takeaways
+
+- **Paths into Leadership**: Panelists started as attendees and volunteered, often stepping up when mentors left. Merritt built her career (junior DBA to director of database administration) through user groups, and Bhoyar started an Azure-focused group around 2017 when few communities covered it.
+- **Getting Involved Starts Small**: Attending is already participation. Volunteer for small tasks such as registration, ordering pizza, sending monthly emails or social media, and ask your local user group leader how you can help.
+- **Find Your Sweet Spot and Network**: Match your volunteering to what you enjoy or your unusual skills (marketing, social). Go to the parties and after-events where you meet organizers and speakers, because introductions are often the way in.
+- **Starting a User Group**: Microsoft user groups apply for support, must cover the Microsoft stack in at least half their meetings, hold a certain number of meetings a year and have at least two leaders. Merritt advised against starting a group with no leadership experience and instead working with an existing group to learn about speakers, sponsors and venues.
+- **Success Stories**: A DC attendee changed careers into an entry-level IT job after hands-on workshops with Microsoft-provided environments. Others cited first-time speakers who grew into MVPs and group founders, and a welcome that brought an attendee back and eventually into a speaker, MVP and hire.
+- **Lesson on Knowing Your Audience**: An event that returned to in-person under community pressure fell from about 150 to 80 attendees because government attendees lack travel budgets, whereas a $100 to $200 online event was an easy yes.
+- **Lesson on Free Events**: Free events had 40 to 50% attendance, so organizers oversold tickets. Charging a nominal fee ($10 to $15) raised attendance to 80 to 85%, so plan food and capacity accordingly.
+- **Community at Scale**: FabCon in Atlanta had 8,000 in-person attendees and is the second largest conference Microsoft runs. It devotes a large budget to a sponsor-free community lounge (about 30 by 100 feet) with theaters, meet and greets and game nights, because people return for how a conference makes them feel.

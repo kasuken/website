@@ -1,0 +1,13 @@
+## Short Summary
+
+Anush Elangovan of AMD argues that execution speed is the moat in the AI era and presents ROCm, AMD's open-source software stack spanning Radeon, Ryzen AI and Instinct from client to cloud. A Microsoft colleague (introduced as Satya) demos the vLLM Semantic Router sending private prompts to a local model on a Ryzen AI laptop and complex ones to an Azure cloud model. Note that the transcript has a roughly four-minute audio dropout (about 5:45 to 9:34), so the middle section on ROCm abstractions and ONNX is missing. The key message is that software is now "tokens and time".
+
+## Key Takeaways
+
+- **Speed is the moat**: Previous platform shifts took years, but AI shifts happen in months or weeks (he notes RAG was the hot topic six months ago). Advantage moves to adoption speed and execution velocity, and value moves upstream to intent, with agents doing implementation in parallel.
+- **Pervasive hardware and software**: AMD spans laptops, desktops, workstations, edge and physical AI, cloud and data center. ROCm aims to be one unified, fully open-source AI software layer so developers can start on a laptop and burst to the cloud or Instinct GPUs in a data center.
+- **Abstraction layers**: AMD invests in abstractions across kernel programming (such as Triton, to avoid deep GPU nuances), inference engines and serving, so developers rely on SDKs without handling details.
+- **ROCm execution provider for ONNX Runtime GenAI**: About 3x faster prefill and about 40 percent faster decode on AMD GPUs, with unified memory support on Ryzen AI APUs, enabling dense and mixture-of-experts models. (This part was partly in the garbled section, so details are limited.)
+- **Use-case-driven hybrid routing**: Rather than choosing between a frontier model (with usage limits and API throttling) and local models, requests go through an OpenAI-compatible endpoint to a proxy with the vLLM Semantic Router, paired with the Lemonade router and SDK, which picks a local model such as Qwen 3.5 or a cloud model by task complexity, privacy and cost.
+- **Router demo**: The router config defines layers for domain (14 domains), keywords, complexity, context length, jailbreak detection and PII detection. A prompt containing a phone number was flagged as PII and processed locally with Qwen 3.5 9B via a Lemonade server, while a complex question went to GPT-4.1 mini on Azure. Any model that exposes an endpoint can be routed to.
+- **Practical rule**: Use frontier models for "ultra-think" tasks, and run routine work such as send, search and grep locally to save API calls. The takeaway is "software is now tokens and time".

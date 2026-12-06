@@ -1,0 +1,11 @@
+## Short Summary
+
+Oracle Product Manager Jeff Smith and Microsoft Product Manager Ram Kakani demonstrate how to connect enterprise data in Oracle Database@Azure to Microsoft AI agents using Oracle's managed MCP servers and Microsoft IQ (Foundry IQ, Fabric IQ, and Work IQ). Smith explains how Oracle's no-cost hosted MCP servers authenticate via Microsoft Entra ID and propagate user identity using OAuth 2.0 on-behalf-of (OBO) tokens so Oracle security policies remain enforced. Kakani then demos an accounts payable analyst agent in Microsoft Foundry that queries live Exadata supply chain data without ETL, cross-references policies in OneLake and Blob Storage, and drafts an Outlook reply via Work IQ.
+
+## Key Takeaways
+
+- The four-layer enterprise stack pairs development surfaces (Microsoft Foundry, Copilot Studio, GitHub Copilot) with the Microsoft IQ layer (Foundry IQ for grounding/reasoning, Fabric IQ for historical analytics, Work IQ for Outlook/Teams/Excel context), Oracle data access (Oracle MCP server for live reads or Fabric Mirroring for historical/cross-source analytics), and governance via Microsoft Entra Agent ID and Agent 365.
+- Oracle provides managed, hosted MCP servers at no additional cost beyond database and AI usage for both OCI and Oracle Database@Azure (including Autonomous AI Database, Exadata Database, Exascale, Base Database service, and GoldenGate).
+- Identity propagation uses OAuth 2.0 OBO tokens mapped to Entra ID groups and proxy users so the Oracle database enforces row/table-level security as the actual end user rather than a broad service account.
+- In the demo scenario (invoice volume up 30% on flat headcount with 45+ day cycle times), Kakani wires an Accounts Payable Analyst agent in Foundry to an Oracle Remote MCP Server (UK South Exadata VM cluster in a customer VNet), Fabric IQ, Work IQ email MCP server, and a Zava Knowledge IQ base backed by OneLake compliance reports and Azure Blob Storage vendor policies.
+- Using natural-language-to-SQL with human-in-the-loop query approval, the agent identifies unpaid invoices over $50,000 from the past 90 days, detects a duplicate Acme Group invoice against vendor agreements, and drafts an Outlook email reply via Work IQ summarizing the prior thread and duplicate cancellation.

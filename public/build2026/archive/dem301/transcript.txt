@@ -1,0 +1,117 @@
+Microsoft BuildJune 2-3, 2026Session: DEM301
+
+All right, Hi everyone, My name is Salil, I'm a product manager at GitHub. 
+
+Hello everyone is. My audio coming through. My audio is not coming through. Now is my audio coming through? My name is Dennis and I'm also a product manager at GitHub supporting Salil today and. We're going to be talking about rethinking CI. So actions, AI, agents and the end of fail commit or commit, fail, commit. So actions usage has been accelerating at an unprecedented rate. At the beginning of January 2026, we were running 2.8 million jobs for a week. 
+
+The beginning of this year, we were running 550 million per week. Just a month ago, at the beginning of May, we were running 850. That's a 60% increase almost in only a few months. And while a lot of this increased usage is coming from AI and agents, CI is still one of our primary ways that people are using actions. But we've noticed a lot of our users are running into a bit of a challenge when they use actions and they get into what we call the commit, fail, commit cycle. So they commit some changes, they run a workflow and something looks a little off. Maybe it's a failure, maybe it succeeds, but it looks a little weird. But the only way that they have to solve this is they go they try and make a small change 
+
+add print statement something like that recommit rerun and keep on going until they eventually break out of the loop. Now, how many of you have encountered this before this sort of figure? 
+
+All right, a bunch of people here. So I'm going to be talking through two ways that we are working on helping, giving all of you tools to help resolve and break out of this commit field commit loop as quickly as possible. The first is going to be an agent based solution using agentic work flows to help AI diagnose problems when they come up. The second is going to be a sneak peek of our actions debugger, a way to actually dig inside the runner itself and help you troubleshoot and debug issues as they come up. I'm curious how many of you guys have heard of agentic work flows? 
+
+Can you raise your hand new you guys are using it Pretty familiar. Nice. Awesome. But for those who maybe aren't familiar with agentic work flows, they are a way that you can create an actions workflow but infuse agent logic in it. And the way that you're basically building them is you are creating Markdown files and expressing what you want to do in Markdown, and then we turn it into actions YAML. So I'm going to show you an example here of a workflow. This is a, this is not an agentic workflow, but I'm going to show you how a special agentic workflow that we call the CI doctor can help you resolve and diagnose issues more quickly. So I have a pretty basic workflow here. It's running a Python script that's going to read a handful of files that look kind of like this. 
+
+They're a bunch of just key value pairs and sum them all up in return to value. So if I go and I try and run this particular workflow. So we're looking at basically any typical actions workflow. This is just a standard actions workflow, but I'm going to show you how an agentic workflow can help you diagnose and debug it quickly. Perfect. So if you look, this workflow has failed and if I dig into it a little bit, I'm going to see something in my Python script has failed. Something weird has happened. 
+
+And cannot concatenate string, not in something. Yes. But one thing I can do is if I go back to all my work flows, you'll notice right after this CI failure doctor workflow trigger and this workflow is an agentic workflow. It's designed to look and see when workflows fail and when they do it's going to run an agent that actually does that that actually analyzes and figures out what happened and provides root cause analysis and suggested solutions for how I can actually deal with this going. Forward. So that's CI failure doctor action that's running that was triggered automatically it. 
+
+Was triggered automatically. This particular 1 is set up to trigger any time that the demo sum key counts from files workflow fails. And what I can do is I can show you what this workflow looks like what's actually running here 
+
+And if you look one special thing you'll see with agentic workflows is normally you just see a workflow file. In this case we see the agentic workflow file. And what this is, if I pull this up is you can see there's a little bit of sort of traditional YAML actions information here, but the rest is all marked out. It's saying that you're the CIA failure doctor, You are investigating failed GitHub actions to identify root causes and patterns. And there's a lot of data and information in here about how we should actually do the analysis, the different steps and components that should be returning and, and how to actually work through this. And this particular agentic workflow is actually one of a number of different prebuilt templates that we have that you can find online and very easily add with the wizard. 
+
+We have the CI Doctor. There's a number that help support with issue triage or PR triage automatic documentation, but in this case this particular one is designed to help us identify and resolve open issues. So just so I understand what we're looking at is an MD file that you can create you're using a template for the CIA doctor but can I go in and just like edit the edit the file as I want and it would change the behavior? 
+
+You can not only edit the prompt, but one thing that's really cool that you can do is you can actually use Copilot to help you build and edit that prompt. So for example, I actually made some small customizations to this one to add in this slash command protocol because as I was going through it, I noticed it was producing some odd results. And I actually was able to use Copilot help me modify this particular agentic workflow to adapt to my need. So I could add in a slash command to provide the CIA doctor with additional information as I was going through it. So you were able to customize this for your needs. What happens to this MD file? 
+
+Right? MD files are easy for us to understand. Is this physically then used? What what comes of the MD file? So when you actually put the MD file into your repo, you then use a specific command, which I'll throw up right here. 
+
+Basically what you have to do is when you create the the MD file, you run a command GitHub AW compile. AW is an extension for a genetic workflows that you can set up and install inside the GitHub CLI. And I just run this GitHub AW compile. You'll see it's thrown up a couple of warnings. In this case, it's telling me I should make sure to restrict it just to the main branch. 
+
+I took that out just for this demo. But what it'll do is it'll let you, it'll basically run it. And in this case, since it's already compiled, it's not going to really add anything. 
+
+But what it does is it turns it into an action's YAML, something that's not really readable for us as humans, but actions knows how to read it. And you basically every when you make changes to your markdown file, you recompile and you add it in. It all gets committed as part of your workflow. So I as a human, I start with MD, then the genetic workflows process lets me convert that into. An actual workflow. It converts it to a dot lock dot yaml. We just put dot lock dot yaml because we want something to differentiate between non agentic workflows because a lot of people are still going to have those. 
+
+Love it. So why don't we jump back and see how the CI failure doctor is going? It looks like it's still running. That's the running another question. So per repo can I have different files then basically that have different jobs? 
+
+Can I share my agentic workflow files across? How does that work? Yeah. So what you can do is you can actually take any agentic workflow you've defined. 
+
+You can share it with anyone else in your, you know, using your, your repos and just share the same way you would any other file that's in your repo. And then those teammates can again customize it further or just recompile it and have it added to their, their workflow. So you can do, you can basically treat these like any other file or any other workflow that you work with. The other cool thing is at GitHub, we are building more and more of these agentic workflows to help solve common problems that we're seeing. So the ones that I brought up before are ones that we've run into in the past, but we're continuing to add and iterate and make all of them better over time. 
+
+Love it looks like it looks like it's done. So what this will have done is in this case, if I go to my issues, it'll pop up the CI failure investigation. And if I look at this, it will tell me dealt with a type error because this particular file counts 13 contains string values instead of integer values. That's actually correct. I went in and deliberately made that error to make sure that this workflow failed. But if you look, it'll say, you know, provide information. 
+
+These are strings instead of integers and it will talk about, it will also indicate that this function that I have in there, it isn't doing any type casting. Now obviously this is this was some deliberate errors that I introduced but it it's something where it can show you why things failed provide you information 
+
+suggest findings and even provide different suggested actions that you can take. So in this case, it suggests fixing the actual file. 
+
+It add recommends adding in an actual casting operation to force these values to be integers even when they're strings, and then making sure to even add a data validation step. Something part of my actual workflow that I can use to to help this and one awesome thing I can even do is now that I have this issue come up I can actually assign it to an agent and an agent will actually go start a session and try and fix all of these different errors. So. 
+
+This is really cool, right? So at the end of the day, what we're seeing is you were able to trigger an automated agentic workflow based off an event. In your case, it was the CI actually failing. 
+
+Once the agentic workflow notice the CI failed, the the CI doctor agentic workflow specifically that one immediately kicks off. Yep. And then it produces an issue for you to review and understand what happened. And you didn't have to trigger anything on your own. 
+
+It was kind of all in the background. Exactly. I put it all together and it just runs on its own. One thing I could do if I wanted to is I can add in, you know, if say I had found an issue and maybe I didn't realize, maybe I, I found OK, there's actually some other reason why this isn't working. I have the ability because of that customization that I was able to make, I can then add in more information about what's going on and, and where the issues. And, and this actually can speed up my process because now once I know the problem, I can just like I said, assign it to an agent and it will take care of it for me. 
+
+I love it. Or I can just assign this to, to someone else. I can design it to Denzon and he can take a crack at making that change. So this can work really well in a case where a workflow has failed, something's gone wrong, and I have very obvious data to diagnose. But one of the other problems we sometimes run into is your workflow doesn't fail. 
+
+It succeeds, but does so in a strange way. Something doesn't add up the way you would want it. And in those cases, an agentic workload providing that information might not be enough. You might just need to start rooting around the things. And what we're going to, what I'm going to show you next is a sneak preview of our debugger. This is a way that we're giving for users to actually dig into the runner itself and figure out how to troubleshoot problems. 
+
+So let's pull this open. So here I have a PR that's open and there's a workflow that's going to run on this PR that will basically check any markdown files that have been modified and it will include them as part of the PR description. This is something that we actually use on our own team because we write a lot of documents in in markdown and it's an easy way for us to get that information and and sort of see in a in a well rendered form what this will look like. And so far I've added in this one file called page 2, but I want to continue working on this particular PR. So I'm going to go switch over to the S code and I'm going to actually take this file. I'm going to copy it and I'm going to make another version of this which I'm just going to call Page 3 and I'm going to make a small edit to it as well. So basically right now we have a workflow file that's supposed to merge all of them D files into one MD. Basically one view that I can look through the actions workflow. 
+
+No. So it's a little different. What it's going to do is it's going to identify all the workflow, the MD files that have been modified by this particular PR and then put links to them in the actual PR description. So that way I can just looking at the PR, see what those files are and then move to an easily rendered version of it. So I already had page 2 modified. I'm going to add in Page 3, and I forgot to save this. So let's save that and commit this and pop it up. And if we go back to this, to this particular PR, we're going to see some of these work flows are running. So we want to see then Page 3 as another link. Yep, we should see. So for example this one page 2. The link it points to is this. 
+
+It's just a better rendered version of it. Gotcha. But we should expect it to see page 2 and Page 3, but for some reason this workflow is only showing Page 3. 
+
+It's a little weird, it's not what I'm expecting. The action didn't work as you wanted. To exactly the workflow didn't didn't operate the way I expected. And normally what I do in this case in the old world is I'd have to just kind of put in a bunch of print statements. I'd have to go in and open my workflow and try and guess what exactly the problem is. 
+
+And it might take me a while. But instead what I'm going to do is I'm going to use the debugger. So what I'm going to do is I'm going to pop open this particular workflow and the job and I'm going to do a rerun and you can rerun with debug logging, but I'm going to and. 
+
+This is a real sneak peek, right? Yeah, this is this is not out yet. This is we're, we're still, this is still an internal thing, but I'm going to enable this debugger, rerun the job and it's going to kick off. And when I open this up, you see it's it's kicking off and you'll see it says waiting for debugger client to connect. And So what I do is I copy the link to this job, I go back to VS Code and I'm going to do GitHub debug running job, which is part of a slightly modified version of the GitHub Actions extension. I pop in this job and in a second I should get connected to the job that I'm running. And the way that we've set this up is that we're using something called the Debug Adapter Protocol, or DAP. 
+
+Basically, DAP is a protocol that is used by lots of different debuggers for debugging different applications. It's a standardized protocol. We've chosen it because it allows you to tightly integrate with debuggers. 
+
+I happen to be using VS Code right now because it's my application of choice, but any application which supports the DAP protocol will work. So the lead engineer on this is a big fan of Neovim. He does all of this in Neovim and it's something there are lots of different integrations for DAP and it's something that can be added pretty easily so. I was able to basically connect to the actual actions runner using the URL you had. 
+
+Can we go back to the browser really quickly? It seems like yeah, you can see the debugger is now connected. So no matter what client I use, basically I'm connecting to this runner's compute. That's right, you're connected to the runner and you're actually operating and you can run commands on there. 
+
+So for example I should be able to you know if I were to do something like a run LS here I can see the different files I have. In run commands on the runner. You can run commands and that's that's the whole point of this. It's being able to run commands as well as if I go to the actual VS Code debugger, I can see in this variable section all the context information on here. So if I want to see what's in the GitHub context, I can pop it open and look in there and see all the different values. 
+
+I can see environment variables that are defined. I can see secrets that are defined, although I can't actually see the secrets themselves. We obviously want to redact those, but you can see kind of all the information and be able to try and debug and and work into this. So let's let's jump in a little to the next step. So my first two steps, checking out the repository and setting up Python. 
+
+Probably not likely that either one of those two are the issue. But if I go to this step of collect changed files. So what this basically is doing is it's creating a temporary directory and then it's going to basically be writing doing a get DIF between two commits and then writing that value out to A to a particular value. So why don't we Scroll down and see what those values are? 
+
+So my head value is 3 O 9C9. Well if I go back to my PR3O9C9 that looks right. But then if I look at my my base Shaw, that's AO7FF, well, hey, that's the commit right before. 
+
+If I go back to what the head of main is and look at that now my main, the head of main is something totally different. So it looks like I'm making this particular the way this workflow is written, I'm looking at the a bad comparison. So I'm instead comparing the last two commits of my PR. That's not really that helpful. That's why I saw the Page 3 and not page 2. 
+
+So clearly the two values I'm using here in this that I'm setting it with these environment variables are wrong. So I need to figure out what the right answer is. So the debugger is basically you're able to view all the variables that that the debugger that the runner is using using the debugger. And now you've been able to identify, hey, my base Shawn Headshaw is what you're validating with the variables. And notice I notice that the base SHA is wrong in this. 
+
+Case exactly. So what I can then do is this the base Shawn I'm looking for must be in here somewhere. So let me look in the GitHub context. 
+
+Let me look at the event GitHub event context. There's a pull request one here. Let me check that out. And if I open that 10, there's a base here. Let me check that out. 
+
+Well, base has a Shawn If I go B49-A-57, that looks right. So what I should probably be doing is using that instead. Now, I could stop here, go and make those changes and and go ahead. 
+
+But what if I'm wrong? What if I want to just double check this? Well, let me actually do this. I can do run and I can basically I can just run the actual commit that I want to do. 
+
+So I can do a get diff name only and this one will be. Let's copy this value. So now you're bringing those variables in and you're going to rerun it. I'm going to rerun it now because I this particular, you know, base one is not set. I'm going to have to do it manually, but it's not the end of the world. 
+
+That's pretty, pretty manageable. Then I'm also going to, I can go and I can pull down what the value of after of the after was If I find that here and grab that and put that in here. If I run that now I see both files. OK, that seems like it was the problem. And what I can do is I can actually run through each individual step and go through and actually run everything and see all those values and see exactly how everything works and regenerate the files. Even try running all the steps at the end. But I know what the problem is now, so I can always go back and make that change and rerun it and be able to solve my problem. And now the debugger has told me exactly where I was looking for and I didn't have to commit a bunch of stuff, do a whole bunch of print statements, add in extra steps to try and figure stuff out. I jumped in, I did some research and I was able to find what I need. I can make my change commit. 
+
+I'm done. So it is a real debugger basically for our runners, right? Exactly, Yeah. 
+
+Jump over. I can, I can really play around and run, run commands and do all that within the context of any DAP accepting client, yeah. And and and we and and DAP is is designed for debugging. So it's designed to handle this sort of stepping over being able to return variables and and contain that information. 
+
+Love it. So that's this. You know, one thing that you're probably all wondering is for both agentic workflows and for the debugger, when can you guys actually play around with these? Well, the exciting news with agentic workflows is that is going into public preview next week. You can, if you search for GitHub agentic workflows online, you can see our, the, the preview site online. 
+
+We can actually pull that out now and it'll look like this and this has information about how you can quick start with the CLI as well as being able to see lots of different examples. So brought us on those before issue management and continuous documentation, continuous improvement. We're working on a lot of multi repository stuff too to help you coordinate different repositories, but you can find this information there and it will be going in public preview next week. Now with the debugger, this is still an internal project. This really was kind of a sneak peek at what we're working on. It's something that we know is very important for our customers and we want to get it out. 
+
+However given that this is allowing direct access to your runners we are very concerned about security and abuse which is why we're spending a lot of extra time to make sure that we've given this the appropriate level of protection. So that when you run this and when your teams are running this, they are getting the maximum value without risking any potential security holes. And that's something that we're working, spending a lot of time trying to make sure we have done well. 
+
+And so I don't have a date on when it's going to be released but since security is so paramount you know if we want to but we also want to show you what we're working on because we think it's pretty cool. If there is any feedback you have, any thoughts, any of the agentic workflows debugger, please please please reach out on any of the public forums on GitHub. Best way for us to kind of look at that and understand even for stuff like the debugger that we're actively working. On still and in particular agentic work flows, this is something that's being iterated on and like I said, we're it's going in public preview next week. So getting feedback and also learning about the cases where you think you might use agentic work flows is really valuable to us because it means we can help build some of those pre built agentic work flows 
+
+help speed up and accelerate your process. Fantastic. Lovely. Thanks everyone. 
+
+Thank you.    
+
+END

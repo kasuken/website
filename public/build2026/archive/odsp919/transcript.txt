@@ -1,0 +1,85 @@
+Microsoft BuildJune 2-3, 2026Session: ODSP919Speakers: Jeff Smith, Ram Kakani
+
+Jeff Smith: Hey, hello friends, colleagues, and Azure community at Microsoft Build 2026. My name is Jeff Smith. I am a Product Manager at Oracle. I'm so happy to be here today to share our AI story and how we can make our Oracle Database useful in serving your business so your data stored in our databases goes very well with Microsoft's AI platform. I'm joined here today by my colleague at Microsoft, Ram Kakani. Ram, why don't you introduce yourself? 
+
+Ram Kakani: Hey, everyone. Hope you guys are having fun at Build. I'm Ram Kakani, a Product Manager at the Oracle Database of Azure team in Microsoft. 
+
+Jeff Smith: I cover MCP servers for the Oracle Database at Oracle, so together we should be able to do some damage today. Let's move to the next slide. 
+
+Ram Kakani: Let's look at, basically, how it all comes together. As you can see here, you could build business-aware enterprise agents that are AI ready with Oracle data. There are four plates, as you can see, where you have AI at the top, the dev surface, Azure AI Foundry, Copilot Studio, GitHub Copilot, Pro Code or Low Code, same runtime. Below that is your intelligence layer where you have Foundry IQ for reasoning and grounding 
+
+Fabric IQ for historical analytics and Work IQ to deliver this into your Outlook Teams 
+
+Excel and also bring your work context. Turn on what your scenario needs. Then you have Oracle Atlas. You'll see two patterns, Oracle MCP server for live reads, Fabric Mirroring for historical or cross-source analytics if you have more than one source of data, and same agent code that runs either way. Underneath all of that is the governance plane, not bolt-on. Entra Agent ID gives every agent a first-class identity with least-privilege scoping. Agent 365 gives you that tenant-wide inventory and governance. 
+
+Oracle data stays safe in Oracle. That's enterprise ready. Let's see now how it all comes together and let's see what the dev stack looks like. Four pieces of the dev stack, if you will. One is a Foundry Agent Service that hosts agents and the MCP client that provides you a native MCP support and points to any MCP server, in this case, Oracle MCP server. The next one is the GitHub Copilot or Copilot Studio, depending on your choice, Pro Code versus Low Code. All of that, as we said, is governed by the Microsoft Entra Agent ID and Agent 365 Governance. As you can see, just a few pieces of code that will take you live with an agent. Let's see now. 
+
+Jeff will take you through the MCP server.    
+
+Jeff Smith: Thanks. MCP, so Model Context Protocol, really came onto the scene in late 2024 and caught on like wildfire all throughout 2025. We had MCP servers for Oracle AI Database since July, and now for cloud, both in our cloud at Oracle Cloud Infrastructure and for Oracle Databases running at Azure, we offer managed, hosted MCP servers native into our cloud environments. As a customer or a partner, you can come in and just define the characteristics of the MCP server, what tools you want to be made available, how the authentication is going to work, and we run that for you at no additional cost. The only thing you're going to be paying for is using your database or using the AI tooling. The MCP server itself is no cost. 
+
+The steps that you're going to need to do to set up the connectivity between the various Azure IQ pieces and the actual data in your database, we're going to start off with the database connection. Just like anytime you're working with any database you generally provide a set of credentials and it's these credentials that basically shape the view of the data that the AI will see so you can use a proxy user that's tied to your identity domain 
+
+and that can be used to determine what type of data you can see in the tables or whether the tables are even visible at all. Once you have the connection defined, you can go ahead and create the MCP server, and you're going to point it to the identity domain, and this is where you're going to have your Azure Entra ID users defined. Then let's say Ram has an account. I'm going to add him to an MCP server group. That will give him privileges to connect to and talk to our MCP server using his existing Azure Entra ID login. At that point, I'm going to define the MCP tools. 
+
+Tools are sort of the APIs that allow clients for the MCP or the agents that are speaking MCP protocol to our server. This is where they can request things to be done on their behalf, and probably the most well-known pattern is natural language to SQL. Ram, in his demo, I think is probably going to say something like, "Hey, Mr. 
+
+AI Wizard, show me how many widgets we sold last week." The LLM will translate that into a query statement that our database will understand, and it'll submit that query to be ran through our MCP tool. Before you can do that though, we're going to register the agent as an MCP client, and that's what allows the OAuth 2 workflow to work. The first time you'll go to do this, which we probably won't show in the demo because it's kind of boring, but Ram would log in. We would verify the Azure Entra ID credentials. He'll be asked for permission to grant the agent to act on his behalf. It's called an OBO token. Then at that point, the agent can go grab an access token using the OAuth 2 workflow, and you never see the login stuff ever again. As long as Ram's identity has the group membership required to interact with the resources on the Oracle side, our MCP server and the database, good to go to ask questions. The nice thing is we will propagate Ram's identity in the database itself, so Ram could be using an agent talking to an Oracle database via AI, and the Oracle database will see Ram as himself. 
+
+They'll see Ram's Azure Entra ID user, so in the security side, we can set up all of the very fancy Oracle security rules.    
+
+Ram Kakani: Here's a problem statement. An APEX team has asked a developer, the invoice volume is up 30% on flat headcount, cycle times past 45 days, and data sitting in Oracle database, and dashboards. 
+
+Tell them what happened. They need an agent that moves the work. The budget that they have is weeks, not quarters, but weeks. Let's see how we solve it, right? The same agent, same Oracle data, zero ETL, built in Foundry, wired with Foundry IQ and Work IQ, talking to Oracle database through Oracle MCP server. I'll start with my Azure portal. Here is my Oracle database at Azure. 
+
+As you can see there are slew of database services that Oracle offers through Azure portal natively integrated Autonomous AI Database Exadata Database Exadata Database on exascale infrastructure Base Database service 
+
+and GoldenGate. For this demo purposes, we have our supply chain data hosted in Exadata Database, and in this VM cluster in UK South. As you can see, the cluster is provisioned in the VNet and subnet in your virtual network. Now, here is Foundry, where I'll go build an agent. Clicking on here will take you to Foundry portal. 
+
+We've already got that opened. Here is my Foundry portal. I'll go to "Build." Now, you can technically go create an agent from scratch here, give it a name, and continue through that self-serve. 
+
+I'll just go take -- for the time, let's go look at an agent that I already built. Here is an example agent where you have an account payable analyst agent, for example, that is actually responsible to provide all of the insights for the AP. Now, you can see the remote MCP server that's already pre-provisioned and is connected into the tools. Let me also show you how do we do that. 
+
+You could go "Create Tools," and in this, you could connect a tool. From the catalog, quickly go look at Oracle. You have Oracle Remote MCP Server. You'll go create that. You'll provide the remote MCP server endpoint, the parameters for the region and the OCID, and the authentication, as Jeff mentioned, can be key-based or OAuth-based, and you'll just hit connect. 
+
+Here is a MCP server connection that's already connected here in the tools. You can see this MCP server is provisioned in UK South with the connection ID and is currently used in these two agents. Now that we are here, let's also look at other tools that we require. One is basically the Foundry IQ and the Work IQ. Here is our Work IQ that is connected to, again, to the agent that we will demonstrate, but same thing, right? 
+
+You go to tools, you connect a tool, you look for Work IQ here, and all you have to do is -- -- you'll use the Work IQ email MCP server. Now, let's go look at our agent. Here is an agent that is responsible for our fictitious company, our Zava entity, and as you can see, it's connected to the remote MCP server for -- the connected to the Oracle database. The Work IQ email is already configured as well as the Fabric IQ for historical trends. Then for the knowledge base, you have, it basically has Zava Knowledge IQ that is created here in the knowledge. 
+
+If you can look at this you have both the compliance reports here that are stored in Microsoft OneLake and the vendor policies and our documents contractual documents 
+
+that are stored in Azure Blob Storage which will be used as our knowledge sources that will power this knowledge base and that will power the Zava agent. Let's go look at our agent in action. Now, the first one that I'm going to ask the agent is to show the last 90 days' worth of invoices that are unpaid and are over 50,000 and include the reasons in each. Give us a consent. It authenticated, now you'll see that the agent is connecting to the MCP server and will execute a bunch of queries that are pre-populated for you to get the data. 
+
+As a developer, I used to write 50 lines of boilerplate code in OCI SDK setup and connections to get this, but look at this, the magic of MCP live. Yep, so, as you can see, you'll see there are a few suppliers which have unpaid invoices, over 50,000. Acme Group. has two and others have one each, and Vendor X has three, right? Now, what happened? 
+
+Let's go look at how these unpaid invoices are and do they have any PO mismatches or any duplicates, and which of them can be released or which of them can be held? That's my second prompt. Here, you would see the Foundry IQ in action where the agent is looking at the vendor agreements, looking at the policies, compliance policies, and is basically trying to analyze the delays and along with the duplicates. 
+
+So you always need to approve each query, the human in the loop basically validating that it is talking to the right tables, getting the right data that is required and it has the right authorization and authentication.    
+
+Jeff Smith: Thank you for saying that, Ram. Just because this stuff is fast and it looks good doesn't mean you can take your eyes off or your hands off. I like to tell people that you're the actual pilot, not the Copilot. 
+
+Ram Kakani: Good one. I like that. 
+
+Jeff Smith: I'll pretend that was original with that one. 
+
+Ram Kakani: That's so true because the agent is talking to your mission critical enterprise data residing in Oracle databases, so you better be conscious about what the agent is accessing, why is it accessing, and what's the outcome of it? All right. It looks like the agent has retrieved the right recommendations. As you can see, it basically is reasoning over all of the invoices and against the documents that are supplied with the knowledge base and is basically looking at a few invoices. 
+
+Jeff Smith: That's awesome. 
+
+Ram Kakani: All right. Now you can see the best candidate for likely safe to release is the Acme Group, only after resolving the duplicate resolution. Now, I can go ahead and cancel the duplicate payment and let my AP head releases the order for Acme or invoice for Acme Group. 
+
+What I'll do, I'll go ahead and put my Work IQ to work. As you can see -- let me go ahead and use my third prompt. Here's my third prompt. What I'm saying is, hey, look at all my ongoing discussions and emails about Acme Group for these specific invoices. Summarize what was agreed and then draft a reply to James Chen with the latest on the same thread about the cancellation. The agent is now looking to search. I'm approving the search parameters. Again, it's trying to retrieve that message. 
+
+Additional search parameters with filters to find the right conversation. It'll then look for -- -- creating that draft message. There you see it's basically created that draft message where the Acme Group order was submitted in error and basically you need to cancel that duplicate and then release it. 
+
+This will generate a draft in your Outlook that's connected that you can just go ahead and hit "Send" after validating the right message. Over to you, Jeff.    
+
+Jeff Smith: I mean, that's the real magic. It wrote the email for us, and it dealt with the human stuff I'm not good at. 
+
+This is my first opportunity to speak at this awesome event today, so I just want to thank everyone watching for that opportunity. I'm easy to find online. You can just Google ThatJeffSmith if you want, but I do want to leave you -- or we do want to leave you some resources you can follow up on. We have a community here on LinkedIn that specializes in all of our friends running Oracle Database at Azure. If you're looking for pricing or technical details, you can follow the third link there. There's QR codes. I also want to invite you to work with us to set up a call. 
+
+Our engineers will happily show you how you can get your traditional on-premises Oracle Databases running in Oracle at Azure. I would love for them to also help you set up our MCP servers so you can get your agents working just like Ram showed today.    
+
+Ram Kakani: Thank you everyone. 
+
+END

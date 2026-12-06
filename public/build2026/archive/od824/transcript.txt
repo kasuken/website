@@ -1,0 +1,111 @@
+Microsoft BuildJune 2-3, 2026Session: OD824Speakers: Aditya Badramraju
+
+Aditya Badramraju: Hi, everyone. 
+
+I hope you are having great Build. I'm Aditya. I'm the Product Manager from Azure SQL. Today, I'm here to talk to you about building scalable applications without having polyglot tax. 
+
+Now let's talk what exactly is polyglot tax. What do we mean by that? When I say polyglot tax, I mean having the tax that you pay for choosing multiple databases. Okay. How many of you are building applications day in, day out? I'm sure everyone. So let's say you build a prototype. 
+
+How long do you take? Based on whatever that application is, it takes -- you start at 9:00 AM. Before lunch, you almost have it. You can say, "Aditya, it can be fast." I'm sure it's for sure fast. So, but my point is you can build a prototype pretty fast. But let's say you built a prototype and that prototype is super successful. How do you -- and then you want to add something like semantic search with vectors, you might get a vector DB. And then you extended it to have graphs. You added graph DB. And then you need to do analytics on top of it. 
+
+See what I'm doing here? You add so many databases that are specific to them. And now, because you are adding so many databases, in all of this data, in all shipping all of this data, if something broke at one point, the other things won't work. Imagine the data that flows from vectors is broken, which comes to the analytics. The analytics might not give you the right answers. So that is broken. 
+
+So that's the polyglot tax I'm talking about. We are here because this one we can really avoid with Microsoft SQL. Now, how do -- let's say you're building a fraud check, real-time fraud check application. How do you typically do that with all these databases? You do -- you have a relational database for order history. You have a JSON or a document databases for device fingerprint. 
+
+When I say device fingerprint, is it coming from an application, is it coming from a browser, etc? You might use a document database for that. For detecting multiple graph relations between multiple people, you might use graph. If you want to find similar transactions like, what would this database look like? What is this transaction looking like? 
+
+Buying something from Walmart, what does that look like? Is there a similar transaction to that? There is that too. And then finally, you would want all of this coming to a statistical baseline, which essentially means analytics. We have five different databases, five different sync jobs, five different auth systems. And because of all of this, you have so much latency because your application needs to wait to read from all of this. The costs are also the same. 
+
+That's what I'm trying to say. Because you are trying to read from all of this, you have network latency. You have different security surfaces with all these databases. You have security in relational versus DW versus your -- what do you say, graph, all of that. You have separate auth systems everywhere. 
+
+You need to pay tax for that. You would have different database backups for all of this. Imagine that. There is no one single backup statement that would be doing this. Finally, more than anything, there is cognitive load so which means I need to, as a developer, I need to learn five different tools, five different query languages, etc. Now, as a user, it's okay, but as an agent, it's going to be even more tough because agents with so many choices tend to hallucinate a lot. 
+
+More hallucination means more wrong data, which we really doesn't want to have. That's why we are here talking avoiding polyglot tax with Microsoft SQL core engine. And not just with engine avoiding the tax, you need scale to perform and use the best of this engine. That best of this engine comes from Azure SQL Hyperscale. We will talk how Azure SQL Hyperscale helps with that. So Act 1: how to avoid the tax with all the different capabilities that we built into Microsoft SQL core engine. Act 2 is to how do you scale that Microsoft SQL core engine, which is the base of building the Azure SQL Hyperscale. Okay. 
+
+Let's go into Part 1. Okay. So let's talk about the first act, which is the core engine and how we are avoiding the polyglot tax with Microsoft SQL. 
+
+Okay. So let's say you have the -- as I mentioned in the fraud detection app setting where you would need 
+
+if you are logging from app or if you are logging from a web browser you need a JSON kind of a document. And how would SQL really do that? 
+
+So recently, SQL essentially introduced JSON native type and JSON indexes, and it is -- previously, when we started, we kind of did NVARCHAR MAX, but it's no more NVARCHAR MAX. It's purely JSON type, native JSON type, ANSI. And it is a pre-parsed binary, which means the way we store the JSON in our engine is a pre-parsed binary, which essentially makes JSON save 30 to 50% less. And there is this famous JSON index, which in another relational databases where you index. When you index, the entire JSON document gets indexed. The cool thing that we did with JSON in Microsoft SQL is you can index the particular path of that JSON. So that essentially makes you feel that okay if I want to search only on the device then whatever the date or anything 
+
+I can index only on the path of device in that JSON and attributes and your JSON index will essentially pick that. Now, with JSON, one of the favorite features of using JSON, even for the people in document databases, is the schema flexibility. 
+
+You can have a JSON document of, let's say, four attributes, one of them, and another JSON document of five attributes. In a relational world, you might need to add one more column and all of that. That is not there with JSON. And, hey, SQL supports it. Microsoft SQL supports it. 
+
+And now all the JSON updates that you do and what all you do follow the same transaction boundary and no more or nothing more than that so which means you can rollback 
+
+roll forward all the ACID properties are done. So we kind of see the Microsoft SQL. We did -- internally, we did the YCSW tests, and we see that we are no less than any document database when it comes to JSON performance and JSON index performance. That's why we -- once you do this, I almost kind of say you need not really think about having a separate document database. You can essentially say goodbye, and we just bank on Microsoft SQL. Now, since forever, as I said, we have invested in graph, and you have graph in Microsoft SQL. 
+
+You can do MATCH, and you can say the syntax is natively supported, and you can have the query optimizer understand this MATCH and give you a perfect plan that is required for this MATCH. And that way, graph is inbuilt in Microsoft SQL itself. So you have JSON. 
+
+You have graph. And there are graphs also very interesting scenarios when it comes to application like anti-fraud detection, fraud detection, and all of that. So you really need -- wherever you need a specialist graph kind of scenarios 
+
+you need -- Microsoft SQL does support all the basic graph functionalities such that you can use Microsoft SQL for that. Now, recently, we started supporting vectors. And when we started, again, we used to support vectors on top of varbinary, and then we immediately switched and vectors in native type. 
+
+Now, we initially released vector type, but we haven't released the index on it. Later, we released vector indexes using the DiskANN, which is a great Microsoft research, which came out from this Microsoft research, and which is essentially pretty fast and HNSW. And now, imagine vector databases are kind of tricky. If you have a specialized vector database and if you don't have the operational data's context to it what happens is you would end up searching a lot number of rows 
+
+a lot number of vectors and that is costly in general. Let's say you want to search about person Bob. And that person Bob is in one of the relational data. You find that person and you will select transactions similar to that which essentially gives you more context and hence 
+
+it will help you -- it will help you reduce the -- reduce the tax on it and it will be pretty fast. Hence, essentially, it's a pre-filter. And we also kind of introduced very recently updatable DiskANN indexes. So this essentially makes people who are vector databases kind of -- there is no need of a separate vector database. Now, clustered columnstore. 
+
+This is one of the very famous features that SQL have. And we are continuously investing in this columnstore today, where -- so in SQL, traditionally used to be its rowstore, you can convert them to columnstore, and which is more OLAP-friendly. And all the data that you have for the analytics you can transfer them as a columnstore which essentially 
+
+again gives you a very huge amount of compression for you to -- on top of the rowstore and you can expose that for your analytics endpoint. 
+
+So that essentially gives you HTAP. One, you have the primary transactions. You have analytics. You have JSON. But just having transactions, analytics, and the real-time transactions, it makes Microsoft SQL one of the best analytical stores out there. So now, combine all this story. 
+
+Let's look at all of this. You have JSON. You got the order history of a person using relational. That's what I'm kind of doing with this. And then you kind of got the device footprint from JSON, saying -- by just using JSON value. 
+
+And then you said, "Okay, for this, can you give me for the MATCH of this -- for a risk score greater than 0.8? And then find the similar transactions of that in the vector table and give a 90-day baseline on top of it." And I can write all of it in a single stored procedure and execute that and it will have one transaction boundary. Which means, let's say when you are writing something on JSON, if it fails, everything fails. This is very, very important for agents because agents, though one of the fact that we learned recently is agent needs a lot of data to read. But agent also loves idempotency, which means they come, they write. 
+
+If they write, they might rewrite because of so many things, which means they need a proper rollback. ACID semantics are so important in agentic world than a normal world because in a normal world a developer would be sitting and making sure that 
+
+oh this transaction has this transaction boundary. And hence, when it comes to agents, they just come in, put the transaction, and go out. That we should really make sure that ACID is the only way where you can know the data that is coming in is completely coming in and get committed. So it becomes even more important in the agentic world. 
+
+Now, that's the part with core engine, where you avoided polyglot tax. Now, take this core engine, take it up, and you plug that into something which scales. That is Hyperscale. That is the Hyperscale, and I call this databases peace of mind database. The reason why I call this databases a peace of mind database is when you start -- there is a famous customer. He told me this story. 
+
+He mentioned, "Hey, Aditya. After we switched to Hyperscale, I can really sleep peacefully in the night." That made me come up with this peace of mind database with some other colleagues. The reason why I said that whatever that customer told me is so important is the customer need not wake up for a file group full or a file full 
+
+or a log full or anything because Hyperscale just grows as your application grows. And it has its own dedicated log service. It has its own page servers and Azure storage. So why I typically show a architecture diagram, here I'm not showing it purposefully because all you, as an audience, need to understand here is Hyperscale has different components. You have log service, dedicated log service for your writes. 
+
+Your reads are coming from page servers, which are essentially a -- which have SSDs of its own, and it is asynchronous. Log service will do continuous redo into page service. This page service will continuously write back into Azure storage for the durable -- as a durable tier. Now, if you do that, because you are writing into Azure storage, what happens is we can use the Azure storage's tech of taking snapshots. 
+
+Now, eventually, it became a good news for all the users because compute on the top is not involved in taking the backups, which means there is no pages that were read to take a backup. Or in traditional SQL, if you are doing backup database, database name, you are essentially reading that backup, reading all the data into the compute and writing it back into the.bak. That is not needed anymore with Hyperscale snapshot backups. 
+
+Now, how, in general, with agents and all of this world, people use Hyperscale. So the way they use is they use primary for the OLTP writes. One of the major things that Hyperscale has a advantage is having named replicas. What this named replicas is, think of it like you have its own connection string for a readable copy. Now, why is that important? 
+
+That is important because that readable copy essentially has its own buffer pool, which means its own memory, its own L2 cache. We call it as RBPEX, which is resilient buffer pool extension, which means it has its own working set. And that working set is extremely different to any other named replica that you give. So you can differentiate working sets in Hyperscale with different named replicas with an underlying all the same data of 128 TB. And you can have your writes not affected by reads. So we see customers doing writes on the primary. 
+
+They are continuous writes. We see customers doing agents pointed to one of the named replicas and they do vector distances similar transactions all of that 
+
+and find the cosine similarity and give back what exactly it is. So that from one named replica. I have seen customers using nightly jobs and they use serverless specifically for those named replicas where they go -- in the morning the serverless comes to two vCores 
+
+and in the night when they use they expand it to 128 vCores. They run their job, run the analytics, and they sleep off. So they use separate named replica for that. By the way, your primary can always be provisioned, and your named replicas can be serverless. So we also care about your business continuity; hence, we do have Geo-DR and high availability built-in into Hyperscale. 
+
+Now, let's look at the other side of it. Hyperscale comes -- because Hyperscale also is a Microsoft SQL core engine, the engine itself has the best security out there. Do you know something that Microsoft SQL supports ledger too? That's what we support even in Hyperscale because Microsoft SQL supports it. We have dynamic data masking. 
+
+You can have always encrypted, (inaudible) only stored procedures, tenant-based execution, all of that using Microsoft SQL core engine and also in Hyperscale. Now, what is AI or agent or any talk without having an MCP server? So SQL has its own MCP server. We did that with the Data API builder. You have so many tools that you use -- you can use with this MCP server. You point the -- you have a DAB, create a DAB. 
+
+You created a Data API builder using Data API builder. You created that, and you get your Data API REST endpoint. Using that REST endpoint, you can point that to an MCP, and that MCP can come from Hyperscale, and then that's it. So you can talk to your data, which is in Hyperscale. 
+
+Imagine this. You have 128 TB data. You have agents. 
+
+You have writes. And you have MCP. You can talk to all of this with MCP with the natural language saying "Update so-and-so person's name 
+
+last name to this." or "Change the salary of so-and-so person to this." all of it using MCP. That's what we have with SQL MCP server. Yeah. So what is -- we understand that core engine -- now come back to core engine is now -- doesn't have polyglot tax, and Hyperscale is giving scale. Whatever it is, the economics are very important. So in the economics, because you are avoiding polyglot tax, essentially, you are eliminating all the sidecars, which means separate vector DB, separate graph DB. 
+
+All of them are not there, and hence, you eliminate that tax. You only pay for what you use with serverless, and it can go from two vCores to 80 vCores, but only when you need. If not, you will come back to the two vCores and pay the less bill for that. You pay only for storage from 10 GB to 128 TB. We won't over-provision like you need not over-provision upfront, and you don't need to pay bill. Whenever your data grows 
+
+we grow with that which means even the people cost is less because you really need not think of having five different personas doing five different things and five different expertise. You can have one SQL expertise, and that's pretty much it. So Hyperscale also -- imagine all of this we are giving you with a 68% better performance than our compete. 
+
+So that's a steal. So that's why we say that Microsoft SQL, combined with Azure SQL Hyperscale, has the best economics. By the way, one point I really want to touch upon is Azure SQL Hyperscale is the database with licensing-free model. Now, so ultimately, what is here. 
+
+So two acts, five ideas I will leave you with. Polyglot tax is a choice, not an inevitability, which means it's not really needed to go to polyglot tax choice. But I also want to ground upon a truth that one size doesn't fit all. So there are cases where, in the extreme cases, you might need a DQP, and you really need a data warehouse. 
+
+In the extreme cases of graph, you might need a separate graph databases. But all the basic scenario, all the scenarios where, for the most of the scenarios, unless it is exceptional, Microsoft SQL covers you with an exceptional relational workload. So that's what we are saying. And Hyperscale architecture is one of the best architectures purpose-built for cloud. And agents, as I mentioned in the talk, really, really need all these guarantees more than ever. So Microsoft SQL and Azure SQL Hyperscale as a story is so shining right now than ever. 
+
+So all I say is avoid the tax, ship at scale, and yeah, sleep at night. Thank you.    
+
+END

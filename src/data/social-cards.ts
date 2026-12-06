@@ -15,6 +15,11 @@ export const igniteSocialCard: SocialCard = {
   alt: 'Microsoft Ignite 2026 — Session library. Copper and teal ribbons wrap around a glowing amber core.',
 };
 
+export const buildSocialCard: SocialCard = {
+  src: '/social/build-2026.png',
+  alt: 'Microsoft Build 2026 — Session library. Explore sessions, notes, recordings and screenshots.',
+};
+
 export const dotnetConfSocialCard: SocialCard = {
   src: '/social/dotnet-conf-2026.jpg',
   alt: '.NET Conf 2026 — Session notes. Interlocking violet ribbons form a sculptural loop.',

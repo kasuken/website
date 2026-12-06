@@ -1,0 +1,323 @@
+Microsoft BuildJune 2-3, 2026Session: BRK245Speakers: Peter Steinberger
+
+Peter Steinberger: Good afternoon. 
+
+[APPLAUSE]
+
+ All right. Let's see if I get this working here. Yeah. So, don't expect a regular presentation here. My talk is about, build the thing that builds the thing. I want to inspire you a little bit how to approach building software in the future. You know, it's been not even a year since we have coding agents, and it's kind of like, half a year since they got good. And there's no stopping, now. So, a lot of the ways we built software in the past, I feel are obsolete, and we haven't really figured it out yet. 
+
+I'm curious here. Is there anyone here who maintains open source? Yes. 
+
+How are you handling the pain? So, I kind of stumbled into OpenClaw. People, I saw all these articles where people say, Oh. Peter made 43 projects that failed; and then finally one worked, and I had to laugh at this, because none of these projects failed. All of these projects are things I built for myself to work faster, to mostly actually to help my agents to work faster. Anytime you build software now, your job is no longer to figure out how you build software faster. Really, your job should be, what can I do to help my agent to build software faster? And, even more so, it's all about closing the loop. 
+
+Last year, I spent a few months building a SaaS. And the agent would write code, and then it would tell me it's done. And then I would look at the browser. 
+
+I would bitch at the agent. It would go in a loop; it would fix it, and eventually, we would be there. And that was until I figured out, no. The agent just cannot make a screenshot, you know, just like humans would. Anything where you feel, this is something I do repeatedly, just start thinking, how can I automate this? 
+
+How can I help my agent to close the loop? So, I want to guide you a little bit through all my failed projects and give you a little bit of the thought process. I put on this website a little bit. 
+
+It's pure slop, but I think it's kind of nice for that. All the little tools that we build to build OpenClaw, and I don't think it's even complete. So, my first problem was that OpenClaw kind of exploded, and then the issues and PRs started increasing. And I didn't know that this number actually, once it reaches 5K, it stays at 5K and kind of masks it. At some point, we had like more than 10,000 issues, because people, they don't look. 
+
+They're just like, oh. I mean, people; the agents don't look. Let's not pretend any of that is written by humans anymore. And I know a lot of open source people get really mad at all the slop they're getting, but I feel, you can't fight the world. You have to figure out a way how to deal with that. So, I see differently. 
+
+Yes; there's a lot of slop. But the real problem is that it's still called "pull request." I call it "prompt request" because what you really want is anytime someone opens an issue or PR it's just a signal that somebody is not happy with what you built and is asking for a change. 
+
+Actually, these two things are interchangeable. Mostly, it doesn't matter if it's an issue or PR. Sometimes an issue is actually nicer, because I can work fresh. If it's a pull request and somebody used Claude it probably takes me more time to make my agent read the code and then bitch at the code and then rewrite the code. 
+
+But the first thing, the first thing I had to solve was, how do I get this number down. And I tried. Obviously, you try tools, right? I've tried Code Revit. 
+
+I tried Griptape. I tried a bunch of tools. And they were nice, but they ultimately would just give me a review. I wanted more. Reviews are nice, but I kind of want something that automatically groups and closes the issues, and I couldn't find anything good. And, in this day and age, you don't actually need to wait anymore to find stuff. You can just build your own stuff. So, I built ClawSweeper. 
+
+Again, totally slopped website, because the website doesn't matter. But it's actually really simple to build. I don't know what all these SaaS tools 
+
+where the moat is because ultimately anytime someone opens an issue or a pull request I just start a Codex in the cloud via a GitHub action and have a nice prompt that explains to Codex like what's the goal of the project? 
+
+What's our vision? I do this now for any of my open-source projects. I have a vision.md, and part of my standard prompt is that my agent reads that file. 
+
+And in that file is kind of like what stuff that, yes, we totally want; what stuff that definitely we don't want. And, based on those rules, ClawSweeper will run and will just either comment on the issue or close the issue. And through that, I was able to close around 15,000 issues. I mean, yes; I also operate on the assumption that I have infinite tokens. You could definitely do this a little bit more efficient. 
+
+But we didn't stop there. Once we had a system that could close issues, of course, we also wanted to review issues. And it's not a static process, right. 
+
+At our scale anytime a fix lands on main there's a good chance that I solve an issue that I've never read because there's like many thousand issues open. So, what we do is, actually, we rerun ClawSweeper on every issue and pull request at least once a week. 
+
+Depending on how many tokens you want to spend, you could do it every day. So, what regularly happens is that I have an integration on Discord. And then the report will tell me yeah 
+
+I closed issue from three months ago that I've never seen just because Codex classifier would rerun on that issue. And then the person that wrote an issue will get a response. 
+
+Hey. We fixed this on main. And, again, it's something I don't have to deal with. It automated it. It solved the problem. 
+
+I also built a nice dashboard, so I see right now, there's only 18, 18 codecs working right now. And this is how it looks. It's just one long comment that explains what it does. And it gives people array of issues that they need to solve, typical stuff. The next thing I had to solve, now the project gained momentum. I added more maintainers. 
+
+And some people turned out to be really good. Some people, they kind of showed up for a few days, and then disappeared. And I was very liberal in the beginning of adding people. And I lost a little bit overview, so I wanted a dashboard. So, I just built the dashboard. So, now we have reports at OpenClaw. 
+
+This is not public for everyone, because you want a little bit more data, actually. I'm not just looking at GitHub issues. I also look at all our Discord stuff. So, to me, being a good maintainer doesn't just mean you push code to main. 
+
+It also means that you participate in discussions, which we use Discord for that. So, this system integrates all data from Discord. Now, that brought me to the next problem. 
+
+How do I get the data from Discord? Well, let's just build Discrawl. In this day and age, any problem is just a prompt away. 
+
+Building the thing is never the hard thing. Maintaining the thing is actually the hard thing. But, again, even now when I maintain stuff, I don't think about the project level anymore. It looks like this. I go one level beyond. I go into my project folder and ask Codex, hey, let's triage. 
+
+What are the things that I should work on? And it just finds a list of all my projects and open issues. And then I basically say "yes" to all of them, because I already have -- my slop is better than your slop. No. I don't do all of them, because there are still, sometimes people report weird stuff. And I don't fully trust my agents, so I want to read that, right? So, again, I'm a lazy person. I could click on each of those URLs. 
+
+But it's kind of like slow so I built something where you just select the text and I built myself an issue browser because again there was like just a few clicks too much. 
+
+It annoyed me a little bit too much. And the critical thing that you are is like, your time is limited. So, you need to build the tools to build the tools. So again I built this little slop white issue browser 
+
+where I can copy by now any format because turns out Clanker's given an almost unlimited amount of versions how to format things. So, anytime something didn't work, I just fixed it to make it work. And now, it basically parses all the formats that it's ever seen. And I can very quickly click through this list. 
+
+In many cases, the agents are already so good, because I have this vision.md file, that the selection is mostly right. And they usually say, do those eight; don't do those two, because I know this needs actual time. Anytime you work with agents, you want to optimize what they can do autonomously. And it doesn't matter how long it takes. You want to really manage the focus time where you want to be in the loop for the things that are important, and all the things, what is that, even? 
+
+Gmail draft create. Oh, yeah. That's probably a nice feature. Oh, yeah. Let's look at this. This is a nice feature on GOG, another thing that I built, because I got annoyed that Google doesn't have a CLI. And I want my agents to access all my Google. 
+
+Yes, like Codex has Gmail integration and now, calendar integration, but only for one account. Again, and it annoyed me. So, I just built a CLI that can do everything. Anytime something's missing, because I control the whole stack, my agent controls the whole stack, so it can just fix itself. So, you own the whole universe; anything is fixable. And this, all these issues are super nice because this would eventually add a feature. Codex can not only build it but also end-to-end verify it because I 
+
+of course have a demo account on GOG; so it can end-to-end test the whole feature. And I basically have to do nothing other than saying yes, and I can ship it. And I can ship it with confidence because it's end-to-end tested. So, then I built Discrawl for the maintainer reports. Turns out this solves a much bigger problem because when you do open source and you have multiple thousands of issues it's very hard to know what's actually the thing that I should work on. So, now I hooked up Discrawl to Codex. And it will go through all my channels, and I can basically ask it, what are people screaming the most? Correlate it to open issues and PRs, and find me the top five things I should work on. 
+
+It should match it with my vision document. Pick the stuff that you can work autonomously, and then basically, it can run off and work for doesn't matter how many hours. You can paralyze it. And then, what you always should know when you build, even when you highly automate these agents, is you should have the overview of your system. So, you will know which issues are probably fine, probably fine. 
+
+Ooh, this is harried. I need to look at that more specifically. So, I built Discrawl. And then, of course, all my maintainers wanted Discrawl. 
+
+But, again, there's no public way to get all this data, so I used a bot, multi in this code, to use him to access all the data. But, then, how do you distribute it to the other maintainers? Well, what's the simplest backup system there is? GitHub. So, all the data from our Discord is not just in some format that serializes the database. And anyone that uses Discrawl can just use this as an alternative data server if they don't have a bot token because I didn't want to give my bot token to all the people. This is good enough. Again, problem solved. 
+
+Now if you're like me and you're maintaining a lot of open-source projects what I always wanted was a way to have a little dashboard of what actually needs my attention 
+
+where are the most pull requests should I do another release. But there wasn't really anything good, so I just built ReleaseBar, and now I can filter on this specifically. 
+
+How many days since the last release? So whenever I do my little fixes and software if you don't constantly garden your software 
+
+it's dead because dependencies everything needs updating. Systems change. 
+
+So, now I have a nice dashboard to know, when should I do another release. And I can basically filter on stuff that needs attention. And, again, the beauty of all these little tools that you build to help you build the thing, they're not system-critical. So, all these tools, yes. I actually didn't look at any of that code because it doesn't matter. 
+
+For stuff that a lot of people run OpenClaw, I read more code than people would think. But, for all these little helper tools, vibe them away. And maybe you use them a lot; then you can iterate on them. 
+
+Maybe they don't work out; no cost. Yeah. We talked about the little browser here. There's another thing. Now that I use more and more agents to work on things in parallel, I hit another problem. There's only so many GitHub tokens that you can use. And because you have so many issues, and I instructed my agent to look at find related issues, I always ran out of token. And I know that I love the GitHub people are here. They are good friends, and I have someone literally clicking a button once an hour to reset Peter's rate limits. But the problem is these people need sleep. It's not Clankers. 
+
+So, when I was working weird hours, Ashley wasn't around. I couldn't ping her to reset my tokens. Again, I find being annoyed is the very best way to solve problems, so I built Octopool. And you're like, my feelings were transported into this thing's feelings. But the principle is very, very easy. 
+
+Octopool. Let's see if this actually works. But, again, the principle is very easy. You, as an individual, have 5,000 API tokens per hour. But, if you install a GitHub app, it gives you 15,000 tokens per hour. So, I just built the thing that shims GH and then calls this thing on Cloudflare. If it's a read-only 
+
+if it's a non-mutating read-only action from a public repository it can use the GitHub app and then use the token from the GitHub app and not my token. 
+
+Only if it's something that's mutating or it doesn't fit that match, it will use my token. Bam. Again, problem solved. And all the tools are so good now, especially Cloudflare. I just explained to the agent what I want. And then, with the combination of really smart models, browser use, you don't have to do anything anymore. Like, it literally could configure Cloudflare itself. 
+
+You probably still want to have a look at it, because you want to review if it actually doesn't mess up your security settings. But the idea is anytime, anytime you feel pain, go level out and think about what can I do to get rid of that pain. And then, usually it will not only help you; it will help your whole team. And it compounds. All the little tools I built helped me to build faster. Another problem I had, yeah. How are we on time, actually? 
+
+I think we're good. Who here had this problem? Who's crazy enough to run like more than, let's say, 10 Codex sessions, except Cloud 2? Yeah. 
+
+You guys need to level up. So, the project grew. It kind of exploded. The code and the features grew. People reported bugs. Our test case grew, and the tests were becoming more and more a pain. 
+
+That's the stuff that kind of creeps in. It takes like 10 seconds and took 30 seconds. Then it took a minute. Then it took two minutes. Then it took five minutes. Then I optimized it for my Mac Studio to work in one minute and everybody complained that their computers were melting 
+
+because they didn't have 40 cores. So, we had this shared pain thing again. And around that time I saw that -- what's it called -- Blacksmith. They started something, a test box concept. So the idea is 
+
+your computer power is limited so you want to give the agent a little box where it can run the tests or do whatever it needs to do that's super intensive. And that was beautiful for a while, but the problem was, their stuff was very new, and it was down for at least two hours a day. And by then 
+
+our team was so dependent on it that nothing would get done anymore in those two hours because CI would break down and then tests would break down. So, it was like, this is fine. I'll just build something that wraps it with alternatives. 
+
+And that's how Crabbox was born because you have to keep it with the weird crustacean names. Again, very simple. A very simple concept. You spin up a little inferred machine in the cloud, and then it R syncs your changes in there. 
+
+Your repos' already checked out. It runs the tests in there, and then you don't pay all the CPU stuff that you would need to run the test on your machine. You can use really beefy hardware. You can massively parallelize. 
+
+Everyone's happy. And then, this tool quickly became universally loved, because it would use our main provider. And, if that one's down, it would just use AWS, or now also Azure. And then, people started making pull requests, and now it supports like 20 providers. But it didn't stop there, because I recognized this is actually way more useful, because oftentimes we have bugs where, oh, yeah. 
+
+On Windows there is an E-prem issue, even though we use node. And it should be cross-platformed. There's all these little weird details where cross-platform is a lie. And then, in the past, I would just sometimes just like wipe it, because I'm too lazy to spin up my Windows computer. 
+
+I could spin up a VM, but then how do I get it into the VM? And then, I kind of like have to get Codex into the VM because I can't do Git anymore without an agent because it's 3 a.m., and I'm tired. You have to fight friction. 
+
+Ultimately, being lazy is good. So, I noticed that I'm pushing slop because I'm too lazy to come up with a good testing system. So, I added cross-platform support to Crabbox. And now, anytime there's something that's hairy, I just tell my agent, hey, test it on all OSs. And it will not just create one box; it will create three boxes. Or maybe there's a big issue that's only on Red Hat. Sorry, Sally. 
+
+Love Red Hat. And it will spin up four boxes. And you can scale it infinitum and increase your confidence that your code actually works. And it can do that in parallel, which is really amazing. 
+
+And then, once I built that, got me thinking, you know, I have this bug; but it's actually only on Windows on this browser. So, I kind of need UI for that. People already solved that. 
+
+Just add VNC into it. So, now I have a Crabbox that I can recreate exact scenario. And then my agent opens a browser with Web VNC; and in there there's already a browser waiting in a terminal and maybe Telegram 
+
+or whatever I need so I can recreate the issue end-to-end and test it. That was amazing. Do I still, like, I had to click myself. Ah. You know? 
+
+Laziness is good. So, that got us the idea. Wouldn't it be cool if the Clanker could do it? 
+
+Of course they can do it. They have computer vision. Models are really good. So, now Crabbox also has little tools for screenshot, and click, and type. And now, my agent can have its own little box with UI that it can use computer automation in to control the UI. That was still not good enough. And I don't want to watch the Clanker. 
+
+I just want to see a video. So what we built next was Mantis where now we have an agent that I can ping on a pull request that will spin up Crabboxes make a video of the bug fix it 
+
+make a video of the fix and then actually look at the video and verify it. And then all I get, basically, I see an issue, I can ping ClawSweeper to fix it. It'll create the PR. 
+
+Mantis will do the visual verification, and all I have to do is look at the video and press merge. And that's all built based on me being annoyed. The next thing I noticed, you would use Codex to do the prompt, and then you would do slash review because you're kind of unsure. Maybe I should review it. And then Codex would find three issues. And you're like, damn. 
+
+They're like, all of them sound real. So, I fix it, and run off for 10, 20 minutes. Run all the tests again. And you're like, is it really all fixed? Let's do slash review again. 
+
+It will run for 10 minutes. It would find two new issues, because it can't show me all the issues at once. Yeah, yeah. 
+
+It's just like, they can't do it. You type fix again; you wait 20 minutes. You do something else, go back. Yeah. 
+
+But is it really fixed? Do slash review again. Would run for 20 minutes or 30 minutes; it would find another issue. And I don't know. Have you done this? I did this, and then there was one time I did this ten times. 
+
+It was the whole day. I added support for Line. I don't even use Line. But somebody was very patient about it. I wanted to get it in. And then all day I did this review. And I was like, enough is enough. 
+
+I feel like I'm the Clanker. So, I built AutoReview. And in the beginning I thought, ah. This is kind of annoying. I probably need hooks, or maybe for Codex, because Codex open source. 
+
+I could totally do that. But that turns out it's actually way easier than that because agents are really good at following instructions 
+
+for at least the last four or five months. So now, there is one line in my agent starting D that says, before you commit or land a PR, if you haven't done AutoReview, run AutoReview. And, again, review, some people say, look at the code with fresh eyes. Yeah. 
+
+Good luck with that. Context doesn't really work that way. But you can just call. When you get the idea, you can just call the agent that you use as CLI with the commands you should do, so you get a fresh context by just calling. 
+
+Codex calls Codex to run AutoReview. There was a bug sometimes. Sometimes Codex was calling Codex, calling Codex, and calling Codex; and it took very long. 
+
+I fixed that. But now I have a very reliable system that automatically runs many rounds of review. And I also tuned the SKILL.md file to explain to the agent, not every review thing is valid. Sometimes they would find very weird edge cases. 
+
+So, it's a little bit up to you to explain to the agent the conditions, what you think is valid running. For example, in our case, we don't expect that you randomly edit plugin files while the system is running. The agent doesn't know that. So by default it would write very defensive code to deal with all of those things 
+
+so it's always a good idea to write all these invariants into your agent SORT.md file. That's a good idea in general, because you know that, but the Clanker doesn't. And every time you start a new session, Clanker memory is pretty much gone. So, the more you tell it about your project, the better the time you'll have. I went all-in from very long agent files to like very short ones, and now mine are kind of long again but with meaningful stuff. Anytime you do that, don't write the text yourself, you know? 
+
+None of this is written yourself. You don't know how to write to a Clanker in the way a Clanker writes to a Clanker. So, you're going to explain what you want from the agent, and the agent will write in its own words. And then, every once in a while, go into meta mode and just ask the agent, hey, is there anything that's confusing in your Agent SORT.md file? And then it will usually tell you, Yeah. Well, this is confusing because here it says this, and here it says this. 
+
+And then clean it up. Clean up any confusion, because that's just token burner and will give you worse results. But I think, if you only take about two ideas from this talk, try AutoReview and try Crabbox. It totally revolutionized how we build software. My trust in prompting and shipping is much, much higher with that stuff. There's another thing. 
+
+When we get PRs, I would love to know how people came to that PR. The good and the bad thing with agents is, like a one-line prompt can create 10 lines, 10 pages of content. And you don't always know how much work was put in. So 
+
+very early on in our contributor guidelines I asked people to please send me the prompts and nobody would do it 
+
+because there was just no good system you know? I was fighting against people's laziness. 
+
+Of course they will not do it. That one took me a long time to figure out, but now, I built a skill. If you use OpenClaw and you contribute, you send a pull request to OpenClaw, your agent will ask you, Hey. Do you want to send a privacy-filtered version of the prompt? If you do that, we will look at your PR faster. And then the user can type "yes." And then the agent will upload 
+
+will look on the disk will find its own transcript will cut the transcript to the interesting parts and then 
+
+will add those transcripts to the pull request. And suddenly, I have a much more interesting data point about how much effort was put in, because that's ultimately what you're after. Again, somebody can say, fix issue number and send PR, and it's like four words with five tokens. Or somebody could actually spend a few hours and have an actual discussion. And you don't always know, so this has been extremely helpful in figuring out what's total slop and what's kind of good slop. And, again, I could have done this half a year ago. It just didn't come to mind that actually it's that easy. Oftentimes, we're not limited anymore by intelligence. 
+
+The models are good enough. Now, everything that we're limited of is our own imagination, what you do with it, and how to build things. Now, I built AutoReview. 
+
+And it was like, oh, this is amazing. And it made me really bad. It felt really bad for all the code that I committed without review. Now that I saw how much stuff the agent finds each time. And I thought GPT-5.5 is good. 
+
+And, yes; it is really good. But, still, there's so many boo-boos. Especially on enlargement, there's just mistakes and difficult things the agent will only find after doing multiple rounds of reviews. So, it got me worried. I wish I would have done this earlier. But there's no slash review for a project that has a million lines of code. There's too much. 
+
+What should the agent focus on? It's too much for the context. It annoyed me. You know what happens when I'm annoyed? So, I built Clawpatch. 
+
+The principle is very simple. Oh. You have a big project? Let's take it apart into like 
+
+50 little subsections by feature or whatever however else we can separate it and then have the agent review each of those things separately. And then, you can download this, run this on your project, and I guarantee you will find a lot of interesting things. It's not quite as perfect as per change, because you would have to probably scale it up to thousands of Codex sessions. 
+
+Even with unlimited token, that's a problem. But it's really good at, like, cleaning up code bases. This is something that's not fully finished yet. But I was so into Crabbox. The more I worked as a team 
+
+did you have this where you ask your teammate and your teammate will go pass stuff from the agent into chat; and then you would comment on it and then they would pass stuff into the coding agent. And they would pass stuff back into the chat. You're just intermediary. I want to talk to your Clanker. So, that's the last thing I built, is this Crabfleet, which is basically, we already have Crabbox where the tests run. Couldn't Codex run in there as well? 
+
+Turns out, yes, it can. And then you have multiplayer Codex. So now, if I work on something and I want a second opinion, I can just send a link to one of my maintainers. 
+
+And he can look at the session, talk to the session, take over the session. It's like multiplayer clanking. There's more stuff. We kind of rebuilt Slack. Yeah. I don't know what happened there. But we ran into this issue where we had all these model message channels. 
+
+And you often want to test it end-to-end, but there was sometimes features are very difficult to understand with all the complex API. You kind of want to see it in the UI. And I built this automation. But, man. Anytime I logged in there was like a Cloudflare captcha 
+
+or like all these companies really don't like it if you spin up something in the Crabbox especially not if it's Linux-based and there's nobody logged in. And it just feels like someone's trying to hack the system. You're just trying to make it work, but I can see why people don't like it, or why their systems would freak out. So, we just built our own messaging platform to test, to have real end-to-end tests with something that we have under control. And it got a little bit out of hand, and now we kind of have a backup chat system that works whenever our Teams is down. It's called ClickClock. There's so much more. 
+
+Where were we? I think I showed you a good part. Yes. 
+
+Of course, there's way more crawlers. But my big takeaway for this is, listen to your body. Listen when you're annoyed. Annoyance is an amazing signal for, we can automate this. And then, anytime you automate something, it compounds. All these little tools, they're working together, right? I can only do the reports because I use Discrawl. 
+
+And I could only use Crabfleet because I have Crabbox. Even though these are weird names, they're incredibly helpful in helping us ship a massive code base with a very small team. And, with that, I do think we have a few minutes of Q&amp;A. There is a microphone. There's a microphone here. 
+
+So, shoot.    
+
+Speaker 1: As you're building -- 
+
+Peter Steinberger: It's making some noise. 
+
+Speaker 1: Is it working? 
+
+Peter Steinberger: Yes. 
+
+Speaker 1: There we go. Sorry. As you're building this ecosystem and becoming more, like, "enterprise," do you feel that there are times where you want to build something, but the dependency on the other things get in the way of you improving? 
+
+Peter Steinberger: Hasn't happened so far, yet. 
+
+Speaker 1: Hasn't. 
+
+Peter Steinberger: It's less dependencies. It's more like, all those little tools compound and make building new tools faster, in many ways. Sometimes I use one tool in another tool. Many other times -- and that's a general trick when you work with agents -- if you've solved something once, you can just tell your agent, look there. I already solved this there. They're really good at pattern matching. 
+
+So, I would actually say it really compounds. Sometimes something doesn't work out, but then you learn from it. Like the token thing. 
+
+Where was it? Too many things. The token thing. The first version I built was just on my machine. That was really awkward with the GitHub app. 
+
+So, I iterated a bunch in it, and eventually it was like, I ripped it all out. And I just told my agent, remove this feature here; rebuild this with this new idea, but take that part from that tool and push it into your tool. And then basically you save the prompting, right, because you can just tell the agent, look around this. 
+
+Look at the git history. They're very smart at figuring out the context. Even better, if you just press the whisper full button and you just talk about it. Sometimes we just talk in the team about it. And I just press the button and Codex will just listen in on the conversation; and it starts building while we've been discussing even though there's like side chatter and blah blah. 
+
+But it's clever enough to understand, this comment was a joke, and this is important. So, it's just like, you can just do stuff.    
+
+Speaker 1: Thank you. 
+
+Speaker 2: All right. Hi, Peter. This is Divya. 
+
+Peter Steinberger: Hey. 
+
+Speaker 2: My biggest question is, this is awesome; but, imagine you have a billion things on your plate, me as a solutions engineer. And I love the concept of building my own agents, but I simply don't have the time to actually go ahead and build tools to help me be more efficient and save time. 
+
+Peter Steinberger: Do you know this meme, and like Stone Age, where they had this car with rectangular item. And then the guy comes along with the round one. And they're like, Oh. We don't have time. We're so busy. So, the beauty is, all these tools, they can be massive slop. It's like, you can literally do the telecode is, hey. Look at this session and see the pain that I had to do. Build me a tool that reduces the pain. This is the rough idea. You don't have to give it the programming language. Nothing matters for, like, those little tools. Like, I use Go. I don't even like Go, but I know that my agents are fast in Go. So, who cares? And then just do it on the side, you know? It's like there's always space somewhere in the corner for a little window for experiments. And it also takes the fun little bit back, and then it really compounds. 
+
+Speaker 3: Hey Peter. 
+
+Peter Steinberger: Hey. 
+
+Speaker 3: Awesome, awesome talk. And thank you for what you're doing for the community. A question for you. As I imagine there's a real group of builders here that might be working on open source, or might be working on startups, and then you've also got a bunch of developers here that are from the enterprise world. What would you say over the last six months as you've built up the entire ecosystem and thinking about all the press around security and what have you learned over the last six months where you could take kind of this agentic engineering approach and apply that to the enterprise where we have to worry about compliance where we have to deal with our CISOs where we have to deal with all the tech debt that we're already carrying? And I'm sure a lot of us looked at all these tabs and went, look at all that tech debt 10 years from now. 
+
+So, I'm curious, as to what are some of the lessons learned that you could share maybe with the enterprise development crew as well?    
+
+Peter Steinberger: A lot of those tools are offline first and local first. 
+
+Speaker 3: Yeah, yeah. 
+
+Peter Steinberger: I also work at OpenAI. I very much understand CISO, and they love me. 
+
+[LAUGHTER]
+
+ I think on my first week I got a message from someone who said, I think we're really great friends. But because they're offline first, right, the risk is inherently much, much smaller. So, maybe don't build the thing that distributes token via Cloudflare. That's a little bit borderline, and I would only do it for public repos, and even that. But a lot of those other things, if you don't distribute them, this should not matter much. And then maybe everyone in your team uses the local thing. 
+
+And then even for like Discrawl which is a little bit sensitive because it includes our private maintainer chatter I use something that I know and trust like GitHub itself. So, I don't spin up my own database, where I have to worry about yet another login system. I just cleverly abuse, because I'm kind of like shoving a database on GitHub. I'm sure you love me. I'm using the things that are already there that are a known fit in the trust system of the system I work in. 
+
+So, like, again, I think it's more about imagination. How can you -- how can you be a bit more clever with the things that you already have.    
+
+Speaker 3: Yeah. And think about it a little differently, too, right, versus -- perfect. Thank you. 
+
+Speaker 4: Hello, Peter. How do you handle cascading downstream failures when you have so many agents going? 
+
+Peter Steinberger: Well, they're not really connected, right? So, once your code base reaches a certain size, there's many areas where they can work on where they wouldn't even touch each other. 
+
+I'm very bare bones. I don't even use work trees. I just use folder 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, and then just have an agent work on each one of these. And what you always want is, you want to figure out a way to be verifiable. And, on OpenClaw, oftentimes it's a bug in the model inference. Easy to verify. 
+
+I have all my keys in 1Password and a service account, like all those test keys that are not important. So, the agent knows that, and it knows in my SKILL.md that, anytime you touch any of that code, you need to find a way to verify it. So, that's a good way to verify it. If it's something -- let's say it's an issue on the updater. 
+
+You can spin up a Crabbox and install old version, package the npm, install a new version, verify it, again, end-to-end verified, done. Perfect. If it's something that needs I don't know it's a bug in Telegram 
+
+a streaming bug where the message comes twice if you use some kind of API that's a little bit outside of control again we have this automated. 
+
+We have a broker for a few burner accounts, and everything is explained in various skills. So, you can spin up a Crabbox. It can log in. It can make a screenshot. 
+
+It can look at the app, because computer use is pretty good now. It can end-to-end verify it. It probably takes a while, but it doesn't matter, because you can just paralyze it. 
+
+So, maybe the whole task was like fixing, then like, AutoReview does four rounds, and then like, Crabbox. And then, maybe it takes three hours. It doesn't matter, because I can just move on to another thing. The important stuff is, I need to manage my attention span. 
+
+The cascading stuff happens if you do SlashGo. Make it fast. That's the one where you need to be careful. Okay. I think, okay. One more. Then we're out of time. Oh, we can do two. 
+
+It's fine. No fighting.    
+
+Speaker 5: It'll be a quick one. So, in regards to you having great friends at OpenAI -- and, by the way, thank you for the work you do for the open-source community. But you have great friends at OpenAI to give you unlimited amount of tokens. And, in my enterprise world, it's not my reality. Do you have any tips in regards to that limitation I have? 
+
+Peter Steinberger: Multiple ones. You don't have to run Codex on every single commit. Maybe that's a little bit excessive. It is useful. It does find security issues, but it is a token burner. You can turn off fast mode. You know there's many ways where it could be a little bit more reasonable. The open-source models are quite capable now for many tasks. Maybe they don't find all issues, but they will find some issues. So, it's always a trade-off, right? But there's always ways. But, for coding, I'll ultimately ask, how much does it cost if a critical bug ships in production? And it's usually way more than any token, so it's probably a little bit on your side to make the argument that, no, this actually saves us money. 
+
+Speaker 5: Thank you. Appreciate that. 
+
+Peter Steinberger: All right. Very last one. 
+
+Speaker 6: Hey, Peter. Thanks for taking my question. I like the attitude of using your imagination. And I see that a lot of that translates into what you're creating on the spot, go, go, go, go. I noticed that, when I run long agent tech loops, the small open-weight models struggle with a lot of the tooling. They fail to recognize it, start hallucinating right away. 
+
+Peter Steinberger: Yeah. 
+
+Speaker 6: Just wanted to get your, kind of, poke your brain around, like, your ecosystem is growing, growing, growing. How do you see small open-weight models integrating into your ecosystem? 
+
+Peter Steinberger: Not so much yet. If they're specialized, they have some use. For general coding, you kind of want the most intelligence. I don't even want to use GPT 5.4 anymore, because I know 5.5. And, as soon as 5.6 will come out, or whatever next version is, I don't want to touch 5.5 anymore because I know this one makes fewer mistakes. So, this is kind of a hard sell. I think there's stuff that is valuable, like the kind of in-between stuff that doesn't need so much intelligence, like find me this file on disk, or like do image analysis, where we're looking, or even audio-to-speech, speech-to-text. But, for coding, yeah. Sorry. People always want the most intelligence they can get. So, it's just the way it is. All right. Thanks so much for listening. 
+
+[APPLAUSE]
+
+END

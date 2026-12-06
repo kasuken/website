@@ -1,0 +1,169 @@
+Microsoft BuildJune 2-3, 2026Session: LIVE158Speakers: Pengcheng He, Seth Juarez, Tom, Yang Liu
+
+[ Music ]
+
+Seth Juarez: Hello, my friends. We are back, and I love AI, and at Build, Microsoft Build this year, there was a ton of models released. I think there were seven MAI models released, but one of the ones that was super interesting to me, because I'm a dev, is MAI Code Flash, and I have some of the researchers here with us. We're going to ask the hard-hitting questions. I'm going to try not to sound dumb because these are the smart dudes. Why don't you tell us who you are and what you do? We'll start with you. 
+
+Yang Liu: Hi, everyone. I'm Yang. I'm the Research Lead approaching part of this model. 
+
+Pengcheng He: I'm Pengcheng, the leader of the development of MAI Code AI model. 
+
+Seth Juarez: So this particular model was specifically built with GitHub Copilot in mind. Is that right? So Peng, why don't we start with you? What does that actually mean? 
+
+Pengcheng He: Yeah, to me, the purpose of building model means we didn't take a general purpose model and adapt it for code at the end, but actually, we built it from the very beginning for GitHub Copilot scenario, and we optimized it for a Copilot experience from very beginning. 
+
+Seth Juarez: So for those that are thinking, okay, MAI Code Flash was optimized with VS Code, Copilot in mind, what does that mean for people? 
+
+Pengcheng He: What it means, it's not just the generic code snippets. It will understand the repository context, use tools, understand the user's intent, and make a targeted edit and respond quickly, especially for GitHub Copilot users, so we will optimize it for the real user workflow. 
+
+Seth Juarez: I see. So why don't you tell us more about what that looks like in practice when you optimize for VS Code? 
+
+Yang Liu: Yes, so I think it means it's not just good at some benchmarks. It's definitely good at many benchmarks, but in the real code engine, it also means it interacts with you in your proper way. It asks your questions without long thinking for some simple questions. It uses unit tests at the correct time, at the right time. It uses proper testing. So it's basically optimized for the best use experience in VS Code. 
+
+Seth Juarez: So tell me more about that, because I was trained in machine learning, and effectively, what I understand models to be is it's this huge structure, you push a lot of data through it, some linear algebra and calculus to optimize it. Tell me about the data that you're specifically pushing through it to make this model super good for VS Code users. 
+
+Yang Liu: That's a very good question. So that's why reinforced learning plays a very important role here, so which means in this training, we let model interact with real product partners with real VS Code with the same two sets that developers use every day, with the same prompts you use every day, and it can interact with (inaudible), with the environment, like your daily task, and we can create and we work model with a lot of like, is the task fulfilled for you, and that's it, like have very proper product behavior and also many things that you think the model should do the best for your daily task, and it's all be done by very good reinforcing with real product partners. 
+
+Seth Juarez: I see. So there is a base model, and then you're doing reinforcement learning on top of it to adapt the behavior. Is that right? Tell us more about that. 
+
+Pengcheng He: Multiple stages. The reinforcement is the last stage to make the model perfectly aligned with user experience in GitHub Copilot. 
+
+Seth Juarez: So tell me more. So you're doing -- you're actually, when you're training the model, you're training it with the actual VS Code stuff. Is that right? Tell me about the stages. 
+
+Pengcheng He: When we train the model, we have multiple stages. We started with supervised fine-tuning to make the model follow user instruction and respond with aligned format, and then we gradually trained the model with a lot of diverse data in a way from simple task, simple coding task to complex coding task, stage by stage. And the final stage is that we use the reinforcement learning to make the model to learn in the real environment as a product, so in the real scenario, real environment, close to product, so that we make the training, evaluation, and the production in the same workflow. So that's the difference from our model. That's the difference from our model from a general multi-purpose model. 
+
+Seth Juarez: And this is so cool, because I want to restate this, because as I'm hearing this, it's kind of super cool. You basically have a base model, and you do supervised fine-tuning, first with simple tasks, then with more complex -- it's almost like you're taking it to school on how to be a good programmer. Simple task, more complex task, and then you test benchmarks over the top of that. Is that right? 
+
+Pengcheng He: Yes. And this benchmark is not general benchmark. So this benchmark is customized to use the same environment as our product, use the same harness. 
+
+Seth Juarez: So it's a purpose-built model for people that use this harness. 
+
+Pengcheng He: Yes. 
+
+Yang Liu: Yes. 
+
+Seth Juarez: That's really cool. So this is cool. Tell me about the model size, because one of the things I tell people is, hey, if you're doing a generic task and you're not sure, you got to use a pretty big model and then learn and then maybe like fine-tune a smaller model. Tell me about the model size here and why that particularly matters. 
+
+Yang Liu: Yeah, MAI Code 1 Flash is a 5-billion active parameter model but actually a MOE model. So the total capacity is about 137 billion parameters, so which is fairly large. I think model size plays a very important role here. It's like you cannot have a trade-off between the model intelligence, the speed, and the cost. That's the three things that we care about. And with this large MOE model but with small active parameters, it actually achieves a balance point or sweep point for your daily task. You don't need to waste a lot of tokens, but you still have very powerful models for your daily work. Yeah. 
+
+Seth Juarez: So tell me more about that, because you said a 5-billion parameter model, but you're using a mixture of experts. So tell me how that works. So for people that haven't heard that, what does that look like? 
+
+Yang Liu: So basically, imagine it's a neural model and you have a lot of parameters, but in each token, each input, all they need to activate, a part of them, and that part of them will serve a task. The rest of them can be activated for other tasks, for other tokens, so which means each influence, only part of network activated, and this saves a lot of cost. 
+
+Seth Juarez: Yeah, so the model, total model is only 5 billion parameters or -- 
+
+Yang Liu: No, total model is the 137 parameters. 
+
+Seth Juarez: But only active at a single time is the 5 billion because of the mixture of experts. 
+
+Yang Liu: Yes, yes. 
+
+Seth Juarez: And this is the cool part that people -- that I love about this. Machine learning has gotten so good that a mixture of experts effectively shuts off an entire part of the model, using nice vector calculus, and it pushes the exact query through one of the experts so that you're actually getting super-fast inference speed. So effective model size is 5 billion parameters. 
+
+Yang Liu: Yeah, not just one expert. It's like mixed on many experts, yeah. 
+
+Seth Juarez: That's amazing. So what does that mean for speed and accuracy? 
+
+Yang Liu: So if you look at our blog, our model, you can see the latency of models is super good comparing with the same quality and intelligence, and also, I think Pengcheng mentioned, we also optimize model for token efficiency. So if you combine model efficiency and token efficiency, you will find it just a beast at its size. 
+
+Seth Juarez: It's just fat. Yeah, because it's like a big model with little models that together make it a little bit faster. So what has been the most exciting part for you and challenging parts of building this model? 
+
+Pengcheng He: I think actually there's a lot of challenges, as I said. From beginning, the model is just putting next token, so it cannot follow either instruction or use tools. So we did do something called a "code start" to make the model follow user instruction and do some simple reasoning tasks. So basically it can, just like children, we start from a very young baby and make it gradually grow up to a post-doctorate. So that's the first step, is the kindergarten, right? That's code start, and after that, we can make the model keep climbing to the higher level. 
+
+Seth Juarez: Yeah, so a lot of folks, and I fall under this trap because, maybe, I don't know, we like biggie-sizing things. Sometimes we fall into this trap of thinking that a bigger model is going to be better at specific tasks, and that's not always the case. Sometimes a smaller model can be even better. Why is that the case for MAI Flash? 
+
+Yang Liu: So I think model size matters a lot for the intelligent, but not all of it. We take good care of training. We use the same harness, our very proper design data for this model to make sure the model can always climb on its reward in training. So I think the outcome is very good. It's not just limited to its size. It's a very powerful model. 
+
+Seth Juarez: Okay, so I think you brought something to show us. Can you show us what we got? So we're going to go to the screen here, and you brought a little bit of something to show us in action. Is that right? 
+
+Yang Liu: Yes, yes. So what I'm showing is a demo we just made. This is using our model in VS Code, developing a frontend web app. You can see the model is very fast. You give it a prompt. It do a lot of things, like the token on the fly is super quick, and use the custom model training with VS Code and use the native (inaudible) very efficiently, and in the end, you can see it developed a very nice-looking app in a very short time, and I think here's another demo. It's a bit different. The model is prompted to build a, I would say, a retro-style game, and you can see the UI is pretty good. We do put a lot of efforts on improving the models from inability, and with the native harness in training, it seems to do it pretty efficiently. 
+
+Seth Juarez: Yeah, and this is pretty cool, because now this particular model is available in VS Code that people use. Is that right? 
+
+Yang Liu: We are rolling out the model gradually, and you can use, if you got the model, you will see your model picker. 
+
+Seth Juarez: So what has been the funnest part about building this model? Because in this case, you're building a frontier model but for a very specific use case. What are some learnings that you've had along the way? 
+
+Pengcheng He: Learning, I think, uses real workflows, important for us to optimize the model for users' purpose instead of general benchmark. So without using the Copilot (inaudible), we cannot even make the model work as perfect as today in Copilot. 
+
+Seth Juarez: And can you tell us a little bit about how you test these models so folks get a sense for it, because you're not just like doing waves, but you're testing these models as they go. Tell us about the testing process. 
+
+Yang Liu: So definitely we have very good benchmark results. If you look at the broad across many benchmarks, I think it's a frontier model at its size. As Pengcheng said, we also care a lot about your user experience, so that's why we do a lot of A-B testing online to make sure the model can fulfill your test, your engagement with this model is correct, you don't cancel too much for the model. 
+
+Seth Juarez: So if you've used this model, tell us what the experience has been like using this model. You said it's a little snappier. It's a little faster. Tell us about the experience. 
+
+Pengcheng He: To me, I think for most of the tasks, it's comparable to today's frontier bigger models, but just for some challenging tasks, we must recognize that still (inaudible) that scaling, or a small model still have some limit for challenge, but for most of the daily work, I think this works good for me. 
+
+Seth Juarez: So generally, when we go from a bigger model to a smaller model, it gets very focused on the particular task that you fine-tuned it for. What are some things that people should not expect it to be? You know what I'm saying? Because I don't want people to use the model and be like, wow, it's not writing poems for me or something. Tell us about what are some things that are super good at and what are some things that maybe you should use other models for? 
+
+Yang Liu: So I would say for most of the daily tasks, back and front end, different programming languages, it's a very good model, but writing a poem, do a lot of creative writing things, we are not optimized for that, but that's still do something, but maybe you should use other models. 
+
+Seth Juarez: Cool. So I hear you have one more demo. Can you show us that one? And this one, does this one have audio? 
+
+Yang Liu: This one has audio, yes. 
+
+Seth Juarez: Okay, so are we equipped for audio, Tom, on this one? 
+
+Tom: We are ready for it. 
+
+Seth Juarez: Okay, they're ready for it. By the way, Tom's awesome. 
+
+Pengcheng He: This is for some audience (inaudible). 
+
+Seth Juarez: Can you maximize it? 
+
+Speaker 1: I can start coding agents, give them tasks. 
+
+Speaker 2: That sounds cool. Can you run the web app locally so we can start testing? 
+
+Speaker 1: I got it. Let me work on that. I need your approval to start the Veeq development server. 
+
+Speaker 2: Sure, I approve. 
+
+Speaker 1: The development server started on local host app. 
+
+Speaker 2: Thanks. Can you now change the background color of the web app to a gradient of blue and green? 
+
+Speaker 1: I got it. Let me work on that. The agent updated the project. 
+
+Speaker 2: Thanks. Now can you check what kind of unit tests we have and see if there's any missing and clear them? 
+
+Speaker 1: I got it. Let me work on that. The test suite is ready to run. I need your approval to execute the NPM. 
+
+Speaker 2: Sure, I approve. 
+
+Speaker 1: The agent added unit tests for the profile header. 
+
+Speaker 2: What's going on with the agents right now? 
+
+Speaker 1: One moment. Checking. All three agents are actively checking the current app structure. One is planning to refactor components into a (inaudible). 
+
+Seth Juarez: So why don't we just -- tell us what we just looked at. 
+
+Pengcheng He: So this model is actually our approach. We combined our latest state-of-art MAI transfer app model, MAI OS model, and MAI Code Flash model for this fun project. 
+
+Seth Juarez: That's cool, because now that you have specific purpose-built models, you can start to put them together to do some really cool things. Tell us about how you came up with this. 
+
+Yang Liu: It seems very natural when MAI comes all these seven models together. So it's kind of natural to see how we can combine them and how we can imagine the developers in the future. So that's a very natural project. 
+
+Seth Juarez: So what should developers take away from all of this? We'll start with you, and then we'll come to you. 
+
+Pengcheng He: Take away, I think, imagination is important, right? We can imagine in the coming few months as we have even better sense come out. 
+
+Seth Juarez: Fantastic. And what about you? 
+
+Yang Liu: I think my takeaway is we are seriously treating the best model for our product, the best code and other products, and this is just the beginning of our journey. Please stay tuned, and looking forward to what will happen next. 
+
+Seth Juarez: That's amazing. And so as developers try this out, make sure you give us feedback, because I'm sure you want feedback on how the models work. 
+
+Yang Liu: Yes, yes. Feedbacks are very welcome. 
+
+Pengcheng He: We love feedback. 
+
+Seth Juarez: And you're going to continue to improve this model and do work. Is that right? Tell me about the future of this. 
+
+Yang Liu: So definitely, I want to mention, we need feedback so we can improve the model, and this is a mini-size model. Just stay tuned for some more powerful beasts. 
+
+Seth Juarez: Awesome. Well, thank you so much for spending some time with us. It's been amazing. I'm a nerd. I love this stuff. So thank you so much, and we'll be back right after this. We'll see you. 
+
+END

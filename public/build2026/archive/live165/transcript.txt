@@ -1,0 +1,293 @@
+Microsoft BuildJune 2-3, 2026Session: LIVE165Speakers: Anthony Shaw, Burke Holland
+
+[ Music ]
+
+Burke Holland: All right. Hey, folks. We're back. We're back. We're back. I'm joined by Anthony Shaw. Tony Baloney. 
+
+Anthony Shaw: Tony Baloney is my stage. Hey, Burke. How's it going? 
+
+Burke Holland: Yes. Good. I'm doing well. You are a technical advisor. 
+
+Anthony Shaw: I am, yeah. 
+
+Burke Holland: Yes. And previously Python advocate at Microsoft. 
+
+Anthony Shaw: I've been working on Python for five years at Microsoft, yeah. Am I supposed to read this entire bio? There's 900 things. No, it's fine. Don't worry. 
+
+Burke Holland: You won a Nobel Peace Prize? 
+
+Anthony Shaw: Only a couple of them, yeah. 
+
+Burke Holland: Amazing. Unbelievable. All right. Now, literally the title of this session is -- the next 16 minutes is -- I don't -- this sentence makes no sense. Is Doom a tensor? Yes, and why? Yes here and yes, and here's why. What does this even mean? 
+
+Anthony Shaw: Okay. We're going to do a -- 
+
+Burke Holland: And by the way, this is not what we agreed to talk about. 
+
+Anthony Shaw: What did I agree to talk about? 
+
+Burke Holland: No, you sent me a message. You were like, "I'm so sorry, you're going to hate me, but we're doing this instead." 
+
+Anthony Shaw: Yeah. I thought we'd just go on a bit of an adventure in this session over the next 20 minutes. And we're going to talk about tensors. I'm going to explain how CPUs work, machine learning models, inference. We're just going to go fast and go quick. 
+
+Burke Holland: In 15 minutes? 
+
+Anthony Shaw: In 15 minutes. 
+
+Burke Holland: Best of luck. 
+
+Anthony Shaw: Okay. So is Doom a tensor? First of all, what is a tensor? So if you look at something like an ONNX model, a tensor is some data which has a size and a shape. So normally, we represent these as a matrix. So, for example, if it was an array that is one dimension and it has four items and then we had a model that outputs 1, then it could be the numbers 1, 2, 3, 4, and you could run the operation sum, and it would give you back one number, which would be the number 10. That is the simplest machine learning model I could come up with. All it does is add the numbers together. It takes a sequence of numbers and returns you back the total. So we're going to -- we're going to go deeper and deeper and deeper until I make Burke cry. 
+
+Burke Holland: Okay. I'm already there. It only took one slide. 
+
+Anthony Shaw: Okay. So that is the simplest one I could think of. Here is a tool that I love to play with called Netron. Netron allows you to actually inspect AI models and explore what's inside them. So yesterday, we announced a whole bunch of new MII models, image models. There's reasoning models. There's all sorts of stuff. I love to actually just explore what's inside them, how do they work. And the way that we can do that is in Netron. We can actually open up one of those models. The model that I've got on screen is a text embedding model called Harrier. And inside there, you can see, this is basically the graph that explains how to actually execute this model. So the input to the model is your tokens, so the text. And then also something called the attention mask, which we definitely don't have time to explain. So -- 
+
+Burke Holland: I do know a thing about attention. We should have a whole session on attention because that's the most interesting part. Sorry, go ahead. 
+
+Anthony Shaw: Okay. So you might think that a model is basically just some weights. That's not entirely true. It actually has instructions to explain how you take the weights, the user input, and you process that through the different layers to get the output tokens. So that's what it kind of looks like inside. I was looking around at this, and I've been focused on thinking about how some of these nodes can be optimized for some new hardware that we've got coming out. I don't know if you heard that announcement. 
+
+Burke Holland: I did. I was coveting it, but I don't think they're going to give it to me. 
+
+Anthony Shaw: Okay. Yeah. We have -- so we're working on a project with NVIDIA. We've got this new Windows Surface device, the Surface Ultra. 
+
+Burke Holland: I believe so. 
+
+Anthony Shaw: The Ultra. 
+
+Burke Holland: With what, 128? 
+
+Anthony Shaw: Up to 128 gig of RAM. 
+
+Burke Holland: Gigs of unified RAM? 
+
+Anthony Shaw: Also has a -- on the SOC, it has a GPU. So I'm really excited about how we can make that work. 
+
+Burke Holland: Yeah. 
+
+Anthony Shaw: But I noticed that ONNX itself is Turing complete. Some of those instructions include and, ifs, loops, stuff like that. So I thought if an ONNX model is Turing complete, can it run Doom? Okay. Can you see where this is going? No, you're still -- 
+
+Burke Holland: Yes. 
+
+Anthony Shaw: Kind of. Okay. 
+
+Burke Holland: Kind -- I'm 50% with you. 
+
+Anthony Shaw: Okay. So, to answer the original question, is Doom a tensor? We're going to get there. And we got 12 minutes. Okay. Now, hopefully, you're familiar, but we announced this a few Builds ago. This was in 1995. 
+
+Burke Holland: Jeez, Bill Gates looks younger than I am right now. 
+
+Anthony Shaw: Doom runs on Windows. So we've gone -- we've got that one nailed. There's absolutely no reason to run it in a tensor. But it's fun because we get to explore how they work and how ONNX models are put together. So -- 
+
+Burke Holland: Wait, so ONNX is the model, right? 
+
+Anthony Shaw: ONNX is the model, and it includes instructions to how to take the user input, the tokens, process it with the weights, and compute the output. 
+
+Burke Holland: So would it be accurate to say the question is, "Can an LLM run Doom?" 
+
+Anthony Shaw: Yes. 
+
+Burke Holland: Okay. That's a bizarre -- I don't believe you. I know. That doesn't even make sense. They can't smell strawberry. 
+
+Anthony Shaw: So I thought, what is the -- what is the lowest level of compute that somebody has run Doom on? And there's this project called Potato Doom. 
+
+Burke Holland: No. 
+
+Anthony Shaw: Potato Doom, essentially, they created a string of potatoes and used that string to power a small device, which ran Doom. 
+
+Burke Holland: Okay. So the potatoes aren't running Doom. They're just powering the device that's running Doom. That's a little bit of misinformation. Fake news. Fake news. 
+
+Anthony Shaw: Okay. So I thought if we're going to figure out in our Hobbit land how are we going to get this running in a model, I think we have three options. 
+
+Burke Holland: Is this an AI image? 
+
+Anthony Shaw: Maybe. 
+
+Burke Holland: Okay. 
+
+Anthony Shaw: Option one is write a C compiler. So we compile Doom from source into ONNX. That's option one. 
+
+Burke Holland: Okay. 
+
+Anthony Shaw: Option two is create a CPU emulator. And option three is go for a walk. Who's in favor of option one in the audience? Nobody. Option two. Option two. Yeah. That's good. Okay. Option three. Okay. A few of you. Okay. Option two is the correct choice. If this was an adventure game from the '90s and you picked option one, option three, you've lost the game. It's game over, I'm afraid. So I thought, okay, what would be a simple CPU that we could emulate purely in ONNX nodes? And the answer would be the RISC-V architecture because it's fairly straightforward. We can actually -- it doesn't have that many types of instructions. I can compile Doom from source into machine code, and then I can interpret that machine code purely in ONNX. Do you believe me, Burke? 
+
+Burke Holland: I mean. 
+
+Anthony Shaw: Or am I losing you? 
+
+Burke Holland: I just -- I'm just a JavaScript developer. 
+
+Anthony Shaw: Okay. So, with this, I had a little bit of a trick up my sleeve, which was that I described this problem to Copilot and said, "Copilot, this is my idea. I need to get this working for tomorrow. Are you on board?" 
+
+Burke Holland: Oh, you said yesterday? 
+
+Anthony Shaw: No, no, no. This was a week ago. And I started off with Opus 4.7, and it wasn't convinced. It said this would take several weeks. And I rolled back to my old friend Opus 4.6 because it is a bit more gung-ho. 
+
+Burke Holland: Yeah. It is getting a little bit more like, "No, I'm not doing that." 
+
+Anthony Shaw: It tries to talk you out of things I found with some of the newer versions. And I'm like, "I need you on board for this project because we need to make this work." So I didn't have a disassembler at hand, so I actually compiled Doom into machine code, and I wanted to show you what that would look like. So I've put together a disassembler in a different tool that we can use, which is -- are you familiar with this one? 
+
+Burke Holland: Excel? 
+
+Anthony Shaw: Okay. Yeah. That's it. This is Excel. We can actually just read Doom in Excel, and we can disassemble it in Excel. Because there are not many instructions in the RISC-V instruction set, we can just do this entirely in Excel formulas. 
+
+Burke Holland: This is so cursed. Everything about this is cursed. It just gets worse. 
+
+Anthony Shaw: Okay. We're nearly there. So if we can understand and read just using Excel formulas, machine code, I had a question. This is going to get worse, Burke. 
+
+Burke Holland: Okay, please. 
+
+Anthony Shaw: If Excel can read the machine code, can it just interpret the machine code for me? 
+
+Burke Holland: Now you're going to run Doom in Excel. 
+
+Anthony Shaw: Yeah. So I thought I had another spreadsheet where -- 
+
+Burke Holland: Wait, is Excel Turing complete? 
+
+Anthony Shaw: It turns out, yes is the answer. 
+
+Burke Holland: No way. 
+
+Anthony Shaw: So I put -- I added a sheet which is the program, and then I added a sheet which is the memory or the RAM. So the RAM would get stored there. And then I basically just added the registers as columns in the spreadsheet. And you can just do flash fill in Excel. The problem with this implementation is that you have to keep dragging down; otherwise, you run out of instructions. And Excel, unfortunately, only has up to about a million rows. So -- 
+
+Burke Holland: Oh, really? There's an upper limit? 
+
+Anthony Shaw: There is an upper limit. And you've discover that by doing experiments like this. 
+
+Burke Holland: You found it? 
+
+Anthony Shaw: We found the upper limit. 
+
+Burke Holland: At which point, what happens? The whole thing just freezes? 
+
+Anthony Shaw: It just -- I think it just runs out of letters on the left-hand side. 
+
+Burke Holland: Literally, there's just no more rows. 
+
+Anthony Shaw: Yeah. There's nowhere for it to go. 
+
+Burke Holland: You made it to the -- it's like going to the end of the internet. Have you seen (inaudible) in that commercial where it's like you have reached the end of the internet and the guy's like, "There's nothing else to do." You reached the end of the internet. 
+
+Anthony Shaw: We reached the end of Excel. Okay. So that's point two. Doom runs in Excel. I think we've ticked that box. 
+
+Burke Holland: We already -- did we already know this? 
+
+Anthony Shaw: No, no, no. This is new. This is live and announced at Build 2026. I've created the promotion. 
+
+Burke Holland: (Inaudible) announcement. Yeah. There it is. 
+
+Anthony Shaw: We've added this promotion to Build announcement that should be in the -- 
+
+Burke Holland: Why is it all from 1985? 
+
+Anthony Shaw: This is AI-generated. 
+
+Burke Holland: Oh, okay. 
+
+Anthony Shaw: Yeah. I asked AI to make me a '90s-looking advert showing how Doom looks, runs in Excel. Okay. So can we run Doom in an ONNX graph? So that's my next demo. So I'm going to show you Netron. And what I did with Netron is I basically built a graph that represents a CPU. And the inputs to our model are the game, which is 8 megabytes of RAM, and also the compiled game, and the CPU itself. So I have to zoom out because it's a bit big. So this basically represents a RISC CPU. And it's got all the instructions in the RISC CPU, and it can process those nodes, calculate it, and basically treat the RAM as a tensor. 
+
+Burke Holland: Okay. 
+
+Anthony Shaw: Okay. Now, would you like to know how fast this is? How long do you think it took for it to output this frame? 
+
+Burke Holland: One single frame. 
+
+Anthony Shaw: Yeah. 
+
+Burke Holland: Yeah. How long did it -- that's got -- it's got to be something like 30 minutes. So I set this running, and I was going to one of my kids' soccer games. It was a long drive to get there. And I said to Copilot, "When you get the first frame that is not just black, I want you to go and drop it in my OneDrive, and then send me a ping on Teams, so that I can just have a look at it and see what it did." And I'm jumping around like a silly person on the soccer pitch because I saw this flash up and I'm like, "I can't believe it worked." But it was six hours. 
+
+[ Laughter ]
+
+ What is the frame rate on that? 
+
+Anthony Shaw: So I don't know how many decimal places it was, but I worked out, if this was a CPU, it would be 2,000 hertz or 2 kilohertz. It'd be a 2-kilohertz CPU. So I had a -- I had a bit of a conversation with Copilot. I was like, "Your graph implementation of this ONNX model is not performing. What can we do about it?" 
+
+Burke Holland: Very well. There's room for improvement. 
+
+Anthony Shaw: So that's where I want to kind of change the tangent of this talk from something entirely pointless and exploratory into actually what can we do in scenarios like this where Copilot or something like it has put together something, and you're not happy with the performance. Now, my tips with performance generally are work with the cheapest and easiest thing first, which is caching. It's always caching. You just cache the output. I think computer systems these days are just caches on caches on caches. So, for Copilot, I'm like, "Okay. How can we cache the output?" 
+
+Burke Holland: Okay. 
+
+Anthony Shaw: It couldn't do that. 
+
+Burke Holland: It couldn't cache the output. 
+
+Anthony Shaw: No. 
+
+Burke Holland: Okay. 
+
+Anthony Shaw: The other option is you reduce work. So you just reduce the amount of compute that you have to do. So after a couple of iterations, it compacted that graph and actually thought about it and tried to reduce the number of nodes. And the next option is scale. 
+
+Burke Holland: How much did you get out of that? Number two. 
+
+Anthony Shaw: It was about -- I got to about 4 kilohertz. 
+
+Burke Holland: Okay. So it's one image every five hours. 
+
+Anthony Shaw: Yeah. I think it's three frames -- one frame per three hours. 
+
+Burke Holland: Okay. Oh, yeah. 
+
+Anthony Shaw: So not quite playable. And then the other option is scale up, where you just make the computer bigger. This is currently the biggest computer we sell. It has a ridiculous amount of processing power. 
+
+Burke Holland: Is this the Ultra? 
+
+Anthony Shaw: It is not. No. 
+
+Burke Holland: Oh, it looks like it. 
+
+Anthony Shaw: I would be in trouble for bringing that on stage. 
+
+Burke Holland: Oh, okay. 
+
+Anthony Shaw: Yeah. And the other option is scale out. But unfortunately, Doom is single-threaded. So my tips for coaching AI agents on speed is that when you start them off, you need to give them a benchmark at the beginning. Because otherwise, they're going to make a bunch of assumptions about how to make things faster, and they're not going to base that on facts. They're not going to base that on reality. They're just going to jump in and be like, "Oh, we could just parallelize things, or we can introduce threads," or they're going to try all these new approaches. But if you don't start with a benchmark, it's kind of guessing whether or not it's going to be faster or slower. 
+
+Burke Holland: Okay. 
+
+Anthony Shaw: The other thing you can do is you can use the contrasting hypothesis or the rubber duck -- have you used the rubber duck feature? 
+
+Burke Holland: Yeah. 
+
+Anthony Shaw: Okay. You can use the rubber duck, which is a really cool feature in Copilot CLI, where it can kind of review things for you and challenge it. And then you as a human, are the kind of one who actually has to look and see, "Did the thing that it do to optimize that make it faster?" 
+
+Burke Holland: Yeah. 
+
+Anthony Shaw: So here is the working demo of the final result. I've sped it up by about one million times; otherwise, we would use up the remaining two minutes. This is the ONNX model. Unfortunately, ONNX -- 
+
+Burke Holland: How are you clicking? How are you -- 
+
+Anthony Shaw: ONNX doesn't have a screen. It just outputs numbers. So you have to take the frame buffer and then convert it to a GIF. But yeah, that's the only downside with our implementation. There's no keyboard controls. There's no sound. 
+
+Burke Holland: Well, how did it -- who's firing the gun? 
+
+Anthony Shaw: It's the demo reel for Doom, yeah. So it's running the demo program. 
+
+Burke Holland: Oh, I got you. It's just running the demo program. Wow. How many tokens were burned on this? 
+
+Anthony Shaw: I think it's best I don't answer that question, with Martin within earshot of me. Hey, Martin. 
+
+Burke Holland: Is Anthony above me on the leaderboard? (Inaudible) Ah, take that. 
+
+Anthony Shaw: There is no such board. 
+
+Burke Holland: There is. 
+
+Anthony Shaw: So to bring this back to something concrete, yes, Doom is a tensor. 
+
+That's brilliant. This is not efficient. It's not a good idea. 
+
+I don't recommend doing this. The thing I do want to talk about, though, is that these nodes in your model, they are specific to the computer that you're running on. So some of these, for example, in the Harrier model, matrix multiplication is specific, the implementation is specific to the CPU, GPU hardware that you run on. So I think what's really important is that if you download a model from Hugging Face or something like that you need to understand is it actually optimized for the hardware that you're running on? Just because you've just bought a new GPU or you've just plugged in something that has a tensor core or an NPU doesn't mean it's necessarily going to be faster. 
+
+In most cases, it doesn't actually know how to use it. So you definitely all need to learn a bit more about these models. That's my summary. Thank you for coming to my TED talk.    
+
+Burke Holland: That was amazing, man. That was amazing. I love that. I'm going to be honest, I learned -- I think I've learned more in the last 15 minutes than in the previous six months. So I appreciate that. And most importantly, we learned what we already knew, which is that you are a million times smarter than I am. 
+
+Anthony Shaw: All right. 
+
+Burke Holland: Get out of here (inaudible). All right. We'll be right back. Thank you. 
+
+Anthony Shaw: All right. 
+
+[ Music ]
+
+END

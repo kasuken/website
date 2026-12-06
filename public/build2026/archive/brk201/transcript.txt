@@ -1,0 +1,1105 @@
+Microsoft BuildJune 2-3, 2026Session: BRK201Speakers: Burke Holland, Chris Reddington, Harald Kirschner, Julia Kasper, Kent C. Dodds, Pierce Boggan
+
+Burke Holland: Hey, welcome, everyone. We're so glad to see you here. This is Multi-Agent Patterns in VS Code You Won't Learn From The Docs. But more importantly, this is a live vibe coding competition. And before we get started, this is my illustrious co-host, Mr. Kent C. Dodds. 
+
+Kent C. Dodds: Hello, everybody. All right. 
+
+Burke Holland: And you have an exercise. 
+
+Kent C. Dodds: Oh, yeah, that's right. So, as people are finishing coming in, every time I give a talk, I like to get people's blood flow going because it's good for your brain. So, you learn better. So, I'd like to invite everybody to please stand. If you're physically able, please stand up. Here, let's step over to the side so they can observe what we're going to do. Put your arms out like this. Squat down. Come back up. This is called exercise. 
+
+[LAUGHTER]
+
+ We're going to do 12 together. Get back up. Get back up. You got to count out loud. That was just a practice. So, we'll start with -- ready one, two. You got to count with me. Three, four. Oh, you're doing so good. Six, seven. And you can go really deep if you really need it or just like a little bit. I lost count. One. That's ten. Okay. Eleven. No. And twelve. Okay, stretch up. And over to one side. And to the other. 
+
+Burke Holland: All right. Awesome. Thank you. Thank you. All right. Feeling good. Everybody's awake now. All right. 
+
+Welcome. We have a live -- what we're going to do here today folks is a live vibe coding competition. Last year -- who watched this last year? You watched this? 
+
+A couple of folks. So last year -- let me just baseline for you where we are in human history. 
+
+Last year at this time, OpenAI had just released GPT-4.1. Okay. That was twelve months ago. And last year, we made Frogger. Each person made their own version of Frogger. And then you voted on the one that you liked the most. They made it from scratch. This year, right, things are a lot different. 
+
+We now have much more capable models. And so, this year -- oh, no. That's my illustrious co-host. This year, we have Kent C. Dodds. Kent, you've been prolific as long as I've been alive, much like Addy. 
+
+Tell us a bit about yourself.    
+
+Kent C. Dodds: Yeah, yeah. So, I'm a software developer, primarily JavaScript and the web is my jam. And I'm a full-time educator. And I teach people how to build excellent user experiences. These days, you don't really need to know how to actually do the building part of that as much. And so, I'm focused on teaching people how to know what to build. And so, if you're tired of building the wrong things, then come talk to me. 
+
+Burke Holland: All right. So we're going to get some free -- I'm going to get some free instruction from Kent as these folks live code. But last year, we did build Frogger. This year, we're going to take it up a notch. So, we were thinking, yeah, which one should we have them build? 
+
+I'm serious. Which one are they going to build, y'all? I don't know. AI could do anything. It's going to -- right, number two? GTA, no. GTA 6 is never coming. 
+
+Number two. Sorry, no, we're actually not going to do this. We can't do it. We can't do it. Now, what we could do, though, is what if we did, what if we solved a real problem with AI, folks? 
+
+Instead of building snake games, I saw someone had tweeted this out on X, and they said this. "Is there something like Google Docs but for Markdown? I need a cloud-based collaborative Markdown editor, please." So, guess what we're going to build today? We're going to build a cloud-based collaborative Markdown editor. That is the challenge. Let me introduce our contestants, here. 
+
+First, we have Julia from the VS Code team.    
+
+Julia Kasper: Hello. 
+
+Burke Holland: Hello, Julia. And Julia is going to be using VS Code and the local agent in VS Code. Here we have, all the way from the UK, Mr. Chris Reddington. 
+
+Chris Reddington: Absolutely. Hello, everyone. 
+
+Burke Holland: Chris is going to be coding by hand. Good luck. 
+
+Chris Reddington: I'll write it down. 
+
+Burke Holland: Chris is going to be using the Copilot CLI to do the challenge. Further down this way, another 50 yards down the field, here we have Mr. Pierce Boggan, PM on the VS Code team. 
+
+Pierce Boggan: Yep. 
+
+Burke Holland: And you will be using the Copilot app today. 
+
+Pierce Boggan: New Copilot app. 
+
+Burke Holland: The new Copilot app. 
+
+And over here, Mr. Harald Kirshner, who's going to be using the agent app, the new agent app. So, we have four different -- yes, do we have enough apps for doing agent development yet? Okay. Maybe we need more. 
+
+Everybody's got their workflow. And then while they do that, we, Kent and I, are going to build a voting app so that you can vote on the winner. And Kent's going to instruct me and teach me how to do this correctly. So, with that, your first instructor -- Harald, Harald, get your hands off that. I saw that. The stakes here are very high. Yeah. Your first task is to just input that prompt into the agent. 
+
+I don't care where you go from there, but you have to start there. Yes I'm aware the product probably already exists but we're going to build it anyway because it hasn't been built here. Okay. 
+
+So, while they do that, do we have any more slides?    
+
+Kent C. Dodds: Should we say, on your mark, get set, go? I think some of them have already gone. On your mark, get set, go. 
+
+Burke Holland: All right. It's officially underway. So, I don't think we have any more slides. Yeah, we don't. We'll go back to that. All right, so, if you would, Steve, throw up my computer, this one here. So, Kent and I are going to build the voting experience for this, and we are going to be using a GitHub code space to do this. Now, the reason why we're doing this is because agents are kind of dangerous. Really, the only way to be productive with an agent is to put it into allow all or YOLO mode and just let it do its thing, but a lot of organizations won't let you do that, because that's inherently unsafe. And so, we're going to be in a code space, which means it's not on our machine, and there's special protections on code spaces to keep your keys from getting exfiltrated. So, you can safely let the agent kind of run amok, and we don't have to worry about it. 
+
+Kent C. Dodds: Yeah, it's going to be awesome. All right. And we can even have it run a server and make it public for all of you to be able to actually do the voting and stuff, and it's talking straight to the code space. Pretty cool. 
+
+Burke Holland: Correct. Yeah, you're going to connect directly to our dev environment, and nothing is going to go wrong there. 
+
+Kent C. Dodds: We are all safe. 
+
+Burke Holland: Yeah, absolutely. Okay, so, Kent, where do we start? We're here. 
+
+Kent C. Dodds: Yeah, yeah, we've got it all set up. I don't know. I think we're primarily using -- well, no, this is the way you like to develop, is, with the CLI. 
+
+Burke Holland: Correct. 
+
+Kent C. Dodds: Right, okay. 
+
+Burke Holland: In Visual Studio Code. This is my preferred method in an editor tab. 
+
+Kent C. Dodds: Yeah, perfect. So, I think, I don't know, it's just make a voting thing, no mistakes, right? And then we can just go razz these guys. 
+
+Burke Holland: Make a voting thing, make no mistakes. 
+
+Kent C. Dodds: No, don't say that. No, I'm joking. Well, let's think about, like, as, think as a product engineer. Epic Product Engineer is my thing. What is the product actually supposed to do? 
+
+Burke Holland: Okay. It needs to be a web page. So, that's the modality. People should be able to vote. They probably need to know what they're voting for. So, I assume maybe we could do numbers, like, one, two, three, or four. It needs to visually show, in real time, what the count is on each one of those things. And it needs to, I guess, display a winner somehow. Either by us saying, like, finalize. 
+
+Kent C. Dodds: Yeah, like, we click on it, or something. 
+
+Burke Holland: Yeah. 
+
+Kent C. Dodds: Okay. So, I want to break this down to, like, shippable chunks because this is high stakes. We've got 36 minutes left. So, we need to be able to get to a point where, okay, this will work if we're stuck with this. And then we can commit, and then keep on adding stuff to that. So, why don't we just start with a home page that says what it is. And that's it. 
+
+Burke Holland: Okay. 
+
+Kent C. Dodds: So, just a blank. 
+
+Burke Holland: So, okay. So, let me see. I think I have -- do I have voice mode and stuff? I don't. 
+
+Kent C. Dodds: And we'll also want to -- let's actually get that deployed. And once that's deployed on this machine, then the next thing we can do is get the QR code so they can actually access it. 
+
+Burke Holland: Access it. Okay. So, what am I asking for here? 
+
+Kent C. Dodds: Yeah. Let's say, we're building a voting platform for a coding challenge. Let's just start with something simple. 
+
+Julia Kasper: What are you using? 
+
+Kent C. Dodds: Let's do a homepage. 
+
+Julia Kasper: I'm using WebRT. 
+
+Kent C. Dodds: And we'll see what it comes up with. Have you seen that visual, where you've got, like, the product development lifecycle, where it's, like, we build this car and over time eventually it's, like, actually what the customer wanted. And there's, like, here's the waterfall approach where it's nothing like what you want and then finally it's what you want. And then Agile is, like, it's a scooter and then, or it's a skateboard, then a scooter, and then, like, it completely changes as you go. Like, it's something you can iterate on. With AI, it's, like, it starts with this mega car with all these different features that you don't want, and then you subtly get rid of those things. And so, that's one of the beauties of using AI and just kind of being free, like this is, you just say, I'm going to be really vague, and then we'll, like, chip away and iterate on what's created. 
+
+Burke Holland: All right, so what are we doing here? What's our stack? 
+
+Kent C. Dodds: Wow, okay, yeah. So, this is planning mode, I suppose, and it's thinking, I don't want to make these decisions. 
+
+Burke Holland: I didn't put it into planning mode. It just did this. 
+
+Kent C. Dodds: Yeah, okay. So, you're never going to get this guy to use Next.js. We can talk about that later if you want. I think that this -- so we do have some, like, real time and other things in there, so you might think, okay, well, I want, like, a real framework for that. I have built some pretty amazing things with AI with just vanilla, and I honestly, for a one-pager like we've got, let's just do vanilla. 
+
+Burke Holland: You think we can get it done? 
+
+Kent C. Dodds: Oh, yeah. 
+
+Burke Holland: Okay, all right. 
+
+Kent C. Dodds: Yeah, here we go. Let's see, here. 
+
+Burke Holland: All right, it's creating the home page. 
+
+Kent C. Dodds: The cool thing about this, too, is, like, this app is not going to get so big that we need to have, like, some complicated tree-shaking build process or whatever. So, this is actually going to be great, because we won't have to worry about a build or anything like that. 
+
+Burke Holland: Yeah, really nice. 
+
+Kent C. Dodds: Yeah, we won't have hot module replacement or any of that, but I don't think we need that. 
+
+Burke Holland: Yeah, I do miss the days when you could just write HTML, and JavaScript, and make a web page. We're pretty far from that. But, yeah, so interesting. So, we're starting from sort of a minimal, the most minimum thing. I noticed you kind of skipped planning. 
+
+Kent C. Dodds: Oh, yeah, I actually don't plan. Like, the conversation is the plan, and you iterate on that to get to the ultimate end result. Now, like, we're starting a brand-new thing, and so, it's going to be different from, like, the hundreds of thousands or millions of lines of code that you're working in. But the idea is pretty similar that when I'm building a new feature in a bigger app, I'm going to have a conversation with the agent, and I'm going to say, like, first I'll ask questions that I actually already know the answer to, because I want the agent to get the answers to those questions in the context about, like, architecture, systems, primitives, and then we iterate on that. And once we have this conversation filled up with the stuff I want, then I'll say, great, go. 
+
+Burke Holland: All right, so we have a page. This looks so AI-created. 
+
+Kent C. Dodds: Yeah, we'll get to that in a second. 
+
+Burke Holland: Okay. 
+
+Kent C. Dodds: The purple and the dark, yeah, this is gradient. 
+
+Burke Holland: Should we pause this and go razz these folks? I'm kind of curious. 
+
+Kent C. Dodds: Yeah, I think when we get to 30 here, we'll go down and give them a hard time. 
+
+Burke Holland: You have three minutes, and then we're going to come bug you. 
+
+Kent C. Dodds: Yes. 
+
+Burke Holland: All right, so where do we go from here? We have a, should we get the, now we, I think we need a QR code so folks can actually -- 
+
+Kent C. Dodds: Yeah, yeah. So, I'm seeing a bunch of stuff on here I want to get rid of, which we'll do later. Like, I want to get rid of the sign-in and different stuff like that. We don't need that. But let's just get a QR code so people can connect to it from their phones. 
+
+Burke Holland: All right. 
+
+Kent C. Dodds: So literally, I would say, people are going to connect to this, or vote through their phones, so let's put a QR code on the homepage for the page. 
+
+Burke Holland: And it won't know the URL, so I'll put that in. 
+
+Kent C. Dodds: I think, actually, don't give it that. Just say window.location. It will get it. 
+
+Burke Holland: Really? 
+
+Kent C. Dodds: Yeah, you can make a QR code in the browser. 
+
+Burke Holland: You can tell it window.location? 
+
+Kent C. Dodds: Yeah, just say window.location. It'll get it. 
+
+Burke Holland: Really? I did not know that. 
+
+Kent C. Dodds: Oh, yeah, sure. 
+
+Burke Holland: So, it's just going to pull it dynamically, use JavaScript on the fly. Okay, I'm with you. 
+
+Kent C. Dodds: I'm curious, because we're using plain HTML and CSS and JavaScript, it's not going to -- I mean, there are mechanisms it could use to go get a library for this, but I wonder if it's actually just going to implement it itself, which would be pretty fun. 
+
+Burke Holland: That would be -- just going to add it from scratch? 
+
+Kent C. Dodds: Yeah, I'm kind of curious, what does it say it's doing? Okay, well, hey, it added a -- 
+
+Burke Holland: It uses QR code.js. 
+
+Kent C. Dodds: Yeah, okay, there we go. 
+
+Burke Holland: Done. 
+
+Kent C. Dodds: It's probably pulling it from, yeah, the CDN. Yep, let's take a look. 
+
+Burke Holland: All right, let's see here. 
+
+Kent C. Dodds: And then I want you all to scan this, if it works. Okay, let's pull up the -- 
+
+Burke Holland: That did not work. 
+
+Kent C. Dodds: Maybe DevTools will show us something, or we can tell the agent. You could just say, agent, didn't work. 
+
+Burke Holland: How do you open it on a Mac? I'm a PC guy. 
+
+Kent C. Dodds: Oh, command, option, I. 
+
+Burke Holland: There we go. 
+
+Kent C. Dodds: There you go. Yeah, so we've got QR codes not defined. My guess is if you went in the network, you'd see that the request for the JavaScript file failed. 
+
+Burke Holland: Failed? It probably got the wrong -- 
+
+Kent C. Dodds: Yeah, there it is. 
+
+Burke Holland: 404. 
+
+Kent C. Dodds: Yeah, that's okay. So, we can go -- 
+
+Burke Holland: This, right here, is wrong. 
+
+Kent C. Dodds: It could be -- one thing that I would do is I would just tell it, use Unpackage instead. 
+
+Burke Holland: Okay, so use UnPkg instead. 
+
+Kent C. Dodds: Yeah. So, for those not familiar, Unpackage is a free service that you basically just give the URL the name of the package, and you can give it whatever version, and it will resolve to the main module of that package. So, it's pretty cool. I don't know if they've got an SLA. So, like, use at your own risk. We are risking everything right now. 
+
+Burke Holland: What happened? 
+
+Kent C. Dodds: I don't know. I'm not even seeing the sign-in that -- 
+
+Burke Holland: No, it's gone, and there's definitely no -- 
+
+Kent C. Dodds: This does happen sometimes. What did it do? Okay. It just said it switched. Here, let's do view source. 
+
+Burke Holland: Okay. 
+
+Kent C. Dodds: Remember those days when you could do view source? Well, we are doing vanilla, so we can view source. 
+
+Burke Holland: Oh, you want to view source? 
+
+Kent C. Dodds: Yeah, I kind of want to just view the source. 
+
+Burke Holland: It's been so long. 
+
+Kent C. Dodds: Yeah, "View Page Source" right there. 
+
+Burke Holland: Man, I don't think I've done that in years. 
+
+Kent C. Dodds: Okay, so if you click on the QR code, that should resolve -- nope. Still not found. 
+
+Burke Holland: Yeah, that's our issue. 
+
+Kent C. Dodds: Why don't you actually open that back up? 
+
+Burke Holland: Okay. And there's a way on Unpackage to look at the contents of the package. So, update the URL and remove everything up to where it says build, but leave the slash in. Everything up to where it says build? 
+
+Kent C. Dodds: Yeah. 
+
+Burke Holland: So, leave it like this? 
+
+Kent C. Dodds: No, no. Before or after that. Yeah, after everything after that. And leave the slash in. And that will give us a browse page for this. And now we can actually see, okay, so what's going on? Maybe they released a new version and changed -- oh, no. It was two years ago. But yeah, it's been a while. Go to bin, maybe? QR code. What the? An octet stream. It doesn't even have an extension. What is this? 
+
+Burke Holland: I tell you what, I'm going to let you work on this. 
+
+Kent C. Dodds: Okay. 
+
+Burke Holland: I'm going to check in with these folks down here. Your job is to get QR code working. 
+
+Kent C. Dodds: I'll fix this. I will do that. 
+
+Burke Holland: All right. Steve. Let's bring up Julia's machine here. Hey, Julia. 
+
+Julia Kasper: Hello. 
+
+Burke Holland: How's it going? 
+
+Julia Kasper: You want me to walk you through what I did? 
+
+Burke Holland: Yeah, let's see. Are you done? 
+
+Julia Kasper: No, my agent is still working. 
+
+Burke Holland: What's going on? Show me what you got. 
+
+Julia Kasper: All right. So, as you said, I should be using agent mode and local and VS Code. I picked GPT-5.5. 
+
+Burke Holland: Okay. On high reasoning. 
+
+Julia Kasper: High reasoning. 
+
+Burke Holland: Interesting. 
+
+Julia Kasper: Because I'm supporting a lot of the model launches in VS Code. And one of the things, we work very closely with the model providers, and OpenAI mentioned, they've seen way too many Opus front-end UI builds. So, they really wanted to make their latest models better in front-end development. So, I wanted to give GPT-5.5 for a test with my write app that was scaffolded here. So, yeah. I used high reasoning. It created an idea MD file. So, let's switch over and see what it came up with. Just a little bit of, like, what users can do. And after this, I told it, okay, perfect, let's just go and execute based on this idea. And as you can see, it's still working. So, I don't know how it's going to look like, but I'm excited. 
+
+Burke Holland: You're just going to one-shot the whole thing. I love it. All right, Chris. 
+
+Chris Reddington: Hey. 
+
+Burke Holland: Hi. 
+
+Chris Reddington: How are we doing? 
+
+Burke Holland: Pretty good. How are you? 
+
+Chris Reddington: Yeah, I'm great. I'm having a great time. 
+
+Burke Holland: You done? 
+
+Chris Reddington: No. 
+
+Burke Holland: Okay. What have you got so far? 
+
+Chris Reddington: So, we've got, like, an outline. We've got a text box. 
+
+Burke Holland: Oh, you have an editor. 
+
+Chris Reddington: Like, that's great, right? 
+
+Burke Holland: Yeah, that's pretty good. Does it support Markdown? 
+
+Chris Reddington: Probably, maybe. It's working through it. So, what I've done is we've kicked off, like, an orchestrator kind of agent. So, that's kind of a pattern I use typically is have someone that does, like, a plan and builds it out. And then you have some sub-agents. 
+
+Burke Holland: What are you using to do the orchestration? Just fleet? 
+
+Chris Reddington: No. So, I'm just using some promptings. 
+
+Burke Holland: Oh, telling it to use the sub-agent to do this? 
+
+Chris Reddington: Yeah, exactly. 
+
+Burke Holland: And I notice you've got yours full screen and then you're swiping over to see. Is that the way that you normally work? 
+
+Chris Reddington: Yeah, I normally have, like, multiple tabs open. 
+
+Burke Holland: But you're using workspaces specifically to bring it into it? 
+
+Chris Reddington: Yeah, yeah, yeah. 
+
+Burke Holland: Okay. 
+
+Chris Reddington: Yeah, yeah, exactly. 
+
+Burke Holland: Very interesting. 
+
+Chris Reddington: And, yeah, so we've got Opus as the kind of planner. So, a more powerful model. 
+
+Burke Holland: So, you picked Opus. 
+
+Chris Reddington: Yep. 
+
+Burke Holland: She picked GPT-5. 
+
+Chris Reddington: But then, I'm having Codex do the implementation. 
+
+Burke Holland: Oh, really? Oh, Codex. 
+
+Julia Kasper: Mix and matching, wow. 
+
+Burke Holland: Multi-model. 
+
+Chris Reddington: Exactly. By the way, y'all, special round of applause for Julia. Julia ships all the new models in Visual Studio Code and Copilot. So, when you see those show up, that's Julia. Can we give Julia a round of applause? It's a lot of late nights. It's a lot of late nights. 
+
+[APPLAUSE]
+
+ All right. All right, boys. What do we got? Pierce. 
+
+Pierce Boggan: So, I'm really mad at you, Burke. 
+
+Burke Holland: Why? 
+
+Pierce Boggan: Because I was reflecting on your prompt. So, you want Markdown editing. 
+
+Burke Holland: Collaborative. 
+
+Pierce Boggan: Collaborative. 
+
+Burke Holland: Real time. 
+
+Pierce Boggan: Real time. And I was thinking, as someone working on a product that you're somewhat familiar with, that's literally a thing. Like, literally, it's called VS Code and Live Share. I literally already have done this. I'm done with the thing. 
+
+Burke Holland: No. You have to build it. 
+
+Pierce Boggan: This is already a thing. 
+
+Burke Holland: Don't encourage him. Stop it. 
+
+Pierce Boggan: So, I started with a plan in the GitHub Copilot app. So, we started in plan mode. GPT-5.5 Phi was kind of where I started. We built out a plan. I was a little sad. Plan mode did not recommend Monaco as the base. 
+
+Burke Holland: Did it not? By the way, Monaco is the editor that underpins Visual Studio Code. What, did it give you Codemirror? 
+
+Pierce Boggan: It gave me, like, five other things. 
+
+Burke Holland: Okay. 
+
+Pierce Boggan: I don't want any of that. So, plan mode, it started its thing. It's working right now. And I think we have -- we're getting there. 
+
+Burke Holland: Oh, whoa. 
+
+Pierce Boggan: But this is all fake. Like, I went over here. This is not the same as this. So, we have work to do. 
+
+Burke Holland: Well, real time should be easy. This is a solved problem. Just make it work. 
+
+Pierce Boggan: Exactly. 
+
+Burke Holland: All right, Harald. 
+
+Harald Kirschner: What do you got? 
+
+Burke Holland: Last, but not least. You're my favorite one, by the way. Don't tell anyone. 
+
+Harald Kirschner: Thank you. Thank you so much. 
+
+Burke Holland: All right. 
+
+Harald Kirschner: I started with research on what is out there. 
+
+Burke Holland: Okay. 
+
+Harald Kirschner: So, that was my first. I just ran a research query in one session. Like, what are markdown editors already running? There's a research report. Do you want to rip off all the ideas? Or pick the best, based on what's already done? Yes. Especially if you want to ship within 45 minutes. And then I did -- actually, I kicked off a design exploration where we have three things I want to try out. There's one idea is here. Just getting an idea of how this could look like. What do you have? C. We have B. 
+
+Burke Holland: These are your mocks for what it might look like? 
+
+Harald Kirschner: Kind of a mock up. Yeah. Just send a design agent out and let it show me, like, oh, this is, like, how we manage a session, maybe. Or the other one is more on a design rationale around making a review easier and kind of evolving a session and how editing works. Because we all need to manage these sessions, so I need a lot more context when you throw me back into a plan. I really, like, think that A has, like, a little post-it attached to it. So, where is it? A little post-it? There's B. I think this one is my favorite. But this one doesn't fit into the screen well. So, this doesn't have to be posted. 
+
+Burke Holland: Oh, very nice. 
+
+Harald Kirschner: I want that. So, I want every type of comment when I want to post it. 
+
+Burke Holland: Good luck, folks. Looking good. Let's go back down here and see how Kent's doing on our QR code. All we need is a QR code. How hard could this be? Hey! Let's go. Round of applause. Come on. 
+
+[APPLAUSE]
+
+ If that's not impressive, I don't know how to impress you. All right. So, you can scan this. If you want to do it now, and then you'll have access to this app as we go. You'll need to click the little disclaimer there that says you're connecting to a code space. It's fine, don't worry about it. Don't read it. Just click it. 
+
+Kent C. Dodds: Yeah. 
+
+Burke Holland: Okay. We'll leave this up here for a second. I see some phones still up. 
+
+Kent C. Dodds: So, I removed the sign-in page. I made it light mode because light mode is the best mode. 
+
+Burke Holland: Light mode is the best mode. Sorry. Kent said it. Can't argue with Kent. 
+
+Kent C. Dodds: And so, right now, it's actually working on changing a couple of things because here, it kind of assumed that we wanted to do, like, multiple challenges. We're just doing one. 
+
+Burke Holland: Right. 
+
+Kent C. Dodds: And so, we're just going to have it as a one-pager. So, it might be done. I'm assuming most people who want it have got it. So, here, it asks you a question. 
+
+Burke Holland: Okay. What are the four entries people will be voting on? Team name, project titles, or placeholder names for now? Oh. Let's go get names. 
+
+Kent C. Dodds: People names. 
+
+Burke Holland: People names. 
+
+Kent C. Dodds: Yeah. There you go. We've introduced our contestants. So, let me give you the names. Okay. Let's see here. 
+
+Burke Holland: Okay. Go ahead. Julia. Chris. P-Boggs. And Harald. All right. 
+
+Kent C. Dodds: Super. And once we're finished with this, then we need to get it so that we can show some bar of, like, how many votes they've accumulated. 
+
+Burke Holland: Correct. Now, can these individuals vote more than once? 
+
+Kent C. Dodds: That is an interesting question. Maybe it's like, I really, really, really, really like P-Boggs. 
+
+Burke Holland: Like, you can just tap it over and over and over again. Right. 
+
+Kent C. Dodds: I don't know. What do you all think? Do you want to be able to vote more than once? Who wants to vote more than once? What? One. You're all, like, too fair. 
+
+Burke Holland: Yeah. There we go. All right. That's enough. Let's do that. That'll be more fun, because then it's like, you've got to -- 
+
+Kent C. Dodds: Who cares that much? 
+
+Burke Holland: Who cares that much about -- 
+
+Kent C. Dodds: Somebody's going to write a script. 
+
+Burke Holland: Do not do that. They won't. Look, these people are all upstanding. 
+
+Kent C. Dodds: Yeah. Well, they didn't want to be able to vote more than once anyway, so you're rather mad about it. 
+
+Burke Holland: Okay. 
+
+Kent C. Dodds: Except for that woman in the back there who was jumping up. She's writing a script right now. 
+
+Burke Holland: So, interesting. I gave it the names, and it's been cooking for a little while here. Oh, because it's updating. 
+
+Kent C. Dodds: Yeah, it's building a whole UI. Like, we're changing quite a bit. Okay. I noticed that you were on Opus 4.6. Was that an intentional choice? 
+
+Burke Holland: That's the default when you go in, so I didn't change it. I was waiting for you to tell me. 
+
+Kent C. Dodds: Yeah, yeah. 
+
+Burke Holland: I didn't change it. 
+
+Kent C. Dodds: I typically use GPT-5.5, or in Cursor, I'll use Composer 2.5. Also, that's Kimi-based. But I looked, and this had GPT-5.4, so I was like, oh, we'll just stick with Opus. 
+
+Burke Holland: 5.5's here. 
+
+Kent C. Dodds: Oh, it is? Well, let's get 5.5 going. 
+
+Burke Holland: Yeah, of course. 
+
+Kent C. Dodds: And then we'll tell it, clean up Opus's mess. I'm just kidding. 
+
+Burke Holland: Oh, I wonder if it's because -- no, I wonder if it's because I'm in a code space. Oh, I don't think I've logged into the proper account. 
+
+Kent C. Dodds: Oh, that makes sense. 
+
+Burke Holland: That's why it's not there. 
+
+Kent C. Dodds: Unfortunate. That's all right. Opus 4.6 is, this is just like a little blast from the past. Come on. 
+
+Burke Holland: A whole two months ago. I have thoughts on Opus 4.6, versus 4.7, versus 4.8, which I will share when we're not live on air. 
+
+Kent C. Dodds: Okay. 
+
+Burke Holland: Talk to me about that. Come chat later. 
+
+Kent C. Dodds: All right. 
+
+Burke Holland: All right. Says it's done, let's take a look. 
+
+Kent C. Dodds: Okay. 
+
+Burke Holland: All right. 
+
+Kent C. Dodds: Now we're talking. 
+
+Burke Holland: Vote for your favorite. Pick the entry. Okay. So, what happens to the quick one? Are we responsive here? 
+
+Kent C. Dodds: Let's see here. We're zoomed in. Oh, yeah. How does this look on a phone? Yeah. Yeah, it's like that. That could be worse. 
+
+Burke Holland: We're going to fix this in a second anyway. 
+
+Kent C. Dodds: Yeah, yeah. Okay. So, what happens if you click? Check. Refresh the page. What happens? Yeah, there's no persistence. 
+
+Burke Holland: Yeah. So, let's talk about next step. 
+
+Kent C. Dodds: That's probably the most important is like, let's get the persistence in. And then we can do the bars and whatnot. So, this is running in a code space. There is a file system. We could just have it be like a JSON file. Or we could do -- well, I was going to say we could do SQLite, but that doesn't really give us much advantage over just a JSON file for a simple project. 
+
+Burke Holland: And it needs to refresh on everyone's screen. 
+
+Kent C. Dodds: Yeah. So, we're going to have to have some sort of notification system, like when write, then pub sub sort of thing going on. 
+
+Burke Holland: Okay. 
+
+Kent C. Dodds: So, we're going to need WebSockets. 
+
+Burke Holland: Okay. 
+
+Kent C. Dodds: Yeah. I would just make -- I would tell it, well, we need a server-side module. 
+
+Burke Holland: Okay. 
+
+Kent C. Dodds: That is responsible for the -- in fact, no, we want to save it to a file. 
+
+Burke Holland: Yeah. 
+
+Kent C. Dodds: Okay. So, say, we're going to have a module that's responsible for persisting the votes to a JSON file and that module will also be responsible for keeping track of when changes are made. And then we'll say, like, we're going to wire this up to a WebSocket, do that later. 
+
+Burke Holland: We got 18 minutes. 
+
+Kent C. Dodds: Yeah. I think we have a chance. 
+
+Burke Holland: Can we do it? 
+
+Kent C. Dodds: I think we could possibly. 
+
+Burke Holland: Is it 18 minutes total or 18 minutes till the judging? Which one is it? 
+
+Kent C. Dodds: I'm thinking that's 18 minutes total. 
+
+Burke Holland: 18 minutes total. Oh, wow. Jeez. Okay. So, you really have like 15 or less. 
+
+Kent C. Dodds: Yeah. 12-ish minutes. 
+
+Burke Holland: Not that many. Okay. 
+
+Kent C. Dodds: Yeah. Node. Node is fine. Now, now we just got to YOLO. We got to go. Yeah. I think we're going to do this. I'm feeling confident. 
+
+Burke Holland: We're going to make it happen. 
+
+Kent C. Dodds: When we get to five minutes left, we're going to say, finish it. No mistakes. We'll just see what happens. 
+
+Burke Holland: It'll probably work. All of the workflow steps that we've taken here to make this happen. So, just out of curiosity, how many folks in the audience are using Visual Studio and working with agents? All right. Visual Studio. Woo! Visual Studio Code? 
+
+Kent C. Dodds: Hey. There we go. Let's go. 
+
+Burke Holland: Anybody using the new GitHub app? GitHub Copilot? 
+
+Kent C. Dodds: I used it yesterday. 
+
+Burke Holland: Oh, that's quite a few hands. That's right. 
+
+Kent C. Dodds: Let's go. 
+
+Burke Holland: What about the agent app that's in Visual Studio Code? Any folks using that? A couple hands there. CLI? Where are my CLI people at? Okay. Very nice. Nice mix of folks here. 
+
+Kent C. Dodds: Hey, we got something. Okay. So, data persists. So, normally, I would like to -- 
+
+Burke Holland: It's a single-tenant event emitter, so any future web -- 
+
+Kent C. Dodds: Yeah. That's exactly how I would do it. 
+
+Burke Holland: Okay. Wonderful. 
+
+Kent C. Dodds: And that's why I said, we're going to wire this up to WebSocket, so it would know, okay, I'm going to need some sort of event publishing. 
+
+Burke Holland: Okay. 
+
+Kent C. Dodds: I don't know. I think that we're at the point where we can say -- no, let's just do record a vote. So, we're not going to do WebSockets yet. When I click, it should record the vote. Or, like, make a request to record. 
+
+Burke Holland: It should make a request to record a vote. 
+
+Kent C. Dodds: Yep. 
+
+Burke Holland: And, as a friendly reminder, I'm not using voice mode because we're in a code space, and I did not do the due diligence of installing voice mode. But, if you're typing to the agent, you do not need to correct your misspellings. I don't know if you notice, but, like, these are barely words. It doesn't matter. LLMs are extremely good at language. That's what they do. So, if you're, like, backspacing, stop doing that. You don't have to get it right. 
+
+Kent C. Dodds: And if you're English as a second language, just talk to it in your native language. It's amazing. 
+
+Burke Holland: Yeah, it can do that, too. It's really good. It's brilliant. You know, I watched this documentary about AI where they were talking about how, like, in the future, AIs will start to communicate in a language that we don't understand, because it's more efficient. And, it got me thinking, what is the most efficient language for AIs to communicate in? 
+
+Kent C. Dodds: It's certainly not English. 
+
+Burke Holland: Does anyone know? Anybody have any guesses? What is the most efficient language for the AI to communicate in? 
+
+Kent C. Dodds: You can throw a hot take out there. That's okay. Esperanto. 
+
+Burke Holland: What did you say? 
+
+Speaker 1: Mandarin. 
+
+Burke Holland: Mandarin? That's one of them. It's not the top. That's, like, number two. 
+
+[inaudible]
+
+ No. Nowhere on the list. 
+
+Kent C. Dodds: Wait, do you have an answer? 
+
+Burke Holland: Yeah, I know the answer. 
+
+Kent C. Dodds: Oh, okay. 
+
+Burke Holland: It's English. 
+
+Kent C. Dodds: No. 
+
+Burke Holland: And, the reason why is because English is, like, a really semantically heavy language, right? Like, if I use a word, like, bucolic, that means a lot to the agent. 
+
+Kent C. Dodds: Huh. 
+
+Burke Holland: And, also, because of the training data. 
+
+Kent C. Dodds: Yeah. That makes sense. 
+
+Burke Holland: So, currently, that is the language. I just thought that was an interesting thing. 
+
+Kent C. Dodds: That is interesting. Yeah. 
+
+Burke Holland: Yeah. I'm just trying to fill time, y'all. Go with me here. Okay. Let's check in with our contestants while we're doing it. Are you going to -- I'll tell you what. You check in. I'm going to -- 
+
+Kent C. Dodds: Okay. Yeah. Hi, Julia. 
+
+Julia Kasper: Hello. 
+
+Kent C. Dodds: So, how are things going? 
+
+Julia Kasper: Good. 
+
+Kent C. Dodds: You have probably 10 minutes. How are you feeling about that? 
+
+Julia Kasper: I feel confident. I did have to switch my model in between. 
+
+Kent C. Dodds: Okay. What did you switch to? 
+
+Julia Kasper: I switched to an Opus one. 
+
+Kent C. Dodds: Opus. Okay. 
+
+Julia Kasper: And, so, the GPT-5.5 did a great job. And then it messed up a little bit of my UI. So, I had to go in and I had to let a little bit of a UI finish, you know, Opus 4.6. And this is what I have so far. 
+
+Kent C. Dodds: Sweet. 
+
+Julia Kasper: So, as you can see, two windows, split windows. This one is one of the users. And, you can see, hey, it notices the users. 
+
+Kent C. Dodds: Yeah. 
+
+Julia Kasper: I can go in and I can type stuff, I hope. 
+
+Kent C. Dodds: Nice and responsive. It's fast. 
+
+Julia Kasper: Something I noticed is, I want to update the username. Because, right now, it looks like it's just one user, but it's supposed to be two. I like the share link thing. 
+
+Kent C. Dodds: I like that, too. 
+
+Julia Kasper: I do want to do, like, a little bit of tweaking on what you can do here. But, yeah, so far, I basically one-shotted it. 
+
+Kent C. Dodds: Oh, I'm impressed. Yeah, I'm loving that. Awesome. Okay. Let's see. Sorry, it's Chris, right? 
+
+Chris Reddington: It is. 
+
+Kent C. Dodds: Sorry. I just want to double-check that. So, you're working in the CLI. 
+
+Chris Reddington: We are. And here you go. Yes. 
+
+Burke Holland: I feel like I'm looking, like, at a Markdown for Google Docs. 
+
+Chris Reddington: Yeah. So, you know, go and put it. 
+
+Kent C. Dodds: Wow. 
+
+Chris Reddington: We've got our things there. Obviously, it's not so pretty yet, but we'll work on that. 
+
+Kent C. Dodds: I mean, you're converting Markdown into, like, rendered and stuff. 
+
+Chris Reddington: Yep. 
+
+Kent C. Dodds: I'm impressed by that. 
+
+Chris Reddington: Yeah. 
+
+Kent C. Dodds: Yeah. Awesome job. Keep doing that. All right. What's going on, Pierce? 
+
+Pierce Boggan: All right. So, I'm in the browser, here inside the GitHub app. We have a little editor/preview for a Markdown. And if I pop over here, got some real-time stuff going on. So, next up for me, got out emojis, right? Any bar-coded demo is not complete without emojis. 
+
+Kent C. Dodds: So like, colon, smile, colon sort of thing? 
+
+Pierce Boggan: Correct. Yeah. And then I wanted, like, something like VS Code Pets, but in this editor, so I'm going to go do that. And then I'm feeling ambitious. I'm also going to have, like, just generate this doc for me so I can vibe even more. 
+
+Kent C. Dodds: Okay. 
+
+Pierce Boggan: So, I'm using Copilot SDK. So, we got some things firing off right now. I'm a little nervous. That's a lot. But we'll see where we land. 
+
+Kent C. Dodds: I love the ambition. And you're just, you're scope creeping on all of us right now. 
+
+Pierce Boggan: That's exactly right. 
+
+Kent C. Dodds: I love it, Pierce. All right. Harald, how is it going here? 
+
+Harald Kirschner: It's already done. 
+
+Kent C. Dodds: Whoa, whoa, really? This is the app? 
+
+[LAUGHTER]
+
+Harald Kirschner: This is the prototype, based on the three prototypes before. I kind of pick and choose. 
+
+Kent C. Dodds: Okay. 
+
+Harald Kirschner: Like, these are the features I want. Make me a combined one. And then I gave this prototype, it did also an analysis on what should the architecture be. 
+
+Kent C. Dodds: Okay. 
+
+Harald Kirschner: It was, like, a separate research query I ran. And I'll combine the research, plus the prototype. And now, I have three agents doing that in different work trees. And maybe one of them wins. 
+
+Kent C. Dodds: Okay. Hey. 
+
+Harald Kirschner: So, they all got slightly different prompts. Like, one was, build it based on my Copilot CLI sessions and just extract all the plans. The other one, I got a different spin. So, I just, more agents to get to maybe the best winner. I tried it last time, too, and I think I won. I didn't win, but in my heart -- 
+
+Kent C. Dodds: But in your heart, you won. You know what? In your heart, you might win this time, too. 
+
+Harald Kirschner: Yes. 
+
+Kent C. Dodds: You're not very cost sensitive, I notice. Why three? Why not 12? 
+
+Harald Kirschner: Two of them run on GPT and another one on 4.6. 
+
+Kent C. Dodds: Okay. 
+
+Harald Kirschner: So, some are models against models, as well. 
+
+Julia Kasper: Okay. Yeah, yeah. 
+
+Harald Kirschner: Let's see what makes it better. 
+
+Kent C. Dodds: I love it. I'm excited to see what it comes up with. Good luck. 
+
+Harald Kirschner: One's done. Let's see. 
+
+Kent C. Dodds: Oh, hey. Here we go. 
+
+Harald Kirschner: Let's see. 
+
+Kent C. Dodds: Now we're going. Okay. It's been working. 
+
+Harald Kirschner: So, this is actually coming out of my sessions already. 
+
+Kent C. Dodds: This is a full product. Other people are making features of a product, but you're doing the whole thing. 
+
+Harald Kirschner: No, no, no. My Agents MD clearly says, don't build a product. Otherwise, it's like doing migrations. 
+
+Kent C. Dodds: Oh, right. Watch out for that. 
+
+Harald Kirschner: If I pivot, we need to throw everything out. 
+
+Kent C. Dodds: Yeah. You want to make this as messy as possible. 
+
+Harald Kirschner: This is the one. This is my favorite thing to tell the agents. 
+
+Kent C. Dodds: How many of you all did an Agents MD? Yeah, I didn't -- oh, you made an Agents MD as well. Awesome. 
+
+Harald Kirschner: Yeah. 
+
+Kent C. Dodds: Well, cool. I'm looking forward to seeing it, Harald. Good luck. Good luck to everybody. How are we doing? Are we going to be able to vote on this, or are we going to have to fall back to raising hands? 
+
+Burke Holland: I don't know. I don't know. So, I was able to -- that's interesting, it says 127, oh, because it's not public yet. Anyway, so I was able to make it so that when you click, it writes to the JSON file, and so Julia gets recorded one vote. And then I said, implement the WebSocket. It said that it did, so theoretically, now, like, if we had two of these instances open. 
+
+Kent C. Dodds: Yeah, just refresh that one? 
+
+Burke Holland: This should be a way to, like, do this on Mac, right? You can arrange Windows on Mac, can't you? There we go. So, this one here, let's just refresh. Okay. You should, in theory -- let me make sure this is refreshed, too. We should be -- yes. 
+
+Kent C. Dodds: Oh, okay. Are we done? Let's just try it. Can we test it out? 
+
+Burke Holland: Yeah, you're going to have to -- well, no, I have to make it public first. It's not public yet. So, let's go back, here. To be clear, for all the, you know, the technical people in the room, this is a trial run. This is not the final vote. We're testing. Now, okay, should we test before we redesign? Because I'm going to, we're about to make this app pop. 
+
+Kent C. Dodds: What do you want to do? 
+
+Burke Holland: Let's pop it. 
+
+Kent C. Dodds: Okay. 
+
+Burke Holland: We're not testing it yet. Here's what we're going to do. I'm going to use Opus 4.6, and I'm going to use a skill that I created that knows about my design aesthetic. And that aesthetic is called poster board. It's just what I call it. And it defines the color palette. It defines typography. And it tells the AI to avoid specific things. So, what I'm going to do now is I am going to say, give me 10 mocks for this site. Put them in the same file. Use the poster board aesthetic. 
+
+Kent C. Dodds: Can you tell it also to spawn multiple subagents to do this so that it's not doing one at a time? 
+
+Burke Holland: Yes, we can. So, well, it's writing the same file. I'll tell you what. We'll try. So, we're going to say, use the poster board aesthetic. And I'm just going to point it. Because I don't have it installed here. Normally, it's a skill. But it's just, I'm just going to give it the gist. And then, if we want to use multiple subagents, all we need to do -- is it control A to go to the front? It is. Okay. It's just fleet. So, there's a command. 
+
+Kent C. Dodds: Okay. 
+
+Burke Holland: And then, the CLI's job is now to figure out, like, which work can be parallelized here. Can we actually do this? And so, yeah, that's what we're going to do. So, I do this a lot when I'm designing. I'm like, give me 10 designs. I'll pick the one that I like the most. And then I'll iterate on that one and say, give me another 10 and, like, whittle it down until I get to something that's fairly good. And just so you know what we're after here, like, if we go to -- so let's go to, not AI Town. That was a fun experiment, though. But, like, here's some of my projects. Like, this is what the design is going to look like, right? It's the same. Any of my projects all look the same. Here's another one. Right? They all have this, like, similar aesthetic. Some are light. Some are dark. Same color schemes. 
+
+Kent C. Dodds: I like that. 
+
+Burke Holland: So, that's what we're doing here. 
+
+Kent C. Dodds: You have a way you like to do it, and I love it. 
+
+Burke Holland: Yes. I have my own sort of design system, and I just keep reusing it everywhere. And it all looks somewhat similar. 
+
+Kent C. Dodds: Does anybody else do that? Same sort of thing? I do not. And I think that's great. I'm going to borrow that. That's great. 
+
+Burke Holland: Like, I was never talented enough before to do that, but now I can. Now I'm a designer. 
+
+Kent C. Dodds: Yeah, you just iterate with it. Like, I don't like the way that looks. Try again. 
+
+Burke Holland: Exactly. Okay, so it actually did. It's sent off to an agent, here. It's using a general purpose. So, it looks like it could not parallelize, or decided it couldn't. 
+
+Kent C. Dodds: It's probably because it's going to the same file. 
+
+Burke Holland: I think so. But I like it to be in the same file so you can see them all. 
+
+Kent C. Dodds: Yeah. Makes sense. 
+
+Burke Holland: Pick the one that we like the most. We got seven minutes. It's close. Coming up on it. All right. What are we doing tonight, y'all? Is there a party or something? Where are we going? We're all in it together. 
+
+Kent C. Dodds: Is there a movie we should go to? 
+
+Burke Holland: Yeah. 
+
+Kent C. Dodds: Any exciting movies coming out right now? No? Nothing? 
+
+Burke Holland: Nobody's doing anything tonight? Are you kidding me? Come on. What are we doing? 
+
+Kent C. Dodds: We're too tired from The Chainsmokers thing yesterday. 
+
+Burke Holland: I didn't even get to see that. Was that good? 
+
+Kent C. Dodds: It was pumping. 
+
+Burke Holland: Was it? 
+
+Kent C. Dodds: It was so loud. 
+
+Burke Holland: I was in tech check. Oh, was it loud? 
+
+Kent C. Dodds: Oh, it was great. Yeah, it was fun. I don't know. How many of you were up front, like right next to it? Can you hear? How did you hear me say that? I don't know. It was so loud. But, like, I felt it in my chest. I wasn't even outside for some of it. And I was like, what is happening? 
+
+Burke Holland: That's wild. You know, I had no idea they were going to be here. And so, during the keynote, I was backstage. And I'm standing there by the stairs talking to Kayla. And there's this crowd of people around these two guys. And I look over and I'm like, who are these two guys? Just standing right there. And then they went up to the stage and they're like, The Chainsmokers. What? Warn me. 
+
+Kent C. Dodds: Come on. I could have given them a high five. 
+
+Burke Holland: Yeah, we could have taken a selfie. I could be famous now. All right. This is the era we're in, where we just watch agents cook. 
+
+Kent C. Dodds: Yeah. 
+
+Burke Holland: This is what we do now as a developer. 
+
+Kent C. Dodds: Should we just, like, hope and pray that this works, and have them actually do their demos? 
+
+Burke Holland: Oh, it's going to work. 
+
+Kent C. Dodds: Yeah. 
+
+Burke Holland: So, we could test. Let's test. Look. So, let's go make this public. 
+
+Kent C. Dodds: Something's happening. Very exciting. 
+
+Burke Holland: Let's make it public. Port visibility public. Code spaces are amazing, because you can, like, it's just so easy to -- okay, and then we need the URL, because it's going to be a bit different. And then we'll give you a new QR code. Okay, so y'all want to try this? 
+
+Kent C. Dodds: Let's zoom that up. 
+
+Burke Holland: Okay. 
+
+Kent C. Dodds: Oh, Julia's already got a vote. We probably better unvote. How do we -- I guess we'll have to edit. 
+
+Burke Holland: Oh, no. We didn't think about that. Look at that. Somebody really likes Harald. It's working. It works. 
+
+Kent C. Dodds: It's happening. Is it working on your phones? The numbers are updating for you? Am I getting yeses? Yes. 
+
+Burke Holland: You need a better visual. 
+
+Kent C. Dodds: Wow, Julia's. 
+
+Burke Holland: Julia, you can't vote for yourself. Is that you? 
+
+Kent C. Dodds: Can you vote multiple times? I'm betting that they won't let you vote multiple times. 
+
+Burke Holland: Yeah, you can vote multiple times. 
+
+Kent C. Dodds: I wonder if you refresh the page, you can probably vote again. Don't do that. 
+
+Burke Holland: No. No, I'm sure you can vote. You can just sit there and hammer. 
+
+Kent C. Dodds: Just go. Just go. 
+
+Burke Holland: Okay, so now let's go back here and see if we got some mocks here. 
+
+Kent C. Dodds: We're going to have to reset once they've actually been able to present their solutions. 
+
+Burke Holland: Is it still running? Oh, and there we go. Oh, okay. So, we got mocks.html. Has them all. Whoa. What happened? Oh, it's up here. I see. Can we open that up? We should be able to. Am I right side or left side? I'm left side. Where is the file? It says it created it. 
+
+Kent C. Dodds: Can you command B to it? 
+
+Burke Holland: But I don't see it. Oh, what happened? It reloaded. Did it reload? What is going on? What is happening? 
+
+Kent C. Dodds: That's way, way old ago. Oh, hold on. 
+
+Burke Holland: Oh, sorry. So, I should be able to -- oh, there it is. 
+
+Kent C. Dodds: Yeah, it's right there. 
+
+Burke Holland: Oh, okay. It just took a minute to show up. It's getting a little more -- 
+
+Kent C. Dodds: We need to open that up for a browser. 
+
+Burke Holland: Yes. So, let's see here. So, these are the mocks we got. Maybe. Maybe. Please. Open. Open. 
+
+Kent C. Dodds: I don't know what that button does. 
+
+Burke Holland: It's supposed to open a preview, but it's not working. 
+
+Kent C. Dodds: Oh. 
+
+Burke Holland: All right. We may just have to run with it like it is. Let's see here. We could reload the editor. How could that possibly go wrong? 
+
+Kent C. Dodds: You know what I would say is just, I would say, choose the one you like best. 
+
+Burke Holland: Implement that one? Oh, yeah. Because we're down to three minutes. We've got to go. 
+
+Kent C. Dodds: Yeah. Should we have them present their ideas? 
+
+Burke Holland: Yes. All right. 
+
+Kent C. Dodds: We have 20 seconds. 
+
+Burke Holland: 20 seconds, y'all. Let's start with Julia. All right, Julia. Throw up the voting. Let's see. What do we got? 
+
+Julia Kasper: So, very simple, minimalistic UI. I have it in split screen, so you can rename your workspace, whatever you want to do. You can easily add a new file. The fun thing I implemented, you want to change your name. You also want to add some color. Also, bring in the vibe and change the different emojis that you have. Also, the last feature I implemented, I want to track edits. 
+
+Burke Holland: Oh, okay. 
+
+Julia Kasper: So, if you click this, I want to see who made these edits and how. And then, last but not least, you can easily share the link. 
+
+Kent C. Dodds: That is great. Julia, let's give it up for Julia. Awesome. 
+
+[APPLAUSE]
+
+ Okay, Chris. What do we got here, now? 
+
+Chris Reddington: So, we've got the editor. We've got a little bit of a sidebar now as well, so we can go and make some additional files. There we go. We see that. We've got to start a new file over there. And, you know, we've got, like, a WYSIWYG kind of editor over here as well. 
+
+Kent C. Dodds: I love that. That's cool. 
+
+Chris Reddington: We started making it a little bit like GitHub themes, so using the GitHub Primer library. So, we're kind of halfway through that. I've got an agent using Playwright in the background to start assessing what they look like, so they can kind of assess, huh, we've probably missed a package somewhere along the way. 
+
+Kent C. Dodds: Oh, okay. I'm wearing Playwright socks right now. 
+
+Chris Reddington: There we go. 
+
+Kent C. Dodds: That's cool. Yeah. 
+
+Chris Reddington: Yeah, and we've got these little kind of tiles up the top as well to represent each of the users. And we're starting in the background to go and get some, like, user avatar type things in there as well. 
+
+Kent C. Dodds: Love that. Awesome job, Chris. Let's give it up for Chris. 
+
+[APPLAUSE]
+
+ Okay, Pierce. How is it going? You know what? I just realized I should have started with Harald because every time he's been the last one, he's had all this time to prepare. 
+
+Pierce Boggan: I know. Oh, well, speaking of time to prepare, you tried to warn me, Kent. You tried to warn me. 
+
+Kent C. Dodds: Did you at least commit, so you could go back? 
+
+Pierce Boggan: Oh, it's working now. 
+
+Kent C. Dodds: Oh, what a relief. 
+
+Pierce Boggan: Oh, my API finally booted. Like, literally, when you were talking to Chris, it didn't work at all. I was like, I've added emojis and regressed all the functionality. So, look at this UX. You can select text, and you, too, can scroll halfway down a page and hit that you love that and then scroll back up. 
+
+Kent C. Dodds: Oh, okay. We got comments. 
+
+Pierce Boggan: So, we're getting there. We got some comments, but, you know, I'm not winning any awards for design here. 
+
+Kent C. Dodds: Yeah. Well, you know, Chris, he's got the help of the GitHub design library and everything. 
+
+Pierce Boggan: True. 
+
+Kent C. Dodds: You could probably jump in with that. I don't know. I think it looks like -- 
+
+Pierce Boggan: It's serviceable. 
+
+Kent C. Dodds: It's serviceable. Good job. Let's give it up for Pierce. 
+
+[APPLAUSE]
+
+ And, Harald, with one minute left, you've got 20 seconds. What have we got? 
+
+Harald Kirschner: It's working on a pitch deck right now. We are in San Francisco, so I've got to -- 
+
+Kent C. Dodds: Oh, yeah, you've got to sell it. 
+
+Harald Kirschner: Oh, no, actually, let me show you. So, we have two versions. So, with one, the reading room, powered by all the PlanMD that I already have locally. So, it just discovers it, actually. If I refresh, we see it. It's reading all the sessions. It's actually working. So, this is actually the plan that built this prototype, so I'm looking at the plan, and I can go into edit mode. 
+
+Kent C. Dodds: Oh, okay. 
+
+Harald Kirschner: So, I think the live editing in Google Docs, I don't want to edit Markdown anymore. I want my agent to edit Markdown, so it's more around quick actions and commenting. 
+
+Kent C. Dodds: Yeah. 
+
+Harald Kirschner: The other prototype actually ended up like this, where you have a commenting and an activity log, more to, like, Google Docs, historically, and then you can quickly comment, like, make this pop, which I'm a product manager, so I don't have words. But you can also do quick prompts, and it has, like, action suggestions built in. 
+
+Kent C. Dodds: Man! 
+
+Harald Kirschner: So, this is one of those. 
+
+Kent C. Dodds: It's featureful. 
+
+Harald Kirschner: And none of these repos exist, but this is one prototype-y. 
+
+Kent C. Dodds: Cool. And you have two implementations, but you had three working on it. One of them just didn't make it. 
+
+Harald Kirschner: That's a good question. I think the three designs ended up being merged into one. 
+
+Kent C. Dodds: Oh, okay. 
+
+Harald Kirschner: One was another prototype that I have somewhere open as well. Yes. 
+
+Kent C. Dodds: Cool. Yeah. Well, let's hear it for Harald, everybody. Awesome. 
+
+[APPLAUSE]
+
+ Okay, we are negative 23 seconds left. 
+
+Burke Holland: We're over. It's time to vote. I see people are already voting. I'm trying to pull it up, here. Let's see. Let me go to my ports. This is public. Let's go to Port 4,000, here. Loading it up. Whoa, all right. 
+
+Kent C. Dodds: Ooh, Harald. 
+
+Burke Holland: Look at Harald. Harald's in the lead. How do we know? When do we stop it? You've got to get your votes in. People, come on. 
+
+Kent C. Dodds: You leave when you're ready to go, when you care less than the other people who want to vote. 
+
+Burke Holland: Chris, I love you so much, man. But go vote for Chris, y'all. All right. Who made the script? 
+
+Kent C. Dodds: I think we need to declare a winner at this point. 
+
+Burke Holland: I think we're going to have to say it was Harald. 
+
+Kent C. Dodds: He won in his heart, and with the votes. 
+
+Burke Holland: Very nice. Give our contestants a round of applause. 
+
+[APPLAUSE]
+
+ It's not easy to code in front of adoring fans. Thank you all so much for being here. We've got a couple of sessions for you that you might want to know about next. What do we got? These coming up here online, in person. What do we have? MCP, GitHub Copilot, more GitHub Copilot, right? Every time you hear the word Copilot, do something. I don't know. All right. I hope to see you all tonight. I hope we're doing something fun. Thank you for being with us today. And yeah, some recommended resources for you.
+
+Onscreen text: (aka.ms/VSCode/Livestage) 
+
+Thank you so much. Appreciate y'all. 
+
+Kent C. Dodds: See ya. 
+
+[APPLAUSE]
+
+END

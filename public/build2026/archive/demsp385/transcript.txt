@@ -1,0 +1,105 @@
+Microsoft BuildJune 2-3, 2026Session: DEMSP385
+
+All right, thank you. So quick raise of hand just for me, how many people are familiar with elastic Elastic search Elastic. All right, cool. 
+
+It's pretty good. OK, so today I'm going to talk about how we can use elastic search with Code Review agency when you push PRS to help. Not we already do a lot of just is your code actually working? 
+
+Is it syntactically correct? Things like that. We're going to tie it to if I push this PR, is it going to cause the same incident that happened last month? There we go. OK, So what happens right now is your code gets pushed and you you have a review and maybe it works. If it doesn't, it gets blocked. Otherwise you merge it. So we're going to again take these post mortem incidents that happen 
+
+open telemetry traces that are in elastic search and we're going to have that automatically check in and make a code review. So this is the most high level chart of this I could put together. So essentially you have your automated review process right now. So you push your PR and GitHub, GitHub actions, fire, they do whatever you know you normally have in your process right now. But we're going to add in calling Elastic Workflow, which in turn calls Elastic Agent Builder. Agent Builder is just our agent platform, but we run agents. 
+
+We'll show it a little bit if it matches. And you know using semantic search things about open telemetry 
+
+similarities anything in the incident post mortems that happened it'll push back a comment in your code and then you can decide what you want to do. If you want to fix it, we can drop into VS Code. We can use Copilot and the MCP servers back to elastic search to make decisions. And we'll show all that in just a minute. So really the high level is moving from now, it looks good to it might be syntactically correct again, but it hits a production issue that happened last month. 
+
+So I'm not a big slide guy, so we're going to just drop over into an actual example here. So because this is a big event, I practice this a bunch of times. That's why you have a bunch of these PRS up here. But we're going to actually go, and we're going to go and create a pull request and we'll show the code and all the other things in a minute. So I'm going to go in and I have some code changes. So what this does essentially is pretty small bit of code change. 
+
+We're going to take this reserve and we're going to split out the rights. And so I should mention a little bit of background in this. The application is a, it's called Wayfinder. It's a e-commerce store. So we're in California. 
+
+I'm from Chicago, but I like to dream that I'm going to go climb all these mountains and do all the adventure stuff. So I go to like a, you know, an adventure store and you buy all the gear and then you don't really do it, but it's an e-commerce store. And so key part of this is when you go to purchase an inventory, an item, the inventory has to be correct, right? 
+
+There's one pair of boots left, but three people are trying to buy it. You're going to have an issue there and you want to make sure that only one person actually gets that sale. But what we did here is we decided to change do some refactoring and trying to trying to make a change that helps the this under high throughput. Let's create a pull request. And again, I'll look at the files to change the key one that changed here. Again, the specific code changes isn't super important, but it's it's rather minor. Instead of doing an atomic checkout right here, we decided, you know what, let's just set the quantity once and then I'm going to use it a couple times to do in pre computed quantities in here. 
+
+So it's a pretty minor change. We, you know, we're just kind of move some things around and decide to do this and it it passes normal checks because it's a valid change you can do. If I go over to the back to the conversation part, Scroll down, see some of the checks. So the checks are running and you can have whatever checks you normally would put in here, but we have this elastic PR agent and this is kind of the key to what we're talking about today. So if I look up look up we can see that we have a new comment on here and elastic agent builder ran through the code and it said 
+
+OK the PR reintroduces this critical race condition that previously caused production incidents. So it's recommending you don't do it. And key, it's not just using it's you know, it's training or it's, you know, what has been trained on about code and, and reviews. It's saying this actually caused an incident. 
+
+You can see on April 7th, we had an an incident caused five O 4 gateway timeouts. It looks at hotel traces. It has specific trace examples. So again, it's saying if you do this, this is what happened. And when you made that change last time or now with all the coding agents, maybe the coding agent decided this was a good idea, but we broke production at least once before. 
+
+Maybe you don't want to do it. It gives the root cause on why this is a bad idea and what caused the incident before. And it talks again about the PR removing and so it even gives a suggestion on how you can make this change not break production. 
+
+That'd be great. We can take a look here. So it's a pretty simple setup. If we look at this is just calls this one workflow URL in real time. 
+
+It takes about a minute to run depending on how much data you have, how large your production, how many incidents, RCA's and things like that. But the workflow file to set it up is again pretty straightforward. So we're calling Elastic Agent Builder, optionally posting a comment if it matches something that went wrong. 
+
+We have to give it, you know, some environment variables. So we have things like the PR, the title repo, kind of whatever information that is needed for the agents in Elastic search to run. And then we go through and all this really is just collecting data to send to the agent. Here it's talking about using the tools, searching hotel traces for for information. And then all this is at the bottom is really just if the agent didn't match something, it's going to generate a comment that we saw depends it back. 
+
+So this is just some parsing out. So really all we're doing is gathering information about the PR, getting the DIF, sending it off to Elastic, And then when if something comes back, we'll parse it out and make a comment. So that's on the the GitHub side. We can take a look if we hop over into Elastic and get it to jump. 
+
+There we go. OK, so this is Cabana, which is our UI on top of Elastic search. And this is the agent builder or agent UI that's fairly new, depending on how familiar with Elastic. You know, we've been changing getting into agents and and making it embedded as much as possible like everyone else here at build. So you have your history of all the comments or all the conversations you've run before. 
+
+These include the automated ones. So when the automated test and GitHub run and and call this, it still stores the the history so you can go in and see what happened. Now, like most agent platforms, we have things like skills. Sure most people here are familiar with this 
+
+but on the off chance right skills kind of provide information on an agent on how something should be done or information about a system or just ways to perform a set of actions. Whereas tools are actually providing functions. So we have things like querying elastic search, obviously for all your datas in there, you can query it to look for things, doing semantic search, vector search, all kinds of things. We have tools to reach out to MCP servers. We have workflows. And since you're doing a custom agent, we want to make sure we give it some custom instructions. 
+
+So I have one for today. This is where you kind of explain to the agent what's going on, right? So in this one it's, you know, you're an AI pull request reviewer, wave Finder is my store. You have access to open telemetry data, historical incidents, post mortems and going. And so when you get invoked on the PR and you kind of just walk it through the steps 
+
+we're going to fetch the PR diffs we're going to identify any routes that are being used and we have the tools in here. You don't have to hard code the tools in here because put it in there automatically, but so you can kind of see what's going on today. And we're looking for patterns, so not keywords. We're not just doing keyword matching. We're doing, you know, semantic look up and things like that. 
+
+And then if you do find a match, this is kind of important. We want to explain, you know, what the match is, how we found it, specific examples so that we're not just, again, we're not just saying seems like a bad idea. We're saying, again, production broke probably don't, maybe don't do that and some other rules. 
+
+We look at the skill. One of the things you can do if you have a reoccurring incident is, you know, as part of your postmortem is an RCA is creating an actual skill that looks for things like race conditions. So production broke a couple times or race condition. We're going to make sure that the the agent understands specifically what can go wrong. 
+
+Obviously they these agents are or these LMS are smart they are aware of things like race conditions but you can kind of be very specific if you really have things that you need the agent to know. And then tools. So I mentioned that this agent has access to a couple tools. 
+
+This is always curious for me. Who here is familiar with Elastic's ES pipe QL language. It's newish. That's why I ask. 
+
+No, fantastic. So it is a sequel like syntax, being able to query Elastic with, you know, again, sequel like syntax. I'll show it in a second, but we have access. It has access to a couple tools here. So we're looking for similar traces based on Http://routes, looking for latency spikes on those routes, and then this one where we're looking for actual incidents. So where are we matching POST or previous incidents? This is a dead simple ESQL query. 
+
+This match query function is a little deceptive in that it's not just matching on keywords, it's actually doing semantic search. It's doing vector search. We're using the Gina AI embeddings in the cluster where we generate embeddings on all these post mortem incidents and all the comments and all the data. And so then when we can match, you know, semantically on what was going on, give it a full text query. And again, you kind of give the short tool description. You can be more verbose in your real production environment. And then one other thing I want to show over, I'll show the agents in a second is workflows. So a couple of workflows for the production side but the PR review that we saw So in when we were in in GitHub side we saw that the 
+
+the tool or the the workflow there gathered some environment variables and then passed them over to Elastic and called a workflow. This is the other side of that GitHub workflow where we have these. I'll look at one that I ran last week when I was setting this all up. It's pretty straightforward. All it's doing is getting all these environment variables and information about the PR that we're we're pushing and looking for information for. And then I'm calling the agent in Elasticsearch. 
+
+There's not much to see here. The input side is this body where again you can see it's the PR 37 and then all the other information we passed back to the agent. And the outcome in this case when I ran it was it did find because it's a demo, it did find a match to an incident that happened previously. So it says yeah, it ran for PR 37, the agent response to 200 and the the comment gets sent back. So we're not actually storing that right here, but it's saying that you know, it's inside GitHub MCP tool. 
+
+Cool. So there's two things I can show example wise when you're talking to agent. So if you're just pushing code 
+
+you don't have to go in here but you also because all the data is in there and it's it's an agent you know you as a developer can go in and ask questions to the agent directly. And so you can say, hey, I'm looking at APR that removes the and and quantity. So you can ask questions before you even submit the PR if you want and say, are they matching any known patterns? And so we're going to match the similar things we did for the GitHub automatically. So we roll back up, we can see it does a couple of things. So it has this search incident tool and it's saying, you know, it's looking for a specific concurrency patterns. So it matches, it calls it three times, actually looks for pattern terminology around that. So it's deciding, you know, phrases and things that could match potentially what you're asking about changing. 
+
+It's finding 5 results, 5 results, different results and then it calls looking for similar traces. So it's looking for this endpoint to see if there were actually things that happened and latency spikes and then it gives you a nice kind of human friendly answer. But again, the key to all this is not just it's it's training and it's learning. 
+
+It's on April, April 7th, an incident, similar thing was changed and we had to fix it happened. And you know, the, the, the 847 lockout contention events caused your production, you know, success rate to actually sell items dropping from 99.7 to 76. So it's giving concrete examples on how this is going to affect your production. And then it gives the post mortem and it talks about the specific, an example, a sample of specific traces that happened. And then again it gives that kind of recommendation. And we can also ask about a specific endpoint saying I'm going to work on this endpoint. 
+
+Is there anything in these post mortem incidents that may have happened in the past, similar thing that we've seen? Because it's the same in point and everything it's going to find these and say, Yep, there's recent telemetry it broke. So a lot of ways you can go about asking questions but it's all being able to use these actual incidents open telemetry tracing post mortem information you have and then get ahead of your code from actually breaking production. 
+
+So great. So we we started out in this code 
+
+we pushed and pushed APR get out ran automatically and called Elastic search and said Oh yeah this code change matches an incident that happened and left a comment and it's up to you. Here in Elastic side, we're calling the agent, we're asking the very similar things. 
+
+So different ways you can do it. But as a developer, you might just want to sit in VS Code and never actually go into a combat in Elastic. That's totally fine too. 
+
+So in VS Code, I'm now using Copilot here and I do have though the MCP server hooked up to Elastic. So Elastic, all that data in there and all the tools that the agent has access to are exposed on MCP server protocol. And so you can just hook into the MCP and do things like call, find similar traces, search incidents, open telemetry, incident analysis, things like that. 
+
+And you can do it right from get up. So I can say, you know, I got this PR comment for the inventory reserve. Can you actually tell me what's what was happening and what went on? And the very similar thing is going to happen here. Now we're just never leaving BS code. We're calling those same MCP server tools. 
+
+Find similar traces, find latency spikes. It's analyzing all the information. And Copilot itself is putting together a very similar response on Yep, it was in a prepared statement. Hit the cash rate. 
+
+I was saying the comment itself a justification, but it's exactly the pattern on April 7th. So you made this before or someone else made it before, or your coding agent decided it's going to make this, but it already broke. And So what you need to change again is giving an example on how to do this and when you can drop in here and give it. And because I don't want to actually make the change myself, I can just say yes, and copilot's going to go in and make that change for me and update it. So it's going to go in, it's going to figure out, you know, again, what changes to fix. 
+
+It's a pretty simple code example. It's going to make those changes and then it's going to report back on on what it did. So I can show and again, it, you know, it describes as Scopilot does what changes it made. So it removed that, you know, hard coding the new quantity early on and it got rid of that misleading comment. It changed the, the DB statement here on line 46 to, you know, be more thread safe and check out safe. 
+
+And then it said it added a second check. It even added a second check in here because it, it gives the mention that this isn't truly transactional. We're, we're doing our best with kind of managing it. 
+
+If you really wanted to, you can make it an actual SQL transaction. But in the code, this is what we're doing. So I can go ahead and I can commit that and push it back and, and make the change. The last thing I want to show is with all that real quick, just in the terminal, Yeah. 
+
+And I can give a little test. So I have a harness that fires 20 requests. So again, it's kind of the thing of there's one pair of boots left, 20 people really want this boot. We want to make sure that only one person actually gets assigned it. So we're going to run it. So we made the change, run through this test real simple. And if everything works out, then we have. Yeah, we wanted one. 
+
+We got one. Pretty straightforward. So what I'll leave you with is going back to which way I want to go by adding in, you know, post mortem information, RCA information, open telemetry data. You can do some of it, You can do all of it. You don't have to have it all together. 
+
+But even just adding in open telemetry information to looking in for when spikes change by being able to call elastic search automatically as part of a GitHub action you can get ahead of you know 
+
+hopefully reoccurring production issues that happen. You can also load in some information if you were running in in dev and you run those post forums in dev and get ahead of them you can load that in there so that these lessons learned in dev you can store them in there and we can match that way. So thank you for hanging out. Elastic is over in the other building. 
+
+We have these little you can build Legos and clicky things if you like fidgeting with things like I do. I appreciate everyone hanging out and thank you.    
+
+END

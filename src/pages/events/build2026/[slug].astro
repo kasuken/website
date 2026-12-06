@@ -1,0 +1,79 @@
+---
+export const prerender = false;
+import ConferenceLayout from '../../../layouts/ConferenceLayout.astro';
+import Icon from '../../../components/Icon.astro';
+import { conferencePath, sessions, topicId } from '../../../data/build';
+import { renderConferenceMarkdown } from '../../../data/conference-markdown';
+import { buildSocialCard } from '../../../data/social-cards';
+import '../../../styles/ignite.css';
+import '../../../styles/build.css';
+
+const index = sessions.findIndex((entry) => entry.slug === Astro.params.slug);
+if (index < 0) return new Response(null, { status: 404 });
+const session = sessions[index];
+const { html, contents } = renderConferenceMarkdown(session.summary);
+const previous = sessions[index - 1];
+const next = sessions[index + 1];
+---
+
+<ConferenceLayout title={`${session.title} · Build 2026`} description={session.excerpt || `${session.code}: ${session.title}. Explore available resources from Microsoft Build 2026.`} image={buildSocialCard}>
+  <div class="ignite-library build-library">
+    <nav class="conference-breadcrumb" aria-label="Breadcrumb"><a href={conferencePath}>Build 2026</a><span aria-hidden="true">/</span><span aria-current="page">{session.code}</span></nav>
+    <header class="session-heading">
+      <h1>{session.title}</h1>
+      {session.speakers && <p class="session-presenters">{session.speakers}</p>}
+      <p class="session-facts">{session.code} · {session.kind}{session.duration ? ` · ${session.duration} min` : ''}{session.readingMinutes ? ` · ${session.readingMinutes} min read` : ''}</p>
+      <nav class="session-tags" aria-label="Explore related topics">{session.topics.map((topic) => <a href={`${conferencePath}?topic=${topicId(topic)}#sessions`}>{topic}</a>)}</nav>
+      <div class="session-actions">
+        {session.videoUrl && <a class="conference-primary-link" href={session.videoUrl} target="_blank" rel="noopener noreferrer"><Icon name="video" /> Watch recording <Icon name="arrow-up-right" /><span class="visually-hidden"> (opens in a new tab)</span></a>}
+        {session.transcriptUrl && <a href={session.transcriptUrl} download><Icon name="notebook" /> Download transcript</a>}
+        {session.notesUrl && <a href={session.notesUrl} download><Icon name="book-open" /> Download notes</a>}
+      </div>
+    </header>
+    <div class="session-reading-layout">
+      <aside class="session-contents"><details open><summary>In this session</summary><nav aria-label="Session contents">
+        {session.highlights.length > 0 && <a href="#highlights-heading">At a glance</a>}
+        {!session.summary && <a href="#catalog-heading">Catalog description</a>}
+        {contents.map((heading) => <a href={`#${heading.id}`} class:list={{ 'contents-subheading': heading.depth === 3 }}>{heading.text}</a>)}
+        <a href="#screenshots">Screenshots ({session.gallery.length})</a>
+      </nav></details></aside>
+      <div class="session-reading-body">
+        {session.highlights.length > 0 && <section class="session-highlights" aria-labelledby="highlights-heading"><h2 id="highlights-heading">At a glance</h2><ul>{session.highlights.slice(0, 5).map((highlight) => <li>{highlight}</li>)}</ul></section>}
+        {session.summary ? <article class="session-notes" aria-label="AI-generated session summary" set:html={html} /> : <section class="session-notes"><h2 id="catalog-heading">Catalog description</h2><p>{session.description || 'No description was included in the supplied catalog.'}</p><p class="ignite-resource-note">AI-generated notes and a transcript were not included for this session.{session.videoUrl ? ' You can watch the original recording above.' : ' No recording link was included in the supplied catalog.'}</p></section>}
+        <section id="screenshots" class="session-gallery" aria-labelledby="screenshots-heading">
+          <h2 id="screenshots-heading">Screenshot gallery</h2>
+          {session.gallery.length ? <><p>{session.gallery.length} captures from the supplied recording. Open an image to inspect the slide or demo.</p><div>{session.gallery.map((image) => <figure><a href={image.src}><img src={image.src} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" /></a><figcaption>{image.alt}</figcaption></figure>)}</div></> : <p>No screenshots were included in the supplied archive for this session.</p>}
+        </section>
+      </div>
+    </div>
+    {session.gallery.length > 0 && <dialog class="ignite-lightbox" aria-label="Screenshot preview">
+      <div class="ignite-lightbox-header"><p>Screenshot preview</p><form method="dialog"><button type="submit" autofocus>Close <Icon name="circle-x" /></button></form></div>
+      <figure><img src={session.gallery[0].src} alt={session.gallery[0].alt} loading="lazy" /><figcaption>{session.gallery[0].alt}</figcaption></figure>
+    </dialog>}
+    <nav class="session-pagination" aria-label="More sessions"><div>{previous && <a href={`${conferencePath}/${previous.slug}`}><span>Previous session · {previous.code}</span><strong>{previous.title}</strong></a>}</div><div>{next && <a href={`${conferencePath}/${next.slug}`}><span>Next session · {next.code}</span><strong>{next.title}</strong></a>}</div></nav>
+    <footer class="conference-footnote"><p>AI-generated notes, not official documentation. Verify code, figures, and release claims against {session.videoUrl ? <a href={session.videoUrl}>the original recording</a> : 'official Microsoft documentation'} before relying on them.</p><a href={conferencePath}>Back to all {sessions.length.toLocaleString('en-US')} sessions</a></footer>
+  </div>
+</ConferenceLayout>
+
+<script>
+  const contents = document.querySelector<HTMLDetailsElement>('.session-contents details');
+  if (contents && window.matchMedia('(max-width: 640px)').matches) contents.open = false;
+  const gallery = document.querySelector<HTMLElement>('.session-gallery');
+  const lightbox = document.querySelector<HTMLDialogElement>('.ignite-lightbox');
+  const preview = lightbox?.querySelector<HTMLImageElement>('img');
+  const caption = lightbox?.querySelector<HTMLElement>('figcaption');
+  if (gallery && lightbox && preview && caption && typeof lightbox.showModal === 'function') {
+    gallery.addEventListener('click', (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !(event.target instanceof Element)) return;
+      const link = event.target.closest<HTMLAnchorElement>('figure a');
+      const image = link?.querySelector<HTMLImageElement>('img');
+      if (!link || !image) return;
+      event.preventDefault();
+      preview.src = link.href;
+      preview.alt = image.alt;
+      caption.textContent = image.alt;
+      lightbox.showModal();
+    });
+    lightbox.addEventListener('click', (event) => { if (event.target === lightbox) lightbox.close(); });
+  }
+</script>

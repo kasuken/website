@@ -1,0 +1,13 @@
+## Short Summary
+
+Nik Karpinsky, a Microsoft engineer who has worked on the Visual Studio Profiler for about 12 years, demos the Copilot profiler agent in Visual Studio against the popular CsvHelper NuGet library (about 51 million downloads). He follows a measure, change, re-measure loop built around BenchmarkDotNet benchmarks. The agent writes a benchmark, runs it under the profiler and analyzes the trace, and he steers it toward the `ShouldQuote` logic. The live run produced no measurable gain (about 1.4 ms before and after), though he showed an earlier run that cut time from about 1.1 ms to 0.8 ms and became a PR.
+
+## Key Takeaways
+
+- **Optimization workflow**: Understand the issue with concrete profiler numbers, create a benchmark (a "unit test for performance", as unit tests work with the debugger and benchmarks with the profiler), then loop through measure, change, re-measure. If an optimization fails, return to the trace and pick the next hotspot.
+- **Profiler agent in Copilot Chat**: Invoking it with `@Profiler` lets it write a benchmark (it reused the style of the existing benchmark), install the BenchmarkDotNet diagnosers package for the Visual Studio integration, run the benchmark, capture a profiling trace and open it in Visual Studio. Using `#` context references (for example naming the benchmark) improves results.
+- **Profile-guided analysis**: The agent uses profiler data (call paths, hot lines via go-to-source) rather than just grepping source. It identified an expression compile as the top hotspot, then `ShouldQuote` and a delegate. Karpinsky steered it to `ShouldQuote`, where it merged character checks into a single pass and dropped that function from 13 percent to 7 percent of time.
+- **Honest result**: The live run showed no meaningful end-to-end improvement and other code took over the time. He stressed that real gains often come from many small paper cuts, and the pre-talk run (about 25 percent faster) became a CsvHelper PR.
+- **Measure, do not just refactor**: Without data you are only refactoring. Tell the agent which tests to run after each change so existing tests serve as a functional-correctness check.
+- **Other profiler AI features**: An Analyze button on a trace summarizes top functions and hot paths, and "top insights" flag known bad .NET and C++ patterns (for example `Contains` on a list rather than a set, or `IndexOf` on a linked list). Copilot can generate insights if none fire, but may try to optimize benchmark code instead of user code.
+- **Learn while optimizing**: Karpinsky suggests asking Copilot why a change did or did not help, citing a JIT inlining limit he learned about this way. A follow-up breakout covered the profiler, debugging and unit-test agents.

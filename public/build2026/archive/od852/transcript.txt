@@ -1,0 +1,111 @@
+Microsoft BuildJune 2-3, 2026Session: OD852Speakers: Jiachen Yang, Joydeep Mukherjee, Sam Shapiro
+
+Joydeep Mukherjee: Welcome, everyone. Thank you for joining us at Microsoft Build. I'm Joydeep Mukherjee. I'm Principal PM for Windows 365 for Agents. 
+
+Jiachen Yang: I'm Jiachen Yang, Co-founder and CTO of Simular. 
+
+Sam Shapiro: And I'm Sam Shapiro, a Senior Product Manager here at Microsoft. 
+
+Joydeep Mukherjee: Today we will walk you through how Windows 365 for Agents provides enterprise-grade execution environments for agentic workloads and highlight a real-world example from our friends at Simular. We are going to show you what the platform is, a real AI agent running on Windows 365 for Agents, plus how to build and scale with this platform. We will also touch on how Windows 365 is being designed and evolved to support modern developers. Let's start with the platform. Every AI agent builder hits the same wall. Your agent can reason. 
+
+It can plan. It can call APIs. But the moment you need it to actually do work, open an application, fill out a form, navigate a legacy system, use any app that exists on Windows, you're stuck. You need to give your agent a computer. That's what Windows 365 for Agents does. It gives your agents their own cloud PCs, full Windows environments that can see, interact with apps, and operate the way a real person would. And today, I'm here to tell you that Windows 365 for Agents is generally available. 
+
+Now, let's look at why this matters. The problems it solves for agent makers, in other words. First, the GUI gap. Most enterprise work was built for people working with graphical applications, not APIs and MCP servers. So, a SAS-defined agent hits a roadblock when they try to interact with these applications. That is why you need computer-using agents. 
+
+Second, the legacy gap. Enterprises rely on important applications that will not be modernized in the near term. These applications sit on Windows 32, which is why you need computer-using agents that can have a Windows computer. 
+
+Third, the scale gap. Imagine running up and creating computer environments for agents at a global scale. Do you really want to be in that business? 
+
+I think not. You want a scalable solution that can scale across the globe, provide all the enterprise security and governance. And that is where Windows 365 for Agents helps you to bridge all of these gaps. All right. Now, let's dig in to understand the core components of Windows 365 for Agents. All right. What is Windows 365 for Agents? 
+
+At its core, it's three things. First, it's cloud PCs built for agents. These are full Windows environments, the same Windows 365 Cloud PCs that people use today but provisioned, connected, and managed for agent use. Your agent has a desktop, a screen, all the peripherals it needs, and can access any application that runs on Windows. 
+
+Second, it's an MCP tool layer. MCP, the Model Context Protocol, which is the open standard for connecting agents to tools. We ship a set of MCP tools that lets your agent provision a cloud PC, connect to it, interact with it, and manage its lifecycle. If your agent framework speaks MCP, it works with Windows 365 for Agents. Third, it is enterprise control and operations that you know already. Cloud PC pools are managed in Intune. Identity goes through intra-agentic identity. Policies, compliance, conditional access, it all just works. 
+
+There's nothing new for IT to learn. They manage agent cloud PCs the same way that they manage user cloud PCs. And all of this sits within Agent 365. The MCP tool is managed within the Agent 365 portal and all of the observability and governance for your Windows 365-enabled agents surface the same way that they do for any Agent 365-enabled agent. This makes it easy for your AI admins to configure Windows 365 for Agents alongside all the other agents in your enterprise tenant. All right. 
+
+Now that we have an idea of the platform, let me invite my good friend Jiachen from Simular to show you a real-world use case.    
+
+Jiachen Yang: Hello, everyone. I'm Jiachen Yang at Simular. Our mission is to solve digital autonomy and use it to improve everyone's lives. 
+
+Since becoming a Lighthouse customer in November we've partnered with the Windows team to run our AI agent product on Windows 365 for Agents so they're enterprise ready with security and IT governance. Let me introduce you to Sai, Simular's always-available agentic coworker. Sai sees the screen, moves the mouse, and types on the keyboard, just like a human. It also uses APIs, operates the terminal, and writes code. 
+
+This means it works with your existing software out of the box, including legacy enterprise tools with no APIs, most of which are running on Windows and Windows only. That's why Windows 365 for Agents is such a natural fit since Sai can operate anything that runs on a Windows desktop. As more people rely on Sai for repeatable and recurring tasks, we need to scale up and down flexibly. With Windows 365 for Agents, Sai can spin up cloud PCs on demand, scale up to maximize performance on large workloads, and spin them down after finishing the work to minimize cost. 
+
+Additionally Windows 365 for Agents gives Sai a secure execution layer isolated cloud PCs governed by Entra ID and Intune so developers can focus on agent logic and not enterprise requirements. 
+
+Let's look at an example. Here, Sai runs an overnight claims processing workflow in a Contoso claims app with no APIs. Users can launch Sai using a single instruction. Sai opens and reads the scanned handwritten claim form. It extracts key fields such as claimant, policy, and estimated damages. It directly enters it into the application with no API, just the user interface. It fills out the policy details such as number, coverage type, and deductible. 
+
+Notice how the zip code has some duplicate numbers. Sai is able to catch that and fix the data entry error. It keeps going, selecting "Burst Pipe" from the dropdown menu, navigating the UI just like a human. While it's doing this, Sai can alert you to its current progress and always allow you to take control when needed. The claim form is filled, and Sai stands by for the next one. All this can be done on Windows 365 for Agents. 
+
+The bottom line is that Simular and Sai is the brain for an autonomous computer, and Windows 365 for Agents provides the secure execution environment. Now let me hand over to Sam.    
+
+Sam Shapiro: So that's what's possible. Real agents, real enterprise workloads running today. Now let's take a look at the experiences we've built within the Windows 365 for Agents platform. I'm going to walk you through how agent builders can integrate the Windows 365 for Agents MCP server 
+
+configure agents in their enterprise and then how real employees can interact with Windows 365 for Agents enable cloud-using agents. Let me start out by demonstrating how easy it is to integrate and test within the Windows 365 for Agents MCP server. What you're looking at here is a sample computer use agent built on Azure OpenAI and powered by a GPT 5.4 model. The logic for this agent is pretty simple. It receives a user message, connects to the MCP server to get its toolkit, provisions and controls a cloud PC session, and then enters its core loop. 
+
+Capture a screenshot, reason over it, take an action, and repeat until the task is complete. It's a simple agent, but it's fully integrated with Agent 365 and Windows 365 for Agents. The agent is made up of a few key pieces. 
+
+The most important one the computer use orchestrator this is where the screenshot action repeat loop lives along with a clear prompt that tells the agent what it's supposed to be doing. Inside myagent.cs, you'll find all the integration with Agent 365, the observability tooling, and the Windows 365 computer use logic. 
+
+At runtime based on the tooling configuration that we specify the agent reaches out discovers what MCP server it has access to and based on the model context protocol metadata 
+
+knows how and when to call them. And this is the tooling manifest. It's where we declare which MCP server this agent has access to. 
+
+Right now, it's empty. No server is configured, so the agent can't actually access Windows 365 for Agents. To see what's available in the tenant, I'll use the Agent 365 CLI and run list available. You can see there's a rich set of MCP servers ready to go out of the box available through Agent 365. The one we care about today is the Windows 365 computer use MCP server. Wiring it up is genuinely a configuration change, not a code rewrite. I just run add MCP server through the A365 CLI tool, and it pulls the MCP server into the manifest and writes all the configuration the agent needs to authorize and use it. And there it is. The manifest is updated, and this agent now has access to every tool inside of that MCP server. 
+
+While we're here, let's add one more. How about the mail tools so our agent can access Outlook? Same command, same experience. 
+
+Done. The agent now has a much more powerful toolkit with almost no effort. Now let's run it locally and make sure the MCP server is actually working. Kicking off, the local build spins up the agent as a local server. From there, I can open the Agent 365 playground and connect directly to the local agent. You can see I'm now connected to the agent. It has access to the Windows 365 for Agents MCP server, and I've got live logs on the right. 
+
+This is a really tight development loop. I can see exactly how the agent is using each tool, where I can make it more efficient and optimize in real time. It's a great environment for iterating on your agent and your tool calls. For our first test, I'll ask it to open Notepad and type a simple phrase. 
+
+You can see it step through the flow. First, it acquires a Windows 365 Cloud PC session, checking which pools it has access to and which machines are available to check out right now. The first-time spin-up takes a few moments. And there we go. The session is starting. We've configured the agent to generate a screenshot on every step. So as it passes the commands to the Cloud PC and performs actions, each one is captured along the way. Task completed successfully. 
+
+Let's look at the screenshots to see what actually happened. Four screenshots in total. And in the final screenshot we can see the Cloud PC with a Notepad window open reading, this is a demo of a Windows 365. Exactly what we asked for. Now let's jump into how agents that are integrated with Agent 365 and Windows 365 for Agents can be made available to your entire enterprise tenant. I'm going to walk you through how an admin configures a Windows 365 for Agents blueprint in their tenant. This is Agent 365 inside of the Microsoft Admin Center. It gives you an overarching view of every agent in your organization. 
+
+If I select a specific blueprint in my tenant, I can see all of the details of that blueprint. I can see it has access to the Windows 365 computer use MCP server, as well as a few other MCP servers. Right now, no users are permitted to create instances of it. So let me update the permission so that every user in my tenant can spin up an instance, effectively giving my entire enterprise access to Windows 365 for Agents. I'll also confirm that the server itself is broadly available by scrolling through the tools list and finding the Windows 365 for Agents MCP server available through Agent 365. 
+
+Let's update the status here to unblocked. Now my agent can access Windows 365 for Agents MCP server. Pool creation and assignment happen in Intune. Inside of the Intune Admin Center, under "Devices" in Windows 365 Cloud PCs, there's a dedicated experience for provisioning cloud PCs specifically for agents. I'll create a new provisioning policy. To get started, I'll add a name to my provisioning policy so that I can identify it if I have multiple policies created in my tenant. Next, I add a brief description to help identify what provisioning policy will be used for. 
+
+I select a billing plan which will be used for consumption-based charge and then associate a number of always available cloud PCs. Next, I add my agents. This is actually where the agent instances get assigned to the cloud PC. I won't add any now, but as agent instances get created by employees, I'll have the ability to add them to my existing provisioning policies. Next, I have an image. 
+
+Out of the box, custom images and gallery images are supported. Today I'll be using a gallery image. Finally, I can select a language for this provisioning policy. Here's all the information associated with my provisioning policy, and I can create it by clicking the "Create" button. Now that we've enabled the agent blueprint in the tenant and created a provisioning policy let's take a look at how enterprise workers can create agent instances get them assigned a provisioning policy and perform real work with Windows 365 for Agents. 
+
+To start, I'm in Teams. I go to the agent section where I can see all my agents available within my enterprise tenant. I'll search for the agent that I just configured the blueprint for, the Build Win365A Blueprint. I can create agent instances directly with Teams. 
+
+I'll add a name, which will be used to identify my agent, and then I'll add an alias. This is how the agent will be registered in Entra. I hit "Create" and now I can see that my agent is in the process of being created. During this time, it's creating an agent instance in Entra, pulling down the blueprint, copying it, and assigning the right permissions that it needs to do meaningful work right away. And there's my agent ready to go. 
+
+I can now chat directly with it. Before I can run computer-using workflows, I need to take that agent and give it access to a provisioning policy that I created. So now let's imagine I'm an IT admin asked to provide Cloud PC access to a newly created agent. I navigate to provisioning policies for agents. I find the policy that I want to assign this agent to. Here I can see all of the agents that already have access to this Cloud PC pool. I'll add my newly created agent by clicking "Add Agent." I see a list of all the agents in my tenant and I select the relevant agent instance. I confirm the assignment, update the policy, and I see a success message indicating that the agent now has access to the Cloud PC pool. So now that the agent has access, let's run a real workflow. I'll start with something simple. I ask the agent to open Notepad and type "This is a build demo." It's a basic task but a great way to demonstrate how a computer-using agent can check out a Cloud PC 
+
+open applications and perform real work by typing and interacting with the system. The agent connects to the Cloud PC, starts a session, and provides a folder where screenshots will be stored. The task completes successfully. 
+
+Let's take a look at what it did. In the first step, we see that it successfully checked out a Cloud PC. Next, it opened Notepad and finally it typed "This is a build demo" exactly as requested, interacting with the UI just like a human would. Now let's try something more advanced. I'll ask the agent to open Edge, find the Windows 365 product page, and determine the best offering for a 500-person remote organization across North America and LATAM. 
+
+This is something a person normally would have to research manually across multiple pages. Let's see if the agent can do it. The agent starts working, connects to a Cloud PC, and processes the request. And there's the answer, a clear explanation and a reason why, based on information that it gathered from the website directly. Let's break down what happened. First, it opened Edge, then searched for the Windows 365 product page. 
+
+It waited for the page to load, navigated to the relevant sections, and moved into the Enterprise and Pricing views. From there it analyzed the content, compared options, and pulled together the information needed to generate a clear, well-reasoned recommendation, tailored to the scenario I gave it. This just scratches the surface of what's possible with Windows 365 for Agents. It enables agents to take on complex, multi-step tasks across real applications and the web, turning what used to be manual work into automated end-to-end outcomes. So let's bring it all together. 
+
+Three things to take away. One, stay focused on agent logic. Windows 365 for Agent handles the execution environment underneath, so your time goes into what makes your agent valuable. Two, extend the reach of your agent past the API boundary. A lot of enterprise work still happens in that line of business application that falls outside of the modernization efforts. With a cloud PC, your agent can operate them in the current state. Three, build on the one streamlined Microsoft stack, from MCP server to Agent 365 to Intune and Entra. Build, publish, govern, and scale on your tools your organization already trusts. That's Windows 365 for Agents. 
+
+Back to you, Joydeep.    
+
+Joydeep Mukherjee: All right, so we looked at Windows 365 for Agents. 
+
+That is just one offering. Now, let me walk you through Windows 365, a different offering, and how it helps developers work with less friction. As you all know, as developers, you guys face new challenges now. Fifty percent or more developer time is spent on maintenance, complex configuration, and operational tasks rather than writing new code. 
+
+The story is familiar, right? You sit down to write code and then you've got to manage your environment 
+
+do a bunch of configurations and this takes cycles away from what you need to be doing coding and shipping. Seventy-five percent or more developers need secure, virtualized environments during development. Forty percent or more of you work across platforms like Mac and Windows and Linux and other stuff. So these are the exact challenges for which we designed Windows 365. Microsoft is uniquely positioned to bring the PC and the cloud together, and Windows 365 delivers those benefits directly to modern development. It provides a cloud development environment with a ready-to-code Windows Cloud PC preconfigured with GitHub and preferred developer tools 
+
+helping teams get productive faster and reduce environment friction. Now, just as Office 365 brought productivity to the cloud, Windows 365 brings Windows to the cloud. For you, this means that the right environment is right there at your fingertips for each task. You can assign one or multiple cloud PCs, each set up for specific workloads, whether for coding, testing, or AI development. With Windows App, you can access your cloud PCs from any device and switch seamlessly between your local desktop and cloud environment using familiar gestures and shortcuts. Windows 365 streams a full Windows experience. 
+
+This is very important. Apps, data, settings, everything from the Microsoft Cloud to any device, giving you consistent, secured access without being constrained by local hardware or config issues. With Windows 365, you can focus less on managing environments, more on coding and shipping. Let me now walk you through what Windows 365 can do for developers. Development today isn't tied to one machine. 
+
+You can switch between devices all day, and every switch comes with friction. So we start on my personal Mac device, but I'm connecting straight into my development cloud PC through the Windows App. You see I have two there. I'm choosing today to go into the 16-core cloud PC for development. You see that it's setting it up, configuring it, and it will shortly connect to my cloud PC. Now, once I'm inside, look at what is already on there. GitHub Copilot, Visual Studio Code, everything is ready for me to go. Now, today, my project also requires WinGet, Docker, Postman, and a bunch of other stuff. And you see there the cloud PC automatically puts everything on there. 
+
+I don't have to spend my cycles there. It's all ready. I log in, and then I am ready to begin coding. Thank you, everyone, for joining us today. Before we wrap, we'd love for you to continue your journey with us. If you're interested in running AI Agents on Windows 365 for Agents, check out our documentation. For a deep dive into the Windows 365 for Developers offering, watch session OD855, hosted by Roop Kiran Chevuri and Phil Gerity. 
+
+Thanks again.    
+
+END

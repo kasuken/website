@@ -1,0 +1,13 @@
+## Short Summary
+
+Ed Charbeneau, principal developer advocate at Progress Software, introduces retrieval augmented generation (RAG), contrasts it with other forms of context augmented generation, and explains why end-to-end RAG is hard to run in production. He presents Progress Agentic RAG, a RAG-as-a-service platform, and demos a financial dashboard built with Blazor Server, Telerik UI for Blazor and the C# SDK that ingests SEC filing PDFs. The demo shows structured, chart-ready answers and conversational comparison of company data.
+
+## Key Takeaways
+
+- **Why RAG Matters**: The speaker cites roughly 400 million terabytes of data generated daily worldwide (about 147 zettabytes per year) as the reason AI is needed to make sense of data, especially unstructured sources like PDFs, websites, images and video.
+- **Context Augmentation Spectrum**: Context augmented generation puts data in the LLM context window (for example the Gemini button on YouTube transcripts); cache augmented generation stores more in vector memory (for example Copilot in VS Code); RAG retrieves from a vector database by semantic similarity and can return citations as "receipts" that answers are grounded.
+- **RAG Pipeline Basics**: Resources are ingested through an embedding model into a vector database, with large documents chunked into smaller pieces; vector search finds semantically similar content instead of exact keywords.
+- **Production Complexity**: A full architecture needs a UI, embedding and chat models, document providers, a text-conversion provider and quality evaluation, requiring software engineering, data science and AI skills; it is hard to scale and predict cost, and the speaker cites a VentureBeat article about enterprises moving away from in-house RAG stacks.
+- **Progress Agentic RAG Features**: Ingests video, audio, chat logs and Office files; agents extract key text, tags, entities and embeddings; hybrid search combines keyword, semantic and graph search, reranked by an agent; an embedded REMi agent evaluates quality, with an admin UI and an HTML widget builder, plus SDKs for .NET, TypeScript, JavaScript and Python and REST APIs.
+- **Structured Answers via C# SDK**: Calling the search interface's `AskAsync` with a plain class (the demo's `ChartAugmentedAnswer`) turns that type into a JSON structure that the retrieval agent fills from search results, which is then deserialized and rendered as text and charts.
+- **Demo Dashboard**: A Blazor Server app on Telerik UI for Blazor ingested PDF financial statements (Amazon, Apple and others); a simple query returned Apple's 2024 net sales, and a one-click Nvidia versus Google revenue comparison produced a detailed text answer plus a chart.

@@ -1,0 +1,14 @@
+## Short Summary
+
+NVIDIA's Ali Golshan and Alex Watson introduce OpenShell, an open-source (Apache 2.0), zero-trust runtime where the agent itself runs inside a sandbox and all inputs and outputs are governed by deterministic infrastructure-level policy. They explain the gateway, the Policy Prover and the privacy router, then demo two flows: five parallel sandboxed Copilot/Codex agents using GitHub as a persistent "notepad", and an agent that hits a write block, drafts a policy proposal and gets it auto-approved after a prover check. They note the project is still alpha, with a beta targeted in a couple of months.
+
+## Key Takeaways
+
+- **Agent-native, zero-trust runtime**: Every sandbox starts fully closed and the agent is granted access incrementally; the goal is machine-speed operation without humans approving every action, even at 500 to 1,000 concurrent agents.
+- **Credentials stay outside**: A gateway outside each sandbox holds tokens and keys, so a prompt-injected agent has nothing to leak and the blast radius is a single sandbox; sub-agents each get their own sandbox.
+- **Different from typical sandboxing**: Normally the agent runs outside and only executes code in a sandbox, with governance at the Copilot or Claude layer. In OpenShell the agent runs inside the sandbox and one policy language (OPA/Rego or YAML) works across any agent.
+- **Policy Prover**: Policies are expressed in formal logic (SMT solvers) so you can prove what an agent can still do, such as exfiltration paths. It runs in single-digit milliseconds, avoiding the doubled cost and latency of an LLM auto-approver, which can be fooled like a human.
+- **Privacy router**: Based on synthetic-data work from Gretel, it routes PII-laden queries to local models, sends PII-free ones to frontier models, or rewrites queries (differential privacy, small models) so context and PII stay local while using global compute.
+- **Demo 1, GitHub as a persistence layer**: Five sandboxes with scoped GitHub REST policies each wrote notes to a single file in a repo, and a synthesis agent combined them; agents never saw credentials, and policies hot-reload without restarting the sandbox.
+- **Demo 2, negotiated access**: A Codex agent with read-only GitHub access was blocked on a write, used a local skill to draft a policy extension, the prover flagged the widened credential scope, it was auto-approved, hot-reloaded and logged in OCSF format (compatible with Splunk and similar tools). The aim is to cut roughly 90% of human approvals.
+- **Ecosystem and status**: Announced as embedded in Windows (WSL), Azure and GitHub, and available via Canonical, Red Hat OpenShift and Docker; pluggable drivers (Firecracker, hardened containers, confidential computing, Kubernetes sandboxing); possible future donation to CNCF or Linux Foundation.

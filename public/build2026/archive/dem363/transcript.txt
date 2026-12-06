@@ -1,0 +1,99 @@
+Microsoft BuildJune 2-3, 2026Session: DEM363
+
+OK, that's better. 
+
+Good afternoon everyone. Thank you so much for for joining. I want to kick us off with a bold statement saying that I believe that building Azure solutions today is easy. And the reason I say that is that we have GitHub Copilot 
+
+available AI solutions available templates and all those great cloud automation technologies but shipping something to customers in a way that they able to trust it and to deploy it at scale 
+
+that is where it becomes challenging. So and that's also where the Azure Marketplace, or as it now called, the Microsoft Marketplace comes in very handy. So in this session, we're going to take a look at taking your infrastructures code templates and transforming those into products through the Azure Marketplace. 
+
+So my name is Craig Berson. I'm a Microsoft MVP. I'm based in the Netherlands, and I enjoy sharing knowledge about Azure and Azure infrastructures code and the Microsoft Marketplace to help you deploy resources in a faster and more efficient way. 
+
+So let's dive right in. And this is going to be the journey that we'll take in this session. So we're going to start by creating that BICEP template and defining the resources we want to create. But then we're going to see how and why we need to transpile that into an ARM template, and we'll talk about the portal UX as well. So how to design the portal experience when someone purchases your product through the Microsoft Marketplace. We're then going to package the solution, upload it to the Microsoft Marketplace, and actually see it get deployed and get used as well. 
+
+So that's going to be the goal of this session to get you from 1:00 to 6:00 in the air. But I really want to start by explaining a little bit why as your marketplace and don't worry, this is not a marketing slide, but I actually work for an ISV. We use the marketplace and I think that the marketplace is beneficial for all parties that are involved. So if you are an ISV, the marketplace is going to help you get visibility and get go to market support for your solution. If you are a partner able to use the marketplace to sell and resell private offers to your customers, I would have simplified selling experience as well. And then lastly, if you are an end customer consuming something from the marketplace, you get benefits like the ease of deployment. We'll see that in action as well. And it also commits to your Microsoft Azure consumption commitment, which is an agreement you might have on the certain spend that you do in Azure. 
+
+So just a little bit on the why. So diving into the technology, we're going to focus on one specific offer. And the reason is that I cannot possibly talk about all of them in 25 minutes. 
+
+So I want to pick out one which I think is really interesting which is the Azure Application offer which allows you to transform templates into something that customers can purchase and deploy with lots of flexibility and lots of options 
+
+as we'll see in this session. So if you're not familiar, before we dive into how to actually do this, this is what the Azure Application offer looks like. So on the left hand side, we have the Microsoft Marketplace where you have a single offer with different plans in it. 
+
+And each plan could be silver, gold, platinum, whatever name you decide. But every plan is going to deploy two different resources in the Azure subscription of the customer. One is called a managed application, which is just like any other Azure resource. 
+
+You don't pay for it. It just collects telemetry information about the deployment that you have done. And it is connected to what we call a managed resource group or short MRG. And that is where all of the resources that you decide to deploy are going to end up in the customer's subscription. And those are also linked together as we'll see in the demo. So before we get to the demo, a little bit deeper into what an actual offer is from a technical standpoint, it is just a zip file. And as interesting as that sounds, that is the whole technical deployment that you're doing. That's a lot more to it, like adding, you know, images and videos and descriptions and things like that. But from a technical perspective, it is just a zip file containing a maximum of four files, and the two first ones are the mandatory files. So that's the main template dot Jason, which is the Azure arm template, if you're familiar with that. 
+
+Note that this is not Bicep. I will talk about why I still actually advise you to do Bicep and how to get started with that as well. And they're just to create UI definition. And then this allows you to define what the UI looks like when someone purchases your product through through the marketplace. 
+
+The other two, I won't focus on that a lot. It's the view definition allowing you to add more metadata to your deployment. And if you need some deployment scripts along the way, you can add them in the zip file as well. 
+
+But that's it. So we're now going to take a look at how to create those zip files and what the journey is going to be like in a live demo. So let me switch to VS Code before anyone else. I'm going to share all of the code. So at the end of the session, you'll get AQR code to get access to all of this code as well. But the first step that you'll do is you'll start to create the resources inside the main template file. So this is where you define the resources, declare the resources you want to create inside the customer's environment. 
+
+So let's take a look at what that looks like. So this is that Bicep template, if you're familiar with that, it contains a lot of parameters which allows us to customize this to our deployments, to our needs. But for a big part, it's all about declaring resources. And whether that's virtual machines or SQL servers or Azure Kubernetes clusters, whatever you're doing, that doesn't really matter. 
+
+So just a quick tip if you're working with Bicep inside VS Code always make sure to install this Bicep extension as well which allows you to get code completion a lot of benefits while you are offering these these templates. And one of the things that it also provides you, and I quickly want to highlight that as well, is a visualizer. So you can basically right click any bicep file and say open Bicep visual Designer which is currently an experimental feature but it gives you this nice graphical overview of all of the resources you are going to create. 
+
+It's also interactive. So I can drag this around the way I want to refer it back to the basics and also export it, which is a new functionality. It was added before in order to you to allow it to use to create documentation and things like that. So let's see Visualizer as part of the extension. 
+
+Now, I mentioned in the beginning that Bicep is not supported as a native language for Azure Marketplace. So we need to transpire this into an arm template and how to do that? That's the second step that we have right here. One of the most easy ways is just running Arizona bicep build and I'm pointing to the bicep file. This will make sure that we transpile the bicep file into an arm template. The other way, which is also quite fast, it's just right clicking any bicep file and saying build me my arm template and that's it. So once you do that, you get the bicep template here on the left hand side. And let's actually do a quick side by side comparison to see the difference between these two files, and you'll get an understanding of why I think that bicep is the much more easy thing to use. So this one here is clean code, right? 
+
+It is easy to read and to and to write and to author. Whereas an arm template has a lot of brackets and semicolons and syntax overhead you'll want to avoid. So even though the marketplace doesn't support bicep, I strongly advise you to start with bicep and then simply transpile into arm templates. 
+
+So I'm a Bicep fan in case you didn't know this. So once you have that arm template, let's go to the next step, which sometimes is forgotten. It seems quite obvious, but always make sure that you do a test deployment prior to even touching anything for the for the marketplace. 
+
+So deploy this into a test environment, test resource group to confirm that the resources you are creating are actually the resources that you are expecting. So once you're happy with that, we could then move to step #4 which is what we talked about in the beginning, designing the UI experience. So this is the UI experience that a user gets or an admin gets who purchased your solution. You've probably seen at this before in, for example, the Azure portal with the different Wizards and the different steps. That is what you design here. 
+
+So these two URLs, these are interesting to note. It'll help you get the design up and running. So let's take a look at one of those to see it in action here. So this is that sandbox environment. And as the name implies, this allows you to sandbox the UI and get an idea on how to create that UI. 
+
+So there's a couple of options here. What you can do is you can start with an empty template. If you want to start from scratch, you can demo every element, but also do in storage account as the example. I like to do the demo environment as a first step because it will give you an overview of all of the components that you're able to use. So if we do that, we can actually do a preview here and I'll zoom in a little bit and we can see that, you know, we can test drive all of the elements. So the different tabs, the different drop down lists and options and things like that. 
+
+So also very specific things like VM sizes and passwords, storage accounts and networks and you get the idea. So this allows you to test drive and get an idea of all of the elements that are possible. What is also great is that once you have designed your own UI experience you can simply copy and paste that from within your VS Code 
+
+go back here paste it do a preview and get a preview of what you have just designed. So this is one of our solutions 
+
+doesn't really matter what it is but just to give you an idea of how easy it is to test drive that into a sandbox environment work through the steps to see if you're happy with the layout that you are creating. So once you're happy with that layout and you have created it, it is time for another step here, which is actually really important. It is mapping the output of the create UDI definition to your bicep arm template. And this is important because we're capturing parameters inside the UI definition file. You want to make sure that you sent those to the arm template. So those need to match one-on-one exactly. And it is also case sensitive, so be very aware of that. So how does that work if we have the create UI definition file here? 
+
+For a big file, I won't go through all of it, but for a big part, this is all about designing what the UI looks like. So the different tabs, the different messages, the different options, etcetera. But all the way down in this file we have the section called outputs, right? And this allows me to make sure that the UI definition also outputs the values that I want. 
+
+So for example, I have a local admin user here, which is collected from the step credential config and then called local admin. So all of these outputs are also needed inside your arm bicep template. So how does it look like? If you go back to Bicep, this is that parameter list, right? So as you can see, it's the exact same thing. 
+
+For example, here is that parameter for local admin user as well. So again, there needs to be a one-on-one mapping between these sources. So once you're happy with that and once you've created that, it is now ready to to create that zip file. 
+
+I'm not going to demo that. I'm sure everyone is familiar on how to create a zip file, but those those two files are going to be added to it. So that's the ARM template as well as the Create UI definition. 
+
+The next step I can really then advise you to do is use something that is called the ARM TDK or Test Toolkit. This allows you to test drive the set of templates that you created prior to uploading it to the Azure Marketplace. The reason you want to always do that is as soon as you start to upload that ZIP file to the marketplace and deploy it and start preparing it, Microsoft will run these exact same tests. So it will save you a lot of time if you do those tests before uploading, having you to prevent from creating it, uploading it, seeing a failure, having it to change again. So this is the way to run it. So download the ARM TTK Toolkit and let me actually demonstrate on the output of that toolkit. So if we run this set of commandlets here, but we'll see that it runs a couple of tests, 49 to be specific, in this version and all of these tests you need to pass. So we pass them all. 
+
+That'll take some time definitely if you're doing this for the first time, it'll fail a couple of times for sure. But these are things like, for example, variables must all be referenced. Uris must be constructed in a very specific way. So all of these tests are performed by the marketplace if you upload that zip file. So better to test that yourself prior to uploading that. And that isn't also that isn't only just the ARM template, that is also for the Create UI definition. 
+
+So all the way on top of here of this list you'll also see tests that are related to the create UI definition to make sure that you're complying to standards for the Azure Marketplace in this case or standards for what the UI looks like or security. So always make sure to run this and do not upload that ZIP file before you see the 49 results in a successful state. So once you're happy with that and once you have confirmed we are now complying with all of those tests, it is now ready to to upload that to the Partner Center. So Partner Center is the place where you can create your marketplace offers. 
+
+So let's take a look at that. So this is the the Partner Center here and we've dived into one of our offers just all the way down into the technical configuration. There's a whole lot more to it, as I mentioned at the beginning, like logos and videos and documentation and all kinds of things you can add. I'm not going to cover that, there's simply no time, but I want to focus on the technical details here. So this is the reference to that ZIP file. 
+
+So it is just a matter of uploading your ZIP file to the Azure Marketplace and providing a version here as well. What I can really advise you to do is make sure that these two things actually match. And the reason is that you will do it a couple of times, as you can see 29 times in this in this demo example already. 
+
+So making sure that those version names actually match the zip file, that'll help you a lot when when you're deploying and building these solutions. So the other things you can specify here is, for example, the deployment mode. You might be familiar with it from Azure as well. If you do an incremental mode, you're simply doing it incremental. So we're adding to what is already there. 
+
+If you do a complete mode, it will wipe out anything that is already there. So be cautious with that as well. And then there's a notification endpoint URL. 
+
+This is really interesting. So you can specify a URL here of something that you are hosting and then whenever a customer or a partner purchases your solution they buy it 
+
+they cancel it they upgrade it you'll get notifications sent to this endpoint URL that you're able to capture. And the reason you're doing that is to get, you know, insights into who's purchasing your solution. You might want to do additional actions like generate licenses or send notification emails internally on those purchases as well. And then lastly, here is related to permissions. 
+
+So remember all the way in the beginning I mentioned the the Azure resource group the managed resource group you can define who gets access to all of those resources inside that group by saying you as the publisher you want to decide do I want to have access to it or not? Depending on your use case or your scenario. And also is the customer going to get access to it? 
+
+So depending on your needs, depending on your solution, you can get a combination of these two settings to control who gets access to all of the resources inside that Azure managed resource group. So that is from a partner centre side. And the next step then is to actually see the end result. 
+
+So let's do that. So I mentioned two things are going to be deployed inside the Azure subscription of the customer and this is that Azure managed application that I mentioned before. So this doesn't consume any costs. As I mentioned, this is just there to collect information for billing and for invoicing and some metadata as well. And if we open this managed application up, we can see a couple of things. For example, again, all of the parameters that we passed when we were deploying this as a as a customer and purchasing it as well. And also we see the link towards the managed resource group here. 
+
+So that means that these two things are connected to each other and this is that MRG where all of the resources are stored. So opening up that MRG, that's the second resource group here. We can see this is just an example of all of the resources that are created as part of this Azure subscription, right? So a couple of VMS, Azure load balancers, key vaults, etcetera. So if you go into the details of that and you take a look at the deployments, we can actually see two deployments. I did this 2 days ago for this demo. The reason you see two deployments is that this is a deployment that has been run creating all the resources inside the MRG. But just the second one here pointing to an ID which is connected to the ID of you as the ISV that's to make sure that you get all of the credits for deploying something inside customer environments as well. So these are nested deployments technically, and that's it. So the customer can now use that deployment, a purchase deployment and start using it the way they want to. 
+
+So we have a couple of minutes left. So I want to give you a couple of of takeaways, right call to actions. And the first one I'll just before we go to the call to action, that's a quick publishing overflow. We talked about this right, the concept of creating that zip file, uploading it to Azure and going through all of the steps there. 
+
+This is also one of the reasons that you do want to make sure that you run those test cases with the toolkit prior to uploading because as you can see, some steps can actually take longer to complete. So anything that you can do locally prior to uploading that make sure you do that. And then lastly, a couple of call to action. So I really want to highlight the Microsoft Marketplace, which is right around there. So everyone please go visit there, ask additional questions. 
+
+There's a lot of Microsoft Marketplace experts there. I'll probably go back there myself as well to ask additional questions, get more information and learn some of the new things as well. And then lastly, code to action from my side. So all of the code that I used in this session is available on the GitHub that Microsoft provides. So take pictures or follow the QR code to get access to that after the event as well. Let's make sure to connect at during build since we're all here as well. And I mentioned at the beginning, I'm a fan of Bicep and I actually wrote a book on Bicep. I'm going to give away 10 books for anyone who's interested on getting started with Bicep as well. 
+
+I have some stickers, some pins to collect and with that, thank you so much for attending.    
+
+END

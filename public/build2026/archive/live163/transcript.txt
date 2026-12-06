@@ -1,0 +1,169 @@
+Microsoft BuildJune 2-3, 2026Session: LIVE163Speakers: Atul Aggarwal, Linda Li, Seth Juarez
+
+Seth Juarez: Hello, my friends, and welcome back to the Build stage. I'm so excited to be here with my friends Linda and Atul. Now, I have a confession to make. Linda and I worked on the same team for a little bit. 
+
+Linda Li: Yeah. 
+
+Seth Juarez: I don't know, was it a month ago? 
+
+Linda Li: Yeah. 
+
+Seth Juarez: Look, she's remembering. She was, like, hey, there's this new Foundry Toolbox thing. I was, like, hold on. I don't know if it's going to work, and she's like -- 
+
+Linda Li: You're wrong. 
+
+Seth Juarez: She's, "You are wrong, Seth," and guess what, friends? 
+
+Linda Li: You actually were wrong. 
+
+Seth Juarez: It's actually true, in the keynote, we used some of the features in Toolbox, and it really helped us out. 
+
+Linda Li: Yeah. 
+
+Seth Juarez: Before we get started, why don't you introduce yourself? We'll start with you, Linda, then Atul. 
+
+Linda Li: Yeah, hi, I'm Linda. I'm a Product Manager in Microsoft Foundry. 
+
+Seth Juarez: Fantastic. 
+
+Atul Aggarwal: I'm Atul. I'm a Partner Engineering Manager at Microsoft. 
+
+Seth Juarez: I'm a huge fan of Foundry. You know, I worked there for a long time. Why don't you set up the problem that Toolbox is supposed to solve? 
+
+Linda Li: Yeah, I would say Toolbox is really solving the problem of when tools start to scale up when agent adoption scales up. Think about five agents that you're building. You want to connect to 5, 10, 20, 100 different tools. Some of the tools are using OpenAPI. Some of them are MCP, A2A, skills, built-in tools. Those tools have different authentication, authorization, different protocols, so our developers need to write custom code to handle the variety of different authentication protocols. That's the first problem. The second problem is, think about when I have like 5, 10, 20 tools, and when I try to use my agent for a specific task, not all of the tools are actually needed, but the tool definition got exposed in front of the Foundry, the model, so easily. The token usage context window got blown up really easily and quickly. 
+
+Seth Juarez: It's basically a combination of authentication, multiplicity of tools so far, but I feel like there's another -- more things. 
+
+Linda Li: Yeah, the last was actually the governance, where I want to make sure that all of my tools have some real policy applied to it. Right now, developers need to write custom code, integrate with different policies one by one based on which tool they're calling, which agent framework they're using. It's a lot of custom work. It's not really easy to scale up. It's hard to reuse whatever they have written. 
+
+Seth Juarez: So authentication, multiplicity of tools, and governance, and this actually, really, bit us when we were starting. I used to, oh, let me just map the tools myself. Why wouldn't I do that? Why don't you give people a sense for the kind of code that people need to write, and how Toolbox makes life better for devs. 
+
+Atul Aggarwal: Absolutely. It's really easy to get started. The first step developers typically do is they curate all the tools they need for their agents to do the task. Imagine you have 20 to 30 tools at your disposal, and all the tools have different protocols that they need, MCP, A2A, OpenAPI. 
+
+They may have different authentication needs for their enterprise. Once you have curated the tools, you simply create a Toolbox and attach all the tools into the Toolbox. What Toolbox gives you as a response is, basically, an MCP-compatible endpoint, which you can attach to your agent, and then the agent just interacts with Toolbox to invoke the right tools on demand. 
+
+Then as Linda talked about the context workload problem Toolbox enables you -- you just simply add a Tool Search tool and then once you have the Tool Search tool enabled in Toolbox then Toolbox internally takes care of routing and selecting the right tool for your agent task at hand without exposing all the context of the tools and their description to the agent. That saves multi-fold context load, token usage, and cost, right? Finally, if for governance, you simply create a guardrail in Foundry, attach the guardrail in the Toolbox, and then, simply, Toolbox starts working for all the pre-tool, post-tool invocations, the guardrails are applied out of the box. It's really that simple. All you do is click a few steps, create a Toolbox, invoke the Toolbox, and that's it. It works across all the frameworks. 
+
+It works across different compute infrastructures, and that's it.    
+
+Seth Juarez: One of the things that I was telling you, the reason why I stressed about it originally, is because if you put too much in an MCP tool, for example, it could potentially pollute your procedural memory context space, but you had already solved that in your mind, and you talked a little about it. Why don't you expand on that a little bit on how this fixes that? 
+
+Linda Li: Yeah, so basically, that's the Tool Search capability. With Tool Search, we only find and retrieve the most relevant tools, based on a user's query, based on each time the user prompts. It will find the most relevant tools for a specific user prompt, but we understand some of the tools you want to expose to the model all the time. We have also the ping capability, where you can ping a specific tool, so it's always exposed to the model. Also, Toolbox can be smarter gradually, based on the behavior and the conversation that has been happening with the Toolbox. We'll learn from your conversation, auto-ping some of the tools in the Toolbox. The customer doesn't need to do anything. Their most-frequently used tools get auto-pinged. 
+
+Seth Juarez: That's the cool part, right? I worried about having to actually set up all the tools correctly, but you don't have to be with Tool Search. Let's talk about the process. Is it effectively you're only exposing Tool Search as a single tool so the LLM calls it, then it puts that tool call back on -- tell us how this works. 
+
+Linda Li: Yeah, so when you enable Tool Search, when you call the MCP endpoint as the "list tools" priority, you only see two meta tools, tool search and call tools. The model will be prompted to call the Tool Search and find the most relevant tools, and then you use the model's judgment to call which tool they think is most relevant. 
+
+Seth Juarez: This is even smarter than I thought. There's only two tools that you're exposing, find it, call it. 
+
+Linda Li: Yeah. 
+
+Seth Juarez: Is there a way, and I don't know if there's a way, and maybe there's a better answer for this, and I don't know it. Let's just say I have a customer ID and I just want to do a tool binding. Is there a way to pass through tool bindings that way in Toolbox? If I don't want to put a customer ID in there every time, is there a way for me to just put that into the tool somehow? How does that work? How do I fill tool parameters out myself? 
+
+Atul Aggarwal: As you configure the tools, it really needs -- let's say you're configuring an MCP endpoint, you just define the parameters, you just define what's the MCP endpoint to invoke, and what are the authentication modes and credentials? That's it. Once you have created that tool, just attach it to the Toolbox and there you go. 
+
+Seth Juarez: That is amazing. Then the other thing you can do, and we found this out, is from a Toolbox, I'm able to access individual tools as well; is that right? Tell us about that. 
+
+Linda Li: Yeah, so you can access individual tools that you can select from the enriched tool catalog we have, and actually, I feel we're releasing a few more tools like Work IQ, Fabric IQ, Browser Automation, etc. Customers can select whatever tools they want and bring their custom tools if they want. 
+
+Seth Juarez: The part that, to me, is really cool, that I cannot stress enough, is actually super-hard to do, is the authentication, especially with things like Work IQ, right? 
+
+Linda Li: Yeah. 
+
+Seth Juarez: Tell us about that. 
+
+Atul Aggarwal: Work IQ has a lot of tools. You can have Teams, Outlook, there's the BizDevChat, and it exposes multiple tools behind MCP endpoints and A2A endpoints. If you're really looking for an all-up A2A agent interaction, you just configure the Work IQ BizDevChat, and it can interact with all the Work IQ tools under a single hood. All you do is attach one Work IQ tool behind the Toolbox, and it starts working. Again, you configure the right authentication credentials to Work IQ on how you want to interact with it. You want it as an MCP endpoint, configure it as an MCP tool, and that's it. Attach it to Toolbox, and it starts working. 
+
+Seth Juarez: That's the part where I kind of didn't see, have the foresight that you all did, was the authentication and the governance. Those two pieces are actually harder than just, hey, let's just attach a JSON schema to the actual LLM call. You have to do much more than that. All right. I want to see it in action. Do you have something you can show us? 
+
+Linda Li: Yeah, let's do it. 
+
+Seth Juarez: All right. Let's do it. 
+
+Linda Li: What I have here is a fibey-toolbox that has a few operations, and you can see in my toolbox, I have attached three tools, and a custom MCP server that looks up my inventory -- 
+
+Seth Juarez: Can you "Control +" a couple times? My old eyeballs are like -- there you go. Oh, whoa, whoa, whoa, whoa, not that old. Holy cow, Linda. You already proved me wrong once in front of everybody. You don't need to make me old, too. All right. Here we go. 
+
+Linda Li: How about this? 
+
+Seth Juarez: There we go, perfect. 
+
+Linda Li: Cool. We got the custom MCP, which has more than 10 tools behind that, which can look up my orders, look up my inventories. I have OpenAPI tool and also a knowledge base integrated that looks up my -- 
+
+Seth Juarez: Hold on, because this got lost when I was zooming in, this is a special Toolbox area. 
+
+Linda Li: Yeah. 
+
+Seth Juarez: I see. You can actually create multiple Toolboxes for multiple reasons with any combination of tools. 
+
+Linda Li: Of course. 
+
+Seth Juarez: Okay. I think that's the part that was lost on me as well. Sorry, keep going. Keep going. 
+
+Linda Li: Yeah, so this is a tool I have created, but also, I'm also adding a bunch of skills. That's what we heard from customers. 
+
+Seth Juarez: That's the other part. Tell us about the skills that are in here. 
+
+Linda Li: Yeah, so the skills here are really just to help my agent to know how to use the tools. Tools is really telling them what to do and skills is how to do it. 
+
+Seth Juarez: I see. 
+
+Linda Li: Two problems we have been hearing from customers. One is they want a private skills catalog where they can manage and source versions. The second one is they want the auto-discovery and auto-loading of skills. They want to be able to update their skill, iterate over their skill, without redeploying their code. That's how Toolbox MCP endpoint is covering it. 
+
+Seth Juarez: See, that was the extra thing that I totally missed. It's not just that you attach tools. 
+
+Linda Li: Yeah. 
+
+Seth Juarez: It's the description of the tools and the parameter descriptions that really influence the procedural part of the LLM call, but you're saying you're augmenting that additionally with skills. 
+
+Linda Li: Yes. 
+
+Seth Juarez: Okay, okay. How does someone attach a Toolbox to their LLMs? 
+
+Linda Li: That's super easy. 
+
+Seth Juarez: Okay. Let's see. 
+
+Linda Li: Here I have my endpoint. I can simply copy this as an MCP endpoint. I have my agent code written here -- 
+
+Seth Juarez: Oh, sorry, "Control +" a couple times. 
+
+Linda Li: Yes. 
+
+Seth Juarez: Nice. Perfect. 
+
+Linda Li: This is an agent that I wrote with Microsoft Agent Framework. You can use any agent framework as a toolset. I just integrated it with my Toolbox MCP endpoint. That's it. I don't need to write another 100,000 lines to integrate with different tools I have. 
+
+Seth Juarez: This is the part, Atul, that I want you to speak to a little bit. Effectively, what you're doing is you're multiplexing a specific collection of tools for a specific job that multiple agents can use with the right authentication, and you attach it to the LLM as a single thing. Is that about right? Tell us about that more. 
+
+Atul Aggarwal: That's about right. All you do is now, if your agent earlier had exposure to 50 tools, their descriptions, their parameters, now all of that code is squished to one MCP endpoint. That's like a tool. That's the tool that gets attached to agents. The agent invokes the Toolbox, and Toolbox knows what the right tool is to call. There's no context bloat, no token consumption or high consumption. You just give the intent to the Toolbox, and Toolbox MCP endpoint will find and give you the right endpoint. 
+
+Seth Juarez: Especially if you've enabled Search. 
+
+Atul Aggarwal: With Search, yes. 
+
+Seth Juarez: There's just two tools going into the procedural memory. 
+
+Atul Aggarwal: Exactly. 
+
+Seth Juarez: Behind the scenes, how are we using it? Is it an LLM call behind the scenes for Toolbox? 
+
+Atul Aggarwal: We really use algorithms like BM25 to search that space of tools. Let's say you have 5,200 tools in your Toolbox, then we have the CPU-bound algorithms today. BM25 is the popular one. We will have more LLM-powered search capabilities coming up soon in the Toolbox. Once you give the right intent, Toolbox takes care of finding the tool and giving you the right output, and no context bloat, again. 
+
+Seth Juarez: This is almost, friends, like RAG, but for tools. 
+
+Atul Aggarwal: Yes. 
+
+Linda Li: Yes. 
+
+Seth Juarez: I'm having this realization now after she's like, hey, you were wrong, Seth, totally wrong, because it makes sense that if we would do RAG for information, doing a RAG kind of approach for procedural or process things that we want to call makes perfect sense. We have about 48 seconds left. What should devs know about this? Can they use it today? Tell us about that. 
+
+Linda Li: Yeah, totally, we're in public preview now. All the features that I have talked about, the unified MCP endpoint, tool search capability, bring your own guardrail, and we also have a lot of things coming soon. 
+
+Atul Aggarwal: We are going general availability for Toolbox this month. We have a lot of governance controls coming up. Customers will be able to view the dashboards with what is the tool getting involved? How much token is this consuming? What's the ROI, control, apply all the policies, all the network traffic going out with MCP tools, making sure data exfiltration and prompt injection risks are minimized. There's a lot of governance controls you'll see lighting up in Toolbox soon. 
+
+Seth Juarez: Well, I'm a huge fan. Linda, thanks for proving me wrong and making an awesome feature for folks to use. Thank you so much, and we'll see you after this. 
+
+[ Music ]
+
+END

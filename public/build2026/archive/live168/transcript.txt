@@ -1,0 +1,285 @@
+Microsoft BuildJune 2-3, 2026Session: LIVE168Speakers: Burke Holland, Tyler Leonhardt
+
+Burke Holland: All right. Welcome back, everyone. It is -- what time is it, 1:15? How's everybody feeling, still pretty good? Still awake and alive, awake, alert, alive, enthusiastic? Awesome. All right. Yeah, let's do it. Get it out. Get it out. We'll get it out together. Come on. No? That's it? That's all you got. Let everybody hear you. 
+
+[ Applause ]
+
+ Fine, I'm with you. I'm running on fumes too, but we have Tyler here, also, from the VS Code team. 
+
+Tyler Leonhardt: That's right. 
+
+Burke Holland: We've had Courtney and Justin. It's the parade of -- 
+
+Tyler Leonhardt: That's right. 
+
+Burke Holland: -- who's who on the VS Code team? 
+
+Tyler Leonhardt: That's right, 
+
+Burke Holland: We're going to be talking about, interestingly enough, it's a bit of a right turn, we're going to talk about the Claude agents in Visual Studio Code, which is not Copilot. 
+
+Tyler Leonhardt: That's right. 
+
+Burke Holland: Okay. 
+
+Tyler Leonhardt: It is and it isn't. 
+
+Burke Holland: It is, okay, but that doesn't make any sense. 
+
+Tyler Leonhardt: Right, yeah, it's very funny. One of the things I've been working on these past few months, I guess, is the Claude agent integration in VS Code, and what that means is -- I'll show you. Anthropic has an AgentSDK that they that they ship. This is the SDK similar to Copilot SDK right? It's the thing that wraps Claude Code. One of the things that we can do with this is we can leverage this SDK but still have it be backed by a Copilot subscription. 
+
+Burke Holland: Okay. 
+
+Tyler Leonhardt: What that means is it gives you the freedom of choice between all of these different options between local and Copilot CLI and Claude and Codex as well. So you have the flexibility and choice between -- 
+
+Burke Holland: How many -- I can't see because there's a clock there, but what is that? 
+
+Tyler Leonhardt: Let me -- there's a few and we'll cover why some duplication. 
+
+Burke Holland: There's local, Copilot CLI Cloud, Copilot CLI again, Claude -- 
+
+Tyler Leonhardt: Yeah, we'll talk about this later. 
+
+Burke Holland: Okay. 
+
+Tyler Leonhardt: Yeah, hold on, Burke, relax. 
+
+Burke Holland: I get a little worked up. 
+
+Tyler Leonhardt: Anyway, that's the idea is that we're leveraging the same harness that is in the super-popular Claude Code, but it's still tied to your Copilot subscription so you can. 
+
+Burke Holland: Okay. 
+
+Tyler Leonhardt: You can leverage this today. Instead of choosing local or Copilot CLI, you can choose Claude. This is super cool because there are a lot of enterprises that are -- they're exploring these different harnesses, and it feels like every day there's a new -- the number-one harness is constantly changing, right? 
+
+Burke Holland: Well, it depends on who you ask. Yeah, if you log onto Twitter or Reddit or whatever, and you're like, "Whoa, what? Everyone's moving to a different harness?" Super, awesome, we're going to do it again. 
+
+Tyler Leonhardt: What's nice that that the Copilot ecosystem provides you is that you don't have to change your billing implementation as you switch between all of these -- 
+
+Burke Holland: You just sign up for another subscription. 
+
+Tyler Leonhardt: Exactly, right? You just have one subscription, your Copilot subscription, and then you have the freedom of choice when it comes to whatever harness that you feel is right for your stack. 
+
+Burke Holland: I'm curious, how many folks have multiple subscriptions? That's a lot of folks. 
+
+Tyler Leonhardt: Right? 
+
+Burke Holland: How many people have multiple subscriptions you just forgot? You don't know. You're just getting dinged for $20 every month. It's like -- 
+
+Tyler Leonhardt: They don't want to admit that. 
+
+Burke Holland: Yeah, they don't -- no one knows. What's the service that you sign up for that notifies you about -- I know there's one. Maybe we should vibe code that. 
+
+Tyler Leonhardt: Yeah, yeah, yeah. Anyway, just to show you, I mean, that's what I'm talking about today, our integration of the Claude AgentSDK in VS Code. I also, outside of work, I cosplay as an event coordinator for -- 
+
+Burke Holland: Do you really? 
+
+Tyler Leonhardt: In a way. I organize events for a greater improv community that I'm a part of. We don't have to get into that. If you're really curious, you can ask me about it. 
+
+Burke Holland: You brought it up. 
+
+Tyler Leonhardt: We don't have to get into it. 
+
+Burke Holland: Okay. 
+
+Tyler Leonhardt: So I have this festival that I'm planning coming up, and this is the website for it, and so -- 
+
+Burke Holland: Did you design that? 
+
+Tyler Leonhardt: Well, I told Copilot to write it for me with Claude. 
+
+Burke Holland: I kind of link that. 
+
+Tyler Leonhardt: It's good, right? 
+
+Burke Holland: Nice to see that, it's nice. 
+
+Tyler Leonhardt: Yeah, it's nice. I actually fed it a -- my friend designed a PDF for the flyer, and then I just fed that right in and then -- 
+
+Burke Holland: Compliment Fest. 
+
+Tyler Leonhardt: -- "make a website for this." Compliment Fest, there's a whole back story of why it's called Compliment Fest that I don't have time to get into, Burke, okay? Anyway, I've added confetti to it because you have to add confetti -- 
+
+Burke Holland: To everything. 
+
+Tyler Leonhardt: -- in 2026. That's just how it works. 
+
+Burke Holland: That's how you know AI is good, if there's confetti. 
+
+Tyler Leonhardt: Right, exactly, so this is -- yeah, this is Claude Agent's harness using my Copilot subscription making these changes for me. Since we're talking VS code, it also works in the agent's window, so I've got that here as well. This is the agent's window. I think you had a couple of folks at some point talk about this, right? 
+
+Burke Holland: The agents window? 
+
+Tyler Leonhardt: The agent's window. 
+
+Burke Holland: You mean just the chat? 
+
+Tyler Leonhardt: The -- 
+
+Burke Holland: Oh, no, the agents at -- 
+
+Tyler Leonhardt: It's an agent window. It's a window. 
+
+Burke Holland: Okay. Yes, we've talked about the agent's window a little bit. 
+
+Tyler Leonhardt: Sweet. So, yeah, Claude is also there in the agent's window, so that's cool, but one thing that my team has started to realize is that we have all of these different agents, and we need a story for allowing more and more agents because there are more coming up, right? There's Pi and other agents out there that people want to leverage -- 
+
+Burke Holland: Well, when we "agent" and "harnesses" -- 
+
+Tyler Leonhardt: Harnesses. 
+
+Burke Holland: -- that's a very vague -- 
+
+Tyler Leonhardt: I know. 
+
+Burke Holland: I feel like nobody knows -- a lot of people don't understand what that is. 
+
+Tyler Leonhardt: It's a harness, and then, within the harness, you have different custom agents that you could -- 
+
+Burke Holland: Yeah, it's super confusing, but essentially, it's just like the code. It's the agent loop and all of the prompts in the code that's actually making all that work, call tools for you, and there's different ones. Copilot is one. Claude Code is one. Pi is one, an open-source one. 
+
+Tyler Leonhardt: Codex is one. 
+
+Burke Holland: Codex is one. 
+
+Tyler Leonhardt: Et cetera, right? One of the things that my team has done recently is we worked on something called the Agent Host Protocol, and if you're curious what that is you should take a look at this -- agent, agent hosts, protocol, agent -- 
+
+[ Laughter ]
+
+Burke Holland: It's in there somewhere. 
+
+Tyler Leonhardt: It's there. It's there, yeah. 
+
+Burke Holland: Hey. 
+
+Tyler Leonhardt: Yeah, Agent Host Protocol, and this is something that we're working on right now. It's essentially a protocol for communicating between agents and clients. The idea is that you have an agent host which is running on some machine, and you can connect to that host and spin up sessions on that host. I think you had Justin. Did he talk about the remote stuff at all? 
+
+Burke Holland: No. 
+
+Tyler Leonhardt: Okay. 
+
+Burke Holland: He just did Integrated Browser. 
+
+Tyler Leonhardt: Great, so I'll show you what that looks like. Now I'll pick a different Claude here, the Local Agent Host in this case. Then I'll send a message here, and it doesn't really matter what it's doing. I mostly just want to get access to this button down here which is allowing for remote sessions. I'm going to turn that on, and that's going to start. Then that gives me the ability to open up here vscode.dev/agents. What that gives me, the -- 
+
+Burke Holland: Oh, you can access it on the web. 
+
+Tyler Leonhardt: Yeah, yeah, on the web, and am I going to have to go through an OAuth flow? I'm so sorry. I try to avoid -- 
+
+Burke Holland: I hope it's two-factor, for your sake. 
+
+Tyler Leonhardt: It should be fine. We're good. We're here. 
+
+Burke Holland: I didn't know you can load the agent's window in the browser. 
+
+Tyler Leonhardt: Yes, and it's connecting to -- so there's Compliment Fest, right? Great, and as were seeing it before, right? 
+
+Burke Holland: It's connected to your local machine. 
+
+Tyler Leonhardt: Correct, yeah, so I'll pick Opus again, and I'll say hi -- 
+
+Burke Holland: Can you zoom in again? 
+
+Tyler Leonhardt: Zoom in? You've got it, a bit more. There we go. I don't know why my window is not fully maximized, but anyway, so this is this is running on my machine. I mean, obviously, because it's in my browser, but I could pull it up on my phone, for example, and -- 
+
+Burke Holland: It's like a Port 40. It's like a public URL --. 
+
+Tyler Leonhardt: Yeah, that's right. 
+
+Burke Holland: -- you have to sign in to access it. 
+
+Tyler Leonhardt: Exactly, yeah, so this is some of the things that we're working on right now for moving from desktop to a phone or connecting to -- 
+
+Burke Holland: So you can keep working? 
+
+Tyler Leonhardt: Exactly. 
+
+Burke Holland: Stop sleeping. 
+
+Tyler Leonhardt: Burke, you need to keep working. 
+
+Burke Holland: Keep working. 
+
+Tyler Leonhardt: Keep working. 
+
+Burke Holland: Don't have dinner with your family, prompt your agents. 
+
+Tyler Leonhardt: That's the message here folks. That's the message. 
+
+Burke Holland: This is where we are at Build. It's 2 p.m. We've lost -- the filter is gone, right? 
+
+Tyler Leonhardt: That's right. What else? Yeah, so those are a couple of things where we see in Claude. The other thing we see is in this one. You know this one, the cloud agents. 
+
+Burke Holland: Yes, very familiar. 
+
+Tyler Leonhardt: Yeah, so if you go into Settings/Cloud Agents, you can allow Claude Coding Agent and Codex Coding Agent. You can turn those on. 
+
+Burke Holland: Oh, so it's the Claude Agent running in the cloud, you can do that? 
+
+Tyler Leonhardt: Yes. Come on, Burke. 
+
+Burke Holland: I didn't that, that you could delegate to Claude in the cloud. 
+
+Tyler Leonhardt: Claude in the cloud, that's right. 
+
+Burke Holland: I'm enamored with this design because it doesn't look anything like AI. 
+
+Tyler Leonhardt: So I'll go -- I'll choose "Cloud." The amount of times I've said "clode" is too many, "clode"/cloud. I chose "Cloud" in VS Code, and now I'll pick "Claude" and I'll say "Hi." It will go and -- 
+
+Burke Holland: It will disappear. 
+
+Tyler Leonhardt: It will disappear because I tabbed away from it. 
+
+Burke Holland: All right. There we go. 
+
+Tyler Leonhardt: Then it'll go and do the thing. I mean, I just said, "hi," so it's not doing anything crazy. 
+
+Burke Holland: Maybe if you pushed "hi" to a branch -- 
+
+Tyler Leonhardt: Sure. 
+
+[ Laughter ]
+
+Burke Holland: Somewhere, a $25,000 computer is doing nothing. 
+
+Tyler Leonhardt: You pay my token bills, Burke. 
+
+Burke Holland: Yeah, sorry, but answering that prompt, wonderful. 
+
+Tyler Leonhardt: Yeah, anyway, so that's running in the cloud. In this case, it's going to open up a PR with that work, which was adding confetti. I can go ahead and open this pull request, and I can see that Claude -- 
+
+Burke Holland: Oh, yeah, the Claude Agent is there. I did not know you could do that. I thought you were locked into the Copilot Agent. 
+
+Tyler Leonhardt: Freedom of choice. 
+
+Burke Holland: No kidding. 
+
+Tyler Leonhardt: Yeah. 
+
+Burke Holland: That's kind of brilliant. Okay. You can use, with your Copilot sub, you can use the Claude Agent within Visual Studio Code. You can delegate to the cloud and get that same agent. You can remote into your machine where the agent is running instead of being with your family. We talked about -- that's a huge benefit, right? 
+
+Tyler Leonhardt: Yep. 
+
+Burke Holland: What else do we know about Claude? 
+
+Tyler Leonhardt: Yeah, all of the customizations and all that stuff that works in Claude Code also works in this case, right? 
+
+Burke Holland: Okay. If you have a setup there, you can bring it, and it's just kind of -- 
+
+Tyler Leonhardt: Yes. If you're one of these people that have multiple subscriptions, you can use the same tools and share amongst those. 
+
+Burke Holland: Brilliant. Thank you so much, Tyler, for being here. Let's give Tyler a round of applause if you would. 
+
+[ Applause ]
+
+Tyler Leonhardt: Oh, my confetti is gone. What the heck? 
+
+Burke Holland: We're going to have you back just talk about Compliment Fest. There's so much lore here. We don't get to know anything. 
+
+Tyler Leonhardt: So much lore. 
+
+Burke Holland: All right, man. All right. We'll be right back, folks. Thank you. 
+
+[ Music ]
+
+END

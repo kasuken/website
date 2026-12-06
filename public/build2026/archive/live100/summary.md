@@ -1,0 +1,14 @@
+## Short Summary
+
+In a crossover live recording of No Priors and Latent Space right after the keynote, Satya Nadella answers questions from Sarah Guo, Elad Gil and Swyx. He frames Build as an ecosystem play in which any company can operate at the "frontier" by building its own hill-climbing loop of models, harness, tools, context and private evals. The conversation covers the MAI model strategy, how SaaS and pricing models will evolve, engineering roles, data-center community permission, and the societal case for AI, ending on education.
+
+## Key Takeaways
+
+- **Platform means value above the platform**: Nadella says the keynote's takeaway is letting AI-native and traditional companies participate as first-class builders, defining a platform by the value created above it rather than captured within it.
+- **MAI training philosophy**: Starts from a clean-lineage pre-training with careful data ablation, then lets companies build specialist models by wrapping a hill-climbing scaffold (RL environments, traces, private evals) around a smaller model. As an example, the Land O'Lakes demo used GPT-5.5 traces to tune a 5B reasoning model to higher accuracy.
+- **Private evals as IP**: Public evals can be maxed, so each company's private eval is among its biggest assets. His test: can you switch from Model A to Model B and still climb? If yes, you control your IP, which is why an open harness matters.
+- **Multi-model harnesses**: GitHub Copilot, Security Copilot (MDASH) and Discovery are all multi-model harnesses with progressive tool disclosure. He cited MDASH finding vulnerabilities that were not found by Mythos as evidence, and stressed that context-layer prep is where "the magic is".
+- **Coding needs a new UI**: With hundred-agent sessions the cognitive load returns to the human, hence the new GitHub Copilot app and canvas; he expects similar long-running autopilots to take over glue work in knowledge workflows, with delegated identity and audit of what agents did.
+- **SaaS and pricing**: SaaS data models and business logic (such as a general ledger or Power BI semantic models) remain valuable and will be unbundled and rebundled; Work IQ exposes M365 as a usable database. He expects per-user, consumption and some outcome pricing to coexist, noting GitHub moved to adjust per-user pricing because agent usage is far more intense.
+- **Roles and ambition**: He expects generalist leverage to rise (LinkedIn's "full-stack builder"), with RL-environment building needing new infrastructure talent even on app teams. He cited the Azure networking team that built an agentic system ("Miles") and asked for tokens instead of headcount.
+- **Community permission and societal benefit**: Data centers must not raise local energy prices, must replenish water, and must create local jobs and tax base to earn permission. He argued AI needs tangible, widely shared benefits within 12 to 18 months and that education may spawn a new kind of university.

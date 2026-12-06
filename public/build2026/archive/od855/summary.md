@@ -1,0 +1,12 @@
+## Short Summary
+
+Roop Kiran Chevuri and Phil Gerity show how Windows 365 streamlines cloud-based development and serves as a secure execution platform for AI agents and IT administrators. They announce a new Windows 11 developer configuration image in public preview, demonstrate running local AI models via Microsoft Foundry Local and steering persistent GitHub Copilot CLI sessions from a Mac, and highlight that Windows 365 for Agents is now generally available. The session concludes from the IT admin viewpoint, walking through Intune provisioning policies, Azure Compute Gallery custom images, scope tags, context-based redirection, and agent Cloud PC pool management.
+
+## Key Takeaways
+
+- **Developer friction & multi-SKU Cloud PCs**: Citing stats that >50% of dev time goes to maintenance/config, >75% need virtualized environments, and >40% work cross-platform, Windows 365 streams full dev environments via Windows App—spanning up to a new 32-core / 128 GB RAM SKU and GPU-enabled Cloud PCs.
+- **Windows 11 developer image (public preview)**: Pre-installs Visual Studio, Git, GitHub CLI, Python, Node.js, GitHub Copilot, and WSL with Ubuntu, and pairs with device preparation scripts to auto-install project tools (WinGet, Docker, Postman) and clone repos at first login.
+- **Predictable local AI economics on Cloud PCs**: Demos showed VS Code with Microsoft Foundry Local running a CPU-only Qwen model to generate a Python GUI app without per-token cloud costs, and a GitHub Copilot CLI-built "Local AI Studio" pairing a vision model, chat, translation, and ComfyUI/Stable Diffusion 1.5.
+- **Persistent remote Copilot CLI sessions**: Starting a session from GitHub web on a Mac steers a GitHub Copilot CLI workflow running continuously on the Windows 365 Cloud PC—even if the local laptop sleeps—supporting multi-repo and parallel agent sessions.
+- **Windows 365 for Agents (GA)**: Phil Gerity recapped GA availability with the A365 CLI (`list available`, `add MCP server`) wiring the Windows 365 computer use MCP server and highlighted Simular's Cy agent processing claims in a no-API legacy app.
+- **Centralized Intune IT governance**: Admins configure Windows 365 Enterprise, Flex Dedicated, or Flex Shared models, Microsoft Hosted Network or Azure Network Connection, marketplace or Azure Compute Gallery images, delegated scope tags, Conditional Access context-based redirection (restricting drive, clipboard, printer, USB to compliant devices), and agent Cloud PC pools.

@@ -1,0 +1,95 @@
+Microsoft BuildJune 2-3, 2026Session: DEM332
+
+Hey everyone, welcome to our session at Build. 
+
+How are you all doing? How many of you have built an agent on Teams Show of hands? Wow. For those of you that have, you all probably know the number of steps and concepts it takes for you to get there. 
+
+And for those of you that have not, you're in for a feast. Today. We're going to build an agent from zero to a teammate in under 25 minutes. 
+
+My name is Umang. I'm a senior product manager on the Teams platform and joining me is Aamir, who's a senior software engineer on the Teams SDK. And we have a packed agenda for you. We're going to start with a quick recap of the Teams SDK where we left you guys last year at build. We're going to introduce a brand new CLI and walk you through a bunch of skills with a working agent. We're then going to talk about how do you build that agent using the skills and the CLI together 
+
+walk you through it life take that agent into a group chat and finally transform that agent into a teammate with its own identity. 
+
+So let's get started. Last year at Build, we brought to you the Teams AI library in TypeScript and C#. This year we're bringing to you the Teams SDK, which is the consolidation of all the libraries and tools that you use into one streamlined developer experience. Last year we also brought to you one-on-one agentic features such as streaming in a chat, feedback loop, follow up citations, and even start the prompts. This year we're bringing to you many more group UX features to make your agent shine within a group. And there's a session we have dedicated tomorrow for all the group UX capabilities that you'll be looking at. We also look integrating with other SDKS inside the Microsoft ecosystem. Over the last year when we last met you at Build, we've been working with a bunch of partners. 
+
+We've been working with Cursor, Linear Perplexity, Datadog, Atlatian, they're all building on the team's SDK to make to to benefit from 320 million daily active users we have. And in the last year that we've been working with them, we did realize that the path to getting your agent successful on Teams is a long one. You'd have to start with registering your app, getting its credentials, setting an endpoint, uploading and manifest, configuring the environment, and starting the bot. That journey spans across multiple scenarios, multiple concepts, and even multiple surfaces. So we wanted to simplify that and our goal was for you to get your agent into teams as quickly as possible. 
+
+And this relies on three different pillars. Pillar number one, we want you to bring your agent on any stack, any agent onto teams. Whether agent lives in Foundry, Versail, crew, AI or even Replit. We are unordinated about where your agent lives. We want you to be successful bringing it to teams as easily as possible. 
+
+That brings me to Pillar 2, which is frictionless scaffolding. Developers usually spend a lot of cognitive overhead trying to get the agent onto teams. You want to minimize that overhead and get you to be successful as quickly as possible in a seamless manner. That brings you to the last point, which is to make your agent a teammate, a true teammate in with its own identity. That closes the agent IK loop and with that I'm going to pass it over to my teammate who's going to now start showing you how to build an agent life and if you want you can start your timers on. I don't know how that's going to work out, but hopefully copilot agrees with me. So I'm going to switch over to my screen here. 
+
+So here I'm actually here. I have an agent that I've been building on the side. This is my project management helper. This is just a web application that I've kind of been toying around with. On the left side, you can see it has a bunch of my projects that I'm kind of working with working on right now. 
+
+And then in this view, I sort of have a, whoops, sorry, this is a live demo. So in this view you have, I have the agent sort of running where I can ask a question. So I can ask it something like summarize the status of all my projects and it's able to give me the statuses of all my projects. 
+
+Or I can ask it a more targeted question like how is the conference demo project going? And it can give me the status of a particular project. Now this is just a web application, but we want to bring this over to Teams. 
+
+So I'm going to switch over to our terminal here. So like you saw, this is just a web application that's running. So the first thing like among mentioned is we actually want to register our agent. So for that, I'm going to use the Teams CLI. To do that, I'm going to use the Teams app create command. 
+
+I'm going to make this a little bit bigger. There we go. And I'm going to just give it a name, let's say project management agent. It asks me for a messaging endpoint URL. 
+
+I'm just going to skip this for now. It asks me where I want to put my credentials. I'm just going to say the env file and it asks me for some customizations I might want to do for my agent. 
+
+I'm just going to skip that for now. And then I'm going to hit create. So like among mentioned, this command is doing a bunch of things. It's creating intra application, it's creating a bot, it's creating secrets, and then it's gluing all of those pieces together. And at the end of this process, you're given an installation link that you can actually use to install this application into Teams. OK, so here we have the installation link, we have the app that's created, we have the bot ID, etc. 
+
+Now this is the first part of this journey, but the second part is always the actual integration. We actually want to integrate this into our application. So what this traditionally means is you want to download the Teams SDK packages 
+
+go to our docs understand how our packages work then start to actually put those pieces together to actually show to actually enable that in your existing application. Instead of that, I'm going to use Copilot to do that for me. So I'm going to use run Copilot in Yolo mode. 
+
+Hopefully demo gods agree with me here. All right, so this particular session of Copilot has been scaffolded with the Teams dev agent skill. So I'm just going to give it a very simple prompt, integrate this application into Microsoft Teams. 
+
+Once you're done, give me the installation link. All right, so you can see that it already picked up the agent skill, the team's dev agent skill. Now this skill basically has two things that it actually can do. It can talk to the team CLI that I'm going to talk to you in a minute and it knows the teams It it can read the team's docs. So while it works, I'm going to show you what we've done with the teams CLI. So the team CLI has been, oops, let me make it a little bit smaller so you can see things. The team CLI has been built from the ground up for both humans and for agents for humans. What does this mean? Traditionally with CL is you're constructing long commands you know 
+
+you're you're putting in arguments that you might need to you know 
+
+call others CLI commands to get certain IDs or arguments and things like that. When we were designing this CLI, we made sure for humans it was interactable. So you can do something like Teams app and now you can use your arrow keys to select app, create app. 
+
+I'm going to go ahead and select. I'm going to select the app. We just created the project management helper app and here we can get app details 
+
+update app download the package if you want to share it with your colleagues manage secrets manage permissions. Most of the things you'd need to actually manage your app you can do right here. I'm going to go ahead and update the app, and I'm going to update basic information and let's change the description. Use this to manage your project. 
+
+Can't spell, but that's OK. And just like that, we were able to modify our application. Now for agents, what does this actually mean? 
+
+When we were designing this app, we employed something called progressive disclosure. So if you do something like Teams H, the help command, you can see that we have the top level commands here. We have things like Teams app which helps you manage your application, Teams project which helps you create and configure new new projects. So basically what happens with basically instead of the agent getting all the sub commands all at once with progressive disclosure we give you the commands progressively depending on the goal that the agent has. So if the agent wants to update the application and its goal is to update a certain field, it would first do, hey, this is part of. So it's like managing. So it would do teams app H and then here it needs to update. 
+
+So it would do teams app update H and now you're given the full list of flags that you actually need to call this command. Now, why is this actually useful? It it makes sure that your agent only fills up its context with things that it actually needs for its particular goal and not for you know 
+
+useless things that it might not actually end up using. Now, secondly, the other thing that we have is something called Jason mode. So let me show you how that works. So we have let me call teams app list and get the ID for the application, the application we just created. 
+
+So here we go. And if I do teams up, get the ID. Now this gives us a nice looking output with, you know, our the details of our application with a nice installation link and things like that. Now this is great for humans because it makes the the output really grokable and legible. But agents don't really need that. 
+
+They're perfectly fine with just Jason. So if I do dash, dash Jason, you get the same output but in a nice structured format. Now that might not seem that useful but it's actually extremely powerful because you can then use these commands in inside more complex scripts that you can actually that your agents don't have to parse and they can just use Jason to get values out of. That's all I'm going to show for the CLI. There's a lot more that it has, and I encourage you to try it out, but let's pop over back to our agent, see how it did. 
+
+Let's see. OK, I'm going to make this a little bit smaller so I can read it a little bit better. Looks like it did a lot of stuff and it has an endpoint running. It edited our whoops, it edited our app, and it finally gave us an installation link. So I'm just going to copy this installation link and pop back and open teams on the web and you're presented with this nice installation model. 
+
+I'm going to add. And if everything worked out fine and copilot didn't betray me, I'm going to just give it the exact same query as before. Summarize the status of status. All my projects all right, looks like our agent is responding and the same exact feature that we had in our web application is now in Teams. 
+
+And if I actually use the same installation link again, open this guy up. I can also introduce this agent in a group chat. So this is my group chat, project discussions, group chat. And inside a group chat I can message this agent and say what's the status of my conference demo project. And the agent is now available in a group chat. And with that, I'm going to hand it back to. 
+
+Him. I think that is such an amazing presentation of an agent that a CLI that is agent first. We're in the world of coding agents and CLI that is built for coding agents is what we are bringing to you. 
+
+What you just thought towards the end was Aamir bringing that specific agent into a group chat. And while we do have a talk tomorrow at 11:50 about bringing your agent into group chats and the capability that we are bringing, I'm going to give you a sneak peek today. So if you do bring your agent into a group chat, we are introducing emoji reactions, which means that the agent can respond to you with emojis. We also bring to you targeted messages and slash commands, which means that your agent can now privately message you in a group chat. And you can also privately message your agent in a group chat and ask all the embarrassing questions that you might have. Next up, we're bringing quoted replies, which is the capability for you for your agent to be able to quote a message from the past. This is usually important for long running tasks in Group chats, which do have like a fire hose of messages. We're also bringing other capabilities like suggested actions markdown support 
+
+source citations and a bunch of other capabilities that we brought to you at bit last year but a lot more on that in the session tomorrow. However, now we're going to take it to the fun part, which is so far we saw a project management agent being built into teams live in front of you. We're going to take that agent and make it into a teammate. What does it mean to be a teammate? 
+
+So for me that project management agent would be a teammate when I can say that OK this is a project manager for 
+
+let's say a mobile redesign project this project manager lists across my M365 ecosystem. What that means is that I can send an e-mail to that mobile redesign product manager. I can tag that, tag that product manager in a group chat. I can add a word, comment and mention that product manager there, which means there's a true teammate that's embodying everywhere I live in teams and beyond. 
+
+How do we do that? Much like we have M365 for humans, You must have heard about 865 or Agents 365 for Agents. That enables you to take your agent and make it into a teammate, give it an agentic identity and make it live across the tools and apps where you live. 
+
+In turn, what IT gets its a lot more visibility, observability, permissions and control to understand the impact that your agent has. And just like the agent that we saw you can create that agent that Aamir created can be a great blueprint to create so many project managers and so many of these personas that can be specific for one project let's say the mobile redesign project or the back end architecture project. They carry the context throughout the ecosystem of world Outlook, PowerPoint, Excel and even teams. 
+
+Let's see that live. Let's see that well. This one is actually a demo, sorry a video just in the interest of time. So here we have the same exact project management agent that you just saw us build with Copilot, but in Teams. Now you can actually go and use this project management agent as a blueprint to create more project managers. So here we're actually creating a project manager for our mobile redesign project. And it has its own identity, so it has its own alias, its own e-mail. And once we create this, all right, because it has its own identity, of course you can do, you can message it directly. So here we're going to message it one-on-one. So I'm messaging the agent, the mobile redesign project manager, one-on-one. And notice I asked it, what's the current status of the project. 
+
+I didn't mention which project. Now, because this project manager is responsible for a particular project, it knows that that is that's the only thing in its context. So then it responds with status of the mobile redesign project. And because it has its own identity, now you're able to also include this particular agent in relevant contexts like meetings where we're discussing this project or in Group chats. Just like we add users, we can add this agent into this particular group chat. And if we message the agent here, it knows that it's ready to help us with our mobile redesign project. 
+
+And like Umung said, because these agents have access to the wide range of M365 tools they also have, and they have their own identity, they can actually send emails from their own accounts. So here I'm asking you to send us an E send us an e-mail with the summary of the project. And if we pop over to Outlook, you can see the e-mail actually comes from this mobile redesign project manager. And if I hover over the the agent, the card, the contact card, you can see it's an it's actually an AI agent. And this AI agent is again powered by the same Copilot, same agent that we built with Copilot just moments ago. Let me re echo how awesome this is. What you just saw is within Teams, you were able to ask an agent, a teammate to send an e-mail using its own e-mail address to you. With all of this accomplished without you having to leave Teams. So your work starts to really get done in Teams. And with that 
+
+we are towards the end we do have a session tomorrow which we'll which we'll talk about all the capabilities on group chats and how we're integrating your agents into group ecosystems. But do try out our SDK, go to AK dot Ms. slash teams- SDK. 
+
+Do try the new CLI our skills. And please stay connected with us. Thank you so much. Thank. 
+
+You.    
+
+END

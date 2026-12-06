@@ -1,0 +1,13 @@
+## Short Summary
+
+Sam Basu of Uno Platform and Colin Whitlatch, CTO of customer Kahua, present Uno Platform Studio 3.0, an AI and design tooling suite for cross-platform .NET apps. They demo generating a full .NET app (weather app, in about four minutes) from a prompt in the browser, tweaking it with Hot Design, exporting to VS Code, and having GitHub Copilot launch and interact with the running app through MCP tools. The takeaway is that humans and AI should work in a loop with strong context and verification, while fundamentals (C#, XAML, code review) still matter.
+
+## Key Takeaways
+
+- **Uno Platform Studio 3.0**: Bundles a specialized agent, 60+ skills released that day, MCP tools, Hot Design, previews and snippets; skills and plugins work from GitHub Copilot, Codex, Claude Code and other agents.
+- **Browser-based app builder**: From the Uno website a prompt spins up a real cross-platform .NET app (WebAssembly) with nothing to install, showing light/dark, mobile/tablet/desktop form factors and interactive mode; export drops to GitHub or local for VS Code, Visual Studio or Rider. Gallery examples included a coffee app and a CRM with charts and maps.
+- **Hot Design and Hot Reload**: A runtime visual designer lets you inspect the visual tree, templates and bound data, and edit properties; a brush color change in the running desktop app updated the corresponding XAML in the IDE (the protein brush on the recipe detail chart). Edits sync across sessions on web and mobile.
+- **MCP tools give AI eyes and hands**: Docs search and fetch ground the agent in current guidance, and app interactivity tools (app start, screenshot, click) let it launch the app, inspect the visual tree and verify UI, described as "Playwright for .NET apps". Demo used GPT-5 mini and the agent figured out how to launch and click "avocado toast" from a vague prompt.
+- **Human and AI loop**: Plan, generate, verify with MCP tools and previews, and tweak with Hot Design; keep the browser open and watch the agent fill in code live. Previews isolate UI components across breakpoints, data states and themes.
+- **Enterprise context from Kahua**: Kahua (100+ developers) says it went from traditional development to zero human-written code in six months, with developers acting as orchestrators; deliverables are still XAML and C#, and PR review remains. It also uses Uno for LiDAR scanning, 3D mesh and 360 capture for construction inspections, powered by Skia rendering.
+- **Single codebase targets**: One shared C# codebase targets iOS, Android, WebAssembly, Windows, macOS and Linux; MVVM or MVUX patterns are supported, with .NET 10 as the desktop runtime in the demo.

@@ -1,0 +1,14 @@
+## Short Summary
+
+Intel engineers Freddy Chiu (AI frameworks engineer) and Vasanth Tovinkere (principal engineer) show how to profile and tune agentic AI workflows running locally on Intel-powered Windows AI PCs. Using a local 3D-printing agent (Qwen 3.6 35B on OpenVINO GenAI, OpenSCAD tool calls, a diffusion stylizer and a summarization step), they correlate software traces with CPU/GPU/NPU telemetry via a new "unified telemetry" preview. They show that moving the stylizer and summarization from the GPU to the NPU shortens turn time and lowers power. The session closes with an agent that profiles Windows ML tools (YOLO v11 across FP16/INT8 and NPU/GPU) and a call to start adding traces to agent flows.
+
+## Key Takeaways
+
+- **You cannot optimize what you cannot see**: Two telemetry streams matter: platform telemetry (CPU, GPU, NPU, power, memory, networking; structured, low volume, under 1% overhead) and application/middleware traces (unstructured, higher volume and overhead). Correlating them is the key.
+- **Unified telemetry (first preview this week)**: Gives time-correlated output from the drivers plus software traces in one time domain, decoupled from any specific tool. Output is JSON for now, with a vector/column database planned for more efficient queries.
+- **ITT API instrumentation**: Intel's open-source Instrumentation and Tracing Technology (C and Python APIs) adds markers (for example a domain "WinML samples" with tasks "session creation" and "inference") that cost no overhead until a tool attaches. OpenVINO is already fully instrumented; Windows ML layers are next.
+- **Offload to the NPU**: In the demo, the diffusion stylizer (LCM Dreamshaper) and conversation summarization initially ran on the GPU and blocked the next prompt. Moving them to the NPU let the agent return the response sooner and run summarization in the background at lower power, meaning more turns per battery charge.
+- **Pre-compile models**: Traces of a Windows ML ConvNeXt v2 tool showed noticeable model-compilation time before inference; pre-compiling the model removes much of it so the tool runs faster.
+- **Agent-driven profiling**: An agent equipped with tracing tools profiled YOLO v11 across FP16/INT8 and NPU/GPU and produced a table of latency, energy and peak wattage. Guidance: pick the GPU when speed matters, the NPU for energy-efficient background tools.
+- **Structure traces for AI queries**: OpenVINO traces are organized into domains (for example the "OV phases" domain), so an AI model can be asked for a top-level breakdown and then drill down to operator or layer level; time to first token and decoding rate are computed from the top level.
+- **Call to action**: Add traces to your agentic flows; resources mentioned include Intel Unified Telemetry, ITT API, OpenVINO and OpenVINO GenAI, Windows ML, and the Windows ML CLI for operator profiling and ONNX operator compatibility.

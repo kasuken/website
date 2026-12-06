@@ -1,0 +1,12 @@
+## Short Summary
+
+Priyanka Sharma and Mario Toffia from energy management company Thiink (powering 10,000+ buildings) share candid lessons from scaling generative AI across engineering, product, and business workflows. They recount early struggles with glitchy POCs and an unexpected 10-day Anthropic organization ban on April 19, 2026 that highlighted vendor lock-in and FinOps risks, before demonstrating Mario's autonomous "Thiink Harness" running in GitHub Copilot CLI. During the talk, Mario kicks off an end-to-end feature implementation that decomposes PRDs, runs adversarial multi-model reviews, passes QA gates, and merges a live pull request on stage.
+
+## Key Takeaways
+
+- **Broad Cross-Functional Impact at Thiink:** Beyond engineering, Thiink built a Claude-based RFP/RFQ workflow cutting proposal turnaround from days to minutes (for $100K–$800K deals), prototyped the "Sparky" chat agent using Codex, and brought the company website/CMS/CRM in-house for an estimated $120K–$200K annual savings.
+- **Vendor Lock-In & FinOps Lesson (April 19, 2026 Outage):** When Anthropic banned Thiink's org for 10 days, workflows reliant on in-app implicit memory/chat windows stalled and backup tools with token markups proved costly—reinforcing the need for vendor neutrality, repo-backed state, and data portability.
+- **Combating Code Drift & AI Bug Spikes:** Unharnessed AI coding in teams using AI for 50%+ of code reportedly increases bug frequency by 53%; Thiink counters this with strict Domain-Driven Design (DDD), hexagonal/CleanArc scaffolding (ports/adapters), and architecture linting.
+- **The Thiink Harness Pipeline:** Converts roadmap items into PRDs, splits them into parallelizable features using a Socratic "grill me" step (inspired by Matt Pocock's `grill me`) to produce immutable canonical keywords and ADRs, then executes topologically sorted task DAGs overnight via sub-agent orchestration in Copilot CLI.
+- **Adversarial Multi-Model QA Gating:** Uses differently seeded models for implementation versus review—such as Claude 4.8 implementing and GPT-5.5 performing adversarial QA and cross-system security reviews—followed by integration feature reviews and automated ISO 27000 compliance checks.
+- **Live Copilot CLI Demo:** Mario launched the `implement feature` skill in Copilot CLI autopilot mode at the start of the session to implement a SQLite persistence repository; it survived two rounds with five reviewers (including an adversarial reviewer) and produced a live-merged PR before the talk ended.

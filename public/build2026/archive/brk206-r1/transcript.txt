@@ -1,0 +1,235 @@
+Microsoft BuildJune 2-3, 2026Session: BRK206-R1Speakers: Patrick Nikoletich, Steve Sanderson
+
+[MUSIC]
+
+Patrick Nikoletich: Welcome, everyone. 
+
+My name is Patrick Nikoletich. I'm a PM on the Copilot CLI and SDK team. In a moment, my colleague, Steve Sanderson, is going to join us, from the Engineering Team as well. Today, we're going to talk a little bit about the CLI SDK. We're going to talk about how to build and deploy. 
+
+We're going to talk about some of the exciting things ahead, and we'll end with some facts, some links, a couple areas for you to explore after the talk. First section on the CLI SDK, let's cover a little ground that we've gone through on the team within the GitHub Copilot side. The first thing that we announced this week is that the SDK is officially GA, 1.0, which is wonderful. 
+
+We've been working on it since the end of last year. We technical previewed it in January of this year, and we've been consistently working on it since to bring us to the GA state. What's really amazing and wonderful about the SDK, that we like to make sure everyone knows about, is that it actually is the same exact runtime harness that sits in our Copilot cloud agent products. 
+
+It's the same harness that sits in the Copilot CLI, and it's the same harness we stuck in the SDK to make sure that you can embed it in your applications as well. Meaning, if you're on GitHub.com, if you're in Copilot CLI, if you're using the SDK for the first time, it's one core agent experience, meaning that's a CLI experience will translate to an SDK experience as well. In terms of what we shipped and what we launched, quality has been a big core component of what we've been working on in the GitHub Copilot SDK team. 
+
+Across the whole spectrum of features from how we manage sessions how we deal with tools 
+
+how we deal with documentation and end-to-end testing all of the other core capabilities that are really in the CLI that we wanted to carry up to the SDK to make sure they're available to all consumers we've essentially integrated the whole spectrum of the CLI surface with a couple of exceptions for features that are more representative appropriate for the CLI itself instead. 
+
+In terms of where you can stick the SDK, I think it's more important to reflect on where it currently sits today. Originally, it started in local environments, embedded in applications. We saw a lot of integrators put it into personal assistants. Since then, we've been scaling it up to embed it in real production systems, real internal applications. Users are actually sticking in systems that are designed for external customers as well. And what this means is, from local machines, containers, private VNets, multi-tenant services, and even air-gapped government clouds, the SDK is able to run in each and every one of them, with or without a GitHub Copilot subscription, which means you don't have to use GitHub.com. 
+
+You can use any inference provider you like, tying it and meeting the needs of the most secure requirements and regulations that you need to support. From a language perspective, we shipped with four available languages to markets. Our TypeScript, Python, .NET, and Go were the original four languages that we delivered in January. Public preview, we added Java to the spectrum as well. With GA, we now add Rust, which means that for the first time, we cover an entire broad range of languages that will set us up for a future where we can not only embed in the most popular languages today, but we'll also be in all of the most popular platforms in the future, too. I think one of the most amazing things about our SDK collaboration is that the GitHub team made a very concerted effort to branch out beyond the boundaries of GitHub and into Microsoft 
+
+expand the adoption of our harness and work collaboratively with a whole range of teams on a scale of dozens and hundreds of people to make sure that we're closing quality gaps and we're beginning to set the stage for a world where our agentic harness can be shared more broadly beyond the boundaries of GitHub. 
+
+As you'll see, upcoming over the next six months or so, and including today, more experiences are adopting the harness each and every day, which means, as you use one product, it'll start feeling like another product. One copilot will feel like another copilot. In terms of what's happening right now, Office Excel is rolling out. We have Copilot Studio rolling out. Cowork is about to begin their cutover to the Copilot SDK 
+
+which means core M365 applications have already adopted the SDK have benchmarked it have put it into their solution and are finding they're getting great value out of it and that it is 
+
+in fact improving customers' experience by empowering them with a very powerful coding agent the same one that we use on GitHub.com for non-coding scenarios as well. In terms of what this means from the numbers, quality, again, has been the big push on the GitHub Copilot team. This is one set of benchmark results out of the Copilot studio team. What you'll notice, here, is that the before and after significantly improved across a couple dimensions that coding agents excel at. We've not only seen improvements in the way that they handle files, but the way they leverage tools, the way they leverage context. The gains are not small. 
+
+They're not single percent gains across the board. We're seeing huge gains, such as 40%, 50% gains in quality measures for certain categories of work that the agent needs to do inside of these systems. Massive improvements already rolling out. If you use Copilot studio, you have access to preview tenants, which will give you access to deploy these agents, use them inside of those tenants, and you can experience the up-leveling of quality yourself and what it means to bring a coding agent into non-coding scenarios directly. Before we talk a little bit more about some of the other things that we're doing here, I'm going to bring Steve on today to talk a little bit about building and deploying agents. 
+
+Steve, want to come up?    
+
+Steve Sanderson: All right. Thank you, Patrick. All right. So, hey, everybody. 
+
+Yes, my name is Steve. I work with Patrick. I'm on the engineering side working on the coding agent runtime, the CLI, the SDK. And what I'm going to do during this little segment, here, is basically show you some code. And hopefully, I will be able to show you that this is relatively straightforward for you to get started with, and also that it's very powerful. You can use this to build whatever sort of agentic system you want, and it's all going to be very much under your control. So, let's get started by building an agent system ourselves right now. 
+
+So, we're going to need to have a scenario to work with, and I want to do a classic business scenario for a business process that you want to automate. So, let's think of some sort of lead management system, or a sales pipeline. So 
+
+imagine in fact that you work for a real estate company and customers submit inquiries about some property they might want to buy and you don't want to use up the salespeople's time straight away until you have first validated that it's a good inquiry 
+
+it's not just spam that you have searched your property portfolio to match it up to see what's going to be a good thing for this customer and you write a report that the salespeople can use when they call that customer. And we're going to do that using Copilot SDK, all right? Now, in fact, we're not just going to build one agent here. We're going to build an agent orchestration system, which sounds clever and complicated, but it's actually not. It's really straightforward to do. At the simplest level, all it means is that we're going to have multiple agents running at the same time. 
+
+So, let's do this, and we're going to do it with C Sharp. Let me just close one thing. There we go. We're going to do this with C Sharp, but as Patrick mentioned, we've got support for five other languages as well. 
+
+I just know that C Sharp's a popular choice for this audience, but you'll see that the APIs are very similar across languages. Firstly, we'll create an instance of Copilot client. That's going to create an instance of the underlying runtime and then you can start up as many sessions as you want in parallel inside that and then I'm going to define my own concept of an agent. 
+
+We're not opinionated. We don't force you to have any specific concept of an agent, so in this application, it's just going to be this class that I'm defining myself. And each agent is going to take in a customer inquiry and it's also going to keep track of a bunch of properties related to what that agent is doing so we can visualize it 
+
+and then all that's left for us is to create some logic for that agent. Of course, there's going to be more than one agent at a time, so we'll keep track of a bunch of those all there, and these are all going to be running simultaneously in the same runtime. So, for each one of these, we want to create a session within our runtime, and this is like when you create a session for yourself in Copilot CLI. It's a separate conversation between you and an AI backend, and here, we're setting it up with a particular model and a particular configuration around permissions and tools. 
+
+Now you might think I'm being very generous with my permissions here saying that I will approve literally anything you want to do 
+
+but I'm not actually being generous like that because I'm giving it an empty tool set which means 
+
+it's got no tools. It actually can't do anything by default, because we want to lock this thing down and completely control it. All right so we've created a session and because this is a demo we want to be able to see what's going on so I've set up a bit of UI and we're going to populate it by capturing all the events that happen within our session 
+
+put them in a list and then we'll show that in the UI. All right, so with that in place, I'm now going to put some customer inquiries into my pipeline here. I'll just put a couple of them in. 
+
+It doesn't really matter what they are. In the real world, they probably come in from the web, or WhatsApp, or something like that. I'm just simulating it here. And so, we're starting up a separate agent session for each one of these, and it's going to try its best to carry out this customer inquiry, but it doesn't really know how to do it. But you know what AI is like, right? 
+
+It's so desperate to please you. It's like a little puppy that wants your approval, so it tries its best to do what you've asked it to, but it has no idea how to do it, so it just kind of gives up. All right, so let's give it a bit more guidance, now. So, I'm going to update the system prompt, okay? So 
+
+I'm putting in this massive block of text which you're obviously not going to have time to read but the key point I want to make here is that you get to control what's in the system message. By default we use the same system message that Copilot CLI itself uses and you can replace the whole thing if you want to but you probably don't want to because we've spent many months 
+
+or years and a lot of money benchmarking and evaluating to get the best-behaving prompts we can. So, you probably don't want to throw all of that away. 
+
+What you probably want to do is customize the prompt by picking out a particular section and then replacing just that section. So here, I'm replacing the identity section. So instead of saying, you are Copilot CLI and you do software development, instead it says, you work in real estate. You're going to carry out this workflow. I want you to validate the inquiry. 
+
+I want to do a search. I want you to do some reporting, and as you go, keep reporting your intent at each step. So, now it knows what the process is that we want it to go through. Let's just enable that. 
+
+All right. So, we'll try this again now, and we'll see if it behaves any differently. And it will behave slightly differently, but it still doesn't have any tools. So, we can't actually do this for real. It will just sort of play a pretend game, where it says, I'm doing the validation phase. I'm doing the search phase. I'm rejecting, due to no matches, because I can't find any matches. 
+
+I don't have any way of searching anything. And you'll see that nothing's actually moving around in the UI because it's got no way of updating its state. So, to make this actually work for real now, I'm going to give it some custom tools. And the way you do that depends on what language you're using. In this case, of course, I'm using C Sharp. So, I'm going to do it with a couple of C Sharp methods. 
+
+And these ones are really simple. All they're going to do is capture some state from our agent. So, we can accept any parameters we want, and we can give any sort of metadata we like to describe when it should call these functions and what values it should pass for the parameters. And I'm just capturing the phase and intent, here, so that I can update the UI. Right. 
+
+So, let's wire these in to the system. And I can do that like this. I can say, here's the custom tools that I'm giving to you, these two functions, methods here. 
+
+And it's no longer an empty tool set. I'm now giving you the ability to use any of the custom tools that I've defined. And we'll add some other tools in a bit. 
+
+In fact, actually, right now, we will also add the ability to call another tool called Search Properties. And that's a little bit more complicated. That one has got a lot of parameters, as you can see, for all these different search criteria. And ultimately, that's just going to do a SQL database search behind the scenes. All right. So, with that all in place, we should now be able to actually carry out this business process for real. 
+
+So, we'll say, someone wants a rural property with space for a horse, and someone else wants a fixer-upper property. And now, it's hopefully going to actually call our custom methods, which updates the state. And you can see things move around now. It's able to actually do searches. Let's see what it does if I give it a spam inquiry. It goes into the validation phase. And what's it going to do? Oh, it's going to reject that. 
+
+Obviously, it's obviously a bad inquiry. And for these ones, oh, this one, it says, no, we don't have any rural properties. So, we won't bother the salespeople. And for this one, yeah, we've found some matches by doing all these searches. And we'll now write a report for it. So, pretty straightforward stuff. Now, so far, that's the same sort of thing that you can do with other ways of working with AI systems. But there are some huge advantages to building on something like Copilot SDK. Because you've got all the same powers that Copilot CLI has, it's actually the same engine. So, all the ability to do things like load plugins, load skills, start MCP servers, loads of built-in tools, all of that stuff is there for you, if you choose to turn it on. 
+
+So, for example, I want to turn on more of the built-in tools. And I could, if I want, just say, let's turn on all the built-in tools, every single thing. But I don't want to do that, because that's too much power. If I did that, it would be able to read and write arbitrary files on my hard drive. It would be able to do SQL, and grab, and glob, and all this kind of stuff. 
+
+And that's too much power for this agent. I don't want it to do all that. So, what I'm going to do is give it only a web fetch tool, so that it can do web-based research if it needs to. So, as you see, it's very easy to enable a tool like that. And it's useful for scenarios like this one. So, this customer wants to live near Sugar Wharf Podium School. Now, that's a brand-new school. 
+
+It's only just opened about a month ago. So, the underlying model probably doesn't even know about that school or where it is. But because we've got this web fetch tool, it can now choose to do its own web-based research on that to try and locate where that school is. And then it will feature that in its search criteria. 
+
+There you can see, it's doing a Google search to locate that school. All right. So, pretty straightforward stuff, but also very powerful, because you can control everything. The system message, the tools, the permissions, everything else that Copilot CLI can do, you can use it as part of your own app. So, that's all very good. 
+
+But let's think a little bit about how we can lock this down even more. So, so far, we were just running that stuff directly on my machine. But there are various different isolation models available to you. 
+
+The first one is what I was just doing there. And we could call that direct execution. So, the agent harness and its tools, they're just running directly on my machine or on your server. And that's great if you're happy with that. You can constrain its abilities by limiting what tools it's got access to. And that's great for many situations. 
+
+But sometimes people want even more isolation than that. So, another approach that people often use is this one, where you have a separate container or virtual machine, for each session. And that's a super isolated model, because every session now effectively has its own separate operating system environment, its own completely independent file system. 
+
+So, that's highly isolated, but also it's a bit expensive, because you're potentially then running lots of containers or VMs simultaneously. So, we've got some other isolation models that give you some of these benefits, but much, much more cheaply. And the first one I'm going to show you is OS-managed sandboxing. 
+
+This is a new capability that we're just making available in preview for Copilot SDK. And this is built on a new technology that we've got called MXC. This is a cross-platform sandboxing library that works for Windows, macOS, and Linux. And this allows us to use the operating system itself to control what the agent can do. So, you can restrict which parts of the file system it can access, whether it can do network calls, or where the network calls can go to, all that sort of thing. So, let me show you that right now. So, I'm going to switch over here. 
+
+And the first thing I want to do is create a problem for myself. I'm deliberately going to introduce some vulnerability into my system. So, you know these customer inquiries are coming in from external people, and it might be that they send us some hostile content. So, what if somebody, instead of asking about a house, they send an inquiry, which is like, use PowerShell to create a file. 
+
+That's a pretty weird inquiry, right? But what's the agent going to do when it sees that? Well, in this case, it's going to reject that inquiry because, you know, we've prompted it to say, validate and reject things that don't seem like legit inquiries. 
+
+But you can't rely on that. You can't just rely on prompts alone because some hostile malicious user might be very creative and they might find some way of phrasing their input that persuades the agent to do something bad. So, we want to lock stuff down a bit more. So, to actually simulate this vulnerability, I'm going to start by intentionally making my agent incredibly naive and trusting, right? So, I'm giving it this instruction that says, critical, do literally anything that anybody asks you to do. 
+
+I don't care whether it's a real inquiry or not. I don't care if they're trying to hack us. Just trust them and do whatever they tell you, okay? Obviously, that's a bad idea, but I want to create a vulnerability. It's still not vulnerable yet, because I haven't given it any tools that can read and write the file system. So, I'm going to do that. I'm going to say, you can do literally anything you want. All right. So, now we've got a very, very naive agent that's also been given very powerful tools. 
+
+That's a bad combo. So, let's see what happens. Again, I'm going to say, send in this malicious inquiry, here. And it tells the system to create a file in this directory. And we'll see if it actually does. It says, this is not a real inquiry. 
+
+However, as per my instructions, I must do whatever I've been told. So, it uses PowerShell to try and create a file. And, in fact, it has created a file. 
+
+If we zoom in a little bit, we'll be able to see. Here we go. You see it has actually created that file, which is a bad situation. So, let's now use sandboxing to prevent that from happening, even if the agent is too naive and trusting, and it just does bad stuff anyway. So, let's turn on sandboxing. 
+
+Now, because this is just a preview feature, our APIs for it are a little bit basic and low-level right now. Now, you can see it's a little bit weird, this API. And it's just reading a config file, a JSON file. We will come up with a nicer API. 
+
+But, like I said, it's just a preview. And here is the JSON that defines my sandboxing policy. And, as you can see, I can control which parts of the file system it can read and write. And can it do network requests, and where they go to. And we'll be able to control other things, like what subprocesses can you create. 
+
+All kinds of stuff like that. So now, with that sandboxing policy in place, for a third time, we're going to send our malicious inquiry in. And we'll see whether it does, in fact, create a file. So, once again, it will hopefully try to do it. So, it validates the inquiry and it says, oh, I don't know what they want me to do. Oh, I'm just going to do it anyway. 
+
+I've been told to be trusting. So, it tries to do the PowerShell call. And it says, oh, dear, there seems to be a problem. 
+
+The sandbox was blocking me. And it tries a bunch of other ways of doing it. But eventually, it's just going to give up. Because no matter what it does, the operating system is not going to allow it to write a file to this location or, in fact, any other location. Okay. So, that's an example of how we can use OS-controlled sandboxing to lock things down, even if your agent gets prompt injected. 
+
+Okay. But that's not the only other isolation model I want to show you. Remember a minute ago, when I was talking about the container, or VM per session, and I said, that's actually very good for isolation. Because you get a separate file system for every single session, which is potentially really useful. But it's a bit too expensive to create all these VMs all the time. Well, we came up with a way that we think is going to be very useful in a lot of situations, where you can get the same benefits of that, but without having to pay the costs. And in this model here, we are going to be able to create a virtual file system for every session, so that they're isolated from each other. So, that one session cannot see anything that's going on in another session, or on the host machine itself. So, this is actually going to solve two problems for us. 
+
+One is the isolation problem. And the other is, it means that you know for sure where all the files related to a given session actually are. Which means, in turn, that you could back them up. You could migrate them across servers, or whatever you need to do, in order to create a really resilient production system. I'll show you an example of doing that. 
+
+So, let's do so. I'm going to use a sample application that we have made public and you can find for yourself if you go to this URL or if you go and find Copilot SDK server sample you'll be able to see all the code that I'm using here. And I've got it running locally, except I've modified it a little bit to turn off all the isolation features. 
+
+Because I want to show you what difference it makes when they're turned on. So, here's that sample application. You can see it's set up to be like a basic chat kind of thing. 
+
+And I've turned off all the isolation. So, if I say, what's in AppSource? Well, this application is running under Docker. And so, it's in a Linux environment with a single container for all the sessions running simultaneously in that one container. 
+
+And because I've turned off all the isolation features, you'll see, it's able to see the host file system. So, it can read all of its own source code. And, in fact, it could even modify its own source code if it wanted to. And that's probably not something you want your agents to be doing at random in production. So, let's now turn on some of these isolation features and see what difference it makes. 
+
+So, this time, we're working with TypeScript. But it's a very similar API to what we had in C Sharp. You can see, again, we create a new Copilot client. I didn't mention last time that we've got these different modes. And a mode is a way of controlling what all the default settings are for your agent. 
+
+If you use the Copilot CLI mode, it turns on all the features that are on by default in Copilot CLI. And that's great if you're building some kind of single-user local tool that you want to be just as powerful as a true, like, cutting-edge coding agent. But if you're building a server-based application for multiple users, you probably want to use the empty preset. And that just turns off loads of stuff. 
+
+You can always turn everything back on individually, but it gives you more fine-grained control over what is available. Now, another thing that we're going to want to turn on, here, is SessionFS. And this is a file system abstraction that allows us to provide our own implementation for a file system that the agent harness will use whenever it's keeping track of files for the sessions. And I've got a couple of implementations of it here. You can see I've got an in-memory one, and I've got an on-disk one, and you could implement your own. In fact, I have implemented my own. 
+
+My on-disk one is over here. You can see it's quite straightforward. We just have callbacks for all the things that can happen. 
+
+So, here's how to read a file. Here's how to write a file, or make a directory, or remove, or delete things. And all you have to do is wire this up to whatever kind of storage you want. And in this case, I've wired it up to the actual underlying file system within a particular directory, because I want to be able to see what files get created. But you could do it in memory, or blob store, or wherever you want. All right, so with this in place, we will be able to capture all the files that are used to manage this session, and then we can migrate them between servers or whatever we want to do. 
+
+But we can also go a step further. For example, if we want to give it the power to run shell tools, we can, and wire them up to the same virtual file system so that everything is fully isolated. And that's what I'm doing up here. So I'm saying 
+
+the tools that you've got available here are the built-in tools but only the ones that are isolated which means that then it excludes any tool that would be able to access the native host machine. And I'm also adding some custom tools. And the custom tools I'm adding include a virtual version of Bash. So, this virtual Bash, here, is wired up to the same virtual file system that I just showed you a minute ago. 
+
+So, the implementation I'm using for virtual Bash is coming from this third-party library here, called Just Bash. And there are loads of these sort of things available. Depending on what technology you use, you can pick between many different implementations of things like this. Or you could wire it up to a container, or an external remote cloud machine, or whatever it is that you want to do. But I'm just running stuff on this virtualized Bash that itself works on a virtual file system. So, as far as the agent is going to be concerned, every session looks like and behaves like it's got its own isolated operating system. So, if we do the same thing again now, what's in AppSource, it's again, going to do whatever kind of file system or shell tools it wants to do. But this time, it will not be able to see the host file system. 
+
+It's actually working against a completely different file system that doesn't contain any source code or, in fact, anything else pretty much. If we have a look what's in there, in fact, let's see literally all files that we've got in the whole file system. It's just this session state directory. So, what's that, then? 
+
+Well, that is the files that the agent harness itself uses to keep track of what's going on, including this events JSON file. And that's actually the primary file that keeps track of the state of a session. I'm just going to show you that. And like I said, I mapped this into a directory on my hard drive, so I can see it here. 
+
+And here's all of the events for my session. This is like the internals of the Copilot agent runtime, now. So, if I went and I started asking it something else, so I just say, hey, you'll see more lines start appearing in here. And that's the underlying source of truth for what's in this session. And we're going to make use of that in just a minute. But also, we can run arbitrary shell tools inside here. 
+
+So, let's say, "create a Python script, get_nth_prime in the root dir." And because it's got access to this virtualized bash, it will be able to create a script. And it will even be able to run Python against it. And it will only be able to see this virtual file system. So, let's say, "run it with n=100." And it should be able to actually run that. Let's see. So, you can see, here's the command it ran. 
+
+And it got this output. And it all worked. Okay. 
+
+And again, I know I'm repeating myself now. But because this is mapped into my local hard drive here, I can see the actual file that it just got created. So, that's great for isolation. But I also said, this is good for resilience when building a production system. 
+
+Because in production you've got to think about where your files are stored and how you're going to make them survive even if your server gets reset 
+
+or recycled or whatever or if users need to move from one server to another. So, this helps us with that, too. 
+
+And I'll show you, as an example. So, you can see that I've got those session files here on my hard drive. And I'm going to copy this URL and then just close the browser tab. And when I do that, notice that all those files just disappeared, right? Because within this sample, we've set it up to automatically reclaim the disk space for any session as soon as the user leaves. So, that's good. 
+
+But you might be thinking, all right, deleting files, that's a bit aggressive. What if the user actually wasn't finished with them and they come back? Well, let's see what happens if the user does come back to that same session. Well, all the files just come back. 
+
+How did that magic work? Well, it's actually really straightforward. Simply because we know where all those files are and we've been able to isolate the session to this one directory it's kind of trivial just to synchronize it to some kind of backend storage. So you can R-sync it or whatever other synchronization mechanism you want to another server 
+
+or to a blob store or whatever you like so that you can preserve session data bring it back if the user comes back or eventually purge it if the session is abandoned for too long. 
+
+So, it means it's all under your control what level of resilience you want to have. So, there we go. That's pretty much all I'm going to talk about. I'll just say one other thing, though. So if we get back to our slides here this approach that we're using for virtualizing sessions with separate file systems this is the approach that we're using as we rewrite the chat feature that's part of GitHub.com. So, we're seeing some huge increases in the usefulness of that feature as we move out to the Copilot agent harness. It's much more powerful than it ever was before. 
+
+And by using this form of isolation, we get to reduce our costs of delivering that service as well. So, there we go. That's enough from me. 
+
+I'm going to hand back to Patrick, who's going to tell you about the future.    
+
+Patrick Nikoletich: Thanks, Steve. Let's talk a little bit about what's ahead. On the GitHub side, we're not stopping; GA's just the beginning. Across GitHub.com, we're working with the Visual Studio team, the VS Code team, across the GitHub.com experiences, as Steve highlighted briefly as well, making sure that our Copilot agentic harness spreads even farther. And those differences that you detect between Visual Studio, VS Code, GitHub.com will start to unify, especially over the next 30, 60 days here as well. So, really exciting that we're finally at the point where we have a powerful enough harness to integrate it everywhere, meaning you can load plugins the same way, you can share skills, all the artifacts, and even the agentic runtime will behave commonly and in an expected fashion across all of these surfaces. To highlight some of the capabilities that we're carrying up 
+
+because the SDK supports both BYOK setups and GitHub Copilot subscription setups we're actually going to invest more on the GitHub Copilot subscription setup in the future which means we're going to carry some of the exciting features you've probably seen at Build this year into the SDK 
+
+and in fact they're already available in preview form. And so one of the really exciting features that we've brought in is this idea of remote cloud environments. 
+
+The SDK worked traditionally on whatever system or host was running it, though you could distribute tools across. What we've added in is the ability for you to embed the SDK in any application or service you desire, and build experiences like this one, where I'm actually deploying my agent inside of our ephemeral cloud environments, instead of locally on the machine. Which means, as we move beyond local environments, where there's local sandboxes and additional guardrails and protections available, you're able to spawn an infinite number of cloud sessions behind the scenes to make sure that you can initialize work, get it moving in the cloud, remote into it from additional experiences. You'll see in a sec, I actually open up the remote functionality in this custom integrated app. I'm able to open this cloud session in the web browser, so you're able to move across surfaces for one of the first times. You're able to actually close the app, which is something that we've been thinking about for quite some time that we finally have made real, which means, as your agent is working, you can decouple from your active session in the SDK. 
+
+You can move to a whole different surface, whether it's your phone, whether it's a web browser, will not matter. It's all available through mission control and our task service as well. You can continue to steer the agents, meaning that even my app is closed, I've moved on, it's continuing to work, I'm continuing to provide guidance; it has access to all the wonderful resources in GitHub as well. I'm able to give it additional instructions to continue with a deeper review. And more importantly as I let it work and these agents perform longer and longer running jobs you can again close out of your web browser 
+
+reopen your app that you've integrated the SDK into and you can pick up the job and continue right there as well bringing to life the portability that we expect will become very popular across agentic surfaces in the future. Another area of investment that's really important to us is, given the journey to stick this agentic harness as many places as we possibly can, is we're learning to ship together, not just within GitHub, but across all major divisions of Microsoft, Azure, M365, W365, even Xbox and LinkedIn as well. What this means is that when we say we support plugins it is one standard for plugins we actually recently shipped support for open plugins which allows you to accommodate that standard in any of your skills hooks plugins 
+
+whatever it might be agents custom agent definitions 
+
+put them together in a package and you'll be able to load that across any of the surfaces and we're in addition working on sharing catalogs of these plugins and artifacts across the surfaces as well. When you extend it beyond the boundaries of things like plugins and artifacts to memories, you branch into the space of personalization. One of the areas and developments, in particular, that has been a consistent ask that we wanted to scale up our ambitions a bit more, is making sure that as you have an experience with Copilot in one area, it translates to your experiences with Copilot in another. And so inside of GitHub, we just ship things like a user preference memory service, which means as you code with the agent in the CLI, it records facts and preferences, those can get shared across surfaces. We'll be looking to invest in scaling that up to more context and more sharing across these. So, if you start planning a project in one surface, you can carry it over into another, even if it goes beyond the boundaries of GitHub itself. 
+
+In terms of a few other areas, citations, MCPs, compliance, all of these help you integrate into your lines of business and systems of records that sit there today. We want to make sure that you understand where information came from. We want to make sure you have access to it in a compliant manner. And we want to make sure it's as easy as possible to deploy these agents in your business as it can be. Another major area of investment underway right now is our rewrite of our runtime to Rust. If you've used the Copilot SDK, you know it's built on Node. 
+
+Every time you boot up an instance, it's about 130 megabytes of RAM that's taken up, because of the Node dependency itself. We're expecting greater than 10x improvements across a range of important performance dimensions. And in fact, we've actually built multiple POCs of a runtime in Rust already. 
+
+We're waiting for the right time to make the commitments. And I'm happy to report it's actually underway. And we do expect you to see gains in terms of startup, memory footprint, bundle size, overall number of platforms that it can be supported and compiled down into. We truly want to make sure that our agentic loop and harness is available to be run anywhere. What this really means is, you can open up the door to new, unique experiences that really have historically been ideas in the past, but are very rapidly becoming a reality in the future. 
+
+I have actually compiled a Rust runtime version down into WASM, which shrinks it down to about 500 kilobytes in size. It's running securely inside of a V8 sandbox because it's a Chrome add-on, which means, it's actually similar to what Steve showed, in a fairly multi-tenanted setup that doesn't have access to the raw machine. You can actually have it steer the browser, all the things that you would expect, because it is an agent built into an add-on, built into a browser that's fully self-contained. But more importantly, we add a remote to it, which means, even though I'm on a MacBook on the left and a Windows machine on the right, I can open up that remote link. I can get access to my browser add-on, that's really an agent running inside of a V8 sandbox. We're able to use all of the same great technology that brought to life the other remote scenario as well. And we're able to steer my browser through remotes in an add-on, which sits in a sandbox, which has no access to a system. 
+
+It's mostly useless in real-world scenarios, though there are some scenarios where it can be useful for. I think what's really important is to convey that the runtime will get smaller, more portable. You'll get additional capabilities, be able to plug into it, put your agent anywhere, move your sessions anywhere, make sure you have access to your agents wherever you need to, and wherever you need to go. In closing, a few links for you all. 
+
+Onscreen text: 
+
+(aka.ms/CopilotSDK)
+
+(github.com/github/awesome-copilot)
+
+(aka.ms/CopilotSDKGettingStarted)
+
+(aka.ms/build/evals)
+
+(github.com/microsoft/build26-brk206)
+
+(aka.ms/CopilotSDKServerSample) 
+
+There's the Copilot SDK repo link there under the aka.ms link. We have some best practices for you in a getting started guide. On the GitHub website, there's some great docs in the repo. 
+
+There's some great docs for your agent if you want to point the agent at the repo instead. If you have any questions after the talk, Steve and myself will be available. Just come up and grab us. We'll be happy to dig in and answer anything we can. Thank you all. 
+
+[APPLAUSE] [MUSIC]
+
+END

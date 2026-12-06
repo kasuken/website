@@ -1,0 +1,13 @@
+## Short Summary
+
+Divya Swarnkar, Product Manager for Azure Logic Apps, announces Logic Apps Automation, a new platform that keeps the enterprise-grade Logic Apps foundation while removing infrastructure overhead and the Azure portal dependency. The session has three parts: the new platform, "knowledge as a service" managed RAG inside workflows, and the integration between Microsoft Foundry agents and Logic Apps orchestration, each with demos. The conclusion is that these capabilities make AI automation easier to build and easier to trust in production.
+
+## Key Takeaways
+
+- **Logic Apps Automation (Public Preview)**: Available at auto.azure.com, hosted outside Azure, with sign-in via Microsoft Entra ID only and no Azure access or expertise required, while still offering isolated compute, RBAC, auditability and VNet support.
+- **Platform Scale**: Logic Apps serves 100,000+ customers, millions of workflow executions and trillions of connector operations monthly across 1,400+ connectors, which the speaker uses to argue it is a proven base for moving AI agents from demo to production.
+- **Project and App Model**: Projects (admin-governed Azure resources under ARM RBAC) hold shared sandboxes, models, knowledge, policies and connector allow/deny lists; developers build apps containing workflows, connections, files and skills without Azure permissions, giving a clean split between governing and building.
+- **Copilot-Assisted Authoring**: Workflows can be generated from natural language, edited in a visual or code view, and refined with Copilot at workflow or action scope (including JavaScript actions); a default hosted LLM is used, with extra models available via a GitHub account.
+- **Sandboxed Agents Mixed with Deterministic Steps**: Agents built on the GitHub Copilot SDK run in isolated per-workflow sandboxes with skills and repos; the invoice-processing demo combined ServiceNow and Salesforce deterministic steps with an invoice agent, with run history showing real-time tool use, inputs/outputs and token utilization.
+- **Knowledge as a Service (Public Preview)**: Upload files to an app-level knowledge base and Logic Apps ingests, chunks and vectorizes them (Cosmos DB as the vector store, Azure OpenAI for embeddings and chat); agents reference knowledge groups and retrieval is a native step, shown by a contract-validation agent grounded in uploaded guides.
+- **Foundry plus Logic Apps**: Agent nodes can pick or create agents in a Foundry project, with changes syncing back; Foundry agents can use Logic Apps connectors, APIs and workflows as tools. The auto-loan demo included a human approval in Teams, with run history in Logic Apps and traces in Foundry correlated by run ID.

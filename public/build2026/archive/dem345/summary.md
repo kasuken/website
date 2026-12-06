@@ -1,0 +1,14 @@
+## Short Summary
+
+Nikola Metulev (PM, Windows AI platform) and Lei Xu (developer, skills and agents) present, almost entirely in the terminal, how GitHub Copilot with the WinUI plugin and a new set of CLI tools can build Windows apps end to end. They show a WinUI media-processing app built fully with Copilot that runs AI offline, then walk through the winapp CLI, search and inspect tools, and the newly announced Windows ML (WinML) CLI for converting, optimizing and testing models. The result is a "Find Frames" video search feature running on the NPU, and the argument that anything a human needs has a matching agent tool.
+
+## Key Takeaways
+
+- **Sample App Built Entirely by Copilot**: A WinUI media app does offline transcription (Whisper), summaries (Foundry Local with a Qwen 14B model on a GPU laptop) and caption burn-in. About a day of work was spent over a month, with no manual code review and the UI discarded about four times.
+- **WinUI Plugin and Skills**: Installed from the awesome-copilot repository with a plugin install command, it provides skills for design, workflow, packaging, code review and session reports. Skills are just markdown files.
+- **New CLI Tooling for Agents**: `dotnet new winui` templates avoid guessing manifests, XAML and C# files. The new `winapp` CLI (available via winget) can run a fully packaged app from the command line, give apps package identity for APIs that require it, and look up docs.
+- **Search Tools Save Tokens**: A WinUI search tool finds controls and samples from the WinUI, AI Dev and Community Toolkit galleries, and a winmd tool searches Windows APIs, such as ML, ONNX Runtime and Phi Silica namespaces. Fetching on demand rather than loading skills saved over 70% of token usage.
+- **UI Inspection for Agents**: `winapp ui inspect` shows the live visual tree of any app, and `winapp ui invoke` can click elements, so agents can launch, test and screenshot apps themselves.
+- **WinML CLI Workflow**: To use a Hugging Face model (a CLIP vision transformer), run `winml export` to convert to ONNX, `winml analyze` (with an optimization config JSON) to check operator support across OpenVINO CPU, GPU and NPU and TensorRT RTX providers and find fusion opportunities (MatMul followed by Add), `winml optimize` with that config, and `winml perf` (100 iterations by default). A `build` command streamlines these steps, and compile for specific hardware is optional.
+- **Results**: The model ran on the NPU at about 3 ms average inference, over 300 frames per second, leaving the GPU free for video processing. Copilot built the "Find Frames" effect in roughly 20 to 25 minutes, and it found the top five matching frames in a two-hour keynote video for a leather jacket query.
+- **Design Principle**: Whatever a human uses (templates, API lookup, debugging, model optimization) should have an agent-usable CLI equivalent, moving Visual Studio-only workflows into the terminal.

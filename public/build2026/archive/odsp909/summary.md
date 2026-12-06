@@ -1,0 +1,13 @@
+## Short Summary
+
+Harry Kimpel of New Relic builds a multi-agent travel planner ("Wanda AI") with the Microsoft Agent Framework and instruments it end to end with OpenTelemetry and New Relic. He motivates it with an agent that plans a Kyoto trip when asked for Tokyo and no way to tell why. The session covers traces, custom spans and metrics, log correlation, evaluation-based CI/CD quality gates and layered prompt-injection defenses, and concludes that observability, quality gates and instrumented security make agents trustworthy in production.
+
+## Key Takeaways
+
+- **Why Agents Need Observability**: Agents choose tools, chain reasoning and call sub-agents, so failures (a wrong destination, for example) cannot be told apart as hallucination, bad prompt, wrong tool or sub-agent error without traces.
+- **Built-in Telemetry in Agent Framework**: The Microsoft Agent Framework emits OpenTelemetry spans automatically once you configure standard OTel exporter environment variables and its OTel providers setup (a few lines of code), giving a top-level span for the agent run with child spans for each tool call.
+- **Trace Finding**: In the demo trace, the whole run took 48.2 seconds with destination selection at 322 ms, weather forecast at 1.17 s and itinerary builder at 39.29 s, showing reasoning rather than tool calls was the bottleneck.
+- **Custom Signals**: Add custom spans for business context (for example destination category such as beach, city or adventure), custom metrics such as itineraries per hour, average quality score and cache hit rate, and logs that carry trace and span IDs so you can jump from an error log to the failing span, such as the weather tool, in under a minute.
+- **Evaluation Quality Gates**: Treat evals like unit tests for AI behavior, scoring agent outputs on test scenarios with an LLM evaluator (match to preferences, real destinations, format), wired into CI/CD so the build fails if the quality score drops below a threshold after model, prompt or tool changes.
+- **Layered Prompt Injection Defense**: Use Microsoft Foundry guardrails (jailbreak, indirect prompt injection, content safety) plus application-level detection in the request handler, and instrument both so injection attempts per day and guardrail firing are visible; New Relic adds further LLM evaluations.
+- **Practice and Resources**: Enable built-in telemetry on day one, add business spans, correlate logs and traces, build evals before shipping, and instrument security controls; the hands-on What The Hack challenge "073 New Relic agent observability" (eight challenges, roughly 3 to 5 hours in GitHub Codespaces) is the suggested next step.

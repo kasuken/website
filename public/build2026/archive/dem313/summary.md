@@ -1,0 +1,13 @@
+## Short Summary
+
+Sunitha Muthukrishna and Chris Anderson from the Fabric app dev team demo Rayfin, a code-first, agent-friendly backend-as-a-service that deploys to Microsoft Fabric. Using the GitHub Copilot desktop app, they scaffold a field-operations app (dispatcher and technician roles), then add features like title editing and assignment live. They run it locally with Docker and deploy it to a Fabric workspace with `rayfin up`. The takeaway is that a code-first SDK and CLI give coding agents enough context to build full-stack apps on governed Fabric data quickly.
+
+## Key Takeaways
+
+- **What Rayfin provides**: A code-first TypeScript SDK to define data models, relationships, roles and permissions, plus a CLI for local development and deployment to Fabric. Backend services (database, static hosting, Fabric single sign-on auth) are included without custom configuration, and Fabric's enterprise security and governance apply.
+- **Quick start with templates**: An `npm create` command scaffolds from a template (the demo used a field-operations template). Templates ship with agent skills so any coding agent understands the SDK and stays within its boundaries. Templates can come from any GitHub URL, including private company template marketplaces, and the community can contribute.
+- **Agent-driven development**: A prompt in the GitHub Copilot app produced an app with two roles, a job list and photo upload (a live selfie was taken). Follow-up prompts added title editing and an assignee dropdown, and the agent could check the UI in the app's embedded browser or with Playwright.
+- **Data modeling and access in code**: Models and relationships are defined in TypeScript rather than T-SQL, and a data client handles CRUD, with GraphQL used under the hood. Local runs start the database and Rayfin service via Docker Compose, with username and password sign-in locally and Fabric SSO in production.
+- **Deploy to Fabric**: `rayfin up` checks schema changes, applies them and deploys static content to a chosen workspace (the demo deployed straight to the existing item). You only need to mention Fabric when deploying, because the agent knows the CLI.
+- **Fabric item model**: The app is a Fabric item in a workspace, using the capacity and CU billing model of that workspace, with charges for underlying child services such as the Fabric SQL database and hosting. Sharing uses the Fabric permission model, and users need explicit permission to run it because it touches data. It can also be embedded in the Fabric portal.
+- **Getting started**: Documentation, the GitHub repo and four hands-on labs are available, and the field-technician demo and a branch of the session code are published.

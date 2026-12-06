@@ -1,0 +1,12 @@
+## Short Summary
+
+Vaidya Sambasivam, Osi Otugo (referred to as OC in the transcript), and Hugging Face's Jeff Boudier demonstrate how to discover, deploy, and integrate Hugging Face open-source models into production agents using Foundry Managed Compute in Microsoft Foundry. The session covers why enterprises choose open models—frontier-level baseline performance, customizability, hosting control, cost optimization, and strict version control—and explains the security, licensing, and runtime curation pipeline behind Microsoft and Hugging Face's partnership. In live demos, Osi deploys a 32B-parameter Qwen 3 model via Managed Compute, tests it in the Foundry Playground and VS Code, attaches it to an agent with web search, and demonstrates multi-turn context awareness.
+
+## Key Takeaways
+
+- **Foundry Managed Compute**: Newly announced managed PaaS inside Microsoft Foundry for open-source and custom models that abstracts GPU quota, infrastructure, patching, and runtimes (such as vLLM, SGLang, Text Embeddings Inference, llama.cpp, TensorRT-LLM/NVIDIA NIMs, and HF Serve) behind the same Foundry endpoint, SDK, auth, and billing model.
+- **Day-Zero Model Pipeline**: Over 10,000 of the 11,000+ models in Microsoft Foundry come from Hugging Face (out of 3M+ public models and 1M+ datasets across 16M builders and 400K+ organizations on Hugging Face).
+- **Enterprise Screening & Isolation**: Hugging Face and Microsoft screen curated models for commercially permissible licenses, block remote code execution, validate runtime configurations and context windows, and host weights inside Azure so deployed models make no external network calls outside the tenant.
+- **Preconfigured Deployment Templates**: In the demo, deploying a 32B-parameter model on Managed Compute offers pre-tuned templates across accelerators (A100, H100, with AMD Instinct GPUs upcoming and Blackwell NVFP4 support noted for Nemotron), scaling from 41,000 max context tokens on 1x H100 to 131,000 tokens on 2x H100.
+- **Direct Agent & Tool Integration**: Deployed open models now plug directly into Foundry's agent creation workflow, demonstrated live with a web search tool answering a same-day NBA Finals question (Knicks vs. Spurs) and multi-turn conversation memory in VS Code.
+- **Community Model Requests**: Developers can sign up for the Foundry Managed Compute preview and request additional Hugging Face models to be onboarded via the Microsoft Feedback portal.

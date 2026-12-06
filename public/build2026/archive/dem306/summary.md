@@ -1,0 +1,13 @@
+## Short Summary
+
+Prachi Sethi from OpenMind presents OM1, an open-source, modular, hardware-agnostic orchestration layer that connects LLM-based cognition to different robots. She covers the architecture, setup on a laptop and a cloud simulator demo with SLAM mapping, navigation and telepresence. The live robot-dog demo was hampered by conference Wi-Fi and the transcript is partly garbled, so some details are approximate. The point is that you can swap LLMs, inputs and robots through configuration and contribute your own integrations.
+
+## Key Takeaways
+
+- **What OM1 is**: An open-source orchestration layer that bridges any robot to cognitive infrastructure, with OpenMind also offering API-based cloud services and social-intelligence capabilities. It runs on Mac and Ubuntu and, per the talk, supports the Unitree Go2 and G1 and robots from Booster, UBTech (a small humanoid) and the TurtleBot, plus others named in the garbled transcript.
+- **Architecture**: Sensor inputs (microphone, camera, lidar, GPS, battery), user prompts and a system prompt (personality and name, such as a "smart, curious and friendly dog") go to LLMs, which decide on actions like movement and speech.
+- **Built-in autonomy features**: Face detection with anonymization, SLAM map generation, autonomous navigation, obstacle avoidance, person following, a greeting mode (approach a person, hold a few exchanges, then find another), auto-charging (Unitree Go2 only) and simulation support.
+- **Getting started**: Clone the GitHub repo, create an API key in the OpenMind portal (choose robot type and label), export it as `OM_API_KEY`, and launch a configuration with `uv run`. JSON config files define the agent name, system prompt, example context, agent inputs (such as Google ASR and a VLM for the camera) and the cortex LLM.
+- **Pluggable models**: Supports Gemini, OpenAI and OpenRouter (for Anthropic and others) and Ollama for local models. A Go version is replacing the Python one for lower latency, runs on Windows, Ubuntu and Raspberry Pi as a single binary, and a Docker setup runs on the robot's Thor compute.
+- **Cloud simulator and portal**: Choose a Go2, Tron or G1 robot and an apartment or warehouse environment, view the robot's stream and teleoperate. SLAM mode builds a 3D map while you save named locations (kitchen, living room), then navigation mode lets you say "go to the kitchen". Telepresence enables video calls through the robot.
+- **App Store and contributions**: Configs can be deployed as apps from the portal to any robot tied to your API key, and contributors can add new robots or sensors via pull requests.

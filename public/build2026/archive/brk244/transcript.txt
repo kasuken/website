@@ -1,0 +1,205 @@
+Microsoft BuildJune 2-3, 2026Session: BRK244Speakers: Swyx
+
+Swyx: Hi, everyone, I'm Swyx. 
+
+Hope you're having a good Build so far. Okay, I'm going to start with maybe something slightly controversial, which is somewhat making fun of a launch of Microsoft. This is the GitHub Copilot app, which has launched a couple weeks ago. And it's basically their big rebrand of what Copilot could be beyond VS Code. And you notice, like, it looks interestingly similar to some other apps that have been launched recently. And the way I frame this is that everything is conductor. The conductor was kind of first at its form factor of being an agent's command center. 
+
+They all have this marketing line. And then eventually, sort of, Cursor rebranded, Windsurf rebranded, Codex rebranded, and GitHub rebranded. And I think this is just less an indictment of the lack of imagination or whatever, or just it's just more or less the form factor that everyone has agreed that we are going to converge on. This is very similar to everything becoming a crab. 
+
+We have sort of independently reinvented the crab at least seven times on Earth. And so I think that is the sort of main focus that I would sort of pitch in this talk, I guess, when I was invited to come speak. And very ironically, the company that I'm advising, Cognition, recently, yesterday also shifted the agent command center, guess what, it's the same other thing as well-- discuss some of the interesting features with the local to cloud handoff. But fundamentally the level of distraction is really shifting from managing individual agents. We started with autocomplete and starting to manage individual terminals, starting to tmux the terminals and have like 12 different terminals going on. 
+
+And then something more civilized and organized like this. My own coding definitely looks very chaotic in a similar way which -- all over all these agent managers as well 
+
+but also multiplexing across Cursor across -- oh my God I just published my GitHub tokens I've got to rotate that and other -- and all the Claude Code instances over there as well. So that's great. I think one of the things that is very interesting is like -- is discovering why we're here, right? So I spend a lot of my career basically organizing the AI engineer community, and I've been sort of watching this over the last few years. And especially over the last year, this is exposure in the community. 
+
+I've met people across Paris, and London, and Miami, and Singapore, and all these, and there's basically like six core themes that I really wanted to impart on people. And I think this is all the contributors to what exactly is going on and where we're about to go with all this, right, I think there's a little bit of anxiety. One of my speakers in one of my conferences called it "FOMAT," "fear of missing agent time." Literally, people are doing like polyphasic sleep, like I wake up at 2:00 a.m. 
+
+in the morning and go like "Okay well I can just go hit 'enter' on my agent again and before I go back to bed." And I think really what is becoming true is that people used to be sort of in this sort of big model religion and it is no longer that right 
+
+it is sort of this model plus harness combination which I think is very wonderful for developers like yourselves and really is this idea that you can actually have a strong influence by shaping the harness in whatever way. 
+
+It used to be prompts, but now we have so many other additions to it with -- from MCPs, to skills, to workflows, to what have you. And I do think that that requires a level -- a different kind of UI to interact with the model apart from just Chat, which I think that is what we're seeing as well. We're seeing also the model labs really transition themselves from just being -- like we're going to output the pure model, towards harnesses that are usually increasingly more and more swarm-oriented. 
+
+You can communicate to put out like hundreds of parallel swarms. Anthropic recently also released an embarrassingly parallel feature to port their million line code base of Zig into Rust. And I think that's a sign of things to come. I also think that there is also just going to be a lot of humans employed in this area. 
+
+So I think there's some job security there. And it's -- funny enough, it's not even the code base of the agents that is valuable because you can leak the entire source code with Claude Code and nothing changes, okay? And what I mean by, "Nothing changes," Anthropic becomes a trillion dollar company even after all the source code is ponged. But also like I asked the makers of all the other competing harnesses "Did you learn anything from the Claude Code source leak." literally on my podcast the other day 
+
+and they were like "No." like we -- they all -- it just validated they have no secret sauce like we are also doing the same thing we have also discovered the same exact thing. So the moat is not in the model anymore. The moat is not in the sort of -- the agent harness. 
+
+Where actually is it? And I think obviously the conclusion is that you want to orchestrate multiple agents and really do the mind meld of human to agent. Other trends that are really interesting, I do think that the reason that this is so much enabled now is because you can kind of be hands off with a lot more model work. 
+
+And it only recently happened. Is anyone familiar with the site "WTF Happened in 1971?" It's kind of like an old economic site. There's like one econ guy. 
+
+[ Laughs ]
+
+ Anyway, if you're interested in economics and history, there's a site that is very famous with documenting the sharp transitions in econ over the last 50 years. I think there's another transitioning happening right now that just -- that happened around about late 2025, that we're living through the implications of, and that is mostly because models have transitioned from being -- like requiring a lot of human in the loop. 
+
+Here it's shown by meter to be capable of one- to two-hour tasks, just suddenly jumping to 10- to 12-hour and pretty -- well over 24-hour tasks. When that happens, when you have like that 10x in autonomous capability, you start to have different kinds of UX. And I think that's very interesting as well. We see that play out here -- right here at GitHub with things like Claude Code commits. This is one of my podcast guests showing that -- some indication of the amount of code on GitHub written by Claude Code, which you know because they have very clear attribution. This is rising to four to five percent as of February. It's probably 10% right now. It's on the trend to be 50% by end of this year. 
+
+I'm not kidding, guys. That is Claude Code, but also obviously think about Codex, and Copilot, and all the other coding agents as well. I did release a podcast with the GitHub COO yesterday -- let me see, where the number that he was presenting was something like 14% -- sorry, 14x. 
+
+I'm trying to figure out where the quote is. Year-on-year the amount of commit growth from the number -- from last year is 14,000 times. I think that's really interesting, and I think that's a sign of things to come. But also, I wanted to also tell you that like there are agents that are doing this for coding, but also there are agents that are doing this for unverifiable domains, like just general browsing and computer use, but also for design. 
+
+And I do think that is starting to break out. Like we sort of have this accepted wisdom that, "Oh, it's just going to be for verifiable domains." But I think the beauty of how people are training these models is that it is really generalizing, because that's been the entire focus this whole time. Okay, so what does that mean specifically? I just wanted to sort of dive right in into the point of the matter. One of the most pressing talks I ever curated at my conferences is this talk on how the IDE was dying. So Steve Yegge is the creator of Gas Town. 
+
+He's a legendary guy. He's the guy who wrote the Yegge's Platform Rant." Is anyone familiar with the "Platform Rant" from Steve Yegge, yep. It's really funny thinking about his "Platform Rant" and then interviewing Satya yesterday, talking about how he wants to run Microsoft into an AI platform. 
+
+I leave you to draw those conclusions yourselves. There's a long lore of platform history that I think starts with him and is being written again today for the AI era. But anyway, end of 2026 they did this talk. They said the IDE was going to die in 2026. 
+
+And they were pretty true, like immediately the sort of -- everything is conducted, carcinization trend basically happened like right after they did it. I think it bodes well on you to then think through the rest of the software development lifecycle if the idea is that if you are doing all these multiagent orchestrations like, "What next," right? Well, the next thing is probably PRs, this concept that you have to sort of wait for someone else to approve manually because you can't be trusted to review your own PRs. I think there are two version of this, one is the open-source version and one is the internal teams version. 
+
+Open-source version is the one that is most at threat. Because that's the vector by which a lot of people are sending in malicious PRs or PRs that are not quite aligned to what the maintainers want. So instead of pull requests you can just send prompt requests and the maintainers can just adapt it from there, because they just need your intent, they don't actually need your code anymore. 
+
+I think that really interesting. Beyond PRs, what is after that, right, like when you have this many agents coding 14 times more than you had last year, what do you actually want to do next? Well, like a lot of people are exploring these sort of goal loops, right, like the Ralph Wiggum loop was very viral last year and now it's basically adopted by every major coding agent. What that is going to lead to is basically this closed loop of coding agents being able to verify their own work. 
+
+We've been working on this at Cognition. But also a lot of other people are starting to increasingly talk about the death of the code review. This is what people are calling the "dark factory," as opposed to the general light software factory. So if you're familiar with the idea of the token factory or software factory, software factory is kind of what people are converging on for producing large quantities of software in some sort of pipeline. The light factory is where there's a lot of humans reviewing it. 
+
+The dark factory is where there are no more humans reviewing it. And that's very, very scary, I totally understand it, and yet it is coming, because that is what the multiagent orchestration feature demands, right, that is the bottleneck anymore. So I will pause here in case anyone wants to sort of talk about the SDLC. I do have more resources and I -- basically I'm repurposing these slides just to bring this up for conversation. But I think you're all here to get -- you're all here because you're interested in how people are managing this sort of multiagent orchestration. Does anyone have anything that they want to sort of dive into a little bit more on anything I talked about? 
+
+I was told this was interactive, so I'm -- I'm being more -- yes.    
+
+Speaker 1: Yeah, in the SDLCs, is the creation of software erodes in the middle when it becomes more about what are the ideas that we actually needed to talk about and you get into how do you then have user adoption or whatever's on the other side of the pipeline they manage? How are you going to ensure that in a dark factory scenario -- in a dark factory scenario, what's the hardening at the end that harness looks like, because it's about ideas and validation, and then user change management. 
+
+Swyx: Ideas, validation, and user change management. Okay, there's the internal loop and the external loop. I think you're talking more about the external loop of getting user acceptance, yeah? 
+
+Speaker 1: Yeah, like we have to have a hardened set of things at the end that we can then, to prove that the software works -- For audit reasons, for compliance reasons, whatever at the end of the loop. 
+
+Swyx: Yeah, so you want to have a strong spec as to what you want to converge to. That does -- it really starts to be like sort of one level above just the raw delivery of code, because the prompt becomes how you validate -- Yeah, there's a Swiss cheese model. This is the one of our top articles of the entire year. So by way of introduction, if anyone doesn't know, I run both Latent.Space and AI Engineer. We have a good contributor program and this is one of the top articles of the year so far. The main idea is that, yes, you want to have that sort of spec specification but also that strong test read to manage against regressions. 
+
+I do think it's not enough. I do think that you want to have that sort of outer loop of online eval of whatever you're shipping and feature flagging so that you have progressive rollouts. Those are all just generally good software engineering practices anyway, whether or not you have a dark factory. 
+
+I do think they just become way more important. Because you are suddenly shipping like an Uber like a Facebook at your 10% scale right 
+
+like you're sort of bringing forward all these practices of very large engineer organizations because you have a very large engineer organization because you're working with so many agents.    
+
+Speaker 1: Right, there's got to be some other level that you're going to scale at, you can't scale -- they'll only go so far with humans, and the reason is there's gonna be something that's more scalable in the entire order that we can use to validate. 
+
+Swyx: Yeah, one of our top conversations of the year has been with Ryan Lopopolo, who is working on the dark factory OpenAI. 
+
+Ryan Lopopolo. So he wrote this article on harness engineering, where it's basically shipping a billion tokens a day, which is something like $10,000 a day, and just like -- and no code -- no human review as well. And they recently open-sourced OpenAI Symphony, which I think -- I don't know if anyone has looked into. But there's a very strong structure to how they're adopting it. I definitely don't think it is the only way to approach this. There are other people innovating in this dark factory space like StrongDM and others. 
+
+I do think you definitely want a strong -- like, basically we have superhuman coders, but we don't have superhuman reviewers yet. And mostly because, not really the fault of the agents, like we don't communicate enough, right, we don't have that ability of high bandwidth, we don't have the Neuralink to really plug into the machine and tell them what they want. So obviously the machines are guessing and they guess it wrong, it's not really their fault, not really our fault either. I do think that that just means fast cycles 
+
+so for example he -- even though they have minimized the code and they're shipping a large app they insist on a compile time of less than a minute which I've never had in my professional career as an engineer. But because of agents, you can, you can actually take your sort of garbage collection pause every day, if you want, and just like make sure you cut all the build times and optimize everything, because why not? 
+
+But because you have the fast cycles, then you have the fast feedback, and you have the fast feedback, you have the strong alignment between you and the agent, which I think is very important. So I definitely would consider this fringe today, okay? But things that were fringe last year have become normal this year, and I am trying to update my own learning rate in terms of how this all is going. Because by the way, this is happening for coding, but a broad lesson that I try to tell people is also that that is actually last year's story. This year's story is that what happened to coding last year is happening for everything else in knowledge work. And that's actually the real story, right, like we're using all this sort of multiagent orchestration conductor thing as a way to basically preview what the future is about to be. Like we as developers are very privileged because we get to live this first before the rest of the world. By the way, fun fact, the OpenAI team yesterday announced that they are merging Codex into ChatGPT. And so I think this is one of those things where what you see in the coding world is definitely going to bleed into the normal world, which is really fascinating. So I don't know, you can tell your friends on what's coming. Thank you for that, let me take one more question. I think I had another hand raised somewhere here. 
+
+Just on the software development lifecycle, the code review side, anything in that domain.    
+
+Speaker 2: So you mentioned zero percent human review, is that transitioning from zero percent human review to just validation of the spec, because -- you still mentioned there's some sort of iteration with the human in the loop -- or I guess outside of the loop because you get an artifact to then check? 
+
+Swyx: That does include the validation aspect. 
+
+Some of the best utilizations of goal -- like what is goal? Goal is actually you don't tell the agent how to do it, you tell the agent how you're about to evaluate it and when it should stop. And so that is a very primitive form of what you are actually doing as a human, you are just taking the time to write it down. So that is what the sort of Ralph loop -- or the goal loop is. I do think that there are a few more steps beyond this. So I do think if you look into the harness engineering that OpenAI Symphony is doing, that is the shape of the future where you have basically a very highly-detailed spec. Have you seen this -- have you guys seen this? I'm going to pull it up. 
+
+Symphony, where's the link? Here we go. It is just a giant list of markdown files, which is really fascinating. I'll just -- so they sort of really, really track down everything in here and specify right down to the list. You're really programming with markdown in English, which is really funny. But really what you're focusing on is the narrow waist of any program which is the API contracts 
+
+the surfaces between modules the types and data structures right because everything else can be figured out from there. 
+
+But this is -- having a narrow waist helps you contain the entropy that models can inherently cause and also gives you some way to verify that you're not veering too far off of course. Like so this is like the best way that we have found. By the way, this is like 2,000 lines of just prompts. This is the best way that we've found so far to write each spec, this is a gold standard spec. Most of us don't do this, right, I don't do this. 
+
+I write 200 lines if I'm lucky. But I do think that that is some idea of the shape of things to come if you want this to be fully automated. We are eventually -- like I think the sort of ultimate Microsoft vision is that right now, you are using frontier models like the GPTs and the Claudes or whatever. But ultimately, you will have your own personal or your company model trained on your spec anyway, and then you don't have to use the expensive models, right? So I think that is the Microsoft vision. 
+
+We're not there yet, but I do think if you have a good agent platform, that is -- it is meant to be your friend, not OpenAI's friend, you know what I mean, like someone needs to be on your side. And I do think that the agent labs versus the model labs, that is the central debate that I do talk about if you're interested in agent lab... here. 
+
+This is the agent labs versus models labs debate, if you're interested in reading up on that. Cool, thank you for that.    
+
+Speaker 2: Thank you. 
+
+Swyx: All right, I'm going to keep going. 
+
+I do think there's a little bit more in terms if you explore the implications of SDLC, I highly -- I strongly recommend Steve Yegge's post on Gas Town, if you're interested in the eight levels of the fully LLM psychosis sort of approach. Let me just find that visual there that I always refer to. Yeah, there we go. See, I look it up all the time and I just -- usually I don't have the Q&amp;A time because usually this talk is done in 15 minutes, but I get to stretch it out a little bit more. So roughly this kind of progression, right, like that you have -- you start from like adopting a single quoting agent to then doing multiagent. This is roughly where most of us in this room are if you're sort of up to speed, if you're not, be informed that that's where most people are, and then going up to building your own orchestrator, which Steve Yegge is doing with Gas City now instead of Gas Town. 
+
+Check it -- definitely check it out. But also, he's well aware that he's ahead of where most people are. But literally, this was November, right, that he said this, and it became true around about March, right? It's not that far ahead, guys. 
+
+It's not that far. Okay, the other thing that I've been covering a lot is really the need for sandboxes. This is one of those things where again it's not a sexy machine learning topic like GRPO or reinforcement learning just I need more computer because why my agents need computer 
+
+because why I need to fork these things in safe environments and just like spinning up a new Git branch doesn't do it for me. Right, like I need a full fork of my entire environment. And so this is the Kubernetes problem on crack 
+
+because Kubernetes was meant to keep things alive but this is meant to be extremely serverless and our sort of current programming paradigm's not quite adjusted to do that right the rough idea now with what agents are doing to our infrastructure. 
+
+We used to be primarily training and then we'd do a little bit of inference. The ratio of GPU to CPU is 8-1. By the way, this is from the CEO of Intel, Lip-Bu Tan, in the most recent earnings call. Things are moving with agents to 1-to-1 GPU to CPU, this is why there's a coming CPU shortage, not just the GPU. To quote Sam Altman a few months ago to a very significant degree we're an AI inference company now, not just training. Okay, I do think that also -- I also want to put you on notice, like what you want to do with multiple parallel, massively multiple agents is you want them to finish as quickly as possible. So at Commission, we've been working very closely with Cerebras on SWE-1.5, with SWE-2 coming up for thousands of tokens per second inference. Right, like if you're not familiar with your own inference speeds, you should be, but it's roughly between 50 to 100, let's call it tokens per second. I have seen demos of custom chips, which I'm under NDA, I can't say which company it is. 
+
+They are a public company. Sorry, I can point to Taalas, which made a really cool demo this year, which you should definitely check out. This is their tokens inference of everyone else, including NVIDIA, H200, B200 Grok, and Cerebras. These are meant to be the fast ones. And Taalas is over here at 17,000 tokens per second. 
+
+And this might sound like an exaggeration, it is not, I have seen this myself. We are going to see over 300,000 tokens per second inference. And this is not for frontier logic, right, this is for commodity token logic. Right now all these demos are Llama AP. But we're going to see this proceed out to the 30B, to the 70B, eventually to the 100s of B. 
+
+And at that point, there's some saturation point at which for the vast majority of your work, it will basically be functionally instant to have intelligence. And you should basically start to think about how you're going to apply agents and subagents to deal with that or to make use of that, right, because this is coming on the infrastructure side, we have made the investments already. It is mathematically going to happen. Okay, finally -- actually, I'm going to -- I'm about to transition to sort of more future-facing topics. I'm just basically spelling out what I am extremely highly convinced is happening this year. 
+
+Like Taalas will come out with their full chip by end of the year and you'll -- imagine what you can do with like a communicate 2.5 at 1.000 tokens per second right like this is one of those things where I think every 10x changes your usage habits changes the products that you can make 
+
+changes the sort of impact that you're going to have on choosing between open models or closed. Anything like that, these are the transitions that are happening on the fundamental level that are changing the way that we at the sort of user level and the product engineering level make our decisions. So I'll pause there. So we just covered like the compute and inference side of things. Any other comments or you want me to double-click on something? Yeah. And feel free to shout. I can just repeat what you --    
+
+Speaker 3: Yeah, so is it the model, is the next model going to put us to this level? 
+
+Swyx: This is all hardware, none of this is research. As far as the model training people are concerned, this is all optimization. 
+
+Speaker 3: So what's going to push us from where we are now to -- 
+
+Swyx: Yeah, that's the next part. 
+
+[ Laughs ]
+
+ Our patron saint, Ilya, is going to tell us. But yeah, I think it's a fair question. Look, actually, the most interesting research comes from the image community like the video gen and the image gen community as far as speed is concerned. So far on the language and coding model community, not really that involved beyond just broad quantization and research into numerical precision and what have you. It is all hardware, and making smarter choices on -- with billions of dollars. 
+
+It is the highest stakes poker game that I've ever seen. But yeah, I think it's a reasonable question. Oh, I will mention more on the research domain later, but I do think that all these trends are basically pointing us as users, as end user programmers and product people to think very differently about how we utilize them, right? 
+
+If you understand the Moore's Law here, then you start to know like, "Okay, like this is a cool demo now, but it actually is going to be normal a year from now, we should probably start planning for it." Yeah.    
+
+Speaker 4: So Mark was on a bench yesterday, talking about specializing versus generalizing, as far as compute, so like training versus inference. 
+
+Swyx: Yeah. 
+
+Speaker 4: And in part of that talk, it kind of made me think about this, if you have the AI model etched on the silicon and the typical hardware lifecycle is supposed to be five or six years, when that model is maybe irrelevant a year from then -- how does that shake out? 
+
+Swyx: Yeah, so, okay there's a leap here which I don't think people have looked into that much. Most of these guys are not etching the actual weights onto the silicon. The only people doing that are Taalas right now. 
+
+Speaker 4: Hm. 
+
+Swyx: So actually, the specialized inference people, there's a whole generation of them that kind of... failed to work, let's just call it, and now there's -- the second generation is the -- like the Cerebras and Grok that are getting paid. The third generation are still doing it white hat by not doing the short-term win here of burning the weights in. What was the question on that? Ah, I do think that the tail is very long. There are still people using GPT 4.1. 
+
+Speaker 4: Hm. 
+
+Swyx: There are still people using Llama 3, right? And because people build a working application, the whole point of having open weights is that you own the weights and they don't move your cheese. And if the application works fine, why change it, and why -- it only gets cheaper, it only gets faster, and that's fantastic. So I do think the terminal value of a chip is increasing. We used to model a -- we used to do some tokenomics two years ago on Latent.Space, and it was something like your amortization of a chip would be three to four years. Now it's probably extended in life to eight. The average price of an H100 has melted up. I think I have a time series here. 
+
+Just let me -- give me one second to find it. By the way, I love using Google for my blog, it's fantastic, only if you have DSE over it. This used to be the norm for chip deprecation, and so it was kind of like a hot potato then, like you would never start a neocloud based on this. And then chips started doing this. This is like a four-year-old chip. 
+
+[ Laughs ]
+
+ And because we are figuring out how to make the most out of the inference on older chips and they are general purpose enough that you can just change the software and update the new models. I do think there's a fundamental limit to amount of compression that you can have, and so the model sizes are getting larger. 
+
+Any prizes for guessing, do you guys know how big Mistral Small is? We had the Chief Research Officer, Chief Scientist of Mistral, on the podcast. 24B is small these days. 
+
+[ Laughs ]
+
+ So we're slowly rising. 
+
+This used to be 2B, 1B, then went up to 7, 8B. And now 24B is small. I think at some point, there will be like 100B that's -- and that's considered small. Because at the top end, we have gone from, let's say, GPT-4 being like a trillion tokens -- a trillion params now to 10-plus for the Mythos class. 
+
+And I think that is very normal and okay. We're not going to have that many orders of magnitude left to go. The rest is the domain of research. I have four minutes to cover that. Let's go into that a little bit. 
+
+What's coming, right? We have all this guaranteed done. You can plan, you can set your clocks probably for the next two years, okay? What's coming is all the other stuff. Okay, so there's a king -- okay so this is the research agenda as far as I get it -- as far as I'm tracking it for all of my researcher friends that I'm getting. And by the way, I think this is all recorded, which is why I need to rotate my GitHub tokens. 
+
+But the king one, okay, they're not equal weighted, okay? Some of them like memory and continual learning, you're probably going to hear about the next five years and still not see a huge significant change, because it's very speculative. The one that is happening right freaking now is real time. And what do I mean by "real time"? It is that low latency voice that we were all promised with the GPT-4o demo that we never got. I wrote this article on the "Semi-Async Value of Death." at cognition where you basically have this sort of uncanny valley area of latency where you're just sitting around watching the AI do its thing but not really thinking 
+
+not really adding value because you can't really context switch. So either you want to stay in flow and be really fast or you want to be super-async. 
+
+And there's really no room in between. But that's kind of how you want to work with these multiagent orchestration things right you want to be able to dispatch things in the background and have a good system for working with them but then have a main thread that is your deep work that is your focus 
+
+that is your highest most challenging most valuable task. Because everything else goes to commodity inference, this one, the deep work, the high bandwidth inference, that is something that you definitely want as well, and we honestly have not got. Right, like think about all the advances in models that you've seen in the past, let's call it two years, it's just increasing reasoning, right? Like we pride ourselves on going from like two hours of autonomy to 15 hours of autonomy. 
+
+Great, but what about my 20 -- what about taking my 2,000 milliseconds down to 200 milliseconds down to 20 milliseconds. Right, the only people doing this right now are thinking machines. I highly recommend checking out the interaction small models. 
+
+They haven't actually released this, so all you get is demo videos. But I do think they put the world on notice that there is alpha here, and I do think that that is something that we're seeing as well. Right so you can cheat on the hardware by investing a ton in chips and going 
+
+"All right I'll get the chip that gives me 300.000 tokens per second and in that way get the latency that I seek." But it's not truly interactive. It is still going to try to inference 100,000 output reasoning tokens before giving you your output. But here it's truly interactive, meaning it has micro batches of interaction modeled in the training data itself. And I do think that that is something that we definitely want to see more of, we want to see that live interaction and mind meld between the human and the machine. It will seem smarter just because it will better align with what we wanted anyway. Okay, broader research. The other thing that I'm -- we just had an XAI podcast as well. The degree to which agents are eating everything is enormous. Like right now people think video generation is just like you put a prompt into a video gen model and it gives -- it spits out a video in one pass through that video model. It is about to be video agents where agents are orchestrating that video model. That sounds cheap and that sounds like "Oh 
+
+I could do that." but no like I don't think you have fully appreciated what it means to fully enter and train the orchestrator for specific domains like video agents and similarly for all other modalities. I think world models is the other dark horse that I want to point you out to in the sense of like the models are currently trying to predict what you are most -- what's sort of like the median (inaudible) that person is or the RL environment is likely to reward. But them maintaining a world model of what you want, what you like, is effectively that second level of intelligence of presence of mind and theory of mind that I think is really lacking in the space. So there are all these research directions. 
+
+Solving each and every one of these will lead to changes in the way that we use the models themselves. I do think that this is one of those things where that's hallway conversation, as far as we're concerned. But I can definitely see in the research communities that I track, these are the sort of top grand prizes right now. Okay, so I think I'll -- my time is up. The last thing I'll say is I've been calling this the agent work paradox. Agents are doing more work than ever before, but we're also working all harder than we've ever worked before. And that is okay, that's normal. Right, I just want to normalize that because I'm also stressed out. I think you guys also all feel it. And that's something that's common. It is rewarding because we are the first to feel it, and we are getting the sort of brunt of the sort of compression of the future, right? 
+
+And so this is why I always argue in a very self-serving way that AI engineering is the last job because you are the ones to automate all the other jobs away. So you guys are in good hands. Thank you. 
+
+[ Applause ] [ Music ]
+
+END
