@@ -9,6 +9,7 @@ export const levels = [...new Set(sessions.map((session) => session.level).filte
 export const audiences = [...new Set(sessions.flatMap((session) => session.audiences))].sort();
 export const levelId = (level: string) => level.match(/\d{3}/)?.[0] ?? '';
 export const pageSize = 24;
+export const listPageSize = 100;
 export const topicId = (topic: string) => topic.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '');
 export const coverage = {
   notes: sessions.filter((session) => session.notesUrl).length,
@@ -35,6 +36,8 @@ export function filterLibrary(params: URLSearchParams) {
   const level = levels.find((name) => levelId(name) === params.get('level')) ?? '';
   const audience = audiences.find((name) => topicId(name) === params.get('audience')) ?? '';
   const sort = ['title', 'duration'].includes(params.get('sort') ?? '') ? params.get('sort')! : 'code';
+  const view = params.get('view') === 'list' ? 'list' : 'cards';
+  const perPage = view === 'list' ? listPageSize : pageSize;
   const words = q.normalize('NFKC').toLowerCase().split(/\s+/).filter(Boolean);
   const matching = sessions.filter((session) =>
     words.every((word) => searchable.get(session.slug)!.includes(word))
@@ -47,16 +50,16 @@ export function filterLibrary(params: URLSearchParams) {
   );
   if (sort === 'title') matching.sort((a, b) => a.title.localeCompare(b.title));
   if (sort === 'duration') matching.sort((a, b) => (a.duration ?? Infinity) - (b.duration ?? Infinity));
-  const pages = Math.max(1, Math.ceil(matching.length / pageSize));
+  const pages = Math.max(1, Math.ceil(matching.length / perPage));
   const requestedPage = Number(params.get('page') ?? 1);
   const page = Number.isSafeInteger(requestedPage) ? Math.min(pages, Math.max(1, requestedPage)) : 1;
-  const state = { q, topic: topic ? topicId(topic) : '', type: kind, resource, duration, level: levelId(level), audience: audience ? topicId(audience) : '', sort };
+  const state = { q, topic: topic ? topicId(topic) : '', type: kind, resource, duration, level: levelId(level), audience: audience ? topicId(audience) : '', sort, view };
   const link = (changes: Record<string, string | number> = {}) => {
     const query = new URLSearchParams();
     for (const [key, value] of Object.entries({ ...state, ...changes })) {
-      if (value !== '' && !(key === 'sort' && value === 'code') && !(key === 'page' && value === 1)) query.set(key, String(value));
+      if (value !== '' && !(key === 'sort' && value === 'code') && !(key === 'view' && value === 'cards') && !(key === 'page' && value === 1)) query.set(key, String(value));
     }
     return `${conferencePath}${query.size ? `?${query}` : ''}`;
   };
-  return { ...state, topicName: topic, matching, page, pages, link, visible: matching.slice((page - 1) * pageSize, page * pageSize) };
+  return { ...state, topicName: topic, matching, page, pages, perPage, link, visible: matching.slice((page - 1) * perPage, page * perPage) };
 }

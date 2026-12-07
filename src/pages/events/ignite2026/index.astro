@@ -2,7 +2,7 @@
 export const prerender = false;
 import ConferenceLayout from '../../../layouts/ConferenceLayout.astro';
 import Icon from '../../../components/Icon.astro';
-import { conference, conferencePath, sessions, topics, kinds, levels, audiences, levelId, coverage, filterLibrary, resourceOptions, topicId, pageSize } from '../../../data/ignite';
+import { conference, conferencePath, sessions, topics, kinds, levels, audiences, levelId, coverage, filterLibrary, resourceOptions, topicId } from '../../../data/ignite';
 import { igniteSocialCard } from '../../../data/social-cards';
 import '../../../styles/ignite.css';
 
@@ -52,13 +52,31 @@ const topicColors = ['#6851c8', '#087b83', '#a33676', '#2769b0', '#aa5515', '#39
           </div>
         </details>
         <button class="conference-primary-link" type="submit">Find sessions <Icon name="arrow-right" /></button>
+        {library.view === 'list' && <input type="hidden" name="view" value="list" />}
       </form>
       <div class="conference-status">
-        <p role="status" data-ignite-count>{formatNumber(library.matching.length)} of {formatNumber(sessions.length)} sessions{library.topicName ? ` · ${library.topicName}` : ''}{library.matching.length ? ` · Showing ${(library.page - 1) * pageSize + 1}–${Math.min(library.page * pageSize, library.matching.length)}` : ''}</p>
-        {filtered && <a class="conference-text-button" href={`${conferencePath}#sessions`}>Clear filters</a>}
+        <p role="status" data-ignite-count>{formatNumber(library.matching.length)} of {formatNumber(sessions.length)} sessions{library.topicName ? ` · ${library.topicName}` : ''}{library.matching.length ? ` · Showing ${(library.page - 1) * library.perPage + 1}–${Math.min(library.page * library.perPage, library.matching.length)}` : ''}</p>
+        {filtered && <a class="conference-text-button" href={`${conferencePath}${library.view === 'list' ? '?view=list' : ''}#sessions`}>Clear filters</a>}
+        <nav class="ignite-view-toggle" aria-label="Result layout">
+          <a href={`${library.link({ view: 'cards', page: 1 })}#sessions`} aria-current={library.view === 'cards' ? 'true' : undefined}><Icon name="layout-grid" /> Cards</a>
+          <a href={`${library.link({ view: 'list', page: 1 })}#sessions`} aria-current={library.view === 'list' ? 'true' : undefined}><Icon name="list" /> Titles only</a>
+        </nav>
       </div>
       <p class="ignite-resource-note">Every recorded session has a transcript and AI summary. Labs, live and in-person-only sessions were never recorded, so they show the official catalog description. Slide downloads open on Microsoft’s servers.</p>
-      <div class="session-grid">
+      {library.view === 'list' && library.visible.length > 0 && <ol class="ignite-list" start={(library.page - 1) * library.perPage + 1}>
+        {library.visible.map((session) => (
+          <li data-ignite-session data-code={session.code}>
+            <span class="ignite-list-code">{session.code}</span>
+            <div class="ignite-list-title">
+              <a href={`${conferencePath}/${session.slug}`}>{session.title}</a>
+              {session.speakers && <span>{session.speakers}</span>}
+            </div>
+            <span class="ignite-list-meta">{session.kind}{session.duration ? ` · ${session.duration} min` : ''}</span>
+            <span class="ignite-list-links">{session.videoUrl ? <a href={session.videoUrl} target="_blank" rel="noopener noreferrer" title="Watch recording"><Icon name="video" /><span class="visually-hidden">Watch {session.title} (opens in a new tab)</span></a> : <span class="ignite-list-empty" title="Not recorded"><Icon name="video" /><span class="visually-hidden">Not recorded</span></span>}{session.slidesUrl ? <a href={session.slidesUrl} title="Download slides"><Icon name="download" /><span class="visually-hidden">Slides for {session.title}</span></a> : <span class="ignite-list-empty" title="No public slides"><Icon name="download" /><span class="visually-hidden">No public slides</span></span>}</span>
+          </li>
+        ))}
+      </ol>}
+      {library.view === 'cards' && <div class="session-grid">
         {library.visible.map((session) => (
           <article class="session-tile" data-ignite-session data-code={session.code} data-duration={session.duration}>
             <a href={`${conferencePath}/${session.slug}`} class="session-thumbnail" tabindex="-1" aria-hidden="true">
@@ -73,7 +91,7 @@ const topicColors = ['#6851c8', '#087b83', '#a33676', '#2769b0', '#aa5515', '#39
             <div class="session-tile-links"><a href={`${conferencePath}/${session.slug}`}>{session.notesUrl ? 'Read notes' : 'View session'} <Icon name="arrow-right" /><span class="visually-hidden"> for {session.title}</span></a>{session.videoUrl && <a href={session.videoUrl} target="_blank" rel="noopener noreferrer">Watch <Icon name="arrow-up-right" /><span class="visually-hidden"> {session.title} (opens in a new tab)</span></a>}{session.slidesUrl && <a href={session.slidesUrl}>Slides <Icon name="download" /><span class="visually-hidden"> for {session.title}</span></a>}</div>
           </article>
         ))}
-      </div>
+      </div>}
       {!library.matching.length && <div class="conference-empty"><Icon name="search" /><h3>No matching sessions</h3><p>Try fewer keywords or a different combination of filters.</p><a href={`${conferencePath}#sessions`}>Clear all filters</a></div>}
       {library.pages > 1 && <nav class="ignite-pagination" aria-label="Session result pages">
         {library.page > 1 ? <a href={`${library.link({ page: library.page - 1 })}#sessions`} rel="prev">Previous</a> : <span>Previous</span>}

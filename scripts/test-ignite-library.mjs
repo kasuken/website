@@ -73,6 +73,28 @@ test('topic cards show catalog counts and toggle filters without JavaScript', as
   } finally { await context.close(); }
 });
 
+test('titles-only view lists 100 compact rows and keeps filters across layout and search', async () => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  try {
+    await page.goto(`${route}?topic=security`);
+    await page.getByRole('link', { name: 'Titles only' }).click();
+    const security = archive.sessions.filter((session) => session.topics.includes('Security'));
+    assert.equal(new URL(page.url()).searchParams.get('view'), 'list');
+    assert.equal(new URL(page.url()).searchParams.get('topic'), 'security');
+    assert.equal(await page.locator('.ignite-list [data-ignite-session]').count(), Math.min(security.length, 100));
+    assert.equal(await page.locator('.session-grid').count(), 0);
+    assert.equal(await page.locator('.ignite-list img, .ignite-list .session-excerpt').count(), 0);
+    await page.locator('#session-search').fill('agent');
+    await page.getByRole('button', { name: 'Find sessions' }).click();
+    assert.equal(new URL(page.url()).searchParams.get('view'), 'list');
+    await page.getByRole('link', { name: 'Cards' }).click();
+    assert.equal(new URL(page.url()).searchParams.has('view'), false);
+    assert.equal(new URL(page.url()).searchParams.get('q'), 'agent');
+    assert.ok(await page.locator('.session-grid [data-ignite-session]').count() <= 24);
+  } finally { await context.close(); }
+});
+
 test('shareable URLs handle unknown filters, duration boundaries, sort, and empty results', async () => {
   const page = await browser.newPage();
   try {
