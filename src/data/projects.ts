@@ -24,7 +24,7 @@ export interface Project {
   endDate?: string;
 }
 
-// Descriptions and screenshots come from the linked Marketplace listings.
+// Descriptions and images come from the linked repositories and Marketplace listings.
 export const projects: Project[] = [
   {
     id: 'vscode-copilot-insights',
@@ -41,6 +41,129 @@ export const projects: Project[] = [
     imageAlt: 'Copilot Insights sidebar showing AI credit quotas, remaining allowance, and pacing guidance.',
     imageWidth: 652,
     imageHeight: 817
+  },
+  {
+    id: 'devgearbox',
+    title: 'DevGearBox',
+    description: 'An offline Windows toolbox for developers, with utilities for formatting JSON, debugging JWTs, generating hashes, and more.',
+    technologies: ['Windows', 'WPF'],
+    githubUrl: 'https://github.com/kasuken/DevGearBox',
+    featured: false,
+    category: 'desktop',
+    status: 'completed',
+    // Source: DevGearBox/docs/screenshots/json-formatter-light.png
+    imageUrl: '/portfolio/devgearbox.webp',
+    imageAlt: 'DevGearBox JSON formatter in the light theme.',
+    imageWidth: 1360,
+    imageHeight: 820
+  },
+  {
+    id: 'repoboard-desktop',
+    title: 'Repo Board',
+    description: 'A cross-platform desktop app for discovering local Git repositories and seeing their status together on one board.',
+    technologies: ['Desktop', 'Tauri', 'Git'],
+    githubUrl: 'https://github.com/kasuken/repoboard',
+    liveUrl: 'https://kasuken.github.io/repoboard/',
+    featured: false,
+    category: 'desktop',
+    status: 'completed',
+    // Source: repoboard/images/hero.png
+    imageUrl: '/portfolio/repoboard-desktop.webp',
+    imageAlt: 'Repo Board desktop app showing pinned repositories, collections, and Git status.',
+    imageWidth: 1400,
+    imageHeight: 885
+  },
+  {
+    id: 'cuesill',
+    title: 'CueSill',
+    description: 'A lightweight, Markdown-first desktop teleprompter with playback and speed controls.',
+    technologies: ['Desktop', 'Tauri', 'Markdown'],
+    githubUrl: 'https://github.com/kasuken/cuesill',
+    featured: false,
+    category: 'desktop',
+    status: 'completed',
+    // Source: cuesill/docs/images/reader.png
+    imageUrl: '/portfolio/cuesill.webp',
+    imageAlt: 'CueSill reading a sample Markdown script with playback controls.',
+    imageWidth: 960,
+    imageHeight: 680
+  },
+  {
+    id: 'clipforge',
+    title: 'ClipForge',
+    description: 'A Windows app for screen recording, screenshots, and editing captures.',
+    technologies: ['Windows', 'WPF'],
+    githubUrl: 'https://github.com/kasuken/clipforge',
+    featured: false,
+    category: 'desktop',
+    status: 'in-progress',
+    // Source: ClipForge/docs/screenshots/capture-bar.png
+    imageUrl: '/portfolio/clipforge.webp',
+    imageAlt: 'ClipForge capture bar with recording and screenshot controls.',
+    imageWidth: 594,
+    imageHeight: 56,
+    imageBackground: '#f4f4f5'
+  },
+  {
+    id: 'agenttally',
+    title: 'AgentTally',
+    description: 'See what AI coding agents on your machine are doing, with live activity, usage, and environmental impact estimates.',
+    technologies: ['Desktop', 'AI', 'Monitoring'],
+    githubUrl: 'https://github.com/kasuken/AgentTally',
+    featured: false,
+    category: 'desktop',
+    status: 'completed',
+    // Source: AgentTally/docs/screenshots/live-workspace.png
+    imageUrl: '/portfolio/agenttally.webp',
+    imageAlt: 'AgentTally live workspace showing agent activity and an approval request with simulated data.',
+    imageWidth: 1400,
+    imageHeight: 875
+  },
+  {
+    id: 'deskweave',
+    title: 'DeskWeave',
+    description: 'Native Windows desktop widgets for AI subscription quotas, machine health, service status, and world clocks.',
+    technologies: ['Windows', 'WPF', 'Monitoring'],
+    githubUrl: 'https://github.com/kasuken/DeskWeave',
+    featured: false,
+    category: 'desktop',
+    status: 'completed',
+    // Source: DeskWeave/docs/assets/deskweave-full-hd.png
+    imageUrl: '/portfolio/deskweave.webp',
+    imageAlt: 'DeskWeave widgets showing AI quotas, system health, GitHub status, and world clocks on a desktop.',
+    imageWidth: 1400,
+    imageHeight: 788
+  },
+  {
+    id: 'banner-creator',
+    title: 'Banner Creator',
+    description: 'Create professional banners for blogs, social media, and other projects.',
+    technologies: ['Web', 'React', 'TypeScript'],
+    githubUrl: 'https://github.com/kasuken/banner-creator',
+    liveUrl: 'https://www.bannercreator.pro',
+    featured: false,
+    category: 'web',
+    status: 'completed',
+    // Source: banner-creator README screenshot.
+    imageUrl: '/portfolio/banner-creator.webp',
+    imageAlt: 'Banner Creator interface for designing a custom banner.',
+    imageWidth: 1398,
+    imageHeight: 847
+  },
+  {
+    id: 'driveloom',
+    title: 'DriveLoom',
+    description: 'A local-first Windows disk explorer that helps developers see what uses space and reclaim it with confidence.',
+    technologies: ['Windows', 'WPF', 'Disk tools'],
+    githubUrl: 'https://github.com/kasuken/DriveLoom',
+    featured: false,
+    category: 'desktop',
+    status: 'completed',
+    // Source: DriveLoom/assets/workspace.png
+    imageUrl: '/portfolio/driveloom.webp',
+    imageAlt: 'DriveLoom showing an interactive disk map of a sample developer workspace.',
+    imageWidth: 1137,
+    imageHeight: 742
   },
   {
     id: 'vscode-skywindow',
