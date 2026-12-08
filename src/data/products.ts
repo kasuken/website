@@ -189,6 +189,12 @@ export const products: Product[] = [
 		],
 		stack: ['.NET 10', 'Blazor WebAssembly', 'Azure Functions', 'SkiaSharp', 'Azure Static Web Apps'],
 		bestFor: 'Designers and developers who need fast, customizable placeholder images in prototypes, docs and tests.',
+		screenshots: [
+			{ src: '/products/placify/home.webp', alt: 'Placify home page introducing URL-based placeholder images', w: 1440, h: 900 },
+			{ src: '/products/placify/playground.webp', alt: 'Placify playground with image presets, colors, a live preview and code snippets', w: 1440, h: 900 },
+			{ src: '/products/placify/examples.webp', alt: 'Placify examples showing placeholders for social cards, avatars, product photos and videos', w: 1440, h: 900 },
+			{ src: '/products/placify/api.webp', alt: 'Placify API reference showing endpoint formats and image parameters', w: 1440, h: 900 },
+		],
 	},
 	{
 		slug: 'relio',
