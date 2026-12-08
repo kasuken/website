@@ -169,6 +169,28 @@ export const products: Product[] = [
 		],
 	},
 	{
+		slug: 'placify',
+		name: 'Placify',
+		tagline: 'Placeholder images for humans, designers and AI agents.',
+		summary:
+			'Placify serves customizable placeholder images from a single URL in SVG, PNG, WebP or JPEG. It needs no API key or sign-up, and works in HTML, Markdown, CSS, JSX, Figma, Storybook, emails and tests.',
+		problem: 'Mockups, documentation and tests need placeholder images without searching for assets or setting up another service.',
+		status: 'Live',
+		site: 'https://www.placify.xyz',
+		repo: 'https://github.com/kasuken/Placify',
+		features: [
+			'Generate placeholder images with a single URL and no API key or sign-up',
+			'Choose SVG, PNG, WebP or JPEG output',
+			'Set image dimensions, labels, background and text colors, and retina scale',
+			'Automatically contrast text against the chosen background',
+			'Get deterministic output for visual regression tests and snapshots',
+			'Use immutable caching, ETags and CORS-enabled responses',
+			'Use the published llms.txt and copy-ready prompt for AI assistants',
+		],
+		stack: ['.NET 10', 'Blazor WebAssembly', 'Azure Functions', 'SkiaSharp', 'Azure Static Web Apps'],
+		bestFor: 'Designers and developers who need fast, customizable placeholder images in prototypes, docs and tests.',
+	},
+	{
 		slug: 'relio',
 		name: 'Relio',
 		tagline: 'A private notebook for the people in your life.',
