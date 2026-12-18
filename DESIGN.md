@@ -61,8 +61,10 @@ uses the native dialog for modal focus, Escape handling, and backdrop dismissal.
 
 The shared [`PageHeader`](src/components/PageHeader.astro) owns page-title
 hierarchy, optional breadcrumb wayfinding, descriptions, actions, and supporting
-media. Use its `portrait` prop on Home, Speaking and About inside a full-width
-main. The image bleeds to the outer edge while the text aligns to `.site-container`.
+media. Use its `portrait` prop on Home, Speaking, Mentoring and About inside a full-width
+main. Portrait IDs come from `SITE_PHOTOS` in `src/data/press-kit.ts`: `PHOTOS`
+also have press-kit downloads, while `MOMENTS` are web-only previews.
+The image bleeds to the outer edge while the text aligns to `.site-container`.
 On narrow screens the image sits above the introduction. Use `.page-columns`
 for a primary column with a supporting facts or booking rail, in reading order.
 Breadcrumbs are navigation, not

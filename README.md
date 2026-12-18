@@ -234,7 +234,7 @@ Open-source projects and tools, with links to live demos and repositories.
 Live Sessionize integration: upcoming events, past events, extracted topics, and the session catalog.
 Each talk links to `/invite` with an editable title. The form accepts `kind`, `talk` and `workshop` query parameters and shares `CONTACT_FORM_ENDPOINT` with `/contact`. Leave the endpoint empty to show direct contact links instead.
 
-`/press-kit` includes three bios, event photos in four aspect ratios and illustrated avatars. The downloadable files and optimized previews live in `public/img/press-kit`; builds need no access to the original photos. Run `node --test scripts/test-speaker-pages.mjs` against a dev server on port 4321 (or set `SPEAKER_URL`) to exercise the organizer flow with mocked form submissions.
+`/press-kit` includes three bios, event photos in four aspect ratios and illustrated avatars. The downloadable files and optimized previews live in `public/img/press-kit`; builds need no access to the original photos. `PHOTOS` in `src/data/press-kit.ts` lists the downloadable photos, and `MOMENTS` lists web-only photos used on About, Mentoring and the `/photos` wall. Run `node --test scripts/test-speaker-pages.mjs` against a dev server on port 4321 (or set `SPEAKER_URL`) to exercise the organizer flow with mocked form submissions.
 
 ### 📊 **Activities** (`/activities`)
 Real-time dashboard — GitHub statistics, a contribution calendar, and RescueTime productivity metrics.

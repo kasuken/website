@@ -6,7 +6,20 @@ export const PHOTOS = [
 	{ id: 'experts-live', name: 'Experts Live Europe', position: '20% 10%', alt: 'Emanuele presenting against the purple Experts Live Europe backdrop', caption: 'On stage at Experts Live Europe, 2024' },
 	{ id: 'codemotion', name: 'Codemotion', position: '37% 12%', alt: 'Black and white photo of Emanuele raising his hand while speaking into a microphone', caption: 'A show of hands at Codemotion, 2024' },
 	{ id: 'keynote', name: 'Wide stage view', position: '56% 60%', alt: 'Emanuele standing in front of a large illuminated screen at AI Netherlands', caption: 'The stage at AI Netherlands, 2026' },
+	{ id: 'codemotion-stage', name: 'Codemotion stage', position: '43% 0%', alt: 'Emanuele laughing on stage in a blue Codemotion T-shirt and lanyard', caption: 'All smiles on stage at Codemotion, 2022' },
+	{ id: 'fireside', name: 'Seated on stage', position: '66% 20%', alt: 'Emanuele laughing on a stool on a blue-lit stage, holding his laptop', caption: 'Taking a seat on stage at Codemotion, 2022' },
+	{ id: 'hello', name: 'Nice to meet you', position: '47% 0%', alt: 'Emanuele with his hands on his hips in front of an orange Codemotion banner that reads Nice to meet you', caption: 'Saying hello at Codemotion, 2022' },
 ] as const;
+
+// Event photos used around the site. They have 960 × 640 previews but no press downloads.
+export const MOMENTS = [
+	{ id: 'selfie', position: '30% 50%', alt: 'Emanuele taking a selfie on stage in front of the title slide of his ASP.NET Core Minimal API talk', caption: 'A selfie on stage at Codemotion, 2024' },
+	{ id: 'explaining', position: '60% 40%', alt: 'Emanuele gesturing as he explains the PowerShell code of an Azure Function shown on a large screen', caption: 'Walking through an Azure Function at Experts Live Netherlands, 2023' },
+	{ id: 'wpc-demo', position: '50% 50%', alt: 'Emanuele at the podium below a large screen showing the Microsoft Teams app generator in a terminal', caption: 'Generating a Teams app live at WPC, Milan, 2022' },
+	{ id: 'vlog', position: '50% 30%', alt: 'Emanuele filming himself with a phone on a gimbal in a busy conference hall', caption: 'Recording a video at Codemotion, 2022' },
+] as const;
+
+export const SITE_PHOTOS = [...PHOTOS, ...MOMENTS];
 
 export const SPEAKER_FACTS = [
 	{ label: 'Based in', value: 'Zurich, Switzerland' },
