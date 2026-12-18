@@ -128,7 +128,7 @@ export const products: Product[] = [
 		summary:
 			'Needly receives GitHub webhooks and turns relevant activity into durable actions — Review, Respond, Fix, Resolve, Merge — then applies visibility, risk, and lifecycle rules per user. An inbox organized around decisions, not an undifferentiated notification stream.',
 		problem: 'GitHub produces events all day; your team needs a clear queue of what to actually do.',
-		status: 'In development',
+		status: 'Live',
 		site: 'https://needly.today',
 		repo: 'https://github.com/kasuken/Needly',
 		features: [
@@ -247,6 +247,11 @@ export const products: Product[] = [
 		],
 		stack: ['React', 'TypeScript', 'Tailwind CSS', '.NET 10', 'EF Core', 'Azure SQL'],
 		bestFor: 'Endurance athletes who want their training plans, sessions and race goals in one place.',
+		screenshots: [
+			{ src: '/products/lapfolio/calendar.webp', alt: 'Lapfolio weekly calendar with six of eight sample sessions completed and totals for time and distance', w: 1600, h: 1000 },
+			{ src: '/products/lapfolio/intervals.webp', alt: 'A sample tempo run in Lapfolio showing four intervals and comparing planned time, distance and pace with the recorded results', w: 1600, h: 1000 },
+			{ src: '/products/lapfolio/races.webp', alt: 'Lapfolio race schedule with four sample events, their distances, priorities and days until race day', w: 1440, h: 900 },
+		],
 	},
 	{
 		slug: 'daypulse',
@@ -255,7 +260,7 @@ export const products: Product[] = [
 		summary:
 			'DayPulse is a wellbeing journal for recording mood, energy, anxiety, focus, sleep, activities and notes, then exploring patterns over time. It runs in your browser without accounts or analytics, with data kept on this device and no cloud sync or backup.',
 		problem: 'It is hard to spot patterns in how you feel when each day is only a memory.',
-		status: 'In development',
+		status: 'Live',
 		site: 'https://www.daypulse.me',
 		repo: 'https://github.com/kasuken/DayPulse',
 		features: [

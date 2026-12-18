@@ -97,6 +97,40 @@ test('a homepage promotion opens the right product and its additional screenshot
   assert.ok(await preview.isHidden());
 });
 
+test('launch-ready product statuses and audited product details are accurate', async (t) => {
+  const page = await openPage(t);
+  await page.goto('/products');
+
+  for (const slug of ['needly', 'daypulse']) {
+    const product = page.locator(`main section[data-product="${slug}"]`);
+    assert.ok(await product.getByText('Live', { exact: true }).isVisible());
+    assert.ok(await product.locator('.product-shot img').count());
+    assert.ok(await product.locator('a[target="_blank"]').count());
+  }
+
+  const moneyBrain = page.locator('main section[data-product="moneybrain"]');
+  assert.ok(await moneyBrain.getByText('Coming soon', { exact: true }).isVisible());
+  assert.ok(await moneyBrain.locator('.product-shot img').count());
+  assert.ok((await moneyBrain.textContent()).includes('SQL Server'));
+  assert.ok(!(await moneyBrain.textContent()).includes('PostgreSQL'));
+
+  const learnStack = page.locator('main section[data-product="learnstack"]');
+  assert.ok((await learnStack.textContent()).includes('Available in six languages'));
+
+  const lapfolio = page.locator('main section[data-product="lapfolio"]');
+  assert.ok(await lapfolio.getByText('In development', { exact: true }).isVisible());
+  assert.equal(await lapfolio.locator('a[target="_blank"]').count(), 0);
+  await lapfolio.locator('summary').press('Enter');
+  const shots = lapfolio.locator('.product-shot img');
+  assert.ok(await shots.count() > 1);
+  for (const shot of await shots.all()) {
+    await shot.scrollIntoViewIfNeeded();
+    await shot.evaluate((img) => img.decode());
+    assert.ok(await shot.evaluate((img) =>
+      img.naturalWidth === Number(img.getAttribute('width')) && img.naturalHeight === Number(img.getAttribute('height'))));
+  }
+});
+
 test('card and article tags lead to shareable topic views without JavaScript', async (t) => {
   const page = await openPage(t, { javaScriptEnabled: false });
   await page.goto('/blog');
