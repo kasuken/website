@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import BaseHead from '../components/BaseHead.astro';
 import Icon from '../components/Icon.astro';
 import PageHeader from '../components/PageHeader.astro';
+import StatCard from '../components/StatCard.astro';
 import { CONTACT_FORM_ENDPOINT } from '../consts';
 
 // Types for Sessionize API response
@@ -72,20 +73,13 @@ const pastEvents = _events.filter(e => toDate(e.eventEndDate) < now)
 const techKeywords = ['Azure', 'GitHub', 'DevOps', 'CI/CD', 'Docker', 'Kubernetes', 'C#', '.NET', 'React', 'Node.js', 'AI', 'Cloud', 'Microservices', 'Blazor', 'ASP.NET', 'TypeScript', 'JavaScript'];
 const techSet = new Set<string>();
 
-const sessionsByLanguage: Record<string, SessionizeSession[]> = {};
-
 data?.sessions?.forEach(s => {
   techKeywords.forEach(k => {
-    if (s.title.toLowerCase().includes(k.toLowerCase()) || 
+    if (s.title.toLowerCase().includes(k.toLowerCase()) ||
         (s.description && s.description.toLowerCase().includes(k.toLowerCase()))) {
       techSet.add(k);
     }
   });
-
-  if (!sessionsByLanguage[s.language]) {
-    sessionsByLanguage[s.language] = [];
-  }
-  sessionsByLanguage[s.language].push(s);
 });
 
 const technologies = Array.from(techSet).sort((a, b) => a.localeCompare(b));
@@ -135,312 +129,177 @@ const fmtDate = (iso: string) => {
 };
 ---
 
-<BaseLayout bodyClass="bg-[var(--background)] text-[var(--text-primary)] antialiased min-h-screen flex flex-col">
-  <Fragment slot="head">
-<BaseHead title="Speaking - My Tech Talks and Events" description="Speaking engagements, conference talks, and technical sessions by Emanuele Bartolesi on Azure, GitHub, DevOps, and .NET." />
-  </Fragment>
-		<main class="site-container px-0 pt-10 md:pt-14 pb-20">
+<BaseLayout>
+	<BaseHead slot="head" title="Speaking - My Tech Talks and Events" description="Speaking engagements, conference talks, and technical sessions by Emanuele Bartolesi on Azure, GitHub, DevOps, and .NET." />
+	<main class="w-full max-w-none p-0">
+		<PageHeader
+			title="Tech speaking"
+			portrait="keynote"
+			description="I speak at conferences, meetups and online events about Azure, Microsoft 365, DevOps, CI/CD, GitHub and .NET."
+			breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Speaking' }]}
+		>
+			<Fragment slot="heading">Tech <em>speaking</em></Fragment>
+			<Fragment slot="actions">
+				<a href="/invite" class="btn-primary">Invite me to speak</a>
+				{uniqueSessions.length > 0 && <a href="#talks" class="action-link">Browse talks <Icon name="arrow-right" class="size-4" /></a>}
+			</Fragment>
+		</PageHeader>
 
-			<PageHeader
-				title="Tech speaking"
-				class="speaking-intro"
-				description="I speak at conferences, meetups and online events about Azure, Microsoft 365, DevOps, CI/CD, GitHub and .NET."
-				breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Speaking' }]}
-			>
-				<Fragment slot="heading">Tech <em>speaking</em></Fragment>
-				<Fragment slot="actions">
-					{uniqueSessions.length > 0 && <a href="#talks" class="btn-secondary">Browse talks</a>}
-					<a href="https://sessionize.com/emanuelebartolesi/" target="_blank" rel="noopener noreferrer" class="inline-flex gap-1 items-center text-sm font-semibold">
+		{data && _events.length > 0 && (
+			<div class="border-y border-[var(--border)]">
+				<div class="site-container grid grid-cols-3 gap-2">
+					{stats.map(stat => <StatCard value={stat.value} label={stat.label} />)}
+				</div>
+			</div>
+		)}
+
+		<div class="site-container page-content space-y-12">
+			<section id="upcoming" class="agenda scroll-mt-36" aria-labelledby="upcoming-heading">
+				<div>
+					<h2 id="upcoming-heading" class="mb-2">Upcoming events</h2>
+					<a href="https://sessionize.com/emanuelebartolesi/" target="_blank" rel="noopener noreferrer" class="action-link">
 						View speaker profile <Icon name="arrow-up-right" class="size-4" />
 					</a>
-				</Fragment>
-				<div slot="aside" class="booking">
+				</div>
+				<div>
+					{fetchError ? (
+						<>
+							<h3>Unable to load speaking data</h3>
+							<p>The Sessionize feed could not be reached right now. Please try again later, or browse my full speaker profile.</p>
+						</>
+					) : !data ? (
+						<p>Fetching events from Sessionize…</p>
+					) : upcomingEvents.length === 0 ? (
+						<p class="mb-0">No upcoming public events listed. <a href="/invite" class="underline underline-offset-4">Send me your dates</a> to check availability.</p>
+					) : (
+						<ul>
+							{upcomingEvents.map(event => (
+								<li class="event">
+									<span class="tabular text-sm">
+										{fmtDate(event.eventStartDate)}
+										{fmtDate(event.eventStartDate) !== fmtDate(event.eventEndDate) && ` – ${fmtDate(event.eventEndDate)}`}
+									</span>
+									<div>
+										<h3 class="text-xl mb-1">{event.name}</h3>
+										{event.location}
+									</div>
+									{event.website && <a href={event.website} target="_blank" rel="noopener noreferrer" class="action-link">
+										Website <Icon name="arrow-up-right" class="size-4" />
+									</a>}
+								</li>
+							))}
+						</ul>
+					)}
+					{data && (
+						<details class="mt-4">
+							<summary>Past events {pastEvents.length > 0 && `(${Math.min(12, pastEvents.length)})`}</summary>
+							{pastEvents.length === 0 && <p>No past events listed.</p>}
+							<ul>
+								{pastEvents.slice(0, 12).map(event => (
+									<li class="event">
+										<span class="tabular text-sm">{fmtDate(event.eventStartDate)}</span>
+										<div>
+											<h3 class="text-lg mb-1">{event.name}</h3>
+											{event.location}
+										</div>
+										{event.website && <a href={event.website} target="_blank" rel="noopener noreferrer" class="action-link">
+											Website <Icon name="arrow-up-right" class="size-4" />
+										</a>}
+									</li>
+								))}
+							</ul>
+						</details>
+					)}
+				</div>
+			</section>
+
+			{uniqueSessions.length > 0 && (
+				<section id="talks" class="agenda scroll-mt-36" aria-labelledby="sessions-heading">
+					<div>
+						<h2 id="sessions-heading">Recent sessions</h2>
+						<p>These are my most recent submissions. I can adapt any of them to your audience.</p>
+						{technologies.length > 0 && (
+							<>
+								<h3 class="text-xl mt-8 mb-2">Technologies &amp; topics</h3>
+								<p class="text-sm">{technologies.join(' · ')}</p>
+							</>
+						)}
+					</div>
+					<div>
+						{featuredSessions.map(s => (
+							<article>
+								<h3 class="text-xl mb-2">{s.title}</h3>
+								{s.description && <p class="text-sm mb-3 line-clamp-3">{s.description}</p>}
+								<div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+									<span>{abstractLanguage(s)}</span>
+									<a href={s.sessionUrl} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-semibold hover:underline">
+										View session details <Icon name="arrow-up-right" class="size-4" />
+									</a>
+									<a href={inviteFor(s.title)} class="font-semibold hover:underline">
+										Invite me for this talk<span class="sr-only">: {s.title}</span>
+									</a>
+								</div>
+							</article>
+						))}
+						{olderSessions.length > 0 && (
+							<details>
+								<summary>{olderSessions.length} earlier sessions</summary>
+								<ul>
+									{olderSessions.map(s => (
+										<li class="border-t border-[var(--border)] py-4">
+											<a href={s.sessionUrl} target="_blank" rel="noopener noreferrer" class="font-semibold text-[var(--text-primary)] hover:underline">{s.title}</a>
+											<div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+												<span>{abstractLanguage(s)}</span>
+												<a href={inviteFor(s.title)} class="font-semibold hover:underline">
+													Invite me for this talk<span class="sr-only">: {s.title}</span>
+												</a>
+											</div>
+										</li>
+									))}
+								</ul>
+							</details>
+						)}
+					</div>
+				</section>
+			)}
+
+			<section class="booking">
+				<div>
 					<h2>Tell me about<br />your event.</h2>
 					<p>{CONTACT_FORM_ENDPOINT ? 'Just three required fields. I’ll reply by email.' : 'Send me your dates and tell me about the audience.'}</p>
 					<div class="flex items-center flex-wrap gap-5">
 						<a href="/invite" class="btn-primary">Invite me</a>
-						<a href="/press-kit" class="kit-link">Press kit</a>
+						<a href="/press-kit" class="action-link">Press kit</a>
 					</div>
-					<img src="/img/speaking-invitation.webp" alt="" width="528" height="590" />
 				</div>
-				{data && _events.length > 0 && (
-					<dl slot="metadata" class="grid grid-cols-3 gap-6 m-0 pt-8 border-t border-[var(--border)]">
-						{stats.map(stat => (
-							<div class="flex flex-col-reverse gap-1">
-								<dt class="text-sm text-[var(--text-secondary)]">{stat.label}</dt>
-								<dd class="m-0 font-display font-semibold text-4xl md:text-5xl tracking-tight tabular text-[var(--text-primary)]">{stat.value}</dd>
-							</div>
-						))}
-					</dl>
-				)}
-			</PageHeader>
-
-			{fetchError ? (
-				<div class="rounded-[var(--radius-card)] bg-[var(--background-secondary)] border border-dashed border-[var(--border)] p-12 text-center max-w-2xl mx-auto">
-					<h2 class="font-display text-2xl text-[var(--text-primary)] mb-3">Unable to load speaking data</h2>
-					<p class="text-[var(--text-secondary)] mb-6 max-w-[50ch] mx-auto">The Sessionize feed could not be reached right now. Please try again later, or browse my full speaker profile.</p>
-					<a href="https://sessionize.com/emanuelebartolesi/" target="_blank" rel="noopener noreferrer" class="btn-secondary">
-						View Sessionize profile
-						<Icon name="arrow-up-right" class="w-4 h-4" />
-					</a>
-				</div>
-			) : !data ? (
-				<div class="rounded-[var(--radius-card)] bg-[var(--background-secondary)] border border-[var(--border)] p-12 text-center max-w-2xl mx-auto">
-					<h2 class="font-display text-2xl text-[var(--text-primary)] mb-2">Fetching events…</h2>
-					<p class="text-[var(--text-secondary)] mb-0">Getting the latest information from Sessionize.</p>
-				</div>
-			) : (
-				<div class="space-y-20 md:space-y-28">
-
-					{/* Upcoming events */}
-					<section id="upcoming" class="scroll-mt-36" aria-labelledby="upcoming-heading">
-						<div class="flex items-center gap-4 mb-10 border-b border-[var(--border)] pb-5">
-							<span class="w-11 h-11 shrink-0 flex items-center justify-center rounded-[var(--radius-md)] bg-[var(--accent)]/10 text-[var(--accent-text)]">
-								<Icon name="calendar" class="w-5 h-5" />
-							</span>
-							<div>
-								<h2 id="upcoming-heading" class="font-display text-3xl text-[var(--text-primary)] mb-0!">Upcoming events</h2>
-								<p class="text-[var(--text-secondary)] mb-0!">Where you can catch me next</p>
-							</div>
-						</div>
-
-						{upcomingEvents.length === 0 ? (
-							<div class="rounded-[var(--radius-card)] border border-dashed border-[var(--border)] p-12 text-center">
-								<Icon name="calendar" class="w-8 h-8 mx-auto mb-3 text-[var(--text-light)]" />
-								<p class="font-display text-xl text-[var(--text-primary)] mb-2">No upcoming public events listed</p>
-								<p class="text-[var(--text-secondary)] mb-6 max-w-[46ch] mx-auto">Send me your dates to check availability.</p>
-								<a href="/invite" class="btn-secondary">Invite me to your event</a>
-							</div>
-						) : (
-							<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-								{upcomingEvents.map(e => (
-									<article class="group relative flex flex-col rounded-[var(--radius-card)] bg-[var(--background-secondary)] border border-[var(--border)] p-6 hover:border-[var(--accent)] hover:-translate-y-[3px] hover:shadow-md transition-all duration-200">
-										<div class="flex items-start justify-between gap-4 mb-4">
-											<span class="w-11 h-11 shrink-0 flex items-center justify-center rounded-[var(--radius-md)] bg-[var(--accent)]/10 text-[var(--accent-text)]">
-												<Icon name="mic" class="w-5 h-5" />
-											</span>
-											<span class="inline-flex items-center px-3 py-1 rounded-[var(--radius-pill)] bg-[var(--accent)] text-[var(--on-accent)] text-xs font-semibold">
-												Upcoming
-											</span>
-										</div>
-
-										<h3 class="font-display text-xl leading-snug text-[var(--text-primary)] mb-4 group-hover:text-[var(--accent-text)] transition-colors">
-											{e.name}
-										</h3>
-
-										<div class="space-y-2.5 mb-6 text-sm text-[var(--text-secondary)] flex-grow">
-											<div class="flex items-center gap-2.5">
-												<Icon name="calendar" class="w-4 h-4 text-[var(--text-light)]" />
-												<span class="tabular">{fmtDate(e.eventStartDate)} – {fmtDate(e.eventEndDate)}</span>
-											</div>
-											{e.location && (
-												<div class="flex items-center gap-2.5">
-													<Icon name="map-pin" class="w-4 h-4 text-[var(--text-light)]" />
-													<span>{e.location}</span>
-												</div>
-											)}
-										</div>
-
-										{e.website && (
-											<a href={e.website} target="_blank" rel="noopener noreferrer" class="mt-auto inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-[var(--radius-pill)] text-sm font-semibold no-underline! text-[var(--text-primary)]! border border-[var(--border)] hover:border-[var(--accent)] hover:text-[var(--accent-text)]! transition-colors">
-												Visit website
-												<Icon name="arrow-up-right" class="w-4 h-4" />
-											</a>
-										)}
-									</article>
-								))}
-							</div>
-						)}
-					</section>
-
-					{/* Past events */}
-					<section aria-labelledby="past-heading">
-						<div class="flex items-center gap-4 mb-10 border-b border-[var(--border)] pb-5">
-							<span class="w-11 h-11 shrink-0 flex items-center justify-center rounded-[var(--radius-md)] bg-[var(--background-tertiary)] text-[var(--text-secondary)]">
-								<Icon name="archive" class="w-5 h-5" />
-							</span>
-							<div>
-								<h2 id="past-heading" class="font-display text-3xl text-[var(--text-primary)] mb-0!">Past events</h2>
-								<p class="text-[var(--text-secondary)] mb-0!">A selection of previous conferences and meetups</p>
-							</div>
-						</div>
-
-						{pastEvents.length === 0 ? (
-							<div class="rounded-[var(--radius-card)] border border-dashed border-[var(--border)] p-8 text-center">
-								<p class="text-[var(--text-secondary)] mb-0">No past events listed.</p>
-							</div>
-						) : (
-							<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-								{pastEvents.slice(0, 12).map(e => (
-									<article class="group flex flex-col rounded-[var(--radius-card)] border border-[var(--border)] p-5 hover:border-[var(--text-secondary)] transition-colors">
-										<h3 class="font-display text-lg leading-snug text-[var(--text-primary)] mb-3 line-clamp-2">
-											{e.name}
-										</h3>
-
-										<div class="space-y-2 mb-4 text-sm text-[var(--text-secondary)] flex-grow">
-											<div class="flex items-center gap-2.5">
-												<Icon name="calendar" class="w-3.5 h-3.5 text-[var(--text-light)]" />
-												<span class="tabular">{fmtDate(e.eventStartDate)}</span>
-											</div>
-											{e.location && (
-												<div class="flex items-center gap-2.5 min-w-0">
-													<Icon name="map-pin" class="w-3.5 h-3.5 text-[var(--text-light)]" />
-													<span class="truncate">{e.location}</span>
-												</div>
-											)}
-										</div>
-
-										{e.website && (
-											<a href={e.website} target="_blank" rel="noopener noreferrer" class="mt-auto inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--text-secondary)] hover:text-[var(--accent-text)] transition-colors">
-												Website
-												<Icon name="arrow-up-right" class="w-3.5 h-3.5" />
-											</a>
-										)}
-									</article>
-								))}
-							</div>
-						)}
-					</section>
-
-					{/* Technologies and topics */}
-					{technologies.length > 0 && (
-						<section aria-labelledby="tech-heading">
-							<div class="flex items-center gap-4 mb-10 border-b border-[var(--border)] pb-5">
-								<span class="w-11 h-11 shrink-0 flex items-center justify-center rounded-[var(--radius-md)] bg-[var(--background-tertiary)] text-[var(--text-secondary)]">
-									<Icon name="tag" class="w-5 h-5" />
-								</span>
-								<div>
-									<h2 id="tech-heading" class="font-display text-3xl text-[var(--text-primary)] mb-0!">Technologies &amp; topics</h2>
-									<p class="text-[var(--text-secondary)] mb-0!">Keywords extracted from session titles and descriptions</p>
-								</div>
-							</div>
-							<ul class="flex flex-wrap gap-2.5 list-none p-0 m-0">
-								{technologies.map(t => (
-									<li class="px-4 py-2 rounded-[var(--radius-pill)] bg-[var(--background-secondary)] border border-[var(--border)] text-[var(--text-primary)] text-sm font-medium">
-										{t}
-									</li>
-								))}
-							</ul>
-						</section>
-					)}
-
-					{/* Available sessions */}
-					{data.sessions && data.sessions.length > 0 && (
-						<section id="talks" class="scroll-mt-36" aria-labelledby="sessions-heading">
-							<div class="flex items-center gap-4 mb-10 border-b border-[var(--border)] pb-5">
-								<span class="w-11 h-11 shrink-0 flex items-center justify-center rounded-[var(--radius-md)] bg-[var(--accent)]/10 text-[var(--accent-text)]">
-									<Icon name="slides" class="w-5 h-5" />
-								</span>
-								<div>
-									<h2 id="sessions-heading" class="font-display text-3xl text-[var(--text-primary)] mb-0!">Recent sessions</h2>
-									<p class="text-[var(--text-secondary)] mb-0!">The talks I have submitted most recently; any of them can be adapted to your audience</p>
-								</div>
-							</div>
-							<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-								{featuredSessions.map(s => (
-									<article class="group flex flex-col rounded-[var(--radius-card)] bg-[var(--background-secondary)] border border-[var(--border)] p-6 hover:border-[var(--accent)] hover:-translate-y-[3px] hover:shadow-md transition-all duration-200">
-										<div class="flex items-start justify-between gap-4 mb-4">
-											<h3 class="font-display text-xl leading-snug text-[var(--text-primary)] mb-0! group-hover:text-[var(--accent-text)] transition-colors">
-												{s.title}
-											</h3>
-											<span class="inline-flex items-center gap-1.5 shrink-0 px-2.5 py-1 rounded-[var(--radius-pill)] border border-[var(--border)] text-xs font-medium text-[var(--text-secondary)]">
-												<Icon name="globe" class="w-3.5 h-3.5" />
-												{abstractLanguage(s)}
-											</span>
-										</div>
-
-										{s.description && (
-											<p class="text-sm text-[var(--text-secondary)] mb-6 line-clamp-4 leading-relaxed flex-grow">
-												{s.description}
-											</p>
-										)}
-
-										<div class="mt-auto pt-4 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-3">
-											<a href={s.sessionUrl} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--accent-text)] transition-colors">
-												View session details
-												<Icon name="arrow-right" class="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-											</a>
-											<a href={inviteFor(s.title)} class="text-sm font-semibold">
-												Invite me for this talk<span class="sr-only">: {s.title}</span>
-											</a>
-										</div>
-									</article>
-								))}
-							</div>
-							{olderSessions.length > 0 && (
-								<details class="mt-8 rounded-[var(--radius-card)] border border-[var(--border)]">
-									<summary class="cursor-pointer px-6 py-4 font-semibold text-[var(--text-primary)]">
-										{olderSessions.length} earlier sessions
-									</summary>
-									<ul class="list-none m-0 px-6 pb-6 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2 text-sm">
-										{olderSessions.map(s => (
-											<li class="flex flex-col items-start gap-2 border-t border-[var(--border)] py-3">
-												<a href={s.sessionUrl} target="_blank" rel="noopener noreferrer" class="text-[var(--text-secondary)] no-underline! hover:text-[var(--accent-text)] transition-colors">{s.title}</a>
-												<div class="flex flex-wrap items-center gap-x-4 gap-y-1">
-													<span class="text-xs text-[var(--text-secondary)]">{abstractLanguage(s)}</span>
-													<a href={inviteFor(s.title)} class="font-semibold">
-														Invite me for this talk<span class="sr-only">: {s.title}</span>
-													</a>
-												</div>
-											</li>
-										))}
-									</ul>
-								</details>
-							)}
-						</section>
-					)}
-				</div>
-			)}
-		</main>
-
+				<img src="/img/speaking-invitation.webp" alt="" width="528" height="590" loading="lazy" />
+			</section>
+		</div>
+	</main>
 </BaseLayout>
 
 <style>
-	@media (min-width: 960px) {
-		:global(.speaking-intro .page-header-grid) {
-			grid-template-columns: 1fr 1fr;
-			align-items: center;
-			gap: 3rem;
-		}
+	.agenda {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1.25rem;
+		color: var(--text-secondary);
 	}
-	.booking {
-		position: relative;
-		isolation: isolate;
-		overflow: hidden;
-		border-radius: var(--radius-card);
-		background: #f7f4ec;
-		color: #101723;
-		padding: clamp(1.25rem, 3vw, 2.25rem);
+	.agenda p { color: inherit; }
+	.event, article, details { border-top: 1px solid var(--border); }
+	.event, article { padding-block: 1.5rem; }
+	.event { display: grid; grid-template-columns: minmax(0, 1fr); align-items: baseline; gap: .375rem 1.25rem; }
+	.event a { overflow-wrap: anywhere; justify-self: start; max-width: 100%; }
+	summary { padding-block: 1rem; cursor: pointer; color: var(--text-primary); font-weight: 600; }
+	summary:hover { color: var(--accent-text); }
+	.booking { padding-bottom: 0; }
+	.booking > div { padding-bottom: 2rem; }
+	.booking h2 { font-size: clamp(1.75rem, 4vw, 3.25rem); }
+	.booking img { align-self: end; max-width: min(100%, 16rem); }
+	@media (min-width: 40rem) {
+		.event { grid-template-columns: 8rem minmax(0, 1fr) auto; }
 	}
-	.booking h2 {
-		color: inherit;
-		font-size: clamp(1.75rem, 3vw, 2.125rem);
-		line-height: 1.05;
-		margin-bottom: 0.875rem;
-		letter-spacing: -0.035em;
-	}
-	.booking p { color: #344155; max-width: min(62%, 28ch); margin-bottom: 1.25rem; }
-	.booking img {
-		position: absolute;
-		z-index: -1;
-		bottom: 0;
-		right: 4%;
-		width: min(35%, 11rem);
-		border-radius: 0;
-	}
-	.booking .btn-primary { color: white; background: #101723; }
-	.booking .kit-link {
-		color: inherit;
-		border-bottom: 2px solid #0f766e;
-		font-size: var(--text-sm);
-		font-weight: 600;
-	}
-	.booking .btn-primary:hover { background: #0f766e; }
-	.booking .kit-link:hover { color: #0f766e; }
-	.booking a:focus-visible { outline-color: #0f766e; }
-	@media (max-width: 430px) {
-		.booking img { right: 0; width: 29%; }
-		.booking .btn-primary { padding-inline: 1rem; }
-		.booking p { max-width: 24ch; }
+	@media (min-width: 52rem) {
+		.agenda { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: clamp(2rem, 6vw, 6rem); }
 	}
 </style>

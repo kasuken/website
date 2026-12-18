@@ -2,7 +2,6 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import BaseHead from '../../components/BaseHead.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
-import StatCard from '../../components/StatCard.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import { getEntry } from 'astro:content';
 import { getArticles, tagUrl } from '../../lib/articles';
@@ -21,51 +20,50 @@ const stats = !tag && articles.length > 0 && (await getEntry('blog', 'devto-stat
 <BaseHead title={tag ? `Writing about #${tag}` : 'Writing'} description="Articles and tutorials by Emanuele Bartolesi." />
   </Fragment>
 		
-		<main class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-12 md:py-20">
+		<main class="site-container page-content">
 			<PageHeader
 				title="Writing"
 				description="Thoughts, tutorials, and insights on modern web development, architecture, and tech lifestyle."
 				breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Learn', href: '/blog' }, { label: 'Writing' }]}
+				class="mb-7!"
 			>
-				<p slot="afterDescription" class="mb-0 break-words">
-					{allPosts.length} {allPosts.length === 1 ? 'post' : 'posts'}{tag && <> tagged <strong>#{tag}</strong>. <a href="/blog">All posts</a></>}
+				<p slot="afterDescription" class="flex flex-wrap gap-x-5 gap-y-1 text-sm text-[var(--text-secondary)] mb-0">
+					<span class="min-w-0">{allPosts.length} {allPosts.length === 1 ? 'post' : 'posts'}{tag && <> tagged <strong>#{tag}</strong>. <a class="underline" href="/blog">All posts</a></>}</span>
+					{stats && 'totalReactions' in stats && 'totalComments' in stats && (
+						<>
+							<span>{Number(stats.totalReactions).toLocaleString('en-US')} reactions</span>
+							<span>{Number(stats.totalComments).toLocaleString('en-US')} comments</span>
+						</>
+					)}
 				</p>
-				{stats && 'totalPosts' in stats && 'totalReactions' in stats && 'totalComments' in stats && (
-				<div slot="metadata" class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl">
-					<StatCard value={Number(stats.totalPosts)} label="Articles" />
-					<StatCard value={Number(stats.totalReactions)} label="Reactions" />
-					<StatCard value={Number(stats.totalComments)} label="Comments" />
-				</div>
-				)}
 			</PageHeader>
 
-			<form action="/blog" class="mb-8 flex items-center flex-wrap gap-3">
+			<form action="/blog" class="border-y border-[var(--border)] py-4 mb-8 flex items-center flex-wrap gap-3">
 				<label for="tag" class="font-semibold">Topic</label>
 				<select id="tag" name="tag" class="max-w-full bg-[var(--background-secondary)] border border-[var(--border)] rounded-md py-3 px-4">
 					<option value="">All tags</option>
 					{tags.map((item) => <option value={item} selected={item.toLowerCase() === tag}>#{item}</option>)}
 				</select>
 				<button class="btn-secondary">Filter posts</button>
-				<a href="/archive" class="sm:ml-auto">Archived tutorials</a>
+				<a href="/archive" class="action-link sm:ms-auto">Archived tutorials</a>
 			</form>
 			<section>
 				{allPosts.length > 0 ? (
-					<ul class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 list-none p-0 m-0">
+					<ul class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 list-none p-0 m-0">
 						{/* First Post (Featured) */}
 						<li class="col-span-1 md:col-span-2 lg:col-span-3">
 							<div class="relative group flex flex-col md:flex-row bg-[var(--background-secondary)] border border-[var(--border)] rounded-[var(--radius-card)] overflow-hidden hover:border-[var(--accent)] hover:shadow-md transition-all duration-200">
-								<div class="md:w-1/2 lg:w-3/5 overflow-hidden">
+								<div class="md:w-1/2 overflow-hidden flex items-center">
 									<img
-										width={720}
-										height={360}
+										width={1000}
+										height={420}
 										src={allPosts[0].data.heroImage || blogFallbackImage}
 										alt=""
-										class="w-full h-full object-cover rounded-none aspect-video md:aspect-auto group-hover:scale-[1.03] transition-transform duration-500"
+										class="w-full h-auto rounded-none"
 									/>
 								</div>
-								<div class="md:w-1/2 lg:w-2/5 p-8 lg:p-12 flex flex-col justify-center">
+								<div class="md:w-1/2 p-5 lg:p-8 flex flex-col justify-center">
 									<div class="flex flex-wrap items-center gap-x-6 gap-y-2 mb-4 mono-label">
-										<span class="text-[var(--accent-text)]!">Latest dispatch</span>
 										<FormattedDate date={allPosts[0].data.pubDate} />
 										{allPosts[0].data.readingTimeMinutes && (
 											<span>{allPosts[0].data.readingTimeMinutes} min read</span>
@@ -84,7 +82,7 @@ const stats = !tag && articles.length > 0 && (await getEntry('blog', 'devto-stat
 											))}
 										</div>
 									)}
-									<div class="mt-auto font-semibold text-sm text-[var(--accent-text)] flex items-center gap-2 group-hover:gap-3 transition-all">
+									<div class="font-semibold text-sm text-[var(--accent-text)] flex items-center gap-2 group-hover:gap-3 transition-all">
 										Read article <span aria-hidden="true">→</span>
 									</div>
 								</div>
@@ -95,13 +93,13 @@ const stats = !tag && articles.length > 0 && (await getEntry('blog', 'devto-stat
 						{allPosts.slice(1).map((post) => (
 							<li class="flex">
 								<div class="relative group w-full flex flex-col bg-[var(--background-secondary)] border border-[var(--border)] rounded-[var(--radius-card)] overflow-hidden hover:border-[var(--accent)] hover:shadow-md hover:-translate-y-[3px] transition-all duration-200">
-									<div class="overflow-hidden aspect-video border-b border-[var(--border)]">
+									<div class="overflow-hidden aspect-[1000/420] border-b border-[var(--border)]">
 										<img
 											width={720}
 											height={360}
 											src={post.data.heroImage || blogFallbackImage}
 											alt=""
-											class="w-full h-full object-cover rounded-none group-hover:scale-[1.03] transition-transform duration-500"
+											class="w-full h-full object-contain rounded-none"
 											loading="lazy"
 										/>
 									</div>

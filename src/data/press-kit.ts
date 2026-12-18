@@ -6,7 +6,7 @@ export const PHOTOS = [
 	{ id: 'experts-live', name: 'Experts Live Europe', position: '20% 10%', alt: 'Emanuele presenting against the purple Experts Live Europe backdrop', caption: 'On stage at Experts Live Europe, 2024' },
 	{ id: 'codemotion', name: 'Codemotion', position: '37% 12%', alt: 'Black and white photo of Emanuele raising his hand while speaking into a microphone', caption: 'A show of hands at Codemotion, 2024' },
 	{ id: 'keynote', name: 'Wide stage view', position: '56% 60%', alt: 'Emanuele standing in front of a large illuminated screen at AI Netherlands', caption: 'The stage at AI Netherlands, 2026' },
-];
+] as const;
 
 export const SPEAKER_FACTS = [
 	{ label: 'Based in', value: 'Zurich, Switzerland' },

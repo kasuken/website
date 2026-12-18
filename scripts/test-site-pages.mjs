@@ -77,6 +77,26 @@ test('mobile search keeps page results available when article loading fails and 
   await page.waitForURL('**/blog/generate-random-numbers-*/');
 });
 
+test('a homepage promotion opens the right product and its additional screenshots work by keyboard', async (t) => {
+  const page = await openPage(t, { viewport: { width: 390, height: 844 } });
+  await page.goto('/');
+  await page.locator('main a[href="/products#learnstack"]').click();
+  await page.waitForURL('**/products#learnstack');
+  await page.evaluate(() => document.fonts.ready);
+  const product = page.locator('main section:target');
+  const top = await product.evaluate((el) => el.getBoundingClientRect().top);
+  assert.ok(top >= await page.locator('.site-header').evaluate((el) => el.getBoundingClientRect().bottom));
+  assert.ok(top < page.viewportSize().height);
+  const extra = product.locator('details .product-shot').first();
+  assert.ok(await extra.isHidden());
+  await product.locator('summary').press('Enter');
+  await extra.press('Enter');
+  const preview = page.getByRole('dialog', { name: 'Screenshot preview' });
+  assert.equal(await preview.locator('img').getAttribute('src'), await extra.locator('img').getAttribute('src'));
+  await page.keyboard.press('Escape');
+  assert.ok(await preview.isHidden());
+});
+
 test('card and article tags lead to shareable topic views without JavaScript', async (t) => {
   const page = await openPage(t, { javaScriptEnabled: false });
   await page.goto('/blog');

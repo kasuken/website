@@ -4,6 +4,7 @@ import BaseHead from '../components/BaseHead.astro';
 import ProductMark from '../components/ProductMark.astro';
 import ScreenshotLightbox from '../components/ScreenshotLightbox.astro';
 import PageHeader from '../components/PageHeader.astro';
+import Icon from '../components/Icon.astro';
 import { products } from '../data/products.ts';
 import { SITE_TITLE } from '../consts';
 
@@ -22,296 +23,179 @@ const softwareJsonLd = products.map((product) => ({
 	url: product.site ?? new URL(`/products/${product.slug}`, Astro.site).href,
 	author: { '@type': 'Person', name: 'Emanuele Bartolesi' },
 }));
-
-const arrow = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>`;
-const check = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><polyline points="20 6 9 17 4 12"/></svg>`;
 ---
 
-<BaseLayout bodyClass="bg-[var(--background)] text-[var(--text-primary)] antialiased">
-  <Fragment slot="head">
-<BaseHead title={title} description={description} />
+<BaseLayout>
+	<Fragment slot="head">
+		<BaseHead title={title} description={description} />
 		<script type="application/ld+json" set:html={JSON.stringify(softwareJsonLd)} />
-  </Fragment>
-		<main class="w-full max-w-6xl mx-auto px-6 py-12 md:py-20">
+	</Fragment>
+	<main class="site-container page-content">
+		<PageHeader
+			title="Products"
+			description="I built the tools I wanted for everything from organising notes to tracking training sessions. Most run on .NET 10 and Blazor."
+			breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Work', href: '/products' }, { label: 'Products' }]}
+			class="mb-6!"
+		>
+			<Fragment slot="heading">Products I’ve <em>built</em></Fragment>
+		</PageHeader>
+		<nav aria-label="Jump to a product" class="flex flex-wrap items-center gap-x-5 gap-y-1 py-3 border-y border-[var(--border)] mb-7">
+			{products.map((product) => (
+				<a href={`#${product.slug}`} data-product={product.slug} class="py-1 text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--p-ink)] hover:underline">
+					{product.name}
+				</a>
+			))}
+			<a href="#compare-heading" class="action-link md:ms-auto">Compare all {products.length}</a>
+		</nav>
 
-			<PageHeader
-				title="Products"
-				description="I kept hitting the same wall — notes, money, reading lists, GitHub notifications, passwords, training plans, wellbeing check-ins, placeholder images and the people I mean to stay in touch with all pile up faster than they turn into anything useful. So I built the tools I wanted. Most run on .NET 10 and Blazor. Many have public repositories; Lapfolio's repository is private."
-				breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Work', href: '/products' }, { label: 'Products' }]}
-			>
-				<Fragment slot="heading">
-					{products.length} products, one <em>obsession</em>: turning input into output.
-				</Fragment>
-				<nav slot="actions" aria-label="Jump to a product" class="flex flex-wrap gap-3">
-					{products.map((product) => (
-						<a
-							href={`#${product.slug}`}
-							data-product={product.slug}
-							class="group inline-flex items-center gap-2.5 pl-2.5 pr-4 py-2 rounded-[var(--radius-pill)] border border-[var(--border)] no-underline! text-sm font-semibold text-[var(--text-primary)]! hover:border-[var(--p)] hover:bg-[var(--p-tint)] transition-colors"
-						>
-							<span class="w-6 h-6 text-[var(--p)]">
-								<ProductMark slug={product.slug} />
-							</span>
-							{product.name}
-						</a>
-					))}
-				</nav>
-			</PageHeader>
-
-			<!-- Products -->
-			<div class="space-y-20 md:space-y-28">
-				{products.map((product) => (
+		<div class="product-grid grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+			{products.map((product, index) => {
+				const [cover, ...gallery] = product.screenshots ?? [];
+				return (
 					<section
 						id={product.slug}
 						data-product={product.slug}
 						aria-labelledby={`${product.slug}-name`}
-						class="scroll-mt-36"
+						class="product flex flex-col scroll-mt-36"
 					>
-						<!-- Product header -->
-						<div class="flex flex-col sm:flex-row sm:items-center gap-6 pb-8 mb-8 border-b border-[var(--p-edge)]">
-							<span
-								data-reveal
-								class="w-16 h-16 md:w-20 md:h-20 shrink-0 flex items-center justify-center rounded-[var(--radius-card)] bg-[var(--p-tint)] text-[var(--p)] border border-[var(--p-edge)] p-3.5 md:p-4"
-							>
-								<ProductMark slug={product.slug} />
-							</span>
-
-							<div class="min-w-0">
-								<div class="flex flex-wrap items-center gap-x-4 gap-y-2 mb-2">
-									<h2
-										id={`${product.slug}-name`}
-										class="font-display text-4xl md:text-5xl mb-0! text-[var(--text-primary)]"
-									>
-										<a href={`/products/${product.slug}`} class="no-underline! text-[var(--text-primary)]! hover:text-[var(--p-ink)]! transition-colors">{product.name}</a>
-									</h2>
-									<span class="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)] border border-[var(--border)] rounded-[var(--radius-pill)] px-2.5 py-1">
-										<span
-											class={`w-1.5 h-1.5 rounded-full ${product.status === 'Live' ? 'bg-[var(--p)]' : 'border border-current'}`}
-											aria-hidden="true"
-										></span>
-										{product.status}
-									</span>
-								</div>
-								<p class="text-xl md:text-2xl text-[var(--p-ink)] font-medium mb-0! max-w-[50ch]">
-									{product.tagline}
-								</p>
-							</div>
-						</div>
-
-						<div class="grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] gap-10 lg:gap-16">
-							<!-- Narrative -->
-							<div>
-								<p class="text-[var(--text-secondary)] text-lg leading-relaxed max-w-[68ch]">
-									{product.summary}
-								</p>
-
-								<div class="rounded-[var(--radius-card)] bg-[var(--background-secondary)] border border-[var(--border)] p-6 mb-8">
-									<h3 class="font-display text-sm font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2!">
-										The problem
-									</h3>
-									<p class="text-[var(--text-primary)] text-lg mb-0! max-w-[56ch]">
-										{product.problem}
-									</p>
-								</div>
-
-								<h3 class="font-display text-sm font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-3!">
-									Built with
-								</h3>
-								<ul class="flex flex-wrap gap-2 list-none p-0 m-0 mb-8">
-									{product.stack.map((tech) => (
-										<li class="text-sm font-medium text-[var(--text-secondary)] bg-[var(--background-secondary)] border border-[var(--border)] rounded-[var(--radius-pill)] px-3 py-1.5">
-											{tech}
-										</li>
-									))}
-								</ul>
-
-								<div class="flex flex-wrap items-center gap-3">
-									<a
-										href={`/products/${product.slug}`}
-										class="inline-flex items-center gap-2 px-6 py-3 rounded-[var(--radius-pill)] text-sm font-semibold no-underline! text-[var(--text-primary)]! border border-[var(--border)] hover:border-[var(--p)] hover:text-[var(--p-ink)]! transition-colors"
-									>
-										{product.name} page
-										<span set:html={arrow} />
-									</a>
-									{product.site && (
-										<a
-											href={product.site}
-											target="_blank"
-											rel="noopener noreferrer"
-											class="inline-flex items-center gap-2 px-6 py-3 rounded-[var(--radius-pill)] text-sm font-semibold no-underline! bg-[var(--p-solid)] text-[var(--p-on)]! hover:brightness-110 hover:-translate-y-px transition-[filter,transform] duration-200"
-										>
-											Open {product.name}
-											<span set:html={arrow} />
-										</a>
-									)}
-									{product.repo && <a
-										href={product.repo}
-										target="_blank"
-										rel="noopener noreferrer"
-										class="inline-flex items-center gap-2 px-6 py-3 rounded-[var(--radius-pill)] text-sm font-semibold no-underline! text-[var(--text-primary)]! border border-[var(--border)] hover:border-[var(--p)] hover:text-[var(--p-ink)]! transition-colors"
-									>
-										<svg viewBox="0 0 16 16" fill="currentColor" class="w-4 h-4" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg>
-										View source
-									</a>}
-								</div>
-							</div>
-
-							<!-- Capabilities -->
-							<div>
-								<h3 class="font-display text-sm font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-5!">
-									What it does
-								</h3>
-								<ul class="list-none p-0 m-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-x-8 gap-y-0">
-									{product.features.map((feature, i) => (
-										<li
-											data-reveal
-											style={`--reveal-delay: ${Math.min(i, 5) * 60}ms`}
-											class="flex items-start gap-3 py-3 border-b border-[var(--border)] text-[var(--text-secondary)]"
-										>
-											<span
-												class="mt-1 shrink-0 w-5 h-5 rounded-[var(--radius-pill)] bg-[var(--p-tint)] text-[var(--p-ink)] flex items-center justify-center"
-												set:html={check}
-												aria-hidden="true"
-											/>
-											<span class="min-w-0">{feature}</span>
-										</li>
-									))}
-								</ul>
-							</div>
-						</div>
-
-						{product.screenshots && product.screenshots.length > 0 && (
-							<div class="mt-12 md:mt-16">
-								<h3 class="font-display text-sm font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-5!">
-									Screenshots
-								</h3>
-								<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-5">
-									{product.screenshots.map((shot) => (
-										<button
-											type="button"
-											class="product-shot group block w-full text-left aspect-[16/10] overflow-hidden rounded-[var(--radius-card)] border border-[var(--p-edge)] bg-[var(--background-secondary)] hover:border-[var(--p)] transition-colors cursor-zoom-in"
-											data-src={shot.src}
-											data-alt={shot.alt}
-										>
-											<img
-												src={shot.src}
-												alt={shot.alt}
-												width={shot.w}
-												height={shot.h}
-												loading="lazy"
-												class="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
-											/>
-										</button>
-									))}
-								</div>
+						{cover ? (
+							<button type="button" class="product-shot" data-src={cover.src} data-alt={cover.alt}>
+								<img src={cover.src} alt={cover.alt} width={cover.w} height={cover.h} loading={index < 3 ? 'eager' : 'lazy'} />
+							</button>
+						) : (
+							<div class="aspect-video grid place-items-center bg-[var(--p-tint)] text-[var(--p)]">
+								<span class="size-20"><ProductMark slug={product.slug} /></span>
 							</div>
 						)}
+						<div class="p-5 flex flex-col flex-1">
+							<div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+								<h2 id={`${product.slug}-name`} class="text-2xl mb-0">
+									<a href={`/products/${product.slug}`} class="inline-flex items-center gap-2 text-[var(--text-primary)] hover:text-[var(--p-ink)]">
+										{product.name} <Icon name="arrow-right" class="size-4" />
+									</a>
+								</h2>
+								<span class="text-xs font-semibold text-[var(--p-ink)]">{product.status}</span>
+							</div>
+							<p class="mb-3">{product.tagline}</p>
+							<p class="text-[var(--text-secondary)] text-sm mb-4">{product.stack.join(' · ')}</p>
+							<div class="flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold mt-auto">
+								<a href={`/products/${product.slug}`}>Details<span class="sr-only"> about {product.name}</span></a>
+								{product.site && <a href={product.site} target="_blank" rel="noopener noreferrer">Open {product.name}</a>}
+								{product.repo && <a href={product.repo} target="_blank" rel="noopener noreferrer">View source<span class="sr-only"> for {product.name}</span></a>}
+							</div>
+							<details class="border-t border-[var(--border)] mt-4">
+								<summary class="cursor-pointer font-semibold text-sm pt-4">
+									Features{gallery.length > 0 && ` and ${gallery.length} more screenshot${gallery.length === 1 ? '' : 's'}`}
+								</summary>
+								{gallery.length > 0 && (
+									<div class="grid grid-cols-2 gap-2 mt-4">
+										{gallery.map(shot => (
+											<button type="button" class="product-shot" data-src={shot.src} data-alt={shot.alt}>
+												<img src={shot.src} alt={shot.alt} width={shot.w} height={shot.h} loading="lazy" />
+											</button>
+										))}
+									</div>
+								)}
+								<h3 class="text-lg mt-5 mb-2">The problem</h3>
+								<p class="text-sm">{product.problem}</p>
+								<h3 class="text-lg mb-2">What it does</h3>
+								<p class="text-sm mb-3">{product.summary}</p>
+								<ul class="text-sm text-[var(--text-secondary)] list-disc ps-5 space-y-2">
+									{product.features.map(feature => <li>{feature}</li>)}
+								</ul>
+							</details>
+						</div>
 					</section>
-				))}
-			</div>
+				);
+			})}
+		</div>
 
-			<!-- Comparison -->
-			<section aria-labelledby="compare-heading" class="mt-24 md:mt-32 pt-12 border-t border-[var(--border)]">
-				<h2 id="compare-heading" class="font-display text-3xl md:text-4xl text-[var(--text-primary)] mb-4">
-					Which one is for you?
-				</h2>
-				<p class="text-lg text-[var(--text-secondary)] max-w-[64ch] mb-10">
-					{liveCount === products.length
-						? `All ${products.length} are live today.`
-						: `${liveCount} of the ${products.length} are live today; the rest are on the way.`}
-					{' '}Most share a .NET and Blazor stack, and each solves a
-					different problem.
-				</p>
+		<section aria-labelledby="compare-heading" class="mt-16">
+			<h2 id="compare-heading" class="scroll-mt-36 mb-4">Which one is for you?</h2>
+			<p class="text-lg text-[var(--text-secondary)] max-w-[64ch]">
+				{liveCount === products.length
+					? `All ${products.length} are live today.`
+					: `${liveCount} of the ${products.length} are live today; the rest are on the way.`}
+				{' '}Most share a .NET and Blazor stack, and each solves a different problem.
+			</p>
 
-				<div class="overflow-x-auto -mx-6 px-6">
-					<table class="w-full min-w-[40rem] text-left border-collapse">
-						<caption class="sr-only">
-							The products compared by what they are best for and their current status
-						</caption>
-						<thead>
-							<tr>
-								<th scope="col" class="font-display text-sm uppercase tracking-wider text-[var(--text-secondary)] pb-3">Product</th>
-								<th scope="col" class="font-display text-sm uppercase tracking-wider text-[var(--text-secondary)] pb-3">Reach for it when</th>
-								<th scope="col" class="font-display text-sm uppercase tracking-wider text-[var(--text-secondary)] pb-3 whitespace-nowrap">Status</th>
-							</tr>
-						</thead>
-						<tbody>
-							{products.map((product) => (
-								<tr data-product={product.slug} class="group hover:bg-[var(--p-tint)] transition-colors">
-									<th scope="row" class="align-middle py-5 pr-6 font-normal">
-										<a href={`/products/${product.slug}`} class="inline-flex items-center gap-3 no-underline! text-[var(--text-primary)]! hover:text-[var(--p-ink)]! transition-colors">
-											<span class="w-8 h-8 shrink-0 p-1.5 rounded-[var(--radius-sm)] bg-[var(--p-tint)] text-[var(--p)] border border-[var(--p-edge)]">
-												<ProductMark slug={product.slug} />
-											</span>
-											<span class="font-display text-lg font-semibold">{product.name}</span>
-										</a>
-									</th>
-									<td class="align-middle py-5 pr-6 text-[var(--text-secondary)]">{product.bestFor}</td>
-									<td class="align-middle py-5 whitespace-nowrap">
-										<span class="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)]">
-											<span
-												class={`w-1.5 h-1.5 rounded-full ${product.status === 'Live' ? 'bg-[var(--p)]' : 'border border-current'}`}
-												aria-hidden="true"
-											></span>
-											{product.status}
+			<div class="overflow-x-auto" tabindex="0" role="region" aria-labelledby="compare-heading">
+				<table class="min-w-[40rem] my-0">
+					<caption class="sr-only">The products compared by what they are best for and their current status</caption>
+					<thead>
+						<tr>
+							<th scope="col">Product</th>
+							<th scope="col">Reach for it when</th>
+							<th scope="col">Status</th>
+						</tr>
+					</thead>
+					<tbody>
+						{products.map((product) => (
+							<tr data-product={product.slug} class="hover:bg-[var(--p-tint)]">
+								<th scope="row">
+									<a href={`/products/${product.slug}`} class="inline-flex items-center gap-3 text-[var(--text-primary)] hover:text-[var(--p-ink)]">
+										<span class="size-8 shrink-0 p-1.5 rounded-[var(--radius-sm)] bg-[var(--p-tint)] text-[var(--p)]">
+											<ProductMark slug={product.slug} />
 										</span>
-									</td>
-								</tr>
-							))}
-						</tbody>
-					</table>
-				</div>
-			</section>
+										{product.name}
+									</a>
+								</th>
+								<td class="text-[var(--text-secondary)]">{product.bestFor}</td>
+								<td class="whitespace-nowrap text-sm font-semibold">{product.status}</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+			</div>
+		</section>
 
-			<!-- Closing CTA -->
-			<section class="mt-20 md:mt-28 mb-24 rounded-[var(--radius-card)] bg-[var(--text-primary)] text-[var(--background)] p-10 md:p-14">
-				<h2 class="font-display text-3xl md:text-4xl tracking-tight mb-4 text-[var(--background)]">
-					Building these in public
-				</h2>
-				<p class="text-lg leading-relaxed max-w-[60ch] text-[var(--background)]/80 mb-8">
-					I write about the decisions behind these products — the architecture,
-					the mistakes, and what shipping solo actually costs. The newsletter is
-					where that lands first.
-				</p>
-				<div class="flex flex-wrap gap-4">
-					<a
-						href="/newsletter"
-						class="inline-flex items-center gap-2 px-7 py-3.5 bg-[var(--accent)] text-[var(--on-accent)]! rounded-[var(--radius-pill)] text-sm font-semibold no-underline! hover:brightness-110 hover:-translate-y-px transition-[filter,transform] duration-200"
-					>
-						Subscribe
-						<span set:html={arrow} />
-					</a>
-					<a
-						href="/millionjourney"
-						class="inline-flex items-center gap-2 px-7 py-3.5 rounded-[var(--radius-pill)] text-sm font-semibold no-underline! text-[var(--background)]! border border-[var(--background)]/25 hover:bg-[var(--background)]/10 transition-colors"
-					>
-						Follow the revenue journey
-					</a>
-				</div>
-			</section>
-		</main>
-
-		<ScreenshotLightbox />
-
-		<script is:inline>
-			// Reliable jump to a #product anchor when arriving from another page. The
-			// browser's on-load fragment scroll can land short (sticky-header offset plus
-			// late-settling layout), so re-run it once after the page has settled.
-			(function () {
-				const jump = (behavior) => {
-					if (!location.hash) return;
-					var target;
-					try { target = document.querySelector(location.hash); } catch (e) { return; }
-					if (target) target.scrollIntoView({ block: "start", behavior: behavior || "instant" });
-				};
-				if (location.hash) {
-					window.addEventListener("load", function () {
-						jump("instant");
-						setTimeout(function () { jump("instant"); }, 120);
-					});
-				}
-				window.addEventListener("hashchange", function () { jump("smooth"); });
-			})();
-		</script>
-
+		<section class="page-panel mt-16">
+			<h2>Building these in public</h2>
+			<p class="max-w-[60ch] text-[var(--text-secondary)]">
+				I write about the decisions behind these products — the architecture,
+				the mistakes, and what shipping solo actually costs. The newsletter is
+				where that lands first.
+			</p>
+			<div class="flex flex-wrap items-center gap-5">
+				<a href="/newsletter" class="btn-primary">Subscribe <Icon name="arrow-right" class="size-4" /></a>
+				<a href="/millionjourney" class="action-link">Follow the revenue journey</a>
+			</div>
+		</section>
+	</main>
+	<ScreenshotLightbox />
 </BaseLayout>
+
+<style>
+	.product {
+		background: var(--background-secondary);
+		border: 1px solid var(--border);
+		border-radius: var(--radius-card);
+	}
+	.product:target { outline: 2px solid var(--p-ink); outline-offset: 3px; }
+	.product-grid:has(details[open]) { align-items: start; }
+	.product a:hover, .product summary:hover { text-decoration: underline; text-underline-offset: .2em; }
+	.product-shot {
+		position: relative;
+		display: block;
+		flex-shrink: 0;
+		min-height: 0;
+		width: 100%;
+		aspect-ratio: 16 / 9;
+		cursor: zoom-in;
+		background: var(--p-tint);
+		border-radius: var(--radius-md);
+	}
+	.product > :first-child { border-radius: var(--radius-card) var(--radius-card) 0 0; }
+	.product-shot img {
+		position: absolute;
+		inset: 0;
+		display: block;
+		width: 100%;
+		height: 100%;
+		border-radius: inherit;
+		object-fit: cover;
+		object-position: top;
+	}
+	.product-shot:hover { outline: 2px solid var(--p-ink); }
+	th, td { text-align: start; }
+</style>

@@ -208,10 +208,10 @@ A fast, modern, SEO-optimized personal site — home to a product catalogue, a p
 ## 🌟 Key Pages
 
 ### 🏠 **Homepage** (`/`)
-Hero linking to the product catalogue, a product ledger with direct detail links, editorial links to the rest of the site, and the latest blog posts.
+Photo introduction, featured resources, latest article and speaking links, a compact product ledger, recent writing, newsletter and exploration links.
 
 ### 🧩 **Products** (`/products`)
-What each product does, the problem it solves, its capabilities and stack, plus jump navigation, galleries and a comparison table.
+Screenshot-led catalogue with jump navigation, status, stack and product links. Expand each entry for features and additional screenshots, or compare the products in the table.
 
 ### 📝 **Blog** (`/blog`)
 Articles synchronized from Dev.to, with reading time, reactions and an RSS feed.
