@@ -1,0 +1,77 @@
+<div data-preferences hidden>
+	<div class="flex gap-x-6 gap-y-1 items-center flex-wrap">
+		<label><input type="checkbox" id="interaction-sounds" /> Sound effects</label>
+		<label class="cursor-setting"><input type="checkbox" id="custom-cursor" /> Accent cursor</label>
+	</div>
+	<p role="status" class="text-sm mb-0 empty:hidden"></p>
+</div>
+
+<style>
+	label {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		min-height: 2.75rem;
+		cursor: pointer;
+		color: var(--text-secondary);
+	}
+	input { accent-color: var(--accent-text); width: 1rem; height: 1rem; }
+	.cursor-setting { display: none; }
+	@media (hover: hover) and (pointer: fine) and (forced-colors: none) and (prefers-contrast: no-preference) and (prefers-reduced-motion: no-preference) {
+		.cursor-setting { display: inline-flex; }
+		/* Limit the accent to page gutters. Content keeps its native text and control cursors. */
+		:global(html[data-accent-cursor] body) { cursor: url('/img/accent-cursor.svg') 3 2, auto; }
+		:global(html[data-accent-cursor] body > :not(main)),
+		:global(html[data-accent-cursor] main > :not(a, button, input, textarea, select, label)) { cursor: auto; }
+	}
+</style>
+
+<script>
+	const preferences = document.querySelector<HTMLElement>('[data-preferences]');
+	const sounds = document.querySelector<HTMLInputElement>('#interaction-sounds');
+	const cursor = document.querySelector<HTMLInputElement>('#custom-cursor');
+	const feedback = preferences?.querySelector<HTMLElement>('[role="status"]');
+	if (preferences && sounds && cursor && feedback) {
+		preferences.hidden = false;
+		for (const input of [sounds, cursor]) {
+			try {
+				input.checked = localStorage.getItem(input.id) === 'on';
+			} catch {
+				feedback.textContent = 'Preferences only apply on this page because browser storage is unavailable.';
+			}
+			input.addEventListener('change', () => {
+				try {
+					localStorage.setItem(input.id, input.checked ? 'on' : 'off');
+				} catch {
+					feedback.textContent = 'Could not save this preference. It applies to this page only.';
+				}
+			});
+		}
+		const updateCursor = () => document.documentElement.toggleAttribute('data-accent-cursor', cursor.checked);
+		cursor.addEventListener('change', updateCursor);
+		updateCursor();
+
+		let audio: AudioContext | undefined;
+		document.addEventListener('click', async (event) => {
+			if (!sounds.checked || !event.isTrusted || !(event.target instanceof Element)) return;
+			if (!event.target.closest('#interaction-sounds, .theme-toggle, [data-command-open], [data-command-close]')) return;
+			try {
+				audio ??= new AudioContext();
+				if (audio.state === 'suspended') await audio.resume();
+				if (!sounds.checked) return;
+				const tone = audio.createOscillator();
+				const volume = audio.createGain();
+				const start = audio.currentTime;
+				tone.frequency.value = 620;
+				volume.gain.setValueAtTime(0, start);
+				volume.gain.linearRampToValueAtTime(0.035, start + 0.005);
+				volume.gain.exponentialRampToValueAtTime(0.0001, start + 0.08);
+				tone.connect(volume).connect(audio.destination);
+				tone.start(start);
+				tone.stop(start + 0.09);
+			} catch {
+				feedback.textContent = 'Sound effects are unavailable in this browser.';
+			}
+		});
+	}
+</script>

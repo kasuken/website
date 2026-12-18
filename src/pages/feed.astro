@@ -1,0 +1,21 @@
+---
+export const prerender = false;
+import SitePage from '../layouts/SitePage.astro';
+import FormattedDate from '../components/FormattedDate.astro';
+import { getArticles } from '../lib/articles';
+const posts = (await getArticles()).slice(0, 12);
+const feedUrl = new URL('/rss.xml', Astro.site).href;
+---
+
+<SitePage title="Subscribe by RSS" description="Get new articles in your feed reader. Copy the address below, choose Add feed in your reader and paste the address there.">
+	<p><code class="break-all">{feedUrl}</code></p>
+	<p><a href="/rss.xml?raw=1">View the XML feed</a></p>
+	<h2>Recent writing</h2>
+	<ul class="rows">
+		{posts.map(({ id, data }) => (
+			<li><a href={`/blog/${id}/`}>{data.title}</a><FormattedDate date={data.pubDate} /></li>
+		))}
+	</ul>
+	{!posts.length && <p>Recent articles are temporarily unavailable.</p>}
+	<a href="/blog">All writing</a>
+</SitePage>

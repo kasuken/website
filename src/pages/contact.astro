@@ -1,9 +1,10 @@
 ---
+import BaseLayout from '../layouts/BaseLayout.astro';
 import BaseHead from '../components/BaseHead.astro';
-import Footer from '../components/Footer.astro';
-import Header from '../components/Header.astro';
+import ContactForm from '../components/ContactForm.astro';
 import Icon from '../components/Icon.astro';
 import { CONTACT_FORM_ENDPOINT } from '../consts';
+import { SPEAKER_FACTS } from '../data/press-kit';
 
 // Until a form endpoint is configured the page still works: it shows the
 // direct channels and leaves the form out rather than rendering one that
@@ -11,26 +12,17 @@ import { CONTACT_FORM_ENDPOINT } from '../consts';
 const hasForm = CONTACT_FORM_ENDPOINT.length > 0;
 
 const reasons = [
+	'General message',
 	'A talk at a conference or meetup',
 	'A workshop or team training',
 	'A podcast, livestream, or interview',
-	'Something else',
-];
-
-const facts = [
-	{ label: 'Based in', value: 'Zurich, Switzerland' },
-	{ label: 'Languages', value: 'English and Italian' },
-	{ label: 'Formats', value: 'In person and online' },
 ];
 ---
 
-<!doctype html>
-<html lang="en">
-	<head>
-		<BaseHead title="Contact and speaking invitations" description="Invite Emanuele Bartolesi to speak at your conference, meetup, or team event, or send a message about anything else." />
-	</head>
-	<body class="bg-[var(--background)] text-[var(--text-primary)] antialiased min-h-screen flex flex-col selection:bg-[var(--accent)] selection:text-[var(--background)]">
-		<Header />
+<BaseLayout bodyClass="bg-[var(--background)] text-[var(--text-primary)] antialiased min-h-screen flex flex-col selection:bg-[var(--accent)] selection:text-[var(--background)]">
+  <Fragment slot="head">
+<BaseHead title="Contact Emanuele Bartolesi" description="Send Emanuele Bartolesi a message about a project, a question or a collaboration." />
+  </Fragment>
 		<main class="flex-grow w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
 
 			<section class="max-w-3xl mb-16 md:mb-20">
@@ -38,14 +30,14 @@ const facts = [
 					Get in <em class="italic text-[var(--accent-text)]">touch</em>
 				</h1>
 				<p class="text-xl md:text-2xl text-[var(--text-secondary)] leading-relaxed max-w-[52ch] mb-0 reveal reveal-3">
-					Planning an event and want me on the programme? Tell me what it is, when, and who is in the room. Anything else is welcome too.
+					Send me a question or tell me about your project. Planning an event? <a href="/invite" class="underline">Invite me to speak</a>.
 				</p>
 			</section>
 
 			<section class="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-16">
 				<div class="md:col-span-7">
 					{hasForm ? (
-						<form id="contact-form" action={CONTACT_FORM_ENDPOINT} method="POST" class="contact-form">
+						<ContactForm id="contact" submitLabel="Send message">
 							<div class="field">
 								<label for="reason">What is it about?</label>
 								<select id="reason" name="reason">
@@ -76,17 +68,7 @@ const facts = [
 								<label for="message">Message</label>
 								<textarea id="message" name="message" rows="6" required></textarea>
 							</div>
-							<!-- Honeypot: hidden from people, filled in by bots. -->
-							<input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
-
-							<div class="flex flex-col sm:flex-row sm:items-center gap-4">
-								<button type="submit" class="btn-primary shrink-0 whitespace-nowrap">Send message</button>
-								<p class="text-sm text-[var(--text-secondary)] mb-0">
-									Sent through a form service; I use your details only to reply.
-								</p>
-							</div>
-							<p id="contact-status" role="status" class="text-sm font-semibold mb-0" hidden></p>
-						</form>
+						</ContactForm>
 					) : (
 						<div class="bg-[var(--background-secondary)] border border-[var(--border)] rounded-[var(--radius-card)] p-8 md:p-12">
 							<h2 class="font-display text-3xl text-[var(--text-primary)] mb-3">Message me on LinkedIn</h2>
@@ -104,7 +86,7 @@ const facts = [
 				<aside class="md:col-span-5">
 					<h2 class="font-display text-2xl text-[var(--text-primary)] mb-4">Good to know</h2>
 					<dl class="m-0 border-t border-[var(--border)] divide-y divide-[var(--border)] mb-10">
-						{facts.map((fact) => (
+						{SPEAKER_FACTS.map((fact) => (
 							<div class="flex items-baseline justify-between gap-4 py-3">
 								<dt class="text-[var(--text-secondary)]">{fact.label}</dt>
 								<dd class="m-0 font-semibold text-right">{fact.value}</dd>
@@ -151,51 +133,8 @@ const facts = [
 			</section>
 
 		</main>
-		<Footer />
-
-		{hasForm && (
-			<script is:inline>
-				// Send in place so the visitor stays on the page. If the request
-				// cannot be made at all, fall back to a normal form post.
-				(function () {
-					var form = document.getElementById('contact-form');
-					var status = document.getElementById('contact-status');
-					if (!form || !status || !window.fetch) return;
-
-					form.addEventListener('submit', function (event) {
-						event.preventDefault();
-						var button = form.querySelector('button[type="submit"]');
-						button.disabled = true;
-						status.hidden = false;
-						status.textContent = 'Sending…';
-
-						fetch(form.action, {
-							method: 'POST',
-							body: new FormData(form),
-							headers: { Accept: 'application/json' },
-						})
-							.then(function (response) {
-								if (!response.ok) throw new Error('HTTP ' + response.status);
-								form.reset();
-								status.textContent = 'Sent. I will reply by email.';
-							})
-							.catch(function () {
-								status.textContent = 'That did not go through. Please try again, or message me on LinkedIn.';
-							})
-							.finally(function () {
-								button.disabled = false;
-							});
-					});
-				})();
-			</script>
-		)}
 
 		<style>
-			.contact-form {
-				display: flex;
-				flex-direction: column;
-				gap: 1.5rem;
-			}
 			.field {
 				display: flex;
 				flex-direction: column;
@@ -237,5 +176,5 @@ const facts = [
 				border-color: var(--accent);
 			}
 		</style>
-	</body>
-</html>
+
+</BaseLayout>

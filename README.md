@@ -8,7 +8,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-Ready-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Deployment](https://img.shields.io/badge/Deployed%20on-AWS%20Amplify-FF9900?style=flat-square&logo=aws-amplify&logoColor=white)](https://aws.amazon.com/amplify/)
 
-A fast, modern, SEO-optimized personal site — home to five SaaS products, a public revenue journey, writing, speaking, and mentoring. Built with Astro, a token-driven design system, and a measured accessibility floor.
+A fast, modern, SEO-optimized personal site — home to a product catalogue, a public revenue journey, writing, speaking, and mentoring. Built with Astro, a token-driven design system, and a measured accessibility floor.
 
 ## 📸 Screenshots
 
@@ -18,7 +18,7 @@ A fast, modern, SEO-optimized personal site — home to five SaaS products, a pu
 | --- | --- |
 | ![Homepage in light theme](docs/screenshots/home-light.png) | ![Homepage in dark theme](docs/screenshots/home-dark.png) |
 
-### Products — Brainy, MoneyBrain, LearnStack, Needly & Passwordify
+### Products
 
 ![The products page, showing the Brainy product section](docs/screenshots/products.png)
 
@@ -29,11 +29,11 @@ A fast, modern, SEO-optimized personal site — home to five SaaS products, a pu
 ## ✨ Key Features
 
 ### 🧩 **SaaS Product Showcase**
-- **Five products** — Brainy, MoneyBrain, LearnStack, Needly and Passwordify, each with its own brand hue
+- **Shared catalogue** — availability, stack, screenshots and public links come from `src/data/products.ts`
 - **Per-product theming** — set `data-product="<slug>"` on any ancestor and descendants inherit that product's colour tokens
 - **Authored product marks** — geometric SVG built on one 48×48 grid, no stock icons
-- **Product galleries** — real interface screenshots for Brainy, LearnStack and Passwordify, with a click-to-expand viewer
-- **Direct product navigation** — homepage detail links and a product-page jump rail land on stable product anchors
+- **Product galleries** — real interface and landing-page screenshots with a click-to-expand viewer
+- **Direct product navigation** — homepage promotions and a product-page jump rail land on stable product anchors
 - **Structured data** — `SoftwareApplication` JSON-LD per product
 
 ### 🎨 **Design System**
@@ -121,7 +121,7 @@ A fast, modern, SEO-optimized personal site — home to five SaaS products, a pu
 │   │   └── TheMillionJourney.astro
 │   │
 │   ├── 📊 data/                   # Content data and configuration
-│   │   ├── products.ts            # The five SaaS products and galleries
+│   │   ├── products.ts            # Product catalogue and galleries
 │   │   ├── books.ts               # Books and publications
 │   │   ├── courses.ts             # Training courses
 │   │   ├── projects.ts            # Portfolio projects
@@ -208,10 +208,10 @@ A fast, modern, SEO-optimized personal site — home to five SaaS products, a pu
 ## 🌟 Key Pages
 
 ### 🏠 **Homepage** (`/`)
-Hero naming the five SaaS products, a product ledger with direct detail links, editorial links to the rest of the site, and the latest blog posts.
+Hero linking to the product catalogue, a product ledger with direct detail links, editorial links to the rest of the site, and the latest blog posts.
 
 ### 🧩 **Products** (`/products`)
-The five SaaS products in detail — what each does, the problem it solves, its capabilities and stack — plus jump navigation, real interface galleries and a comparison table for choosing between them.
+What each product does, the problem it solves, its capabilities and stack, plus jump navigation, galleries and a comparison table.
 
 ### 📝 **Blog** (`/blog`)
 Articles synchronized from Dev.to, with reading time, reactions and an RSS feed.
@@ -232,6 +232,9 @@ Open-source projects and tools, with links to live demos and repositories.
 
 ### 🎤 **Speaking** (`/speaking`)
 Live Sessionize integration: upcoming events, past events, extracted topics, and the session catalog.
+Each talk links to `/invite` with an editable title. The form accepts `kind`, `talk` and `workshop` query parameters and shares `CONTACT_FORM_ENDPOINT` with `/contact`. Leave the endpoint empty to show direct contact links instead.
+
+`/press-kit` includes three bios, event photos in four aspect ratios and illustrated avatars. The downloadable files and optimized previews live in `public/img/press-kit`; builds need no access to the original photos. Run `node --test scripts/test-speaker-pages.mjs` against a dev server on port 4321 (or set `SPEAKER_URL`) to exercise the organizer flow with mocked form submissions.
 
 ### 📊 **Activities** (`/activities`)
 Real-time dashboard — GitHub statistics, a contribution calendar, and RescueTime productivity metrics.
@@ -244,6 +247,16 @@ Published and upcoming books with purchase links, the training catalog, and the 
 
 ### 👨‍🏫 **Mentoring** (`/mentor`)
 Mentoring approach, areas of expertise, and booking information.
+
+### Site navigation and publishing
+
+- The command palette loads article titles, descriptions and tags from `/search.json` on the first query. `/blog?tag=github` is a shareable topic filter. `src/lib/articles.ts` excludes loader metadata and holds the retired tutorial list; keep the original article slugs when adding to `/archive`.
+- `/rss.xml` serves XML to feed readers and shows subscription instructions for browser document navigations. `/rss.xml?raw=1` always returns XML.
+- For slides, add a lowercase alias and a fixed, site-relative destination in `src/pages/go/[slug].astro`. Keep old aliases reserved; never recycle a shared slug or accept a destination from a request. Check `Location` and status without following redirects, including an unknown slug, on both the local and deployed hosts. For product promotions use `/products#<slug>`; `/products/<slug>` remains the detailed page.
+- Add a dated entry to `src/data/site-history.ts` for significant editorial changes. The first entry supplies the site-wide revision date. Do not advance it for routine builds or deployments.
+- Review guestbook submissions privately in the existing Formspree inbox. Reject spam, contact details and private information. Copy only an approved public nickname and note into `src/data/guestbook.ts`; remove the entry to unpublish it. No inbox data is fetched by the site. Clearing `CONTACT_FORM_ENDPOINT` disables all three forms.
+- The footer sound and cursor settings are off by default. Sound is limited to theme and search controls, plus a short preview on enabling. The accent cursor only changes empty desktop space, not text, links or form controls.
+- Run `node --test scripts/test-site-pages.mjs` against a dev server on port 4321 (or set `SITE_URL`) to exercise discovery, guestbook moderation, preferences and the hunt. Form submissions are intercepted in the browser.
 
 ## 🎨 Design Workflow
 
@@ -303,15 +316,15 @@ import rocket from 'lucide-static/icons/rocket.svg?raw';
   summary: '...',
   problem: '...',
   status: 'In development',   // or 'Live' / 'Coming soon'
-  site: 'https://needly.today',
-  repo: 'https://github.com/kasuken/Needly',
+  site: 'https://needly.today', // omit until the public site is available
+  repo: 'https://github.com/kasuken/Needly', // omit for private repositories
   features: ['...'],
   stack: ['.NET 10', 'Blazor Web App'],
   bestFor: '...',
   screenshots: [              // optional
     {
-      src: '/products/needly/inbox.png',
-      alt: 'Needly inbox showing GitHub actions grouped by priority',
+      src: '/products/needly/landing.webp',
+      alt: 'Needly landing page showing an example GitHub action inbox',
       w: 1440,
       h: 900,
     },

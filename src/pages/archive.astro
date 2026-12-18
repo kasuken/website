@@ -1,0 +1,23 @@
+---
+import SitePage from '../layouts/SitePage.astro';
+import FormattedDate from '../components/FormattedDate.astro';
+import { getArticles, retiredVersion, dotnetSupport } from '../lib/articles';
+
+const archived = (await getArticles()).filter((post) => retiredVersion(post.id));
+---
+
+<SitePage title="Archived tutorials" description="These tutorials use versions of .NET that are no longer supported. The articles stay at their original addresses for readers maintaining older projects.">
+	<p>Starting something new? Check <a href={dotnetSupport}>current .NET support dates</a> or <a href="/blog">browse recent writing</a>. Conference material lives in the <a href="/events">event archives</a>.</p>
+	{archived.length ? (
+		<ul class="rows">
+			{archived.map(({ id, data }) => (
+				<li>
+					<a href={`/blog/${id}/`}>{data.title}</a>
+					<div class="flex items-baseline flex-wrap gap-x-4 text-sm text-[var(--text-secondary)]">
+						<FormattedDate date={data.pubDate} /> Archived · {retiredVersion(id)}
+					</div>
+				</li>
+			))}
+		</ul>
+	) : <p>The tutorial archive is unavailable right now. <a href="https://dev.to/kasuken">Read on Dev.to</a>.</p>}
+</SitePage>

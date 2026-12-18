@@ -1,10 +1,10 @@
 ---
-import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getArticles } from '../lib/articles';
 import BaseHead from '../components/BaseHead.astro';
-import Footer from '../components/Footer.astro';
-import Header from '../components/Header.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import SectionHeading from '../components/SectionHeading.astro';
+import PageHeader from '../components/PageHeader.astro';
 import Button from '../components/Button.astro';
 import ProductShowcase from '../components/ProductShowcase.astro';
 import ProductMark from '../components/ProductMark.astro';
@@ -12,11 +12,7 @@ import ResourcesNotice from '../components/ResourcesNotice.astro';
 import { products } from '../data/products.ts';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 
-// Get latest blog posts
-const allPosts = (await getCollection('blog'))
-  .filter(post => post.id !== 'devto-stats')
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-  .slice(0, 6); // Get latest 6 posts
+const allPosts = (await getArticles()).slice(0, 6);
 
 const destinations = [
   {
@@ -56,72 +52,58 @@ const destinations = [
 ];
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-  </head>
-  <body class="bg-[var(--background)] text-[var(--text-primary)] antialiased">
-    <Header />
+<BaseLayout bodyClass="bg-[var(--background)] text-[var(--text-primary)] antialiased">
+  <Fragment slot="head">
+<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+  </Fragment>
     <main class="w-full max-w-6xl mx-auto px-6">
       <ResourcesNotice />
 
-      <!-- Hero Section — asymmetric editorial layout -->
-      <section class="relative pt-12 pb-16 md:pt-16 md:pb-24">
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-16 items-end">
-          <div class="md:col-span-8">
-            <h1 class="font-display text-6xl sm:text-7xl lg:text-8xl tracking-tight leading-[0.98] text-[var(--text-primary)] mb-8 reveal reveal-2">
-              I build, ship, and <em class="italic text-[var(--accent-text)]">teach</em>.
-            </h1>
-            <p class="text-xl md:text-2xl text-[var(--text-secondary)] leading-relaxed max-w-[46ch] mb-8 reveal reveal-3">
-              Hi, I'm Emanuele Bartolesi — GitHub Technical Lead, technical writer & mentor. I build scalable apps, open-source projects, and help developers level up.
-            </p>
+      <PageHeader title="I build, ship, and teach." layout="home">
+        <Fragment slot="heading">I build, ship, and <em>teach</em>.</Fragment>
+        <Fragment slot="description">
+          Hi, I'm Emanuele Bartolesi — GitHub Technical Lead, technical writer &amp; mentor. I build scalable apps, open-source projects, and help developers level up.
+        </Fragment>
 
-            <!-- Products, named in the first viewport -->
-            <ul class="flex flex-wrap gap-2.5 list-none p-0 m-0 mb-10 reveal reveal-4">
-              {products.map((product) => (
-                <li data-product={product.slug}>
-                  <a
-                    href={`/products/${product.slug}`}
-                    class="inline-flex items-center gap-2 pl-2 pr-3.5 py-1.5 rounded-[var(--radius-pill)] border border-[var(--border)] no-underline! text-sm font-semibold text-[var(--text-primary)]! hover:border-[var(--p)] hover:bg-[var(--p-tint)] hover:text-[var(--p-ink)]! transition-colors"
-                  >
-                    <span class="w-5 h-5 text-[var(--p)]">
-                      <ProductMark slug={product.slug} />
-                    </span>
-                    {product.name}
-                  </a>
-                </li>
-              ))}
-            </ul>
+        <ul slot="afterDescription" class="flex flex-wrap gap-2.5 list-none p-0 m-0">
+          {products.map((product) => (
+            <li data-product={product.slug}>
+              <a
+                href={`/products#${product.slug}`}
+                class="inline-flex items-center gap-2 pl-2 pr-3.5 py-1.5 rounded-[var(--radius-pill)] border border-[var(--border)] no-underline! text-sm font-semibold text-[var(--text-primary)]! hover:border-[var(--p)] hover:bg-[var(--p-tint)] hover:text-[var(--p-ink)]! transition-colors"
+              >
+                <span class="w-5 h-5 text-[var(--p)]">
+                  <ProductMark slug={product.slug} />
+                </span>
+                {product.name}
+              </a>
+            </li>
+          ))}
+        </ul>
 
-            <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 reveal reveal-5">
-              <Button href="/products">See what I'm building</Button>
-              <Button href="/mentor" variant="secondary">Book mentoring</Button>
-            </div>
-          </div>
-
-          <div class="md:col-span-4 relative reveal reveal-3">
-            <div class="relative md:-mb-6 lg:-mb-10 md:rotate-2">
-              <img
-                src="/img/eleu.webp"
-                alt="Portrait of Emanuele Bartolesi speaking"
-                width="720"
-                height="720"
-                class="w-56 h-56 sm:w-72 sm:h-72 md:w-full md:h-auto md:aspect-square object-cover rounded-[var(--radius-card)] border border-[var(--border)] shadow-lg"
-              />
-              <span class="hidden md:block absolute -left-4 -bottom-4 w-full h-full border border-[var(--accent)] rounded-[var(--radius-card)] -z-10" aria-hidden="true"></span>
-            </div>
-          </div>
+        <div slot="actions" class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+          <Button href="/products">See what I'm building</Button>
+          <Button href="/mentor" variant="secondary">Book mentoring</Button>
         </div>
 
-        <!-- Mono metadata strip -->
-        <div class="mt-14 md:mt-20 border-y border-[var(--border)] py-4 flex flex-wrap gap-x-10 gap-y-2 reveal reveal-5">
+        <div slot="aside" class="relative md:-mb-6 lg:-mb-10 md:rotate-2">
+          <img
+            src="/img/eleu.webp"
+            alt="Portrait of Emanuele Bartolesi speaking"
+            width="720"
+            height="720"
+            class="w-56 h-56 sm:w-72 sm:h-72 md:w-full md:h-auto md:aspect-square object-cover rounded-[var(--radius-card)] border border-[var(--border)] shadow-lg"
+          />
+          <span class="hidden md:block absolute -left-4 -bottom-4 w-full h-full border border-[var(--accent)] rounded-[var(--radius-card)] -z-10" aria-hidden="true"></span>
+        </div>
+
+        <div slot="metadata" class="border-y border-[var(--border)] py-4 flex flex-wrap gap-x-10 gap-y-2">
           <span class="mono-label text-[var(--text-secondary)]!">GitHub Technical Lead</span>
           <span class="mono-label">Microsoft MVP ×12</span>
           <span class="mono-label text-[var(--text-secondary)]!">GitHub Star ×4</span>
           <span class="mono-label text-[var(--text-secondary)]!">20+ yrs shipping software</span>
         </div>
-      </section>
+      </PageHeader>
 
       <div class="max-w-6xl mx-auto space-y-20 md:space-y-28 pb-24">
 
@@ -131,8 +113,8 @@ const destinations = [
         <!-- Explore — editorial list -->
         <section>
           <SectionHeading title="Explore" description="Five more places to start.">
-            <a slot="action" href="/surprise-me" aria-label="Surprise me with an article or project" class="text-sm font-semibold text-[var(--accent-text)] no-underline! hover:underline! whitespace-nowrap">Surprise me</a>
-            <a slot="action-mobile" href="/surprise-me" aria-label="Surprise me with an article or project" class="text-sm font-semibold text-[var(--accent-text)] no-underline! hover:underline!">Surprise me</a>
+            <a slot="action" href="/products" data-surprise-me aria-label="Surprise me with an article or project" class="text-sm font-semibold text-[var(--accent-text)] no-underline! hover:underline! whitespace-nowrap">Surprise me</a>
+            <a slot="action-mobile" href="/products" data-surprise-me aria-label="Surprise me with an article or project" class="text-sm font-semibold text-[var(--accent-text)] no-underline! hover:underline!">Surprise me</a>
           </SectionHeading>
           <div class="flex flex-col divide-y divide-[var(--border)] border-y border-[var(--border)]">
             {destinations.map((item) => (
@@ -176,6 +158,7 @@ const destinations = [
             <a slot="action-mobile" href="/blog" class="text-sm font-semibold text-[var(--accent-text)] no-underline! hover:underline!">All posts →</a>
           </SectionHeading>
 
+          {!allPosts.length && <p>Articles are temporarily unavailable. <a href="https://dev.to/kasuken">Read on Dev.to</a>.</p>}
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
             {allPosts.map((post) => (
               <a href={`/blog/${post.id}`} class="group flex flex-col bg-[var(--background-secondary)] rounded-[var(--radius-card)] overflow-hidden border border-[var(--border)] no-underline! hover:-translate-y-[3px] hover:shadow-md hover:border-[var(--accent)] transition-all duration-200">
@@ -260,6 +243,5 @@ const destinations = [
         </div>
       </div>
     </main>
-    <Footer />
-  </body>
-</html>
+
+</BaseLayout>

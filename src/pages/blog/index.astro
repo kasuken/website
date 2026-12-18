@@ -1,68 +1,59 @@
 ---
+import BaseLayout from '../../layouts/BaseLayout.astro';
 import BaseHead from '../../components/BaseHead.astro';
-import Header from '../../components/Header.astro';
-import Footer from '../../components/Footer.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
 import StatCard from '../../components/StatCard.astro';
-import { getCollection } from 'astro:content';
+import PageHeader from '../../components/PageHeader.astro';
+import { getEntry } from 'astro:content';
+import { getArticles, tagUrl } from '../../lib/articles';
+export const prerender = false;
 
-// Sort posts by date; exclude stats entry (shouldn't render as a post, and this was requested to fix a bug set 404 on Amplify)
-const allPosts = (await getCollection('blog'))
-	.filter(post => post.id !== 'devto-stats') // Exclude stats entry from posts
-	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
-
+const articles = await getArticles();
+const tags = [...new Set(articles.flatMap((post) => post.data.tags ?? []))].sort();
+const tag = Astro.url.searchParams.get('tag')?.trim().toLowerCase();
+const allPosts = tag ? articles.filter((post) => post.data.tags?.some((t) => t.toLowerCase() === tag)) : articles;
 const blogFallbackImage = '/img/bannerwebsite.png';
-
-console.log('[blog index] total posts after filtering:', allPosts.length);
-
-// Get Dev.to statistics
-const statsEntry = (await getCollection('blog')).find(post => post.id === 'devto-stats');
-let stats: any = undefined;
-if (statsEntry) {
-	stats = statsEntry.data as any;
-	console.log('[blog index] stats entry found with totals:', {
-		posts: stats.totalPosts,
-		reactions: stats.totalReactions,
-		comments: stats.totalComments
-	});
-} else {
-	console.warn('[blog index] no stats entry found');
-}
+const stats = !tag && articles.length > 0 && (await getEntry('blog', 'devto-stats'))?.data;
 ---
 
-<!doctype html>
-<html lang="en">
-	<head>
-		<BaseHead title="Blog - My Blog Posts" description="All my blog posts since many years" />
-	</head>
-	<body class="bg-[var(--background)] text-[var(--text-primary)] antialiased selection:bg-[var(--accent)] selection:text-[var(--background)]">
-		<Header />
+<BaseLayout bodyClass="bg-[var(--background)] text-[var(--text-primary)] antialiased selection:bg-[var(--accent)] selection:text-[var(--background)]">
+  <Fragment slot="head">
+<BaseHead title={tag ? `Writing about #${tag}` : 'Writing'} description="Articles and tutorials by Emanuele Bartolesi." />
+  </Fragment>
 		
 		<main class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-12 md:py-20">
-			<section class="mb-16 md:mb-24">
-				<div class="max-w-3xl">
-					<p class="mono-label mb-4 reveal reveal-1">The Dev Dispatch — {allPosts.length} posts published</p>
-					<h1 class="font-display text-5xl md:text-7xl tracking-tight mb-6 reveal reveal-2">Writing</h1>
-					<p class="text-xl md:text-2xl text-[var(--text-secondary)] reveal reveal-3">
-						Thoughts, tutorials, and insights on modern web development, architecture, and tech lifestyle.
-					</p>
-				</div>
-
-				{stats && (
-				<div class="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl reveal reveal-4">
-					<StatCard value={stats.totalPosts} label="Articles" />
-					<StatCard value={stats.totalReactions} label="Reactions" />
-					<StatCard value={stats.totalComments} label="Comments" />
+			<PageHeader
+				title="Writing"
+				description="Thoughts, tutorials, and insights on modern web development, architecture, and tech lifestyle."
+				breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Learn', href: '/blog' }, { label: 'Writing' }]}
+			>
+				<p slot="afterDescription" class="mb-0 break-words">
+					{allPosts.length} {allPosts.length === 1 ? 'post' : 'posts'}{tag && <> tagged <strong>#{tag}</strong>. <a href="/blog">All posts</a></>}
+				</p>
+				{stats && 'totalPosts' in stats && 'totalReactions' in stats && 'totalComments' in stats && (
+				<div slot="metadata" class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl">
+					<StatCard value={Number(stats.totalPosts)} label="Articles" />
+					<StatCard value={Number(stats.totalReactions)} label="Reactions" />
+					<StatCard value={Number(stats.totalComments)} label="Comments" />
 				</div>
 				)}
-			</section>
+			</PageHeader>
 
+			<form action="/blog" class="mb-8 flex items-center flex-wrap gap-3">
+				<label for="tag" class="font-semibold">Topic</label>
+				<select id="tag" name="tag" class="max-w-full bg-[var(--background-secondary)] border border-[var(--border)] rounded-md py-3 px-4">
+					<option value="">All tags</option>
+					{tags.map((item) => <option value={item} selected={item.toLowerCase() === tag}>#{item}</option>)}
+				</select>
+				<button class="btn-secondary">Filter posts</button>
+				<a href="/archive" class="sm:ml-auto">Archived tutorials</a>
+			</form>
 			<section>
 				{allPosts.length > 0 ? (
 					<ul class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 list-none p-0 m-0">
 						{/* First Post (Featured) */}
 						<li class="col-span-1 md:col-span-2 lg:col-span-3">
-							<a href={`/blog/${allPosts[0].id}/`} class="group flex flex-col md:flex-row bg-[var(--background-secondary)] border border-[var(--border)] rounded-[var(--radius-card)] overflow-hidden no-underline! hover:border-[var(--accent)] hover:shadow-md transition-all duration-200">
+							<div class="relative group flex flex-col md:flex-row bg-[var(--background-secondary)] border border-[var(--border)] rounded-[var(--radius-card)] overflow-hidden hover:border-[var(--accent)] hover:shadow-md transition-all duration-200">
 								<div class="md:w-1/2 lg:w-3/5 overflow-hidden">
 									<img
 										width={720}
@@ -81,7 +72,7 @@ if (statsEntry) {
 										)}
 									</div>
 									<h2 class="font-display text-3xl md:text-4xl tracking-tight text-[var(--text-primary)] mb-4 group-hover:text-[var(--accent-text)] transition-colors">
-										{allPosts[0].data.title}
+										<a class="text-inherit after:absolute after:inset-0" href={`/blog/${allPosts[0].id}/`}>{allPosts[0].data.title}</a>
 									</h2>
 									<p class="text-[var(--text-secondary)] line-clamp-3 mb-6">
 										{allPosts[0].data.description}
@@ -89,7 +80,7 @@ if (statsEntry) {
 									{allPosts[0].data.tags && (
 										<div class="flex flex-wrap gap-2 mb-6">
 											{allPosts[0].data.tags.slice(0, 3).map((tag: string) => (
-												<span class="px-3 py-1 mono-label bg-[var(--background)] border border-[var(--border)] rounded-[var(--radius-sm)]">#{tag}</span>
+												<a href={tagUrl(tag)} class="relative px-3 py-1 mono-label bg-[var(--background)] border border-[var(--border)] rounded-[var(--radius-sm)] hover:underline">#{tag}</a>
 											))}
 										</div>
 									)}
@@ -97,13 +88,13 @@ if (statsEntry) {
 										Read article <span aria-hidden="true">→</span>
 									</div>
 								</div>
-							</a>
+							</div>
 						</li>
 						
 						{/* Other Posts */}
 						{allPosts.slice(1).map((post) => (
 							<li class="flex">
-								<a href={`/blog/${post.id}/`} class="group w-full flex flex-col bg-[var(--background-secondary)] border border-[var(--border)] rounded-[var(--radius-card)] overflow-hidden no-underline! hover:border-[var(--accent)] hover:shadow-md hover:-translate-y-[3px] transition-all duration-200">
+								<div class="relative group w-full flex flex-col bg-[var(--background-secondary)] border border-[var(--border)] rounded-[var(--radius-card)] overflow-hidden hover:border-[var(--accent)] hover:shadow-md hover:-translate-y-[3px] transition-all duration-200">
 									<div class="overflow-hidden aspect-video border-b border-[var(--border)]">
 										<img
 											width={720}
@@ -117,12 +108,12 @@ if (statsEntry) {
 									<div class="p-6 flex flex-col flex-grow">
 										<p class="mono-label mb-3"><FormattedDate date={post.data.pubDate} /></p>
 										<h3 class="font-display text-xl leading-snug text-[var(--text-primary)] mb-3 group-hover:text-[var(--accent-text)] transition-colors line-clamp-2">
-											{post.data.title}
+											<a class="text-inherit after:absolute after:inset-0" href={`/blog/${post.id}/`}>{post.data.title}</a>
 										</h3>
 										{post.data.tags && (
 											<div class="flex flex-wrap gap-2 mb-4">
 												{post.data.tags.slice(0, 2).map((tag: string) => (
-													<span class="px-2 py-0.5 mono-label bg-[var(--background)] border border-[var(--border)] rounded-[var(--radius-sm)]">#{tag}</span>
+													<a href={tagUrl(tag)} class="relative px-2 py-0.5 mono-label bg-[var(--background)] border border-[var(--border)] rounded-[var(--radius-sm)] hover:underline">#{tag}</a>
 												))}
 											</div>
 										)}
@@ -131,10 +122,12 @@ if (statsEntry) {
 											<span class="text-[var(--accent-text)] group-hover:translate-x-1 transition-transform" aria-hidden="true">→</span>
 										</div>
 									</div>
-								</a>
+								</div>
 							</li>
 						))}
 					</ul>
+				) : tag && articles.length ? (
+					<p>No posts match this tag. <a href="/blog">Browse all posts</a>.</p>
 				) : (
 					<div class="text-center py-20 px-8 bg-[var(--background-secondary)] border border-dashed border-[var(--border)] rounded-[var(--radius-card)] max-w-2xl mx-auto">
 						<p class="mono-label mb-4">Feed temporarily unavailable</p>
@@ -148,6 +141,5 @@ if (statsEntry) {
 			</section>
 		</main>
 		
-		<Footer />
-	</body>
-</html>
+
+</BaseLayout>

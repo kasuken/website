@@ -1,0 +1,218 @@
+---
+interface Breadcrumb {
+	label: string;
+	href?: string;
+}
+
+interface Props {
+	title: string;
+	description?: string;
+	descriptionClass?: string;
+	breadcrumbs?: Breadcrumb[];
+	layout?: 'default' | 'home' | 'split';
+	class?: string;
+}
+
+const {
+	title,
+	description,
+	descriptionClass = '',
+	breadcrumbs = [],
+	layout = 'default',
+	class: className = '',
+} = Astro.props;
+const hasAside = Astro.slots.has('aside');
+const hasAfterDescription = Astro.slots.has('afterDescription');
+const hasActions = Astro.slots.has('actions');
+const hasMetadata = Astro.slots.has('metadata');
+---
+
+<section class:list={['page-header', `page-header--${layout}`, className]}>
+	{breadcrumbs.length > 0 && (
+		<nav class="page-header-breadcrumbs" aria-label="Breadcrumb">
+			<ol>
+				{breadcrumbs.map((breadcrumb, index) => (
+					<li>
+						{breadcrumb.href && index < breadcrumbs.length - 1
+							? <a href={breadcrumb.href}>{breadcrumb.label}</a>
+							: <span aria-current={index === breadcrumbs.length - 1 ? 'page' : undefined}>{breadcrumb.label}</span>}
+					</li>
+				))}
+			</ol>
+		</nav>
+	)}
+	<div class="page-header-grid">
+		<div class="page-header-copy">
+			<h1 id="page-header-title" class="page-header-title" data-reveal>
+				<slot name="heading">{title}</slot>
+			</h1>
+			{(description || Astro.slots.has('description')) && (
+				<p
+					class:list={['page-header-description', descriptionClass]}
+					data-reveal
+					style="--reveal-delay: 80ms"
+				>
+					<slot name="description">{description}</slot>
+				</p>
+			)}
+			{hasAfterDescription && (
+				<div class="page-header-after" data-reveal style="--reveal-delay: 140ms">
+					<slot name="afterDescription" />
+				</div>
+			)}
+			{hasActions && (
+				<div class="page-header-actions" data-reveal style="--reveal-delay: 200ms">
+					<slot name="actions" />
+				</div>
+			)}
+		</div>
+		{hasAside && (
+			<aside class="page-header-aside" data-reveal style="--reveal-delay: 120ms">
+				<slot name="aside" />
+			</aside>
+		)}
+	</div>
+	{hasMetadata && <div class="page-header-metadata"><slot name="metadata" /></div>}
+</section>
+
+<style>
+	.page-header {
+		margin: 0 0 clamp(3.5rem, 6vw, 5rem);
+	}
+
+	.page-header-breadcrumbs {
+		margin-bottom: 1.75rem;
+		color: var(--text-secondary);
+		font-size: 0.875rem;
+	}
+
+	.page-header-breadcrumbs ol {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 0.75rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.page-header-breadcrumbs li {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.75rem;
+	}
+
+	.page-header-breadcrumbs li + li::before {
+		content: '/';
+		color: var(--text-light);
+	}
+
+	.page-header-breadcrumbs a {
+		color: var(--text-secondary);
+		text-decoration: none;
+	}
+
+	.page-header-breadcrumbs a:hover,
+	.page-header-breadcrumbs [aria-current='page'] {
+		color: var(--text-primary);
+	}
+
+	.page-header-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 2rem;
+	}
+
+	.page-header-title {
+		max-width: 20ch;
+		margin: 0 0 1.25rem;
+		color: var(--text-primary);
+		font-family: var(--font-display);
+		font-size: clamp(2.75rem, 5.2vw, 3.75rem);
+		font-weight: 600;
+		letter-spacing: -0.035em;
+		line-height: 1.04;
+		text-wrap: balance;
+	}
+
+	.page-header-title :global(em) {
+		color: var(--accent-text);
+		font-style: italic;
+	}
+
+	.page-header-description {
+		max-width: 64ch;
+		margin: 0;
+		color: var(--text-secondary);
+		font-size: clamp(1.125rem, 2vw, 1.375rem);
+		line-height: 1.6;
+	}
+
+	.page-header-after {
+		margin-top: 1.5rem;
+	}
+
+	.page-header-actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.75rem 1rem;
+		margin-top: 1.75rem;
+	}
+
+	.page-header-aside {
+		min-width: 0;
+	}
+
+	.page-header-metadata {
+		margin-top: 2.5rem;
+	}
+
+	.page-header--home {
+		padding-top: clamp(3rem, 6vw, 5rem);
+		margin-bottom: 0;
+	}
+
+	.page-header--home .page-header-grid,
+	.page-header--split .page-header-grid {
+		grid-template-columns: minmax(0, 2fr) minmax(13rem, 1fr);
+		align-items: end;
+		gap: clamp(2rem, 5vw, 4rem);
+	}
+
+	.page-header--home .page-header-title {
+		max-width: 11ch;
+		font-size: clamp(3.5rem, 7vw, 5.75rem);
+		line-height: 0.99;
+	}
+
+	.page-header--home .page-header-description {
+		max-width: 46ch;
+	}
+
+	.page-header--home .page-header-after {
+		margin-top: 1.75rem;
+	}
+
+	.page-header--home .page-header-actions {
+		margin-top: 0;
+	}
+
+	.page-header--home .page-header-metadata {
+		margin-top: clamp(3rem, 5vw, 5rem);
+	}
+
+	@media (max-width: 760px) {
+		.page-header--home .page-header-grid,
+		.page-header--split .page-header-grid {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.page-header--home .page-header-title {
+			font-size: clamp(3.25rem, 12vw, 4.5rem);
+		}
+
+		.page-header--home .page-header-aside {
+			max-width: 22rem;
+		}
+	}
+</style>

@@ -44,6 +44,33 @@ ancestor. Descendants then read `--p` (graphics), `--p-ink` (text), `--p-tint`
 | LearnStack | `#f59e0b` amber | `#fbbf24` |
 | Needly | `#3b82f6` blue | `#60a5fa` |
 
+## Site shell and navigation
+
+The shared page shell lives in [`src/layouts/BaseLayout.astro`](src/layouts/BaseLayout.astro):
+it owns the document frame, header, and footer while route layouts supply their
+own head metadata and main content. The header and footer use `.site-container`,
+with a 72rem maximum width and a responsive gutter set by `--site-content-width`
+and `--site-gutter` in `src/styles/global.css`.
+
+[`src/data/navigation.ts`](src/data/navigation.ts) is the source of truth for
+the five top-level sections, their page links, active-route matching, the
+mentoring CTA, and social links. Keep desktop navigation, section sub-navigation,
+the mobile dialog, and footer links derived from this data. Every public page
+must remain reachable through a section or footer utility link. The mobile menu
+uses the native dialog for modal focus, Escape handling, and backdrop dismissal.
+
+The shared [`PageHeader`](src/components/PageHeader.astro) owns page-title
+hierarchy, optional breadcrumb wayfinding, descriptions, actions, and supporting
+media. Use its home and split layouts to preserve the homepage and portrait
+compositions without forking heading typography. Breadcrumbs are navigation, not
+eyebrows; do not add decorative kicker text above the title.
+
+[`CommandPalette`](src/components/CommandPalette.astro) is part of the shared
+shell. Keep its page destinations aligned with `PRIMARY_NAV`, provide its
+keyboard shortcut and mobile-menu entry point, and retain native dialog focus,
+Escape, and backdrop behavior. Its actions include theme cycling, a working
+surprise destination, and copying the canonical short press-kit bio.
+
 ## Elevation and shape
 
 Cards use a 1px border at rest and earn a shadow only on hover — never both at

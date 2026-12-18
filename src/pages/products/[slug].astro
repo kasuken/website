@@ -1,38 +1,26 @@
 ---
-import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getArticles } from '../../lib/articles';
 import BaseHead from '../../components/BaseHead.astro';
-import Footer from '../../components/Footer.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
-import Header from '../../components/Header.astro';
 import Icon from '../../components/Icon.astro';
 import ProductMark from '../../components/ProductMark.astro';
 import ScreenshotLightbox from '../../components/ScreenshotLightbox.astro';
 import { products } from '../../data/products.ts';
 import { SITE_TITLE } from '../../consts';
 
-// Rendered on request, the same way blog/[slug] is: that route is proven on
-// the Amplify host, where extension-less paths go to the server. The sitemap
-// learns about these pages from `customPages` in astro.config.mjs.
-//
-// getStaticPaths is only consulted by the local dev server, which runs in
-// static mode and refuses a dynamic route without it. The production build
-// is server-rendered and ignores it.
-export function getStaticPaths() {
-	return products.map((product) => ({ params: { slug: product.slug } }));
-}
+export const prerender = false;
 
 const { slug } = Astro.params;
 const index = products.findIndex((p) => p.slug === slug?.toLowerCase());
-if (index < 0) return new Response(null, { status: 404 });
+if (index < 0) return Astro.rewrite('/404');
 const product = products[index];
 
 // Posts that name the product. The names are distinctive enough that a
 // whole-word match on title, description, or tags does not pull in strangers.
 const name = new RegExp(`\\b${product.name}\\b`, 'i');
-const related = (await getCollection('blog'))
-	.filter((post) => post.id !== 'devto-stats')
+const related = (await getArticles())
 	.filter((post) => name.test(`${post.data.title} ${post.data.description} ${(post.data.tags ?? []).join(' ')}`))
-	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
 	.slice(0, 4);
 
 const [lead, ...moreShots] = product.screenshots ?? [];
@@ -45,7 +33,7 @@ const jsonLd = {
 	name: product.name,
 	description: product.summary,
 	applicationCategory: product.slug === 'lapfolio' ? 'HealthApplication' : product.slug === 'daypulse' ? 'LifestyleApplication' : 'BusinessApplication',
-	url: product.site ?? product.repo,
+	url: product.site ?? new URL(`/products/${product.slug}`, Astro.site).href,
 	author: { '@type': 'Person', name: 'Emanuele Bartolesi' },
 };
 
@@ -53,14 +41,11 @@ const check = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 const label = 'font-display text-sm font-semibold uppercase tracking-wider text-[var(--text-secondary)]';
 ---
 
-<!doctype html>
-<html lang="en">
-	<head>
-		<BaseHead title={`${product.name}: ${product.tagline} · ${SITE_TITLE}`} description={product.summary} image={lead?.src} />
+<BaseLayout bodyClass="bg-[var(--background)] text-[var(--text-primary)] antialiased">
+  <Fragment slot="head">
+<BaseHead title={`${product.name}: ${product.tagline} · ${SITE_TITLE}`} description={product.summary} image={lead?.src} />
 		<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-	</head>
-	<body class="bg-[var(--background)] text-[var(--text-primary)] antialiased">
-		<Header />
+  </Fragment>
 		<main class="w-full max-w-6xl mx-auto px-6 pt-12 md:pt-16 pb-24" data-product={product.slug}>
 			<a href="/products" class="inline-flex items-center gap-2 text-sm font-semibold text-[var(--text-secondary)] no-underline! hover:text-[var(--p-ink)]! transition-colors mb-10">
 				<Icon name="arrow-right" class="w-4 h-4 rotate-180" />
@@ -88,10 +73,10 @@ const label = 'font-display text-sm font-semibold uppercase tracking-wider text-
 								<Icon name="arrow-up-right" class="w-4 h-4" />
 							</a>
 						)}
-						<a href={product.repo} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-6 py-3 rounded-[var(--radius-pill)] text-sm font-semibold no-underline! text-[var(--text-primary)]! border border-[var(--border)] hover:border-[var(--p)] hover:text-[var(--p-ink)]! transition-colors">
+						{product.repo && <a href={product.repo} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-6 py-3 rounded-[var(--radius-pill)] text-sm font-semibold no-underline! text-[var(--text-primary)]! border border-[var(--border)] hover:border-[var(--p)] hover:text-[var(--p-ink)]! transition-colors">
 							View source on GitHub
 							<Icon name="arrow-up-right" class="w-4 h-4" />
-						</a>
+						</a>}
 					</div>
 				</div>
 			</header>
@@ -196,6 +181,5 @@ const label = 'font-display text-sm font-semibold uppercase tracking-wider text-
 			</nav>
 		</main>
 		<ScreenshotLightbox />
-		<Footer />
-	</body>
-</html>
+
+</BaseLayout>

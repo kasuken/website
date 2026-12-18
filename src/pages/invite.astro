@@ -1,0 +1,217 @@
+---
+export const prerender = false;
+
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BaseHead from '../components/BaseHead.astro';
+import ContactForm from '../components/ContactForm.astro';
+import Icon from '../components/Icon.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { CONTACT_FORM_ENDPOINT } from '../consts';
+import { SPEAKER_FACTS } from '../data/press-kit';
+
+const kinds = [
+	{ id: 'conference', label: 'Conference or meetup', prompt: 'Event name and location', hint: 'Include the city or let me know if it’s online.' },
+	{ id: 'podcast', label: 'Podcast or livestream', prompt: 'Show name or link', hint: 'A link to a past episode helps me get a feel for the show.' },
+	{ id: 'workshop', label: 'Workshop or training', prompt: 'Team or organisation', hint: 'Tell me who the training is for and where it would take place.' },
+	{ id: 'panel', label: 'Panel', prompt: 'Event and panel topic', hint: 'What question will the panel discuss?' },
+	{ id: 'article', label: 'Article or interview', prompt: 'Publication or outlet', hint: 'Where will the piece appear?' },
+	{ id: 'other', label: 'Something else', prompt: 'What do you have in mind?', hint: 'A short description of the idea is enough.' },
+];
+
+const params = Astro.url.searchParams;
+const talk = params.get('talk')?.trim();
+const workshop = params.get('workshop')?.trim();
+const kind = kinds.find(({ id }) => id === params.get('kind'))?.id ?? (workshop ? 'workshop' : 'conference');
+const topic = kind === 'workshop' ? workshop || talk : talk || workshop;
+const linkedin = 'https://linkedin.com/in/bartolesiemanuele';
+---
+
+<BaseLayout>
+	<BaseHead slot="head" title="Invite Emanuele Bartolesi to speak" description="Invite me to your conference, meetup, workshop, podcast or panel. I speak in English and Italian, online and in person." />
+	<main class="site-container px-0 pt-10 md:pt-14 pb-20">
+		<div class="grid lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] gap-12 xl:gap-20">
+			<div>
+				<PageHeader
+					title="Invite me"
+					description="Tell me what you’re planning and who it’s for. A rough date is fine if you’re still working out the details."
+					breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Speaking', href: '/speaking' }, { label: 'Invite me' }]}
+					class="mb-10!"
+				>
+					<Fragment slot="heading">Invite <em>me</em></Fragment>
+				</PageHeader>
+
+				{CONTACT_FORM_ENDPOINT ? (
+					<ContactForm id="invite" submitLabel="Send invitation">
+						<input type="hidden" name="_subject" value="Speaking invitation" />
+						<fieldset>
+							<legend>What are you planning?</legend>
+							<div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
+								{kinds.map((item) => (
+									<label class="kind">
+										<input type="radio" name="kind" value={item.id} checked={item.id === kind}
+											data-prompt={item.prompt} data-hint={item.hint} class="sr-only" />
+										<span>{item.label}</span>
+									</label>
+								))}
+							</div>
+						</fieldset>
+						<div>
+							<label for="topic">Talk, workshop or topic <span>optional</span></label>
+							<textarea id="topic" name="topic" rows={topic ? 2 : 1}>{topic}</textarea>
+						</div>
+						<div class="fields">
+							<div>
+								<label for="name">Your name</label>
+								<input type="text" id="name" name="name" autocomplete="name" required />
+							</div>
+							<div>
+								<label for="email">Email</label>
+								<input type="email" id="email" name="email" autocomplete="email" required />
+							</div>
+						</div>
+						<div>
+							<label for="event" id="event-prompt">Event, show or project</label>
+							<input type="text" id="event" name="event" required aria-describedby="event-hint" />
+							<p id="event-hint">Include a name, location or link if you have one.</p>
+						</div>
+						<div class="fields">
+							<div>
+								<label for="when">When <span>optional</span></label>
+								<input type="text" id="when" name="when" placeholder="A date or a range" />
+							</div>
+							<div>
+								<label for="audience">Audience <span>optional</span></label>
+								<input type="text" id="audience" name="audience" placeholder="Who and roughly how many" />
+							</div>
+						</div>
+						<div>
+							<label for="message">Anything else <span>optional</span></label>
+							<textarea id="message" name="message" rows="4" placeholder="Links, timing, budget or questions"></textarea>
+						</div>
+					</ContactForm>
+				) : (
+					<a href={linkedin} class="btn-primary">Send your invitation on LinkedIn <Icon name="arrow-up-right" class="size-4" /></a>
+				)}
+			</div>
+
+			<aside class="lg:pt-12" aria-label="For organisers">
+				<img src="/img/press-kit/netherlands.webp" width="960" height="640" alt="Emanuele Bartolesi smiling on stage at AI Netherlands" />
+				<h2>Good to know</h2>
+				<dl class="divide-y divide-[var(--border)]">
+					{SPEAKER_FACTS.map((fact) => (
+						<div class="flex flex-wrap justify-between gap-x-4 py-3">
+							<dt class="text-[var(--text-secondary)]">{fact.label}</dt>
+							<dd class="font-semibold">{fact.value}</dd>
+						</div>
+					))}
+				</dl>
+				<h2>Dates and topics</h2>
+				<p>My public schedule only lists announced events. Send your dates so I can check availability.</p>
+				<a href="/speaking#upcoming">See upcoming events <Icon name="arrow-right" class="size-4" /></a>
+				<a href="/speaking#talks">Browse talks <Icon name="arrow-right" class="size-4" /></a>
+				<h2>Already on the programme?</h2>
+				<a href="/press-kit">Get my bio and photos <Icon name="arrow-right" class="size-4" /></a>
+				<a href="/contact">General enquiries <Icon name="arrow-right" class="size-4" /></a>
+				{CONTACT_FORM_ENDPOINT && <a href={linkedin}>Message me on LinkedIn <Icon name="arrow-up-right" class="size-4" /></a>}
+			</aside>
+		</div>
+	</main>
+</BaseLayout>
+
+<script>
+	const form = document.querySelector<HTMLFormElement>('#invite-form');
+	const eventLabel = document.getElementById('event-prompt');
+	const hint = document.getElementById('event-hint');
+	if (form && eventLabel && hint) {
+		const updateContext = () => {
+			const selected = form.querySelector<HTMLInputElement>('input[name="kind"]:checked');
+			if (selected?.dataset.prompt && selected.dataset.hint) {
+				eventLabel.textContent = selected.dataset.prompt;
+				hint.textContent = selected.dataset.hint;
+			}
+		};
+		form.addEventListener('change', updateContext);
+		form.addEventListener('reset', () => queueMicrotask(updateContext));
+		updateContext();
+	}
+</script>
+
+<style>
+	legend {
+		margin-bottom: 0.875rem;
+		font: 600 var(--text-xl) / 1.3 var(--font-display);
+	}
+
+	label {
+		display: block;
+		font-size: var(--text-sm);
+		font-weight: 600;
+	}
+
+	label:not(.kind) {
+		margin-bottom: 0.375rem;
+	}
+
+	label:not(.kind) span, #event-hint, input::placeholder, textarea::placeholder {
+		color: var(--text-secondary);
+		font-weight: 400;
+		opacity: 1;
+	}
+
+	#event-hint {
+		font-size: var(--text-sm);
+		margin: 0.375rem 0 0;
+	}
+
+	.kind span {
+		display: grid;
+		place-items: center;
+		height: 100%;
+		padding: 0.625rem clamp(0.375rem, 3vw - 0.375rem, 1rem);
+		text-align: center;
+		text-wrap: balance;
+		cursor: pointer;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-pill);
+	}
+
+	.kind:hover span { border-color: var(--accent-text); }
+	.kind input:checked + span {
+		background: var(--accent);
+		border-color: var(--accent);
+		color: var(--on-accent);
+	}
+	.kind input:focus-visible + span {
+		outline: 2px solid var(--accent-text);
+		outline-offset: 3px;
+	}
+
+	.fields {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+		gap: 1.5rem;
+	}
+
+	textarea {
+		display: block;
+		resize: vertical;
+	}
+
+	#topic {
+		field-sizing: content;
+		max-height: 12rem;
+	}
+
+	input, textarea { scroll-margin-top: 10rem; }
+	aside h2 { font-size: var(--text-2xl); margin: 2rem 0 0.625rem; }
+	aside p { color: var(--text-secondary); margin-bottom: 0.75rem; }
+	aside a {
+		display: flex;
+		align-items: center;
+		width: fit-content;
+		gap: 0.5rem;
+		padding-block: 0.375rem;
+		font-weight: 600;
+	}
+	aside a:hover { text-decoration: underline; }
+</style>

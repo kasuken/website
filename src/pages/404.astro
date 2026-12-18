@@ -1,0 +1,23 @@
+---
+export const prerender = false;
+import SitePage from '../layouts/SitePage.astro';
+Astro.response.status = 404;
+const missingPost = Astro.originPathname.startsWith('/blog/');
+---
+
+<SitePage
+	title={missingPost ? 'Post not found' : '404: Page not found'}
+	description={missingPost
+		? 'The requested article could not be found. Search by title or browse all posts.'
+		: 'This link may have moved or the address may be incomplete. Search for a title or try one of these starting points.'}
+>
+	<div class="flex flex-wrap items-center gap-6">
+		<button type="button" class="btn-primary hidden" data-command-open data-recovery-search>Search the site</button>
+		<a href="/blog">{missingPost ? 'Back to all posts' : 'Writing'}</a>
+		<a href="/">Home</a>
+		<a href="/resources">Resources</a>
+	</div>
+</SitePage>
+<script>
+	document.querySelector('[data-recovery-search]')?.classList.remove('hidden');
+</script>

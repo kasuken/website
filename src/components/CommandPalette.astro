@@ -1,0 +1,550 @@
+---
+import { MISC_NAV, PRIMARY_NAV, SOCIAL_NAV } from '../data/navigation';
+import { products } from '../data/products';
+import { BIOS } from '../data/press-kit';
+
+const shortBio = BIOS.find((bio) => bio.id === 'short');
+if (!shortBio) throw new Error('The press-kit short bio is required by the command palette.');
+
+const pages = PRIMARY_NAV.flatMap((section) => [
+	section, ...section.children.filter((child) => !child.overview),
+]).concat(MISC_NAV);
+const keywords: Record<string, string> = {
+	'/blog': 'writing articles posts topics tags',
+	'/photos': 'photo wall gallery events',
+	'/invite': 'speaking speaker invitation conference podcast workshop panel interview',
+	'/press-kit': 'speaking speaker bio photos headshots avatars',
+	'/speaking': 'talks sessions schedule conferences',
+};
+
+const resourceLinks = [
+	{ label: 'GitHub Copilot guide', href: '/resources/github-copilot' },
+	{ label: 'Copilot model chooser', href: '/resources/copilot-model-chooser' },
+	{ label: 'Claude guide', href: '/resources/claude' },
+	{ label: 'Antigravity guide', href: '/resources/antigravity' },
+	{ label: 'Codex guide', href: '/resources/codex' },
+	{ label: '.NET Conf 2026 sessions', href: '/events/dotnetconf2026' },
+	{ label: 'Microsoft Ignite 2026 sessions', href: '/events/ignite2026' },
+	{ label: 'Microsoft Build 2026 sessions', href: '/events/build2026' },
+];
+---
+
+<dialog class="command-palette" data-command-palette aria-labelledby="command-title">
+	<div class="command-panel">
+		<header class="command-header">
+			<h2 id="command-title">Search the site</h2>
+			<button class="command-close" type="button" data-command-close>Close</button>
+		</header>
+
+		<label class="command-search">
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+				<circle cx="10.8" cy="10.8" r="6.8"></circle>
+				<path d="m16 16 4.5 4.5"></path>
+			</svg>
+			<span class="sr-only">Search pages and actions</span>
+			<input
+				type="search"
+				autocomplete="off"
+				placeholder="Search posts, pages and actions…"
+				data-command-input
+			/>
+			<kbd>Ctrl K</kbd>
+		</label>
+
+		<div class="command-results" data-command-results>
+			<section class="command-group" data-command-group>
+				<h3>Actions</h3>
+				<ul>
+					<li data-command-item data-command-search="book mentoring session schedule mentor">
+						<a href="/mentor" data-command-select>Book mentoring</a>
+					</li>
+					<li data-command-item data-command-search="cycle change color theme light dark synthwave">
+						<button type="button" data-command-action="theme">Cycle color theme</button>
+					</li>
+					<li data-command-item data-command-search="surprise random article project">
+						<button type="button" data-command-action="surprise">Surprise me</button>
+					</li>
+					<li data-command-item data-command-search="copy short speaker bio press kit">
+						<button type="button" data-command-action="copy-bio" data-copy-bio={shortBio.text}>Copy short bio</button>
+					</li>
+				</ul>
+			</section>
+
+			<section class="command-group" data-command-group>
+				<h3>Pages</h3>
+				<ul>
+					<li data-command-item data-command-search="home start">
+						<a href="/" data-command-select>Home</a>
+					</li>
+					{pages.map((page) => (
+						<li data-command-item data-command-search={`${page.label} ${page.href} ${keywords[page.href] ?? ''}`}>
+							<a href={page.href} data-command-select>{page.label}</a>
+						</li>
+					))}
+				</ul>
+			</section>
+
+			<section class="command-group" data-command-group>
+				<h3>Work</h3>
+				<ul>
+					{products.map((product) => (
+						<li data-command-item data-command-search={`${product.name} product ${product.tagline}`}>
+							<a href={`/products/${product.slug}`} data-command-select>{product.name}</a>
+						</li>
+					))}
+				</ul>
+			</section>
+
+			<section class="command-group" data-command-group>
+				<h3>Resources</h3>
+				<ul>
+					{resourceLinks.map((resource) => (
+						<li data-command-item data-command-search={`${resource.label} ${resource.href.startsWith('/events/') ? 'conference archive' : 'guide models pricing'}`}>
+							<a href={resource.href} data-command-select>{resource.label}</a>
+						</li>
+					))}
+				</ul>
+			</section>
+
+			<section class="command-group" data-command-group>
+				<h3>Writing</h3>
+				<ul data-article-results></ul>
+				<template data-article-template><li data-command-item><a data-command-select></a></li></template>
+			</section>
+
+			<section class="command-group" data-command-group>
+				<h3>Elsewhere</h3>
+				<ul>
+					{SOCIAL_NAV.map((link) => (
+						<li data-command-item data-command-search={`${link.label} ${link.href}`}>
+							<a href={link.href} target="_blank" rel="noopener noreferrer" data-command-select>{link.label}</a>
+						</li>
+					))}
+				</ul>
+			</section>
+		</div>
+
+		<p class="command-status" data-command-status role="status" aria-live="polite"></p>
+		<footer class="command-footer">
+			<span>Use arrow keys to navigate, Enter to open</span>
+			<span><kbd>Esc</kbd> to close</span>
+		</footer>
+	</div>
+</dialog>
+
+<style>
+	.command-palette {
+		width: min(42rem, calc(100vw - 2rem));
+		max-width: none;
+		max-height: min(82dvh, 44rem);
+		margin: auto;
+		padding: 0;
+		overflow: hidden;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-card);
+		background: var(--background);
+		color: var(--text-primary);
+		box-shadow: 0 24px 80px rgb(15 23 42 / 0.22);
+	}
+
+	.command-palette::backdrop {
+		background: rgb(15 23 42 / 0.58);
+	}
+
+	.command-panel {
+		display: flex;
+		max-height: min(82dvh, 44rem);
+		flex-direction: column;
+	}
+
+	.command-header,
+	.command-footer {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		padding: 1rem 1.25rem;
+	}
+
+	.command-header {
+		border-bottom: 1px solid var(--border);
+	}
+
+	.command-header h2 {
+		margin: 0;
+		font-family: var(--font-display);
+		font-size: 1.125rem;
+		font-weight: 600;
+	}
+
+	.command-close {
+		min-height: 2.75rem;
+		padding: 0 0.9rem;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-sm);
+		background: var(--background);
+		color: var(--text-secondary);
+		font: inherit;
+		font-size: 0.875rem;
+		cursor: pointer;
+	}
+
+	.command-close:hover {
+		border-color: var(--accent-text);
+		color: var(--text-primary);
+	}
+
+	.command-search {
+		display: flex;
+		min-height: 3.25rem;
+		align-items: center;
+		gap: 0.75rem;
+		margin: 1rem 1.25rem 0;
+		padding-inline: 0.875rem;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-sm);
+		background: var(--background-secondary);
+		color: var(--text-secondary);
+	}
+
+	.command-search:focus-within {
+		border-color: var(--accent-text);
+		outline: 2px solid color-mix(in oklab, var(--accent-text) 35%, transparent);
+		outline-offset: 1px;
+	}
+
+	.command-search svg {
+		width: 1.2rem;
+		height: 1.2rem;
+		flex: none;
+	}
+
+	.command-search input {
+		width: 100%;
+		min-width: 0;
+		border: 0;
+		outline: 0;
+		background: transparent;
+		color: var(--text-primary);
+		font: inherit;
+		font-size: 1rem;
+	}
+
+	.command-search input::placeholder {
+		color: var(--text-secondary);
+		opacity: 1;
+	}
+
+	.command-palette kbd {
+		flex: none;
+		padding: 0.2rem 0.4rem;
+		border: 1px solid var(--border);
+		border-radius: 0.25rem;
+		color: var(--text-secondary);
+		font: 500 0.75rem var(--font-mono);
+	}
+
+	.command-results {
+		flex: 1;
+		min-height: 0;
+		overflow-y: auto;
+		padding: 0.5rem 1.25rem;
+		scrollbar-color: var(--border) transparent;
+	}
+
+	.command-group {
+		padding-block: 0.75rem;
+	}
+
+	.command-group + .command-group {
+		border-top: 1px solid var(--border);
+	}
+
+	.command-group h3 {
+		margin: 0 0 0.375rem;
+		color: var(--text-secondary);
+		font-size: 0.75rem;
+		font-weight: 600;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+	}
+
+	.command-group ul {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.25rem 0.5rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.command-group [data-article-results] { grid-template-columns: 1fr; }
+
+	.command-group li {
+		min-width: 0;
+	}
+
+	.command-group a,
+	.command-group button {
+		display: flex;
+		width: 100%;
+		min-height: 2.75rem;
+		align-items: center;
+		padding: 0.5rem 0.65rem;
+		border: 1px solid transparent;
+		border-radius: var(--radius-sm);
+		background: transparent;
+		color: var(--text-primary);
+		font: inherit;
+		font-size: 0.9rem;
+		text-align: left;
+		text-decoration: none;
+		cursor: pointer;
+	}
+
+	.command-group a:hover,
+	.command-group button:hover,
+	.command-group a:focus-visible,
+	.command-group button:focus-visible {
+		border-color: var(--border);
+		background: var(--background-secondary);
+		color: var(--accent-text);
+		outline: none;
+	}
+
+	.command-status {
+		margin: 0 1.25rem;
+		color: var(--text-secondary);
+		font-size: 0.875rem;
+	}
+
+	.command-status:empty {
+		display: none;
+	}
+
+	.command-footer {
+		border-top: 1px solid var(--border);
+		color: var(--text-secondary);
+		font-size: 0.75rem;
+	}
+
+	@media (max-width: 520px) {
+		.command-header,
+		.command-footer {
+			padding-inline: 1rem;
+		}
+
+		.command-search {
+			margin-inline: 1rem;
+		}
+
+		.command-results {
+			padding-inline: 1rem;
+		}
+
+		.command-group ul {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.command-footer {
+			align-items: flex-start;
+			flex-direction: column;
+			gap: 0.5rem;
+		}
+	}
+</style>
+
+<script>
+	function requiredControl<T extends HTMLElement>(root: ParentNode, selector: string): T {
+		const element = root.querySelector<T>(selector);
+		if (!element) throw new Error(`Missing command palette control: ${selector}`);
+		return element;
+	}
+
+	const palette = requiredControl<HTMLDialogElement>(document, '[data-command-palette]');
+	const searchInput = requiredControl<HTMLInputElement>(palette, '[data-command-input]');
+	const status = requiredControl<HTMLElement>(palette, '[data-command-status]');
+	const siteMenu = document.querySelector<HTMLDialogElement>('#site-menu');
+	const menuOpener = document.querySelector<HTMLButtonElement>('[data-menu-open]');
+	let returnFocus: HTMLElement | null = null;
+
+	const commandItems = Array.from(palette.querySelectorAll<HTMLElement>('[data-command-item]'));
+	const articleList = requiredControl<HTMLUListElement>(palette, '[data-article-results]');
+	const template = requiredControl<HTMLTemplateElement>(palette, '[data-article-template]');
+	let articles: { title: string; href: string; terms: string }[] = [];
+	let indexState: 'idle' | 'loading' | 'ready' | 'failed' = 'idle';
+
+	async function loadArticles() {
+		indexState = 'loading';
+		try {
+			const response = await fetch('/search.json');
+			if (!response.ok) throw new Error(`HTTP ${response.status}`);
+			articles = await response.json();
+			indexState = 'ready';
+		} catch {
+			indexState = 'failed';
+		}
+		filterItems();
+	}
+
+	function filterItems() {
+		const query = searchInput.value.trim().toLocaleLowerCase();
+		const terms = query.split(/\s+/).filter(Boolean);
+		articleList.replaceChildren();
+		if (terms.length) {
+			if (indexState === 'idle') void loadArticles();
+			for (const post of articles) {
+				if (!terms.every((term) => post.terms.includes(term))) continue;
+				const item = document.importNode(template.content, true);
+				const link = item.querySelector('a')!;
+				link.href = post.href;
+				link.textContent = post.title;
+				articleList.append(item);
+			}
+		}
+		for (const item of commandItems) {
+			const searchable = (item.dataset.commandSearch ?? item.textContent ?? '').toLocaleLowerCase();
+			item.hidden = terms.length > 0 && !terms.every((term) => searchable.includes(term));
+		}
+
+		let hasVisibleItem = false;
+		palette.querySelectorAll<HTMLElement>('[data-command-group]').forEach((group) => {
+			const hasItems = group.querySelector<HTMLElement>('[data-command-item]:not([hidden])') !== null;
+			group.hidden = !hasItems;
+			hasVisibleItem ||= hasItems;
+		});
+		status.textContent = !query ? 'Type to search posts, pages and actions.'
+			: indexState === 'loading' ? 'Searching articles…'
+			: indexState === 'failed' ? 'Article search is unavailable. Reopen search to retry.'
+			: !hasVisibleItem ? 'No matches. Try a different title or topic.' : '';
+	}
+
+	function visibleControls() {
+		return Array.from(palette.querySelectorAll<HTMLElement>(
+			'[data-command-item]:not([hidden]) > a, [data-command-item]:not([hidden]) > button'
+		)).filter((control) => !control.closest<HTMLElement>('[data-command-group]')?.hidden);
+	}
+
+	function openPalette(trigger: HTMLElement | null) {
+		if (palette.open) return;
+		const fromMenu = Boolean(siteMenu?.open && trigger && siteMenu.contains(trigger));
+		const activeTrigger = trigger && trigger !== document.body && trigger !== document.documentElement ? trigger : null;
+		const visibleTrigger = Array.from(document.querySelectorAll<HTMLElement>('[data-command-open]'))
+			.find((candidate) => candidate.getClientRects().length > 0);
+		returnFocus = fromMenu ? menuOpener : activeTrigger ?? visibleTrigger ?? menuOpener;
+
+		const show = () => {
+			if (indexState === 'failed') indexState = 'idle';
+			palette.showModal();
+			filterItems();
+			requestAnimationFrame(() => searchInput.focus());
+		};
+
+		if (fromMenu && siteMenu) {
+			siteMenu.addEventListener('close', show, { once: true });
+			siteMenu.close();
+		} else {
+			show();
+		}
+	}
+
+	document.querySelectorAll<HTMLElement>('[data-command-open]').forEach((trigger) => {
+		trigger.addEventListener('click', () => openPalette(trigger));
+	});
+
+	document.querySelector<HTMLButtonElement>('[data-command-close]')?.addEventListener('click', () => palette.close());
+	palette.addEventListener('click', (event) => {
+		if (event.target === palette) palette.close();
+	});
+	palette.addEventListener('close', () => {
+		searchInput.value = '';
+		filterItems();
+		status.textContent = '';
+		if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
+	});
+
+	searchInput.addEventListener('input', filterItems);
+	palette.addEventListener('keydown', (event) => {
+		if (event.isComposing) return;
+		if (event.key === 'Escape') {
+			event.preventDefault();
+			palette.close();
+			return;
+		}
+		if (event.key === 'Enter' && event.target === searchInput && searchInput.value.trim()) {
+			event.preventDefault();
+			visibleControls()[0]?.click();
+			return;
+		}
+		if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+		const controls = visibleControls();
+		if (controls.length === 0) return;
+		if (document.activeElement === searchInput) {
+			event.preventDefault();
+			(event.key === 'ArrowDown' ? controls[0] : controls.at(-1))?.focus();
+			return;
+		}
+		const current = controls.indexOf(document.activeElement as HTMLElement);
+		if (current < 0) return;
+		event.preventDefault();
+		const next = (current + (event.key === 'ArrowDown' ? 1 : -1) + controls.length) % controls.length;
+		controls[next]?.focus();
+	});
+
+	document.addEventListener('keydown', (event) => {
+		if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && !event.altKey) {
+			event.preventDefault();
+			openPalette(document.activeElement instanceof HTMLElement ? document.activeElement : null);
+		}
+	});
+
+	function pickSurprise() {
+		const pageLinks = Array.from(palette.querySelectorAll<HTMLAnchorElement>('[data-command-item] a[href^="/"]'));
+		const candidates = Array.from(document.querySelectorAll<HTMLAnchorElement>(
+			'main a[href^="/blog/"], main a[href^="/products/"]'
+		)).filter((link) => link.getClientRects().length > 0 && new URL(link.href).pathname !== location.pathname);
+		const pool = candidates.length > 0 ? candidates : pageLinks;
+		const destination = pool[Math.floor(Math.random() * pool.length)];
+		if (!destination) {
+			status.textContent = 'No destinations are available right now.';
+			return;
+		}
+		location.assign(destination.href);
+	}
+
+	palette.querySelector('[data-command-action="theme"]')?.addEventListener('click', () => {
+		const themeToggle = document.querySelector<HTMLButtonElement>('.theme-toggle');
+		if (!themeToggle) {
+			status.textContent = 'The theme control is unavailable on this page.';
+			return;
+		}
+		themeToggle.click();
+		status.textContent = 'Color theme changed.';
+	});
+
+	palette.querySelector('[data-command-action="surprise"]')?.addEventListener('click', pickSurprise);
+	document.querySelectorAll<HTMLElement>('[data-surprise-me]').forEach((link) => {
+		link.addEventListener('click', (event) => {
+			event.preventDefault();
+			pickSurprise();
+		});
+	});
+
+	palette.querySelector('[data-command-action="copy-bio"]')?.addEventListener('click', async (event) => {
+		const button = event.currentTarget as HTMLButtonElement;
+		const bio = button.dataset.copyBio;
+		if (!bio) {
+			status.textContent = 'The short bio is unavailable. Open the press kit to choose another version.';
+			return;
+		}
+		if (!navigator.clipboard?.writeText) {
+			status.textContent = 'Clipboard access is unavailable. Open the press kit to select and copy the bio.';
+			return;
+		}
+		try {
+			await navigator.clipboard.writeText(bio);
+			status.textContent = 'Short bio copied.';
+		} catch {
+			status.textContent = 'The bio could not be copied. Open the press kit to select and copy it.';
+		}
+	});
+</script>

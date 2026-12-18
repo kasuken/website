@@ -3,6 +3,7 @@
 // all pages through the use of the <BaseHead /> component.
 import '../styles/global.css';
 import { SITE_TITLE } from '../consts';
+import { PUBLIC_PROFILES } from '../data/navigation';
 import { siteSocialCard, socialCardSize, type SocialCard } from '../data/social-cards';
 import Analytics from './Analytics.astro';
 
@@ -26,13 +27,7 @@ const personJsonLd = {
 	'@type': 'Person',
 	name: 'Emanuele Bartolesi',
 	url: 'https://www.emanuelebartolesi.com',
-	sameAs: [
-		'https://dev.to/kasuken',
-		'https://x.com/kasuken',
-		'https://github.com/kasuken',
-		'https://linkedin.com/in/bartolesiemanuele',
-		'https://sessionize.com/emanuelebartolesi/',
-	],
+	sameAs: PUBLIC_PROFILES.map(({ href }) => href),
 };
 ---
 
@@ -66,7 +61,12 @@ const personJsonLd = {
 		const THEMES = ['light', 'dark', 'synthwave'];
 		
 		const getInitialTheme = () => {
-			const storedTheme = typeof Storage !== 'undefined' ? localStorage.getItem('theme') : null;
+			let storedTheme;
+			try {
+				storedTheme = localStorage.getItem('theme');
+			} catch {
+				return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+			}
 			if (storedTheme && THEMES.includes(storedTheme)) {
 				return storedTheme;
 			}

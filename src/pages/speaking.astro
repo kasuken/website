@@ -1,9 +1,9 @@
 ---
+import BaseLayout from '../layouts/BaseLayout.astro';
 import BaseHead from '../components/BaseHead.astro';
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
 import Icon from '../components/Icon.astro';
-import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
+import PageHeader from '../components/PageHeader.astro';
+import { CONTACT_FORM_ENDPOINT } from '../consts';
 
 // Types for Sessionize API response
 interface SessionizeSpeaker {
@@ -116,6 +116,7 @@ const uniqueSessions = (data?.sessions ?? []).filter(s => {
 });
 const featuredSessions = uniqueSessions.slice(0, FEATURED_SESSIONS);
 const olderSessions = uniqueSessions.slice(FEATURED_SESSIONS);
+const inviteFor = (title: string) => `/invite?${new URLSearchParams({ kind: 'conference', talk: title })}`;
 
 // Figures come from the feed, so they move with it and are labelled as such.
 // An event without a location is an online one.
@@ -134,47 +135,36 @@ const fmtDate = (iso: string) => {
 };
 ---
 
-<!doctype html>
-<html lang="en">
-	<head>
-		<BaseHead title="Speaking - My Tech Talks and Events" description="Speaking engagements, conference talks, and technical sessions by Emanuele Bartolesi on Azure, GitHub, DevOps, and .NET." />
-	</head>
-	<body class="bg-[var(--background)] text-[var(--text-primary)] antialiased min-h-screen flex flex-col">
-		<Header />
-		<main class="flex-grow w-full max-w-6xl mx-auto px-6 py-16 md:py-24">
+<BaseLayout bodyClass="bg-[var(--background)] text-[var(--text-primary)] antialiased min-h-screen flex flex-col">
+  <Fragment slot="head">
+<BaseHead title="Speaking - My Tech Talks and Events" description="Speaking engagements, conference talks, and technical sessions by Emanuele Bartolesi on Azure, GitHub, DevOps, and .NET." />
+  </Fragment>
+		<main class="site-container px-0 pt-10 md:pt-14 pb-20">
 
-			<!-- Hero -->
-			<section class="max-w-3xl mb-16 md:mb-20">
-				<h1 class="font-display text-5xl md:text-7xl tracking-tight text-[var(--text-primary)] mb-6">
-					Tech <em class="italic text-[var(--accent-text)]">speaking</em>
-				</h1>
-				<p class="text-xl md:text-2xl text-[var(--text-secondary)] leading-relaxed max-w-[58ch] mb-10">
-					I speak at conferences, meetups, and online events about Azure,
-					Microsoft 365, DevOps, CI/CD, GitHub, and .NET. Here is where I have
-					been, and where I am headed next.
-				</p>
-
-				<div class="rounded-[var(--radius-card)] bg-[var(--background-secondary)] border border-[var(--border)] p-8">
-					<h2 class="font-display text-2xl text-[var(--text-primary)] mb-3">
-						Want me to speak at your event?
-					</h2>
-					<p class="text-[var(--text-secondary)] max-w-[56ch] mb-6">
-						Send me the event, the date, and the audience. The full catalogue
-						of talks is on my Sessionize profile.
-					</p>
-					<div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-						<a href="/contact" class="btn-primary">Invite me</a>
-						<a href="https://sessionize.com/emanuelebartolesi/" target="_blank" rel="noopener noreferrer" class="btn-secondary">
-							View speaker profile
-							<Icon name="arrow-up-right" class="w-4 h-4" />
-						</a>
+			<PageHeader
+				title="Tech speaking"
+				class="speaking-intro"
+				description="I speak at conferences, meetups and online events about Azure, Microsoft 365, DevOps, CI/CD, GitHub and .NET."
+				breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Speaking' }]}
+			>
+				<Fragment slot="heading">Tech <em>speaking</em></Fragment>
+				<Fragment slot="actions">
+					{uniqueSessions.length > 0 && <a href="#talks" class="btn-secondary">Browse talks</a>}
+					<a href="https://sessionize.com/emanuelebartolesi/" target="_blank" rel="noopener noreferrer" class="inline-flex gap-1 items-center text-sm font-semibold">
+						View speaker profile <Icon name="arrow-up-right" class="size-4" />
+					</a>
+				</Fragment>
+				<div slot="aside" class="booking">
+					<h2>Tell me about<br />your event.</h2>
+					<p>{CONTACT_FORM_ENDPOINT ? 'Just three required fields. I’ll reply by email.' : 'Send me your dates and tell me about the audience.'}</p>
+					<div class="flex items-center flex-wrap gap-5">
+						<a href="/invite" class="btn-primary">Invite me</a>
+						<a href="/press-kit" class="kit-link">Press kit</a>
 					</div>
-					<p class="text-sm text-[var(--text-secondary)] mt-6 mb-0">
-						Already confirmed? Bios and photos are in the <a href="/press-kit">press kit</a>.
-					</p>
+					<img src="/img/speaking-invitation.webp" alt="" width="528" height="590" />
 				</div>
 				{data && _events.length > 0 && (
-					<dl class="grid grid-cols-3 gap-6 m-0 mt-10 pt-8 border-t border-[var(--border)]">
+					<dl slot="metadata" class="grid grid-cols-3 gap-6 m-0 pt-8 border-t border-[var(--border)]">
 						{stats.map(stat => (
 							<div class="flex flex-col-reverse gap-1">
 								<dt class="text-sm text-[var(--text-secondary)]">{stat.label}</dt>
@@ -183,7 +173,7 @@ const fmtDate = (iso: string) => {
 						))}
 					</dl>
 				)}
-			</section>
+			</PageHeader>
 
 			{fetchError ? (
 				<div class="rounded-[var(--radius-card)] bg-[var(--background-secondary)] border border-dashed border-[var(--border)] p-12 text-center max-w-2xl mx-auto">
@@ -203,7 +193,7 @@ const fmtDate = (iso: string) => {
 				<div class="space-y-20 md:space-y-28">
 
 					{/* Upcoming events */}
-					<section aria-labelledby="upcoming-heading">
+					<section id="upcoming" class="scroll-mt-36" aria-labelledby="upcoming-heading">
 						<div class="flex items-center gap-4 mb-10 border-b border-[var(--border)] pb-5">
 							<span class="w-11 h-11 shrink-0 flex items-center justify-center rounded-[var(--radius-md)] bg-[var(--accent)]/10 text-[var(--accent-text)]">
 								<Icon name="calendar" class="w-5 h-5" />
@@ -217,9 +207,9 @@ const fmtDate = (iso: string) => {
 						{upcomingEvents.length === 0 ? (
 							<div class="rounded-[var(--radius-card)] border border-dashed border-[var(--border)] p-12 text-center">
 								<Icon name="calendar" class="w-8 h-8 mx-auto mb-3 text-[var(--text-light)]" />
-								<p class="font-display text-xl text-[var(--text-primary)] mb-2">Nothing on the calendar yet</p>
-								<p class="text-[var(--text-secondary)] mb-6 max-w-[46ch] mx-auto">Which means the dates are open. If you are putting a programme together, this is a good moment to ask.</p>
-								<a href="/contact" class="btn-secondary">Invite me to your event</a>
+								<p class="font-display text-xl text-[var(--text-primary)] mb-2">No upcoming public events listed</p>
+								<p class="text-[var(--text-secondary)] mb-6 max-w-[46ch] mx-auto">Send me your dates to check availability.</p>
+								<a href="/invite" class="btn-secondary">Invite me to your event</a>
 							</div>
 						) : (
 							<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -336,7 +326,7 @@ const fmtDate = (iso: string) => {
 
 					{/* Available sessions */}
 					{data.sessions && data.sessions.length > 0 && (
-						<section aria-labelledby="sessions-heading">
+						<section id="talks" class="scroll-mt-36" aria-labelledby="sessions-heading">
 							<div class="flex items-center gap-4 mb-10 border-b border-[var(--border)] pb-5">
 								<span class="w-11 h-11 shrink-0 flex items-center justify-center rounded-[var(--radius-md)] bg-[var(--accent)]/10 text-[var(--accent-text)]">
 									<Icon name="slides" class="w-5 h-5" />
@@ -365,10 +355,13 @@ const fmtDate = (iso: string) => {
 											</p>
 										)}
 
-										<div class="mt-auto pt-4 border-t border-[var(--border)]">
+										<div class="mt-auto pt-4 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-3">
 											<a href={s.sessionUrl} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--accent-text)] transition-colors">
 												View session details
 												<Icon name="arrow-right" class="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+											</a>
+											<a href={inviteFor(s.title)} class="text-sm font-semibold">
+												Invite me for this talk<span class="sr-only">: {s.title}</span>
 											</a>
 										</div>
 									</article>
@@ -381,9 +374,14 @@ const fmtDate = (iso: string) => {
 									</summary>
 									<ul class="list-none m-0 px-6 pb-6 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2 text-sm">
 										{olderSessions.map(s => (
-											<li class="flex items-baseline justify-between gap-4 border-t border-[var(--border)] pt-2">
+											<li class="flex flex-col items-start gap-2 border-t border-[var(--border)] py-3">
 												<a href={s.sessionUrl} target="_blank" rel="noopener noreferrer" class="text-[var(--text-secondary)] no-underline! hover:text-[var(--accent-text)] transition-colors">{s.title}</a>
-												<span class="shrink-0 text-xs text-[var(--text-light)]">{abstractLanguage(s)}</span>
+												<div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+													<span class="text-xs text-[var(--text-secondary)]">{abstractLanguage(s)}</span>
+													<a href={inviteFor(s.title)} class="font-semibold">
+														Invite me for this talk<span class="sr-only">: {s.title}</span>
+													</a>
+												</div>
 											</li>
 										))}
 									</ul>
@@ -394,6 +392,55 @@ const fmtDate = (iso: string) => {
 				</div>
 			)}
 		</main>
-		<Footer />
-	</body>
-</html>
+
+</BaseLayout>
+
+<style>
+	@media (min-width: 960px) {
+		:global(.speaking-intro .page-header-grid) {
+			grid-template-columns: 1fr 1fr;
+			align-items: center;
+			gap: 3rem;
+		}
+	}
+	.booking {
+		position: relative;
+		isolation: isolate;
+		overflow: hidden;
+		border-radius: var(--radius-card);
+		background: #f7f4ec;
+		color: #101723;
+		padding: clamp(1.25rem, 3vw, 2.25rem);
+	}
+	.booking h2 {
+		color: inherit;
+		font-size: clamp(1.75rem, 3vw, 2.125rem);
+		line-height: 1.05;
+		margin-bottom: 0.875rem;
+		letter-spacing: -0.035em;
+	}
+	.booking p { color: #344155; max-width: min(62%, 28ch); margin-bottom: 1.25rem; }
+	.booking img {
+		position: absolute;
+		z-index: -1;
+		bottom: 0;
+		right: 4%;
+		width: min(35%, 11rem);
+		border-radius: 0;
+	}
+	.booking .btn-primary { color: white; background: #101723; }
+	.booking .kit-link {
+		color: inherit;
+		border-bottom: 2px solid #0f766e;
+		font-size: var(--text-sm);
+		font-weight: 600;
+	}
+	.booking .btn-primary:hover { background: #0f766e; }
+	.booking .kit-link:hover { color: #0f766e; }
+	.booking a:focus-visible { outline-color: #0f766e; }
+	@media (max-width: 430px) {
+		.booking img { right: 0; width: 29%; }
+		.booking .btn-primary { padding-inline: 1rem; }
+		.booking p { max-width: 24ch; }
+	}
+</style>

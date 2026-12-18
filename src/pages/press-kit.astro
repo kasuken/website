@@ -1,166 +1,286 @@
 ---
+import BaseLayout from '../layouts/BaseLayout.astro';
 import BaseHead from '../components/BaseHead.astro';
-import Footer from '../components/Footer.astro';
-import Header from '../components/Header.astro';
 import Icon from '../components/Icon.astro';
-import SectionHeading from '../components/SectionHeading.astro';
-
-// Third person, ready to paste into a programme. Keep the three lengths in
-// step: a fact that changes (MVP count, Star count) changes in all of them.
-const bios = [
-	{
-		id: 'short',
-		label: 'Short',
-		text: 'Emanuele Bartolesi is a GitHub Technical Lead, a twelve-time Microsoft MVP, and a four-time GitHub Star, named GitHub Star of the Year in 2023. He builds products on .NET and Azure and writes about what he learns along the way.',
-	},
-	{
-		id: 'medium',
-		label: 'Medium',
-		text: 'Emanuele Bartolesi is a GitHub Technical Lead with more than 20 years in software as a developer, consultant, trainer, and speaker. He is a twelve-time Microsoft MVP and a four-time GitHub Star, and was named GitHub Star of the Year in 2023. Based in Zurich, he speaks at conferences and meetups about Azure, GitHub, DevOps, .NET, and AI. He wrote a book on Minimal APIs in ASP.NET Core and teaches "Learning GitHub" on LinkedIn Learning.',
-	},
-	{
-		id: 'long',
-		label: 'Long',
-		text: 'Emanuele Bartolesi is a GitHub Technical Lead with more than 20 years in software as a developer, consultant, trainer, and speaker. He has designed and delivered systems for e-commerce, banking, insurance, and healthcare, working mostly with .NET, front-end technologies, and Microsoft Azure. He is a twelve-time Microsoft MVP and a four-time GitHub Star, and was named GitHub Star of the Year in 2023. Based in Zurich, he is active in local and international communities and speaks at conferences and meetups about Azure, GitHub, DevOps, .NET, and AI. He wrote a book on Minimal APIs in ASP.NET Core and teaches "Learning GitHub" on LinkedIn Learning. Outside client work he builds his own SaaS products in the open, writes on dev.to, live-codes on Twitch, and mentors other developers.',
-	},
-].map((bio) => ({ ...bio, words: bio.text.split(/\s+/).length }));
-
-const facts = [
-	{ label: 'Name', value: 'Emanuele Bartolesi' },
-	{ label: 'Title', value: 'GitHub Technical Lead' },
-	{ label: 'Based in', value: 'Zurich, Switzerland' },
-	{ label: 'Recognition', value: 'Microsoft MVP (12×) · GitHub Star (4×) · GitHub Star of the Year 2023' },
-	{ label: 'Languages', value: 'English and Italian' },
-];
+import PageHeader from '../components/PageHeader.astro';
+import { BIOS, PHOTOS, SPEAKER_FACTS } from '../data/press-kit';
+import { PUBLIC_PROFILES } from '../data/navigation';
 
 const links = [
 	{ label: 'emanuelebartolesi.com', href: 'https://www.emanuelebartolesi.com' },
-	{ label: 'LinkedIn', href: 'https://linkedin.com/in/bartolesiemanuele' },
-	{ label: 'GitHub @kasuken', href: 'https://github.com/kasuken' },
-	{ label: 'X @kasuken', href: 'https://x.com/kasuken' },
-	{ label: 'dev.to/kasuken', href: 'https://dev.to/kasuken' },
-	{ label: 'Sessionize', href: 'https://sessionize.com/emanuelebartolesi/' },
+	...PUBLIC_PROFILES,
+	{ label: 'All profiles', href: '/socials' },
 ];
 
-const photos = [
-	{
-		src: '/img/eleu.webp',
-		file: 'emanuele-bartolesi-on-stage.webp',
-		alt: 'Emanuele Bartolesi speaking on stage, wearing a cap and a headset microphone',
-		caption: 'On stage',
-		size: '720 × 720 · WebP',
-	},
-	{
-		src: '/img/2757486.png',
-		file: 'emanuele-bartolesi-portrait.png',
-		alt: 'Portrait of Emanuele Bartolesi in a blue T-shirt and a cap',
-		caption: 'Portrait',
-		size: '400 × 400 · PNG',
-	},
+const crops = [
+	{ id: '3x2', label: 'Full', width: 2400, height: 1600 },
+	{ id: '1x1', label: '1:1', width: 1600, height: 1600 },
+	{ id: '4x5', label: '4:5', width: 1280, height: 1600 },
+	{ id: '16x9', label: '16:9', width: 2400, height: 1350 },
 ];
+const avatars = [
+	{ id: 'cutout', name: 'Transparent portrait' },
+	{ id: 'watercolor', name: 'Watercolour' },
+	{ id: 'pixel', name: 'Pixel art' },
+];
+const images = '/img/press-kit';
 ---
 
-<!doctype html>
-<html lang="en">
-	<head>
-		<BaseHead title="Press kit: bios and photos" description="Speaker bios in three lengths, photos, and links for Emanuele Bartolesi, ready to use in an event programme." />
-	</head>
-	<body class="bg-[var(--background)] text-[var(--text-primary)] antialiased min-h-screen flex flex-col selection:bg-[var(--accent)] selection:text-[var(--background)]">
-		<Header />
-		<main class="flex-grow w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
+<BaseLayout>
+	<BaseHead slot="head" title="Press kit: Emanuele Bartolesi" description="Speaker bios in three lengths, downloadable event photos, avatars and profile links for Emanuele Bartolesi." />
+	<main class="site-container px-0 pt-10 md:pt-14 pb-20">
+		<div class="grid lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] gap-12 xl:gap-20">
+			<div>
+				<PageHeader
+					title="Press kit"
+					breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Speaking', href: '/speaking' }, { label: 'Press kit' }]}
+					class="mb-10!"
+				>
+					<Fragment slot="heading">Press <em>kit</em></Fragment>
+					<Fragment slot="description">
+						Use my bio, <a href="#photos">photos</a> and <a href="#avatars">illustrated avatars</a> in your programme, on your website or in an announcement. No need to ask first.
+					</Fragment>
+				</PageHeader>
 
-			<section class="max-w-3xl mb-16 md:mb-20">
-				<h1 class="font-display text-5xl md:text-7xl tracking-tight text-[var(--text-primary)] mb-6 reveal reveal-2">
-					Press <em class="italic text-[var(--accent-text)]">kit</em>
-				</h1>
-				<p class="text-xl md:text-2xl text-[var(--text-secondary)] leading-relaxed max-w-[50ch] mb-0 reveal reveal-3">
-					Bios, photos, and links for your programme, website, and announcements. Use whatever you need; there is no need to ask first.
-				</p>
-			</section>
-
-			<!-- Bios -->
-			<section class="mb-24">
-				<SectionHeading title="Bio" description="Three lengths, written in the third person." />
-				<div class="flex flex-col gap-6">
-					{bios.map((bio) => (
-						<article class="bg-[var(--background-secondary)] border border-[var(--border)] rounded-[var(--radius-card)] p-6 md:p-8">
-							<div class="flex items-baseline justify-between gap-4 mb-4">
-								<h3 class="font-display text-2xl text-[var(--text-primary)] mb-0!">{bio.label}</h3>
-								<span class="text-sm text-[var(--text-secondary)] tabular">{bio.words} words</span>
-							</div>
-							<p id={`bio-${bio.id}`} class="text-[var(--text-secondary)] leading-relaxed max-w-[68ch] mb-6">{bio.text}</p>
-							<button type="button" class="btn-secondary" data-copy={`bio-${bio.id}`}>Copy bio</button>
-						</article>
-					))}
-				</div>
-			</section>
-
-			<!-- Name and links -->
-			<section class="mb-24">
-				<SectionHeading title="Name and links" />
-				<dl class="m-0 border-t border-[var(--border)] divide-y divide-[var(--border)]">
-					{facts.map((fact) => (
-						<div class="grid grid-cols-1 sm:grid-cols-[10rem_1fr] sm:items-baseline gap-1 sm:gap-4 py-4">
-							<dt class="text-[var(--text-secondary)]">{fact.label}</dt>
-							<dd class="m-0 font-semibold text-[var(--text-primary)]">{fact.value}</dd>
+				<section aria-labelledby="bio-heading">
+					<h2 id="bio-heading">Speaker bio</h2>
+					<fieldset>
+						<legend class="sr-only">Bio length</legend>
+						<div class="choices bio">
+							{BIOS.map((bio) => (
+								<>
+									<input class="sr-only" type="radio" id={`length-${bio.id}`} name="length" checked={bio.id === 'short'} />
+									<label for={`length-${bio.id}`}>{bio.label}</label>
+									<div class="selection">
+										<div class="bio-text">
+											<p id={`bio-${bio.id}`}>{bio.text}</p>
+											<div class="flex items-center flex-wrap justify-between gap-3">
+												<span class="measure">{bio.text.split(/\s+/).length} words</span>
+												<button type="button" class="btn-primary" data-copy={`bio-${bio.id}`} hidden>
+													Copy bio
+												</button>
+											</div>
+										</div>
+									</div>
+								</>
+							))}
 						</div>
+					</fieldset>
+					<p role="status" id="copy-status" class="text-sm mt-3 mb-0 empty:hidden"></p>
+				</section>
+			</div>
+
+			<aside class="profile lg:pt-12" aria-labelledby="speaker">
+				<img src={`${images}/zurich.webp`} width="960" height="640" alt={PHOTOS[0].alt} />
+				<h2 id="speaker">Emanuele Bartolesi</h2>
+				<p>GitHub Technical Lead</p>
+				<dl>
+					{SPEAKER_FACTS.map(({ label, value }) => (
+						<div><dt>{label}</dt><dd>{value}</dd></div>
 					))}
-					<div class="grid grid-cols-1 sm:grid-cols-[10rem_1fr] sm:items-baseline gap-1 sm:gap-4 py-4">
-						<dt class="text-[var(--text-secondary)]">Links</dt>
-						<dd class="m-0">
-							<ul class="list-none p-0 m-0 flex flex-wrap gap-x-6 gap-y-2">
-								{links.map((link) => (
-									<li>
-										<a href={link.href} target="_blank" rel="noopener noreferrer" class="font-semibold text-[var(--accent-text)] no-underline! hover:underline!">{link.label}</a>
-									</li>
-								))}
-							</ul>
-						</dd>
+					<div>
+						<dt>Recognition</dt>
+						<dd>Microsoft MVP (12×), GitHub Star (4×), GitHub Star of the Year 2023</dd>
 					</div>
 				</dl>
-			</section>
-
-			<!-- Photos -->
-			<section>
-				<SectionHeading title="Photos" description="Square crops. A larger portrait is on the Sessionize profile linked above." />
-				<ul class="grid grid-cols-1 sm:grid-cols-2 gap-6 list-none p-0 m-0 max-w-3xl">
-					{photos.map((photo) => (
-						<li class="flex flex-col bg-[var(--background-secondary)] border border-[var(--border)] rounded-[var(--radius-card)] overflow-hidden">
-							<img src={photo.src} alt={photo.alt} width="720" height="720" loading="lazy" class="w-full aspect-square object-cover" />
-							<div class="flex items-center justify-between gap-4 p-5">
-								<div>
-									<p class="font-semibold text-[var(--text-primary)] mb-0">{photo.caption}</p>
-									<p class="text-sm text-[var(--text-secondary)] tabular mb-0">{photo.size}</p>
-								</div>
-								<a href={photo.src} download={photo.file} class="btn-secondary shrink-0">
-									Download
-									<span class="sr-only">: {photo.caption}</span>
-								</a>
-							</div>
-						</li>
+				<ul class="flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold">
+					{links.map((link) => (
+						<li><a href={link.href}>{link.label}</a></li>
 					))}
 				</ul>
-			</section>
+			</aside>
+		</div>
 
-		</main>
-		<Footer />
+		<section id="photos" class="gallery" aria-labelledby="photos-heading">
+			<h2 id="photos-heading">Speaker photos</h2>
+			<p>Choose a crop for each photo, then download the full-size JPG.</p>
+			<div class="gallery-grid">
+				{PHOTOS.map((photo) => (
+					<fieldset>
+						<legend class="sr-only">{photo.name} crop</legend>
+						<div class="choices photo">
+							{crops.map(({ id, label, width, height }) => (
+								<>
+									<input class="sr-only" type="radio" id={`${photo.id}-${id}`} name={photo.id} checked={id === '3x2'} />
+									<label for={`${photo.id}-${id}`}>{label}</label>
+									<div class="selection">
+										<div class="preview">
+											<img
+												src={`${images}/${photo.id}.webp`} alt={photo.alt}
+												width="960" height="640" loading="lazy"
+												style={{
+													objectPosition: photo.position,
+													aspectRatio: `${width} / ${height}`,
+													width: `${Math.min(100, 100 * (width / height) / (3 / 2))}%`,
+												}}
+											/>
+										</div>
+										<div class="download">
+											<span class="measure">{width} × {height}</span>
+											<a href={`${images}/${photo.id}-${id}.jpg`} download={`emanuele-bartolesi-${photo.id}-${id}.jpg`}>
+												<Icon name="download" class="size-4" />
+												Download JPG<span class="sr-only">: {photo.name}, {label}</span>
+											</a>
+										</div>
+									</div>
+								</>
+							))}
+						</div>
+					</fieldset>
+				))}
+			</div>
+		</section>
 
-		<script is:inline>
-			// Copy buttons. The bio text is already on the page and selectable, so
-			// a browser without clipboard access loses nothing but the shortcut.
-			(function () {
-				document.addEventListener('click', function (event) {
-					var button = event.target instanceof Element && event.target.closest('[data-copy]');
-					if (!button || !navigator.clipboard) return;
-					var source = document.getElementById(button.getAttribute('data-copy'));
-					if (!source) return;
-					navigator.clipboard.writeText(source.textContent.trim()).then(function () {
-						var label = button.textContent;
-						button.textContent = 'Copied';
-						setTimeout(function () { button.textContent = label; }, 1800);
-					});
-				});
-			})();
-		</script>
-	</body>
-</html>
+		<section id="avatars" class="gallery" aria-labelledby="avatars-heading">
+			<h2 id="avatars-heading">Illustrated avatars</h2>
+			<p>For social posts, stream overlays and event graphics. The first portrait has a transparent background.</p>
+			<div class="gallery-grid">
+				{avatars.map((avatar) => (
+					<figure>
+						<img src={`${images}/${avatar.id}.webp`} alt={`${avatar.name} of Emanuele Bartolesi`} width="480" height="480" loading="lazy" />
+						<figcaption>
+							<h3>{avatar.name}</h3>
+							<div class="download">
+								<span class="measure">1254 × 1254</span>
+								<a href={`${images}/${avatar.id}.png`} download={`emanuele-bartolesi-${avatar.id}.png`}>
+									<Icon name="download" class="size-4" />
+									Download PNG<span class="sr-only">: {avatar.name}</span>
+								</a>
+							</div>
+						</figcaption>
+					</figure>
+				))}
+			</div>
+		</section>
+
+		<div class="mt-16 pt-8 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-4">
+			<h2 class="mb-0!">Planning an event?</h2>
+			<a href="/invite" class="btn-primary">Invite me to speak <Icon name="arrow-right" class="size-4" /></a>
+		</div>
+	</main>
+</BaseLayout>
+
+<script>
+	const status = document.getElementById('copy-status');
+	const bios = document.querySelector('.bio');
+	if (status && bios) {
+		bios.addEventListener('change', () => { status.textContent = ''; });
+		for (const button of bios.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+			const source = button.dataset.copy && document.getElementById(button.dataset.copy);
+			if (!source) continue;
+			button.hidden = false;
+			button.addEventListener('click', async () => {
+				try {
+					await navigator.clipboard.writeText(source.textContent.trim());
+					status.textContent = 'Bio copied.';
+				} catch {
+					status.textContent = 'Clipboard access failed. Select the bio above and copy it manually.';
+				}
+			});
+		}
+	}
+</script>
+
+<style>
+	main a:not(.btn-primary):hover, main :global(.page-header-description a) {
+		text-decoration: underline;
+		text-underline-offset: 0.18em;
+	}
+
+	.profile img, figure img { width: 100%; }
+	.profile h2 { font-size: var(--text-2xl); margin: 1.25rem 0 0.25rem; }
+	.profile p { color: var(--text-secondary); margin-bottom: 1rem; }
+	.profile dl { margin-bottom: 1rem; font-size: var(--text-sm); }
+	.profile dl div {
+		display: grid;
+		grid-template-columns: 6rem 1fr;
+		gap: 0.75rem;
+		padding-block: 0.5rem;
+		border-top: 1px solid var(--border);
+	}
+	.profile dt { color: var(--text-secondary); }
+
+	/* Native radios switch the visible text, preview and download together, even without JS. */
+	.choices {
+		position: relative;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.25rem;
+	}
+	.choices input { scroll-margin-top: 10rem; }
+	.choices label {
+		padding: 0.625rem 1.125rem;
+		border-radius: var(--radius-md);
+		font-size: var(--text-sm);
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.choices label:hover { background: var(--background-tertiary); }
+	.choices input:checked + label { background: var(--accent); color: var(--on-accent); }
+	.choices input:focus-visible + label { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+	.selection { display: none; }
+	.choices input:checked + label + .selection { display: contents; }
+	.bio-text {
+		order: 1;
+		width: 100%;
+		margin-top: 0.75rem;
+		padding: clamp(1rem, 3vw, 2rem);
+		background: var(--background-secondary);
+		border-radius: var(--radius-card);
+	}
+	.bio-text p { line-height: 1.7; font-size: var(--text-lg); user-select: all; }
+	.bio-text button[hidden] { display: none; }
+	.measure { font: 500 var(--text-xs) / 1.5 var(--font-mono); color: var(--text-secondary); }
+
+	.gallery {
+		scroll-margin-top: 9rem;
+		margin-top: clamp(3rem, 6vw, 5rem);
+		border-top: 1px solid var(--border);
+		padding-top: 2rem;
+	}
+	.gallery h2 { margin-bottom: 0.5rem; }
+	.gallery > p { color: var(--text-secondary); }
+	.gallery-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+		gap: 2.5rem 1.5rem;
+	}
+	.photo label { flex: 1; text-align: center; padding-inline: 0.25rem; }
+	.preview {
+		order: -1;
+		width: 100%;
+		aspect-ratio: 3 / 2;
+		display: grid;
+		place-items: center;
+		background: var(--background-tertiary);
+		border-radius: var(--radius-md);
+		overflow: hidden;
+		margin-bottom: 0.5rem;
+	}
+	.preview img { object-fit: cover; border-radius: 0; }
+	.download {
+		order: 1;
+		display: flex;
+		width: 100%;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+		border-top: 1px solid var(--border);
+		margin-top: 0.5rem;
+	}
+	.download a {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.375rem;
+		font-size: var(--text-sm);
+		font-weight: 600;
+		padding-block: 0.75rem;
+	}
+	figure img { background: var(--background-secondary); }
+	figure h3 { font-size: var(--text-lg); margin: 1rem 0 0; }
+	@media (max-width: 360px) {
+		.bio label { padding-inline: 0.75rem; }
+	}
+</style>

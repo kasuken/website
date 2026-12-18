@@ -1,0 +1,51 @@
+---
+import { CONTACT_FORM_ENDPOINT } from '../consts';
+
+interface Props {
+	id: 'contact' | 'invite' | 'guestbook';
+	submitLabel: string;
+}
+
+const { id, submitLabel } = Astro.props;
+---
+
+<form id={`${id}-form`} data-contact-form action={CONTACT_FORM_ENDPOINT} method="POST" class="flex flex-col gap-6">
+	<slot />
+	<input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
+	<div class="flex flex-col sm:flex-row sm:items-center gap-4">
+		<button type="submit" class="btn-primary shrink-0 whitespace-nowrap disabled:cursor-wait disabled:opacity-60">{submitLabel}</button>
+		<p class="text-sm text-[var(--text-secondary)] mb-0">
+			Sent through Formspree. {id === 'guestbook' ? 'Notes are reviewed before publication.' : 'I use your details only to reply.'}
+		</p>
+	</div>
+	<p id={`${id}-status`} role="status" class="text-sm font-semibold mb-0 empty:hidden"></p>
+</form>
+
+<script>
+	for (const form of document.querySelectorAll<HTMLFormElement>('[data-contact-form]')) {
+		const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+		const status = form.querySelector<HTMLElement>('[role="status"]');
+		if (!button || !status || !window.fetch) continue;
+
+		form.addEventListener('submit', async (event) => {
+			event.preventDefault();
+			if (button.disabled) return;
+			button.disabled = true;
+			status.textContent = 'Sending…';
+			try {
+				const response = await fetch(form.action, {
+					method: 'POST',
+					body: new FormData(form),
+					headers: { Accept: 'application/json' },
+				});
+				if (!response.ok) throw new Error(`HTTP ${response.status}`);
+				form.reset();
+				status.textContent = form.id === 'guestbook-form' ? 'Thanks! Your note is awaiting review.' : 'Sent. I will reply by email.';
+			} catch {
+				status.textContent = 'That did not go through. Please try again, or message me on LinkedIn.';
+			} finally {
+				button.disabled = false;
+			}
+		});
+	}
+</script>

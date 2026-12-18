@@ -1,23 +1,18 @@
 ---
-import { type CollectionEntry, getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+export const prerender = false;
+import { getArticles, tagUrl, retiredVersion, dotnetSupport } from '../../lib/articles';
 import { marked } from 'marked';
 import BaseHead from '../../components/BaseHead.astro';
-import Footer from '../../components/Footer.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
-import Header from '../../components/Header.astro';
 
 // Dynamic SSR route (no getStaticPaths). This avoids build-time 404s when remote
 // content fails to load or changes after deploy. We'll look up the slug at request time.
 const { slug } = Astro.params;
-const all = await getCollection('blog');
-let post: CollectionEntry<'blog'> | undefined = all.find(p => p.id === slug);
-
-if (!post && slug) {
-  post = all.find(p => p.id.toLowerCase() === slug.toLowerCase());
-}
-
-const notFound = !post;
-if (notFound) Astro.response.status = 404;
+const all = await getArticles();
+const post = all.find(p => p.id === slug) ?? all.find(p => p.id.toLowerCase() === slug?.toLowerCase());
+if (!post) return Astro.rewrite('/404');
+const retired = retiredVersion(post.id);
 
 // Configure marked options
 marked.setOptions({
@@ -27,7 +22,7 @@ marked.setOptions({
 
 let contentHtml = '';
 try {
-	if (post?.body) {
+	if (post.body) {
 		const rendered = marked(post.body);
 		contentHtml = typeof rendered === 'string' ? rendered : await rendered;
 	}
@@ -37,32 +32,15 @@ try {
 }
 ---
 
-<!doctype html>
-<html lang="en">
-	<head>
-		{!notFound && post ? (
-			<BaseHead
-				title={post.data.title}
-				description={post.data.description}
-				image={post.data.socialImage || post.data.heroImage || undefined}
-				canonical={post.data.canonicalUrl}
-			/>
-		) : (
-			<BaseHead title="Post not found" description="The requested blog post could not be found." />
-		)}
-	</head>
-	<body class="bg-[var(--background)] text-[var(--text-primary)] antialiased selection:bg-[var(--accent)] selection:text-[var(--background)]">
-		<Header />
+<BaseLayout bodyClass="bg-[var(--background)] text-[var(--text-primary)] antialiased selection:bg-[var(--accent)] selection:text-[var(--background)]">
+	<BaseHead
+		slot="head"
+		title={post.data.title}
+		description={post.data.description}
+		image={post.data.socialImage || post.data.heroImage || undefined}
+		canonical={post.data.canonicalUrl}
+	/>
 		<main class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-12 md:py-16">
-			{notFound || !post ? (
-				<section class="max-w-xl mx-auto my-16 text-center bg-[var(--background-secondary)] border border-dashed border-[var(--border)] rounded-[var(--radius-card)] p-12">
-					<p class="mono-label mb-4">404 — Dispatch missing</p>
-					<h1 class="font-display text-4xl mb-4">Post not found</h1>
-					<p class="text-[var(--text-secondary)] mb-8">The blog post you requested does not exist or failed to load during build.</p>
-					<a href="/blog" class="btn-secondary">← Back to all posts</a>
-				</section>
-			) : (
-			<>
 			<a href="/blog" class="inline-flex items-center gap-2 mono-label no-underline! hover:text-[var(--accent-text)]! transition-colors mb-10 reveal reveal-1">
 				<svg width="14" height="14" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
 					<path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8z"/>
@@ -73,7 +51,7 @@ try {
 			<article>
 				<header class="mb-12 reveal reveal-2">
 					<div class="flex flex-wrap items-center gap-x-6 gap-y-2 mb-6 mono-label">
-						<time><FormattedDate date={post.data.pubDate} /></time>
+						<FormattedDate date={post.data.pubDate} />
 						{post.data.readingTimeMinutes && <span>{post.data.readingTimeMinutes} min read</span>}
 						{post.data.publicReactionsCount !== undefined && <span>{post.data.publicReactionsCount} reactions</span>}
 						{post.data.commentsCount !== undefined && <span>{post.data.commentsCount} comments</span>}
@@ -84,12 +62,18 @@ try {
 					{post.data.tags && post.data.tags.length > 0 && (
 						<div class="flex flex-wrap gap-2">
 							{post.data.tags.map((tag: string) => (
-								<span class="px-3 py-1 mono-label bg-[var(--background-secondary)] border border-[var(--border)] rounded-[var(--radius-sm)]">#{tag}</span>
+								<a href={tagUrl(tag)} class="px-3 py-1 mono-label bg-[var(--background-secondary)] border border-[var(--border)] rounded-[var(--radius-sm)] hover:underline">#{tag}</a>
 							))}
 						</div>
 					)}
 				</header>
 
+				{retired && (
+					<aside class="bg-[var(--background-secondary)] p-5 mb-8 rounded-[var(--radius-card)]">
+						<strong>Archived tutorial.</strong> {retired} is out of support. For new projects, choose a
+						{' '}<a href={dotnetSupport}>supported .NET version</a>. <a href="/archive">Browse the archive</a>.
+					</aside>
+				)}
 				{post.data.heroImage && (
 					<img
 						src={post.data.heroImage}
@@ -114,9 +98,6 @@ try {
 					</a>
 				</div>
 			</article>
-			</>
-			)}
 		</main>
-		<Footer />
-	</body>
-</html>
+
+</BaseLayout>

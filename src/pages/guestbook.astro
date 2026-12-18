@@ -1,0 +1,36 @@
+---
+import SitePage from '../layouts/SitePage.astro';
+import ContactForm from '../components/ContactForm.astro';
+import { CONTACT_FORM_ENDPOINT } from '../consts';
+import { approvedNotes } from '../data/guestbook';
+---
+
+<SitePage title="Guestbook" description="Tell me where you found the site or leave a short hello. You don’t need an account.">
+	<section class="max-w-xl">
+		<h2>Leave a note</h2>
+		<p>Only your nickname and note will appear here if approved. Please keep contact details and private information out of both fields. For a private reply, <a href="/contact">send a message</a> instead.</p>
+		{CONTACT_FORM_ENDPOINT ? (
+			<ContactForm id="guestbook" submitLabel="Submit for review">
+				<input type="hidden" name="_subject" value="Guestbook note for moderation" />
+				<div>
+					<label for="nickname" class="block mb-2 font-semibold">Public nickname</label>
+					<input id="nickname" name="nickname" type="text" maxlength="40" autocomplete="off" required />
+				</div>
+				<div>
+					<label for="note" class="block mb-2 font-semibold">Public note (up to 300 characters)</label>
+					<textarea id="note" name="note" rows="4" maxlength="300" required></textarea>
+				</div>
+			</ContactForm>
+		) : <p>New guestbook submissions are paused.</p>}
+	</section>
+	<section>
+		<h2>Visitor notes</h2>
+		{approvedNotes.length ? (
+			<ul class="rows">
+				{approvedNotes.map(({ nickname, note }) => (
+					<li><strong>{nickname}</strong><p class="mt-2 mb-0">{note}</p></li>
+				))}
+			</ul>
+		) : <p>No notes have been published yet.</p>}
+	</section>
+</SitePage>

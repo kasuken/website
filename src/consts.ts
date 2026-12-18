@@ -7,6 +7,5 @@ export const SITE_DESCRIPTION = 'GitHub Technical Lead, Microsoft MVP, GitHub St
 // Cal.com event behind /office-hours, as "<username>/<event-slug>".
 export const OFFICE_HOURS_CAL_LINK = 'emanuele-bartolesi/15min';
 
-// Form endpoint behind /contact, e.g. "https://formspree.io/f/<form-id>".
-// If this is emptied the page shows direct links instead of a form.
+// Shared by /contact, /invite and /guestbook. Leave empty to disable submissions.
 export const CONTACT_FORM_ENDPOINT = 'https://formspree.io/f/xleaadly';

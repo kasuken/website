@@ -1,0 +1,46 @@
+---
+export const prerender = false;
+import SitePage from '../layouts/SitePage.astro';
+
+const clues = [
+	{
+		question: 'Which typeface sets the headings on this site?',
+		page: 'Style guide', href: '/style-guide',
+		choices: ['IBM Plex Sans', 'Outfit', 'JetBrains Mono'], answer: 'Outfit',
+	},
+	{
+		question: 'Which product turns GitHub activity into an action inbox?',
+		page: 'Products', href: '/products#compare-heading',
+		choices: ['Needly', 'DayPulse', 'LearnStack'], answer: 'Needly',
+	},
+	{
+		question: 'Which city hosted the 2023 CollabDays photo on the wall?',
+		page: 'Photo wall', href: '/photos',
+		choices: ['London', 'Milan', 'Zurich'], answer: 'Zurich',
+	},
+];
+const step = Number(Astro.url.searchParams.get('step'));
+const answer = Astro.url.searchParams.get('answer');
+const index = Number.isInteger(step) && step >= 0 && step <= clues.length ? step : 0;
+const clue = clues[index];
+if (clue && answer === clue.answer) return Astro.redirect(`/hunt?step=${index + 1}`, 303);
+---
+
+<SitePage title="Scavenger hunt" description="Three clues around the site. Follow a link for a hint, then come back and choose your answer.">
+	{clue ? (
+		<section>
+			<h2>Clue {index + 1} of {clues.length}</h2>
+			<p>{clue.question} <a href={clue.href}>Look in {clue.page}</a>.</p>
+			{answer && <p role="status">Not quite. Try a different answer.</p>}
+			<form method="get" action="/hunt" class="flex flex-wrap gap-3">
+				<input type="hidden" name="step" value={index} />
+				{clue.choices.map((choice) => <button class="btn-secondary" name="answer" value={choice}>{choice}</button>)}
+			</form>
+		</section>
+	) : (
+		<section>
+			<h2>You found all three!</h2>
+			<p>From typefaces to a stage in Zurich, you’ve completed the trail. <a href="/guestbook">Leave a hello</a> or <a href="/hunt">play again</a>.</p>
+		</section>
+	)}
+</SitePage>

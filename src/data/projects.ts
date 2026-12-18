@@ -27,6 +27,26 @@ export interface Project {
 // Descriptions and images come from the linked repositories and Marketplace listings.
 export const projects: Project[] = [
   {
+    id: 'blocky',
+    title: 'Blocky',
+    description: 'An ad blocker for Microsoft Edge and Chrome that combines multiple filter lists.',
+    technologies: ['Microsoft Edge', 'Chrome', 'Browser extension'],
+    githubUrl: 'https://github.com/kasuken/Blocky',
+    featured: false,
+    category: 'extension',
+    status: 'completed',
+  },
+  {
+    id: 'green-software-indicator',
+    title: 'Green Software Indicator',
+    description: 'A Microsoft Edge and Chrome extension that checks the current site against green software practices and displays a colour-coded sustainability badge.',
+    technologies: ['Microsoft Edge', 'Chrome', 'Green software'],
+    githubUrl: 'https://github.com/kasuken/green-software-indicator',
+    featured: false,
+    category: 'extension',
+    status: 'completed',
+  },
+  {
     id: 'vscode-copilot-insights',
     title: 'Copilot Insights',
     description: 'See your GitHub Copilot plan, quotas, reset window, and AI credit usage trends directly inside VS Code.',

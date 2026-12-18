@@ -1,10 +1,9 @@
 /**
  * The SaaS products.
  *
- * Every claim here traces back to the public README of the matching repo on
- * github.com/kasuken. No invented metrics, pricing, or testimonials.
+ * Claims come from product documentation and launch reviews.
  *
- * `screenshots` are copied from each repo's own marketing screenshots into
+ * `screenshots` are captured from public sites or copied from the product repos into
  * public/products/<slug>/; products without published screenshots omit the field.
  */
 
@@ -23,7 +22,8 @@ export interface Product {
 	status: ProductStatus;
 	/** Public site, when the product has one. */
 	site?: string;
-	repo: string;
+	/** Only include public repositories. */
+	repo?: string;
 	/** Primary capabilities — each one present in the README feature list. */
 	features: string[];
 	/** Shipping stack, for the engineers reading this. */
@@ -88,6 +88,9 @@ export const products: Product[] = [
 		],
 		stack: ['.NET 10', 'Blazor Server', 'MudBlazor', 'EF Core', 'SQL Server', 'Docker'],
 		bestFor: 'Owning your financial data on your own infrastructure.',
+		screenshots: [
+			{ src: '/products/moneybrain/landing.webp', alt: 'MoneyBrain home page introducing self-hosted personal finance', w: 1440, h: 900 },
+		],
 	},
 	{
 		slug: 'learnstack',
@@ -107,7 +110,7 @@ export const products: Product[] = [
 			'Move ideas from draft to published',
 			'Public shared collections with unique share links',
 			'Friendships and selective sharing between users',
-			'Localized in English, German, Spanish, French, and Italian',
+			'Available in six languages: English, German, Spanish, French, Italian and Romanian',
 		],
 		stack: ['.NET 10', 'Blazor Server', 'MudBlazor', 'EF Core', 'SQL Server', 'Azure'],
 		bestFor: 'Creators who want their reading list to produce content.',
@@ -125,7 +128,7 @@ export const products: Product[] = [
 		summary:
 			'Needly receives GitHub webhooks and turns relevant activity into durable actions — Review, Respond, Fix, Resolve, Merge — then applies visibility, risk, and lifecycle rules per user. An inbox organized around decisions, not an undifferentiated notification stream.',
 		problem: 'GitHub produces events all day; your team needs a clear queue of what to actually do.',
-		status: 'Live',
+		status: 'In development',
 		site: 'https://needly.today',
 		repo: 'https://github.com/kasuken/Needly',
 		features: [
@@ -137,6 +140,9 @@ export const products: Product[] = [
 		],
 		stack: ['.NET 10', 'Blazor Web App', 'GitHub App', 'Webhooks'],
 		bestFor: 'Teams drowning in GitHub notifications that hide the real work.',
+		screenshots: [
+			{ src: '/products/needly/landing.webp', alt: 'Needly landing page showing an example GitHub action inbox', w: 1440, h: 900 },
+		],
 	},
 	{
 		slug: 'passwordify',
@@ -232,7 +238,6 @@ export const products: Product[] = [
 			'Lapfolio is a training management app in development for endurance athletes. It is designed to bring training calendars, structured workouts, completed activities, races, weight history and progress into one place, with optional access through external AI assistants using MCP.',
 		problem: 'Training plans, completed sessions and race goals are hard to follow when they live in separate tools.',
 		status: 'In development',
-		repo: 'https://github.com/kasuken/lapfolio',
 		features: [
 			'Planned: training calendars and structured workouts',
 			'Planned: completed activities alongside your training plan',
