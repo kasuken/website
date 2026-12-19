@@ -97,6 +97,36 @@ test('a homepage promotion opens the right product and its additional screenshot
   assert.ok(await preview.isHidden());
 });
 
+test('resume page presents the career history and prints cleanly', async (t) => {
+  const page = await openPage(t, { viewport: { width: 390, height: 844 } });
+  await page.addInitScript(() => { window.print = () => { window.__resumePrintCalled = true; }; });
+  await page.goto('/resume');
+
+  assert.ok(await page.getByRole('heading', { name: 'Resume', exact: true }).isVisible());
+  for (const heading of ['Experience', 'Selected work', 'Expertise', 'Current role']) {
+    assert.ok(await page.getByRole('heading', { name: heading, exact: true }).isVisible());
+  }
+  for (const label of ['Writing & teaching', 'Languages']) {
+    assert.ok(await page.getByText(label, { exact: true }).isVisible());
+  }
+  for (const role of ['GitHub Tech Lead', 'Cofounder & CTO', 'SoftwareONE AG', 'Experts Inside', 'Porini Insight Srl']) {
+    assert.ok((await page.locator('main').textContent()).includes(role));
+  }
+
+  assert.ok(await page.locator('main a[href="/contact"]').count());
+  assert.ok(await page.locator('main a[href^="https://www.linkedin.com/in/"]').count());
+  assert.equal(await page.locator('main a[href^="mailto:"], main a[href^="tel:"]').count(), 0);
+  assert.ok(await page.locator('main').evaluate((main) => main.scrollWidth <= innerWidth));
+
+  await page.getByRole('button', { name: 'Print or save as PDF' }).click();
+  assert.equal(await page.evaluate(() => window.__resumePrintCalled), true);
+  await page.emulateMedia({ media: 'print' });
+  assert.equal(await page.locator('.site-header').evaluate((el) => getComputedStyle(el).display), 'none');
+
+  await page.goto('/about');
+  assert.ok(await page.getByRole('link', { name: 'Resume', exact: true }).first().isVisible());
+});
+
 test('launch-ready product statuses and audited product details are accurate', async (t) => {
   const page = await openPage(t);
   await page.goto('/products');
