@@ -153,6 +153,67 @@ test('now page presents its dated focus notes and is discoverable from About', a
   assert.ok(await page.locator('main a[href="/now"]').isVisible());
 });
 
+test('hobbies page presents four interests and keeps professional photos in their own surfaces', async (t) => {
+  const page = await openPage(t, { viewport: { width: 390, height: 844 } });
+  await page.goto('/hobbies');
+
+  assert.ok(await page.getByRole('heading', { name: 'Beyond the code', exact: true }).isVisible());
+  for (const heading of ['Playing guitar', 'Triathlon', 'Writing', 'Films and series']) {
+    assert.ok(await page.getByRole('heading', { name: heading, exact: true }).isVisible());
+  }
+  assert.ok(await page.getByText(/I’m an IRONMAN finisher/).isVisible());
+  assert.ok(await page.getByText(/Un giorno in più.*contemporary novel/).isVisible());
+  assert.ok(await page.getByText(/Christopher Nolan.*Denis Villeneuve.*Dune/).isVisible());
+  await page.getByRole('link', { name: 'Films and series' }).click();
+  const prints = page.getByRole('group', { name: 'Film fan art' });
+  assert.deepEqual(await prints.locator('figcaption').allTextContents(), ['Dune', 'Interstellar', 'Inception']);
+  assert.equal(await prints.getByRole('img').count(), 3);
+  await page.waitForFunction(() => [...document.querySelectorAll('#films img')].every(img => img.naturalWidth > 0));
+  const triathlonPhotos = page.locator('main img[src^="/img/hobbies/ironman-"]');
+  assert.equal(await triathlonPhotos.count(), 2);
+  for (const image of await triathlonPhotos.all()) {
+    assert.ok((await image.getAttribute('alt'))?.length > 0);
+    await image.scrollIntoViewIfNeeded();
+    await image.evaluate((img) => img.decode());
+    assert.ok(await image.evaluate((img) => img.naturalWidth > 0));
+  }
+  assert.equal(await page.locator('main a[href="https://www.instagram.com/kasuken/p/BVZX-XnjwHJ/"]').count(), 1);
+  assert.equal(await page.locator('main a[href="https://www.instagram.com/kasuken/p/BWVvfh-DTn-/"]').count(), 1);
+  const guitarPhotos = page.locator('main img[src^="/img/hobbies/guitar-"]');
+  assert.equal(await guitarPhotos.count(), 4);
+  for (const image of await guitarPhotos.all()) {
+    assert.ok((await image.getAttribute('alt'))?.length > 0);
+    await image.scrollIntoViewIfNeeded();
+    await image.evaluate((img) => img.decode());
+    assert.ok(await image.evaluate((img) => img.naturalWidth > 0));
+  }
+  assert.ok(await page.locator('main').evaluate((main) => main.scrollWidth <= innerWidth));
+  assert.equal(await page.locator('main img[src*="nova-2023-star"], main img[src*="experts-live-"]').count(), 0);
+
+  await page.goto('/about');
+  const novaPhoto = page.locator('main img[src="/img/press-kit/nova-2023-star.webp"]');
+  assert.equal(await novaPhoto.count(), 1);
+  assert.ok((await novaPhoto.getAttribute('alt'))?.length > 0);
+  await novaPhoto.scrollIntoViewIfNeeded();
+  await novaPhoto.evaluate((img) => img.decode());
+  assert.ok(await page.locator('.subnav-links a[href="/hobbies"]').isVisible());
+
+  await page.goto('/photos');
+  for (const id of [
+    'experts-live-gitflow-session',
+    'experts-live-functions-session',
+    'experts-live-career-panel',
+    'nova-2023-star',
+  ]) {
+    const image = page.locator(`main img[src="/img/press-kit/${id}.webp"]`);
+    assert.equal(await image.count(), 1);
+    assert.ok((await image.getAttribute('alt'))?.length > 0);
+    await image.scrollIntoViewIfNeeded();
+    await image.evaluate((img) => img.decode());
+    assert.ok(await image.evaluate((img) => img.naturalWidth > 0));
+  }
+});
+
 test('launch-ready product statuses and audited product details are accurate', async (t) => {
   const page = await openPage(t);
   await page.goto('/products');

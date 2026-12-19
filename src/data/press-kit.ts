@@ -11,12 +11,16 @@ export const PHOTOS = [
 	{ id: 'hello', name: 'Nice to meet you', position: '47% 0%', alt: 'Emanuele with his hands on his hips in front of an orange Codemotion banner that reads Nice to meet you', caption: 'Saying hello at Codemotion, 2022' },
 ] as const;
 
-// Event photos used around the site. They have 960 × 640 previews but no press downloads.
+// Event photos used around the site; these previews have no press downloads.
 export const MOMENTS = [
 	{ id: 'selfie', position: '30% 50%', alt: 'Emanuele taking a selfie on stage in front of the title slide of his ASP.NET Core Minimal API talk', caption: 'A selfie on stage at Codemotion, 2024' },
 	{ id: 'explaining', position: '60% 40%', alt: 'Emanuele gesturing as he explains the PowerShell code of an Azure Function shown on a large screen', caption: 'Walking through an Azure Function at Experts Live Netherlands, 2023' },
 	{ id: 'wpc-demo', position: '50% 50%', alt: 'Emanuele at the podium below a large screen showing the Microsoft Teams app generator in a terminal', caption: 'Generating a Teams app live at WPC, Milan, 2022' },
 	{ id: 'vlog', position: '50% 30%', alt: 'Emanuele filming himself with a phone on a gimbal in a busy conference hall', caption: 'Recording a video at Codemotion, 2022' },
+	{ id: 'experts-live-gitflow-session', position: '50% 50%', width: 960, height: 540, alt: 'Emanuele presenting his Git and GitFlow for PowerShell session to the audience', caption: 'Presenting Git and GitFlow for PowerShell at Experts Live Europe, 2023' },
+	{ id: 'experts-live-functions-session', position: '50% 50%', width: 960, height: 640, alt: 'Emanuele presenting a session on PowerShell and Azure Functions', caption: 'Presenting PowerShell and Azure Functions at Experts Live Europe, 2023' },
+	{ id: 'experts-live-career-panel', position: '50% 50%', width: 960, height: 640, alt: 'Emanuele speaking on a panel about careers in tech at Experts Live Europe', caption: 'Discussing careers in tech at Experts Live Europe, 2023' },
+	{ id: 'nova-2023-star', position: '50% 50%', width: 750, height: 1000, alt: 'Emanuele posing with a large GitHub Star prop beneath the Nova 2023 projection', caption: 'Taking “GitHub Star” literally at Nova, 2023' },
 ] as const;
 
 export const SITE_PHOTOS = [...PHOTOS, ...MOMENTS];
