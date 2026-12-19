@@ -127,6 +127,32 @@ test('resume page presents the career history and prints cleanly', async (t) => 
   assert.ok(await page.getByRole('link', { name: 'Resume', exact: true }).first().isVisible());
 });
 
+test('now page presents its dated focus notes and is discoverable from About', async (t) => {
+  const page = await openPage(t, { viewport: { width: 390, height: 844 } });
+  await page.goto('/now');
+
+  assert.ok(await page.getByRole('heading', { name: 'Now', exact: true }).isVisible());
+  assert.equal(await page.locator('main time[datetime="2026-12-19"]').textContent(), '19 December 2026');
+  for (const [heading, id] of [
+    ['Developing SaaS products', 'products'],
+    ['Learning and teaching AI tools', 'ai-tools'],
+    ['Revisiting security', 'security'],
+  ]) {
+    assert.ok(await page.getByRole('heading', { name: heading, exact: true }).isVisible());
+    assert.ok(await page.locator(`nav[aria-labelledby="now-index-heading"] a[href="#${id}"]`).isVisible());
+  }
+  assert.ok((await page.locator('main').textContent()).includes('a possible future move toward ethical hacking'));
+  assert.ok(await page.locator('main a[href="/products"]').isVisible());
+  assert.ok(await page.locator('main a[href="/resources"]').isVisible());
+  assert.ok(await page.locator('main a[href="/ai"]').isVisible());
+  assert.ok(await page.locator('main').evaluate((main) => main.scrollWidth <= innerWidth));
+  assert.ok(await page.locator('.subnav-links a[href="/now"][aria-current="page"]').isVisible());
+
+  await page.goto('/about');
+  assert.ok(await page.locator('.subnav-links a[href="/now"]').isVisible());
+  assert.ok(await page.locator('main a[href="/now"]').isVisible());
+});
+
 test('launch-ready product statuses and audited product details are accurate', async (t) => {
   const page = await openPage(t);
   await page.goto('/products');

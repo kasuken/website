@@ -56,10 +56,11 @@ export const PRIMARY_NAV: NavSection[] = [
 	{
 		label: 'About',
 		href: '/about',
-		match: ['/about', '/resume', '/uses', '/activities', '/ai', '/contact', '/socials', '/photos'],
+		match: ['/about', '/resume', '/now', '/uses', '/activities', '/ai', '/contact', '/socials', '/photos'],
 		children: [
 			{ label: 'Story', href: '/about', overview: true },
 			{ label: 'Resume', href: '/resume' },
+			{ label: 'Now', href: '/now' },
 			{ label: 'Uses', href: '/uses' },
 			{ label: 'Dashboard', href: '/activities' },
 			{ label: 'AI manifesto', href: '/ai' },
