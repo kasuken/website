@@ -24,9 +24,10 @@ export const PRIMARY_NAV: NavSection[] = [
 	{
 		label: 'Learn',
 		href: '/blog',
-		match: ['/blog', '/resources', '/events', '/newsletter', '/live'],
+		match: ['/blog', '/learnings', '/resources', '/events', '/newsletter', '/live'],
 		children: [
 			{ label: 'Writing', href: '/blog', overview: true },
+			{ label: 'Recent learnings', href: '/learnings' },
 			{ label: 'Resources', href: '/resources' },
 			{ label: 'Events', href: '/events' },
 			{ label: 'Newsletter', href: '/newsletter' },
