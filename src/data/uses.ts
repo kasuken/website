@@ -590,6 +590,33 @@ export const uses: UseItem[] = [
       'Connectivity': 'USB 2.0'
     }
   },
+  {
+    id: 'kodak-pixpro-fz55',
+    name: 'Kodak PIXPRO FZ55',
+    description: 'Compact point-and-shoot camera with a 5x optical zoom, for everyday photos and street photography.',
+    category: 'hardware',
+    subcategory: 'Camera',
+    brand: 'Kodak',
+    model: 'PIXPRO FZ55',
+    url: 'https://www.galaxus.ch/en/s1/product/kodak-pixpro-fz55-28-140-mm-16-mpx-123-cameras-22893008',
+    price: {
+      amount: 159.99,
+      currency: 'USD',
+      approximate: true
+    },
+    tags: ['camera', 'kodak', 'compact', 'zoom'],
+    featured: false,
+    stillUsing: true,
+    reason: 'My go-to camera for street pictures: small enough to carry all day, with a zoom range that covers most street scenes.',
+    specs: {
+      'Sensor': '1/2.3" CMOS, 16 MP',
+      'Zoom': '5x optical (28–140 mm equivalent)',
+      'Aperture': 'F3.9 (wide) – F6.3 (tele)',
+      'Screen': '2.7" LCD',
+      'Video': '1080p Full HD',
+      'Battery': 'Rechargeable Li-ion'
+    }
+  },
   // Development Tools
   {
     id: 'vscode',
